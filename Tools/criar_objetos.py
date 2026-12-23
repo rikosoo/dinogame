@@ -1,8 +1,8 @@
-"""Cria os objetos do cenario, um FBX para cada. Origem no chao, frente = -Y. Uso: blender -b -P criar_objetos.py"""
+"""Cria os objetos do cenario, um GLB para cada. Origem no chao, frente = -Y. Uso: blender -b -P criar_objetos.py"""
 import bpy, os, math, random
 from mathutils import Vector as V
 from math import pi, sin, cos
-D=os.path.dirname(os.path.abspath(__file__)); OUT=D+"/../Assets/Ninhada/Models/"; TEX=D+"/../Assets/Ninhada/Textures/"
+D=os.path.dirname(os.path.abspath(__file__)); OUT=D+"/../jogo/modelos/"; TEX=D+"/../jogo/texturas/"
 bpy.ops.wm.read_factory_settings(use_empty=True); random.seed(4); O=bpy.ops; M={}
 def mat(n,cor,tex=None,metal=0,rough=.6,emit=None):
     m=bpy.data.materials.new(n); m.use_nodes=True; b=next(x for x in m.node_tree.nodes if x.type=="BSDF_PRINCIPLED")
@@ -36,7 +36,7 @@ def salvar(n):
     bpy.context.view_layer.objects.active=P[0]; O.object.join(); o=bpy.context.object; o.name=n
     O.object.transform_apply(location=True,rotation=True,scale=True)
     O.object.mode_set(mode="EDIT"); O.mesh.select_all(action="SELECT"); O.uv.cube_project(cube_size=1.5); O.object.mode_set(mode="OBJECT")
-    O.export_scene.fbx(filepath=OUT+n+".fbx",use_selection=True,apply_scale_options="FBX_SCALE_ALL",bake_anim=False,path_mode="STRIP",mesh_smooth_type="FACE")
+    bpy.ops.export_scene.gltf(filepath=OUT+n+".glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,export_animations=False)
     print(n,len(o.data.polygons),[round(x,2) for x in o.dimensions]); P.clear()
 
 # porta corta-fogo

@@ -116,5 +116,5 @@ def ar(t):
 for n,f,g,c in(("Parado",90,parado,1),("Andar",32,andar,1),("Correr",20,correr,1),("AgachadoParado",90,agachado,1),("AgachadoAndar",36,agachado_andar,1),("Ar",30,ar,0)): anim(n,f,g,c)
 arm.animation_data.action=bpy.data.actions["Parado"]; sc.frame_set(1); O.wm.save_as_mainfile(filepath=D+"/blend/davi.blend",compress=True)
 O.object.select_all(action="DESELECT"); ob.select_set(True); arm.select_set(True)
-O.export_scene.fbx(filepath=D+"/../Assets/SilentAge/Models/Davi.fbx",use_selection=True,apply_scale_options="FBX_SCALE_ALL",add_leaf_bones=False,bake_anim_use_all_actions=True,bake_anim_use_nla_strips=False,bake_anim_simplify_factor=.2,path_mode="STRIP",mesh_smooth_type="FACE")
+bpy.ops.export_scene.gltf(filepath=D+"/../jogo/modelos/Davi.glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,export_animation_mode="ACTIONS",export_force_sampling=True)
 print("OK")

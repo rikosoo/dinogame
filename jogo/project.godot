@@ -1,0 +1,31 @@
+config_version=5
+
+[application]
+config/name="The Silent Age"
+run/main_scene="res://cenas/jogo.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+
+[autoload]
+Entrada="*res://scripts/entrada.gd"
+Ruido="*res://scripts/ruido.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+common/physics_interpolation=true
+
+[rendering]
+renderer/rendering_method="forward_plus"
+textures/vram_compression/import_s3tc_bptc=true
+anti_aliasing/quality/screen_space_aa=1
+environment/volumetric_fog/volume_size=96
+environment/volumetric_fog/volume_depth=96
+lights_and_shadows/directional_shadow/size=4096
+occlusion_culling/use_occlusion_culling=false

@@ -2,7 +2,7 @@
 import numpy as np, os, subprocess, tempfile
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt, resample
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../Assets/Ninhada/Audio")
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../jogo/sons")
 R=44100; rng=np.random.default_rng(3)
 def t(d): return np.arange(int(R*d))/R
 def nz(d): return rng.standard_normal(int(R*d))
@@ -50,3 +50,17 @@ save("radio_socorro",radio(fala("Socorro. Tem alguém aí? Eu estou aqui embaixo
 a=fala("Socorro. Tem alguém aí? Eu estou aqui embaixo.",35,115); a=resample(a,int(len(a)*1.22)); x=np.arange(len(a))/R
 e=lp(np.abs(a),12); a=a*(.72+.28*np.sign(np.sin(2*np.pi*27*x)))+.35*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1800)*e*.5
 save("voz_imitada",rev(lp(a,3200),2.2,.5),.85)
+
+# ---- noite na mata ----
+x=t(20); g=sum(np.sin(2*np.pi*q*x)*np.maximum(0,np.sin(2*np.pi*r*x+q))**6*(.5+.5*np.sin(2*np.pi*x*k/20+q))*a for q,r,k,a in((4150,14,1,.5),(4620,17,2,.35),(3380,3.1,3,.4),(2750,1.3,1,.25),(5200,23,2,.2)))
+save("insetos_loop",loop(g+bp(nz(20),3000,7000)*.05,1),.35,False)
+x=t(24); save("vento_loop",loop(bp(nz(24),90,420)*(1.2+np.sin(2*np.pi*x/12)+.5*np.sin(2*np.pi*x/4.8))+bp(nz(24),1500,4500)*.10*(1+np.sin(2*np.pi*x/8)),2),.6,False)
+d=1.5; x=t(d); save("pisada",rev(tone(52*np.exp(-4*x)+20)*env(d,.006,4)*1.5+lp(nz(d),220)*env(d,.004,7)*2.5+bp(nz(d),300,1800)*env(d,.03,9)*.25,1.4,.25),.95)
+d=4.2; x=t(d); f=np.interp(x,[0,.35,1.6,3,4.2],[48,88,74,58,34])*(1+.05*lp(nz(d),25)*14)
+r=np.tanh(3.5*(tone(f)+.8*tone(f*2.02)+.6*tone(f*3.1)+bp(nz(d),120,900)*2.2*(1+.6*np.sin(2*np.pi*21*x)))); save("rugido",rev((r+bp(nz(d),700,2600)*.5)*np.interp(x,[0,.3,2.6,4.2],[0,1,.75,0]),2.6,.6),.95)
+d=1.1; x=t(d); f=np.interp(x,[0,.18,.5,1.1],[1500,2350,2050,900])*(1+.03*np.sin(2*np.pi*38*x)); save("assobio",rev((tone(f)+.35*tone(f*2.01)+bp(nz(d),1800,3200)*.25)*np.interp(x,[0,.05,.6,1.1],[0,1,.6,0]),2,.6),.7)
+d=.7; x=t(d); save("rosnado",rev(bp(np.maximum(0,np.sin(2*np.pi*np.cumsum(np.interp(x,[0,d],[42,26]))/R))**8*nz(d),180,1500)*np.sin(np.pi*x/d),.8,.25),.7)
+d=6; x=t(d); f=np.interp(x,[0,1,3,4.8,6],[62,96,118,92,58]); save("canto_gigante",rev((tone(f)+.5*tone(f*2)+.28*tone(f*3)+.12*tone(f*5.02))*np.sin(np.pi*x/d)**1.3,3.5,.8),.8)
+d=1.6; x=t(d); q=sum(np.roll(bp(nz(d),700,2600)*env(d,.001,70),int(i*.085*R*(1-.02*i))) for i in range(11)); save("matraca",rev(q,1.8,.5),.7)
+save("folhas",bp(nz(.9),1800,8000)*np.sin(np.pi*t(.9)/.9)*(1+lp(nz(.9),18)*12),.45)
+save("radio_lia",radio(fala("Davi. Eu estou aqui embaixo. Vem me buscar.",62,112,"pt-br+f3")),.75)

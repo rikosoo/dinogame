@@ -1,0 +1,16 @@
+extends Node
+## Cria os controles. Usa a posicao fisica da tecla, entao WASD funciona em qualquer teclado.
+
+const TECLAS := {
+	"frente": [KEY_W, KEY_UP], "tras": [KEY_S, KEY_DOWN], "esquerda": [KEY_A, KEY_LEFT], "direita": [KEY_D, KEY_RIGHT],
+	"correr": [KEY_SHIFT], "agachar": [KEY_CTRL, KEY_C], "saltar": [KEY_SPACE], "camera": [KEY_V], "lanterna": [KEY_F],
+	"depurar": [KEY_F1], "trocar_cena": [KEY_F2], "qualidade": [KEY_F3], "pausa": [KEY_ESCAPE], "reiniciar": [KEY_R], "sair": [KEY_Q],
+}
+
+func _enter_tree() -> void:
+	for acao in TECLAS:
+		InputMap.add_action(acao)
+		for t in TECLAS[acao]:
+			var e := InputEventKey.new()
+			e.physical_keycode = t
+			InputMap.action_add_event(acao, e)

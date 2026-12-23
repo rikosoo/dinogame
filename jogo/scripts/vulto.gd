@@ -1,0 +1,113 @@
+class_name Vulto
+extends Node3D
+## Um dinossauro visto de longe: anda por pontos, faz o chao tremer e reage ao que ouve.
+## E a versao simples para a etapa 1; a IA completa vem na etapa 3.
+
+signal chegou
+
+# velocidade natural das animacoes (m/s), som da pisada, tremor
+const ESPECIES := {
+	"trex": {"andar": 2.75, "correr": 8.0, "pisada": "pisada", "db": 6.0, "tremor": 1.25, "alcance": 90.0},
+	"deinonychus": {"andar": 1.25, "correr": 4.6, "pisada": "folhas", "db": -14.0, "tremor": 0.0, "alcance": 30.0},
+	"brachiosaurus": {"andar": 1.45, "correr": 1.45, "pisada": "pisada", "db": 2.0, "tremor": 0.55, "alcance": 140.0},
+	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},
+}
+
+var especie := ""
+var destino := Vector3.INF
+var vel := 0.0
+var altura := Callable()        # (x, z) -> altura do chao
+var cam: CameraJogador
+var anim: AnimationPlayer
+var ocupado := false            # tocando uma animacao unica (rugir, alerta)
+var voz: AudioStreamPlayer3D
+var _pes: AudioStreamPlayer3D
+var _d: Dictionary
+var _fase := 0.0
+var _incl := 0.0
+
+func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
+	especie = qual
+	altura = chao
+	cam = camera
+	_d = ESPECIES[qual]
+	var m := Kit.modelo(qual)
+	m.rotation.y = PI
+	add_child(m)
+	scale = Vector3.ONE * escala
+	anim = m.find_children("*", "AnimationPlayer", true, false)[0]
+	for a in ["Parado", "Andar", "Correr"]:
+		if anim.has_animation(a):
+			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	voz = Kit.fonte3d(self, _d.alcance * 1.6, 4.0)
+	voz.position.y = 2.0
+	_pes = Kit.fonte3d(self, _d.alcance, _d.db)
+	anim.play("Parado")
+	anim.seek(randf() * 2.0)
+
+func colocar(p: Vector3, olhar := Vector3.INF) -> void:
+	global_position = Vector3(p.x, altura.call(p.x, p.z), p.z)
+	destino = Vector3.INF
+	if olhar != Vector3.INF:
+		rotation.y = atan2(-(olhar.x - p.x), -(olhar.z - p.z))
+	reset_physics_interpolation()
+
+func ir(p: Vector3, velocidade: float) -> void:
+	destino = p
+	vel = velocidade
+
+func parar() -> void:
+	destino = Vector3.INF
+
+## Animacao unica com som; depois volta ao que estava fazendo.
+func agir(nome: String, som := "", db := 6.0) -> void:
+	ocupado = true
+	anim.speed_scale = 1.0
+	anim.play(nome, 0.35)
+	if som != "":
+		falar(som, db)
+	await get_tree().create_timer(anim.get_animation(nome).length, false, true).timeout
+	ocupado = false
+
+func falar(som: String, db := 4.0) -> void:
+	voz.stream = Kit.som(som)
+	voz.volume_db = db
+	voz.play()
+
+func distancia(p: Vector3) -> float:
+	return Vector2(global_position.x - p.x, global_position.z - p.z).length()
+
+func _physics_process(dt: float) -> void:
+	if ocupado:
+		return
+	if destino == Vector3.INF:
+		if anim.current_animation != "Parado":
+			anim.speed_scale = 1.0
+			anim.play("Parado", 0.5)
+		return
+	var d := Vector3(destino.x - global_position.x, 0, destino.z - global_position.z)
+	if d.length() < maxf(0.4, vel * dt * 1.5):
+		destino = Vector3.INF
+		chegou.emit()
+		return
+	rotation.y = rotate_toward(rotation.y, atan2(-d.x, -d.z), dt * (0.9 if _d.tremor > 0 else 4.0))
+	var p := global_position + Vector3(-sin(rotation.y), 0, -cos(rotation.y)) * vel * dt
+	p.y = lerpf(global_position.y, altura.call(p.x, p.z), 1.0 - exp(-8.0 * dt))
+	global_position = p
+	var corre: bool = anim.has_animation("Correr") and vel > (_d.andar + _d.correr) / 2.0
+	var n := "Correr" if corre else "Andar"
+	if anim.current_animation != n:
+		anim.play(n, 0.4)
+	anim.speed_scale = vel / ((_d.correr if corre else _d.andar) * scale.x)
+	var f := fposmod(anim.current_animation_position / anim.current_animation_length * 2.0 - 0.5, 1.0)
+	if f < _fase - 0.5:
+		_pisar()
+	_fase = f
+
+func _pisar() -> void:
+	_pes.stream = Kit.som(_d.pisada)
+	_pes.pitch_scale = randf_range(0.88, 1.08)
+	_pes.play()
+	if _d.tremor > 0 and cam:
+		var k := clampf(1.0 - distancia(cam.global_position) / (_d.alcance * 0.75), 0, 1)
+		cam.tremor = maxf(cam.tremor, _d.tremor * k)

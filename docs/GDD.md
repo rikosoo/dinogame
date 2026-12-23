@@ -10,7 +10,7 @@
 | Público | Maduro: sangue, corpos, ataques |
 | Exploração | Regiões conectadas; o conhecimento e as ferramentas abrem caminhos |
 | Narrativa | Caminho principal claro e histórias secundárias que mudam o sentido dele |
-| Motor | Unity (C#), modelos no Blender |
+| Motor | Godot 4 (GDScript), modelos no Blender |
 
 **Pilares.** Toda ideia nova precisa servir a pelo menos um:
 1. **Animais, não monstros.** Todo ataque tem um motivo que o jogador pode descobrir.
@@ -33,7 +33,7 @@ Há 22 anos, a organização **Gênesis** perdeu o controle da região do Vale. 
 
 ### A verdade
 - **O objetivo real:** trazer os dinossauros de volta era só a fachada para investidores. A Gênesis queria animais que obedecessem à voz humana.
-- **Eles conseguiram.** A décima espécie, a **Imitadora** (cega, pálida, criada no escuro), aprendeu a repetir vozes. Depois aprendeu para que elas servem: chamar gente.
+- **Eles conseguiram.** A última espécie, a **Imitadora** (cega, pálida, criada no escuro), aprendeu a repetir vozes. Depois aprendeu para que elas servem: chamar gente.
 - **Por que abandonaram o projeto:** porque deu certo, e ele seria entregue como arma. Lia e parte da equipe soltaram os outros animais, trancaram a Imitadora no subsolo e derrubaram as comunicações. **O colapso foi uma escolha.**
 - **A transmissão:** a Imitadora aprendeu a frase com a própria Lia, que a dizia no rádio esperando por Davi. Quando alguém religou a energia do Complexo, a voz voltou ao ar.
 - **Quem religou:** Tomé, líder dos sobreviventes, que precisava da energia para a enfermaria e não sabia o que havia embaixo.
@@ -80,7 +80,7 @@ O Vale é o centro e fica visível de quase todo lugar. A torre na montanha é o
 | Floresta dos Sussurros | Densa, constante | Deinonychus, Compsognathus | Início |
 | Vale dos Gigantes | Rasteira, só ao amanhecer | Brachiosaurus, Triceratops, Parasaurolophus, Carnotaurus | Binóculo |
 | Cidade Abandonada | Em bolsões, entre prédios | T. rex, Compsognathus | Alicate de corte |
-| Pântano dos Esquecidos | Baixa, esverdeada | Spinosaurus, Ankylosaurus | Caderno: ler sinais na água |
+| Pântano dos Esquecidos | Baixa, esverdeada | Spinosaurus, Ankylosaurus, Quetzalcoatlus | Caderno: ler sinais na água |
 | Montanhas do Silêncio | Nuvens que passam e cegam | Carnotaurus, T. rex em migração | Gancho de escalada, roupa de frio |
 | Complexo Gênesis | Vapor, poeira | A Imitadora | Três cartões de acesso |
 
@@ -101,6 +101,7 @@ Cada espécie tem um **sentido forte**, um **aviso** antes de atacar e um **jeit
 | **Ankylosaurus** | Herbívoro, moderado | Vibração no chão | Bate a cauda | Contornar; a cauda dele abre paredes |
 | **Parasaurolophus** | Herbívoro, baixo | Audição | O canto muda de tom | É o alarme do mundo: aprender os chamados |
 | **Brachiosaurus** | Herbívoro, baixo | — | Passos no chão | Não ficar embaixo; abre caminho na mata |
+| **Quetzalcoatlus** | Carnívoro, moderado | Visão, de cima | Fica imóvel entre os troncos; estala o bico | Não passar por baixo; árvores fechadas o atrapalham |
 | **A Imitadora** | Fictícia, extremo | Audição (cega) | Uma frase que se repete igual | Silêncio e sons como isca |
 
 *Os comportamentos são adaptados para o jogo e não têm intenção científica.*
@@ -162,6 +163,16 @@ Vem logo depois da pior perseguição da floresta.
 5. Sem objetivo na tela e sem tempo. **A cena termina quando o jogador decide sair.**
 
 A inspiração é o sentimento de encanto. Local, animais, enquadramento e desfecho são próprios.
+
+## Cenas de referência
+Imagens enviadas por Henrique, usadas como clima, não como cópia.
+
+| Cena | Onde entra | Estado |
+|---|---|---|
+| Silhueta de um grande predador contra a névoa verde-azulada | Floresta dos Sussurros, o campo | Feita |
+| Pterossauro imóvel entre troncos mortos e samambaias | Charco da floresta | Feita |
+| Brachiosaurus num rio, nascer do sol dourado, montanhas com pinheiros | Vale dos Gigantes, a cena acima | Etapa 7 |
+| Mirante na beira do penhasco, cachoeira, rio e manadas lá embaixo | Chegada ao Vale, primeira vista do mapa | Etapa 7 |
 
 ## 7. Violência
 O sangue informa: rastro indica direção, carcaça indica território, roupa manchada atrai predador. Ataques são rápidos e pesados, sem câmera lenta sobre o sofrimento. Opções: reduzir sangue, avisos de conteúdo, reduzir sustos.

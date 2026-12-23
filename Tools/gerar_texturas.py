@@ -2,7 +2,7 @@
 import numpy as np, os
 from PIL import Image
 from scipy.ndimage import gaussian_filter
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../Assets/Ninhada/Textures")
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../jogo/texturas")
 N=1024; rng=np.random.default_rng(7)
 def noise(s):
     n=gaussian_filter(rng.standard_normal((N,N)),s,mode="wrap"); return (n-n.mean())/n.std()

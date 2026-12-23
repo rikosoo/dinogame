@@ -1,9 +1,9 @@
-"""Cria a criatura (malha, esqueleto, animacoes) e exporta FBX + .blend.
+"""Cria a criatura (malha, esqueleto, animacoes) e exporta GLB + .blend.
 Uso: blender -b -P criar_criatura.py   (ou python com o modulo bpy)"""
 import bpy, os, math
 from mathutils import Vector as V, Quaternion as Q
 from math import sin, cos, pi, radians
-D=os.path.dirname(os.path.abspath(__file__)); TEX=D+"/../Assets/Ninhada/Textures/"
+D=os.path.dirname(os.path.abspath(__file__)); TEX=D+"/../jogo/texturas/"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.fps=30
 
@@ -154,5 +154,5 @@ for n,f,g in(("Parado",90,parado),("Andar",32,andar),("Correr",18,correr),("Atac
 arm.animation_data.action=bpy.data.actions["Parado"]; sc.frame_set(1)
 bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=D+"/blend/criatura.blend",compress=True)
 bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); arm.select_set(True)
-bpy.ops.export_scene.fbx(filepath=D+"/../Assets/Ninhada/Models/Criatura.fbx",use_selection=True,apply_scale_options="FBX_SCALE_ALL",add_leaf_bones=False,bake_anim_use_all_actions=True,bake_anim_use_nla_strips=False,bake_anim_simplify_factor=.2,path_mode="STRIP",mesh_smooth_type="FACE")
+bpy.ops.export_scene.gltf(filepath=D+"/../jogo/modelos/Criatura.glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,export_animation_mode="ACTIONS",export_force_sampling=True)
 print("OK")

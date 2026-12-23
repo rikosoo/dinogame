@@ -5,7 +5,7 @@ Um prompt único para o jogo inteiro gera muita coisa pela metade. Use o **promp
 ## Prompt mestre
 
 ```text
-Você é o desenvolvedor principal de um jogo 3D single-player original em Unity (C#), com
+Você é o desenvolvedor principal de um jogo 3D single-player original em Godot 4 (GDScript), com
 modelos feitos no Blender. Nome provisório: The Silent Age. Leia docs/GDD.md antes de começar;
 ele é a fonte da verdade.
 
@@ -31,7 +31,7 @@ Realismo estilizado: formas simples, luz e névoa fortes, cores dessaturadas. Sa
 TÉCNICA
 - Sistemas independentes que conversam por eventos: jogador, câmera, percepção, IA, clima,
   missões, diálogo, inventário, salvamento, áudio, interface.
-- Dados de espécies, itens e missões em ScriptableObjects, fora do código.
+- Dados de espécies, itens e missões em arquivos Resource, fora do código.
 - Meta: 60 quadros por segundo em PC intermediário.
 
 COMO TRABALHAR
@@ -42,14 +42,14 @@ COMO TRABALHAR
 
 ## Etapas da demo
 
-**1. Jogador e câmeras**
+**1. Jogador e câmeras** (feita)
 ```text
 Crie o controle do jogador: andar, correr, agachar, saltar, com fôlego. Alternância entre 1ª e
 3ª pessoa na tecla V, sem cortar o movimento e sem a câmera atravessar paredes. Cada ação emite
 som com um alcance em metros. Monte uma área de teste.
 Pronto quando: as duas câmeras são confortáveis e o alcance do som aparece no modo de depuração.
 ```
-**2. Floresta e névoa**
+**2. Floresta e névoa** (primeira versão feita: noite, névoa e vultos; falta o amanhecer)
 ```text
 Crie a Floresta dos Sussurros da demo, cerca de 300 x 300 m: terreno, árvores, samambaias, trilha
 principal legível e dois desvios. Névoa que varia em densidade e se move em bancos. A névoa
@@ -80,8 +80,7 @@ Pronto quando: o encontro com os Deinonychus tem três soluções diferentes.
 ```
 **6. Posto científico e missões**
 ```text
-Crie o posto científico abandonado, aproveitando o laboratório que já existe em Assets/Ninhada
-como referência. Sistema de missões e gravações de áudio com legenda. Inclua a missão
+Crie o posto científico abandonado, com os objetos que já existem em jogo/modelos (gerador, portas, mesas, armários). Sistema de missões e gravações de áudio com legenda. Inclua a missão
 principal e versões curtas de "O Último Aniversário" e "Vozes na Frequência". Salvamento nos
 abrigos.
 Pronto quando: dá para fechar o jogo no meio, voltar e terminar.

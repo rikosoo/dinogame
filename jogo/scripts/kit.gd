@@ -1,0 +1,134 @@
+class_name Kit
+extends RefCounted
+## Materiais, modelos, sons e formas usados por todas as cenas.
+
+static var _mats := {}
+static var _malhas := {}
+
+const CORES := {
+	"casca": [Color(0.42, 0.36, 0.31), 0.9, "mato"], "folhagem": [Color(0.13, 0.23, 0.13), 0.62, ""], "capim": [Color(0.20, 0.26, 0.14), 0.7, ""],
+	"pedra": [Color(0.42, 0.44, 0.42), 0.55, "concreto"], "concreto": [Color(1, 1, 1), 0.8, "concreto"], "azulejo": [Color(1, 1, 1), 0.45, "azulejo"], "metal": [Color(0.8, 0.8, 0.8), 0.55, "metal"],
+	"mato": [Color(1, 1, 1), 0.85, "mato"], "lama": [Color(0.5, 0.42, 0.35), 0.2, "mato"], "folhas": [Color(1.5, 0.95, 0.5), 0.95, "mato"],
+	"carne": [Color(1, 1, 1), 0.3, "carne"], "pele": [Color(1, 1, 1), 0.4, "pele"], "osso": [Color(0.55, 0.48, 0.36), 0.45, ""], "bico": [Color(0.30, 0.24, 0.16), 0.4, ""], "penas": [Color(0.09, 0.075, 0.065), 0.7, ""],
+	"dino_trex": [Color(0.32, 0.29, 0.24), 0.5, "pele"], "dino_deinonychus": [Color(0.26, 0.24, 0.20), 0.55, "pele"], "dino_brachiosaurus": [Color(0.38, 0.36, 0.31), 0.7, "pele"], "dino_quetzalcoatlus": [Color(0.30, 0.31, 0.30), 0.5, "pele"],
+	"davi_jaqueta": [Color(0.27, 0.31, 0.23), 0.8, ""], "davi_calca": [Color(0.25, 0.23, 0.21), 0.9, ""], "davi_pele": [Color(0.66, 0.50, 0.41), 0.55, ""], "davi_cabelo": [Color(0.11, 0.09, 0.08), 0.8, ""],
+	"davi_couro": [Color(0.25, 0.17, 0.12), 0.6, ""], "davi_mochila": [Color(0.40, 0.33, 0.24), 0.85, ""], "davi_gorro": [Color(0.36, 0.17, 0.15), 0.95, ""], "davi_metal": [Color(0.45, 0.45, 0.45), 0.4, ""],
+	"escuro": [Color(0.10, 0.10, 0.11), 0.6, ""], "amarelo": [Color(0.6, 0.42, 0.08), 0.6, ""], "vermelho": [Color(0.55, 0.06, 0.05), 0.5, ""], "papel": [Color(0.65, 0.61, 0.5), 0.9, ""], "vidro": [Color(0.3, 0.42, 0.38), 0.1, ""], "latao": [Color(0.7, 0.52, 0.22), 0.4, ""],
+	"brilho": [Color(1, 0.9, 0.6), 0.5, ""], "olho_dino": [Color(0.8, 0.5, 0.1), 0.15, ""], "luz_vermelha": [Color(1, 0.1, 0.05), 0.5, ""],
+}
+
+static func material(nome: String) -> StandardMaterial3D:
+	nome = nome.get_slice(".", 0)
+	if _mats.has(nome):
+		return _mats[nome]
+	var m := StandardMaterial3D.new()
+	if not CORES.has(nome):
+		push_warning("material desconhecido: " + nome)
+	var c: Array = CORES.get(nome, [Color.MAGENTA, 0.8, ""])
+	m.albedo_color = c[0]
+	m.roughness = c[1]
+	if c[2] != "":
+		m.albedo_texture = load("res://texturas/%s.png" % c[2])
+		m.normal_enabled = true
+		m.normal_texture = load("res://texturas/%s_n.png" % c[2])
+	if nome in ["concreto", "azulejo", "metal", "mato", "lama", "folhas", "pedra"]:
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = nome != "pedra"
+		m.uv1_scale = Vector3.ONE * 0.42
+	if nome in ["folhagem", "capim", "penas"]:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.backlight_enabled = true
+		m.backlight = Color(m.albedo_color) * 0.8
+	if nome in ["folhagem", "capim"]:
+		m.vertex_color_use_as_albedo = true
+	if nome in ["brilho", "luz_vermelha", "olho_dino"]:
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = 3.0 if nome == "olho_dino" else 5.0
+	_mats[nome] = m
+	return m
+
+static func pintar(no: Node) -> void:
+	for mi: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var orig := mi.mesh.surface_get_material(i)
+			mi.set_surface_override_material(i, material(orig.resource_name if orig else ""))
+
+static func modelo(nome: String) -> Node3D:
+	var n: Node3D = load("res://modelos/%s.glb" % nome).instantiate()
+	pintar(n)
+	return n
+
+## Malha unica de um objeto sem esqueleto, com os materiais do jogo, para MultiMesh.
+static func malha(nome: String) -> Mesh:
+	if not _malhas.has(nome):
+		var n: Node = load("res://modelos/%s.glb" % nome).instantiate()
+		var mi: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
+		var m: Mesh = mi.mesh.duplicate()
+		for i in m.get_surface_count():
+			m.surface_set_material(i, material(mi.mesh.surface_get_material(i).resource_name))
+		_malhas[nome] = m
+		n.free()
+	return _malhas[nome]
+
+static func som(nome: String) -> AudioStreamWAV:
+	var s: AudioStreamWAV = load("res://sons/%s.wav" % nome)
+	if nome.ends_with("_loop") and s.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		s.loop_end = int(s.get_length() * s.mix_rate)
+	return s
+
+static func fonte(pai: Node, nome := "", db := 0.0) -> AudioStreamPlayer:
+	var a := AudioStreamPlayer.new()
+	a.volume_db = db
+	if nome != "":
+		a.stream = som(nome)
+	pai.add_child(a)
+	return a
+
+static func fonte3d(pai: Node, alcance := 60.0, db := 0.0) -> AudioStreamPlayer3D:
+	var a := AudioStreamPlayer3D.new()
+	a.max_distance = alcance
+	a.unit_size = 9.0
+	a.volume_db = db
+	a.max_polyphony = 4
+	pai.add_child(a)
+	return a
+
+static func caixa(pai: Node, centro: Vector3, tam: Vector3, mat: String, piso := "", som_k := 1.0) -> StaticBody3D:
+	var c := StaticBody3D.new()
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = tam
+	b.material = material(mat)
+	mi.mesh = b
+	var f := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = tam
+	f.shape = s
+	c.add_child(mi)
+	c.add_child(f)
+	c.position = centro
+	if piso != "":
+		c.set_meta("piso", piso)
+		c.set_meta("som", som_k)
+	pai.add_child(c)
+	return c
+
+## Escada subindo para -Z. Os degraus sao so visuais; quem anda sobe por uma rampa invisivel, sem trancos.
+static func escada(pai: Node, base: Vector3, n: int, alto: float, fundo: float, largura: float, mat: String) -> void:
+	for i in n:
+		var c := caixa(pai, base + Vector3(0, alto * (i + 1) / 2.0, -fundo * (i + 0.5)), Vector3(largura, alto * (i + 1), fundo), mat)
+		c.collision_layer = 0
+	var f := CollisionShape3D.new()
+	var s := ConvexPolygonShape3D.new()
+	var pts := PackedVector3Array()
+	for x in [-largura / 2.0, largura / 2.0]:
+		pts.append_array([Vector3(x, 0, fundo * 0.5), Vector3(x, 0, -n * fundo), Vector3(x, n * alto, -(n - 0.5) * fundo), Vector3(x, n * alto, -n * fundo)])
+	s.points = pts
+	f.shape = s
+	var corpo := StaticBody3D.new()
+	corpo.add_child(f)
+	corpo.position = base
+	pai.add_child(corpo)

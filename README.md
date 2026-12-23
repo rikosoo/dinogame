@@ -1,36 +1,36 @@
 # The Silent Age (nome provisório)
 
-Aventura de sobrevivência com dinossauros que você não pode matar. Unity + Blender.
+Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + Blender.
 
 - [Documento de design](docs/GDD.md)
 - [Prompts de desenvolvimento, por etapa](docs/PROMPTS.md)
 
-## Abrir o projeto
-Unity Hub > Add > Add project from disk > esta pasta, com Unity 6. As cenas se montam sozinhas na primeira vez e a área de teste fica aberta; aperte Play. Se não montar, use os menus **Silent Age** e **Ninhada**.
+## O que já dá para jogar
+**Noite na Floresta dos Sussurros** (3 a 5 min): siga a trilha até a torre de luz vermelha. Os animais escutam você, mas ainda não atacam.
 
-## Etapa 1: jogador e câmeras
-Cena `Assets/SilentAge/Scenes/AreaDeTeste.unity`.
+| Tecla | Ação |
+|---|---|
+| WASD, Shift, Ctrl/C, Espaço | Andar, correr, agachar, pular |
+| V | Trocar entre 1ª e 3ª pessoa |
+| F | Lanterna |
+| F1 | Depuração: números e alcance do som |
+| F2 | Trocar entre a floresta e a área de teste |
+| F3 | Qualidade: baixa, média, alta |
+| Esc | Pausa (R recomeça, Q sai) |
 
-**Controles:** WASD, Shift correr, Ctrl/C agachar, Espaço pular, **V troca a câmera**, F1 depuração, Esc pausa.
+## Pastas
+- `jogo/`: projeto da Godot 4.4. Abra `jogo/project.godot`.
+- `Tools/`: scripts que geram modelos (Blender), texturas e sons. Editáveis em `Tools/blend/`.
 
-**O que testar**
-- Trocar de câmera correndo, no corredor estreito e encostado nas paredes.
-- Postes à esquerda: acendem quando ouvem você a 2, 5, 10 e 15 m.
-- Pisos à direita: folhas e metal fazem mais barulho, lama faz menos.
-- Caixas de pulo, túnel (só agachado), escada, queda e rampa.
+## Testes
+```bash
+godot --headless --path jogo res://testes/testes.tscn -- regras
+```
+Troque `regras` por `area` (movimento e câmera na física real), `campo` (percorre a floresta em silêncio) ou `campo correndo`.
 
-Os valores ficam no objeto **Davi** > Personagem > Config, e a câmera no objeto **Camera**.
+## Gerar o executável
+```bash
+godot --headless --path jogo --export-release Windows ../builds/TheSilentAge.exe
+```
 
-As regras de movimento têm testes que rodam sem a Unity: `dotnet run --project Tools/testes`
-
-## Protótipo "Ninhada"
-Fase curta em primeira pessoa, base do Complexo Gênesis. Ache o fusível, ligue o gerador e volte ao elevador. A criatura é cega e caça pelo som.
-
-Cena `Assets/Ninhada/Scenes/Ninhada.unity`.
-
-**Controles:** WASD, Shift correr, Ctrl/C agachar, F lanterna, R (segurar) manivela, E usar, Esc pausa.
-
-## Estado
-O código compila contra as bibliotecas da Unity 2021 e o mapa do Ninhada foi verificado por script. O projeto ainda não foi aberto no editor da Unity.
-
-`Tools/` tem os scripts que geram modelos (Blender), texturas e sons. Os arquivos editáveis estão em `Tools/blend/`.
+O protótipo antigo em Unity está no histórico, no commit `0cac12a`.

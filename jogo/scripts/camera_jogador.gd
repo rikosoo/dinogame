@@ -1,0 +1,83 @@
+class_name CameraJogador
+extends Camera3D
+## Uma camera para as duas visoes. A 3a pessoa e a 1a com um braco esticado ate o ombro:
+## trocar so encolhe ou estica o braco, sem mexer no olhar nem no movimento.
+
+const DISTANCIA := 2.7
+const OMBRO := 0.48
+const TROCA := 0.35
+const RAIO := 0.18
+const SUMIR := 0.75       # mais perto que isto, o corpo some e fica so a sombra
+
+var dono: Davi
+var primeira := false
+var yaw := 0.0
+var pitch := 0.0
+var sensibilidade := 0.0022
+var tremor := 0.0         # pisadas de animais grandes
+var distancia_real := 0.0
+
+var _troca := 1.0
+var _olhos := 1.64
+var _braco := DISTANCIA
+var _lado := OMBRO
+var _passada := 0.0
+var _visivel := true
+var _esfera := SphereShape3D.new()
+var _t := 0.0
+
+func _ready() -> void:
+	top_level = true
+	process_priority = 10
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	near = 0.05
+	far = 1500
+	_esfera.radius = RAIO
+	yaw = dono.rotation.y
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= e.relative.x * sensibilidade
+		pitch = clampf(pitch - e.relative.y * sensibilidade, -1.35, 1.3)
+	if e.is_action_pressed("camera"):
+		primeira = not primeira
+
+func _process(dt: float) -> void:
+	_t += dt
+	_troca = move_toward(_troca, 0.0 if primeira else 1.0, dt / TROCA)
+	var t := smoothstep(0.0, 1.0, _troca)
+	_olhos = lerpf(_olhos, 1.02 if dono.mov.agachado else 1.64, 1.0 - exp(-10.0 * dt))
+	var b := Basis.from_euler(Vector3(pitch, yaw, 0))
+	var p := dono.get_global_transform_interpolated().origin + Vector3.UP * _olhos
+	_passada = lerpf(_passada, clampf(dono.mov.velocidade() / 4.0, 0, 1) if dono.mov.no_chao else 0.0, 1.0 - exp(-8.0 * dt))
+	var f := dono.mov.fase * TAU
+	p += (Vector3.UP * cos(f * 2.0) * 0.028 + b.x * sin(f) * 0.018) * _passada * (1.0 - t)
+	# primeiro para o ombro, depois para tras; encolhe na hora e volta devagar
+	_lado = _livre(p, b.x, OMBRO * t, _lado, dt)
+	var o := p + b.x * _lado
+	var tras := (b * Vector3(0, 0.12, 1)).normalized()
+	_braco = _livre(o, tras, DISTANCIA * t, _braco, dt)
+	var pos := o + tras * _braco
+	distancia_real = pos.distance_to(p)
+	tremor = maxf(0.0, tremor - dt * 1.6)
+	var s := tremor * tremor
+	global_transform = Transform3D(b * Basis.from_euler(Vector3(sin(_t * 41.0) * 0.012, sin(_t * 33.0) * 0.007, sin(_t * 27.0) * 0.010) * s), pos + Vector3.UP * sin(_t * 47.0) * 0.012 * s)
+	fov = lerpf(72.0, 60.0, t) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0
+	var v := distancia_real > (SUMIR if _visivel else SUMIR + 0.1)
+	if v != _visivel:
+		_visivel = v
+		dono.mostrar_corpo(v)
+	dono.mirar_lanterna(global_transform, dt)
+
+func _livre(de: Vector3, dir: Vector3, quer: float, atual: float, dt: float) -> float:
+	var limite := quer
+	if quer > 0.001:
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = _esfera
+		q.transform = Transform3D(Basis(), de)
+		q.motion = dir * quer
+		q.collision_mask = 1
+		limite = quer * get_world_3d().direct_space_state.cast_motion(q)[0]
+	if atual > limite:
+		return limite
+	return minf(limite, lerpf(atual, limite, 1.0 - exp(-9.0 * dt)))
