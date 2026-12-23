@@ -97,6 +97,8 @@ static func envelhecer(n: Node3D) -> Node3D:
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			var q := mi.mesh.surface_get_material(i).resource_name.get_slice(".", 0)
+			if q == "folhagem":                    # hera presa na parede quase nao balanca
+				mi.set_instance_shader_parameter("vento", 0.12)
 			if q in ["concreto", "azulejo", "metal", "escuro", "amarelo", "mato"]:
 				mi.set_surface_override_material(i, velho(q))
 	return n

@@ -6,7 +6,7 @@ static var _mats := {}
 static var _malhas := {}
 
 const CORES := {
-	"casca": [Color(0.42, 0.36, 0.31), 0.9, "mato"], "folhagem": [Color(0.13, 0.23, 0.13), 0.62, ""], "capim": [Color(0.20, 0.26, 0.14), 0.7, ""],
+	"casca": [Color(0.95, 0.95, 0.95), 0.9, "casca"], "folhagem": [Color(0.13, 0.23, 0.13), 0.62, ""], "capim": [Color(0.20, 0.26, 0.14), 0.7, ""],
 	"pedra": [Color(0.42, 0.44, 0.42), 0.55, "concreto"], "concreto": [Color(1, 1, 1), 0.8, "concreto"], "azulejo": [Color(1, 1, 1), 0.45, "azulejo"], "metal": [Color(0.8, 0.8, 0.8), 0.55, "metal"],
 	"mato": [Color(1, 1, 1), 0.85, "mato"], "lama": [Color(0.5, 0.42, 0.35), 0.2, "mato"], "folhas": [Color(1.5, 0.95, 0.5), 0.95, "mato"],
 	"carne": [Color(1, 1, 1), 0.3, "carne"], "pele": [Color(1, 1, 1), 0.4, "pele"], "osso": [Color(0.55, 0.48, 0.36), 0.45, ""], "bico": [Color(0.30, 0.24, 0.16), 0.4, ""], "penas": [Color(0.09, 0.075, 0.065), 0.7, ""],
@@ -17,9 +17,12 @@ const CORES := {
 	"brilho": [Color(1, 0.9, 0.6), 0.5, ""], "olho_dino": [Color(0.8, 0.5, 0.1), 0.15, ""], "luz_vermelha": [Color(1, 0.1, 0.05), 0.5, ""], "luz_verde": [Color(0.15, 1, 0.35), 0.5, ""],
 }
 
-static func material(nome: String) -> StandardMaterial3D:
+static func material(nome: String) -> Material:
 	nome = nome.get_slice(".", 0)
 	if _mats.has(nome):
+		return _mats[nome]
+	if nome in ["folhagem", "capim"] or nome.begins_with("dino_"):
+		_mats[nome] = _sombreado(nome)
 		return _mats[nome]
 	var m := StandardMaterial3D.new()
 	if not CORES.has(nome):
@@ -35,17 +38,36 @@ static func material(nome: String) -> StandardMaterial3D:
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = nome != "pedra"
 		m.uv1_scale = Vector3.ONE * 0.42
-	if nome in ["folhagem", "capim", "penas"]:
+	if nome == "penas":
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.backlight_enabled = true
 		m.backlight = Color(m.albedo_color) * 0.8
-	if nome in ["folhagem", "capim"]:
+	if nome == "casca":
+		m.normal_scale = 1.6
 		m.vertex_color_use_as_albedo = true
 	if nome in ["brilho", "luz_vermelha", "luz_verde", "olho_dino"]:
 		m.emission_enabled = true
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = 3.0 if nome == "olho_dino" else 5.0
 	_mats[nome] = m
+	return m
+
+## Folhas e peles usam shaders proprios.
+static func _sombreado(nome: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	var c: Array = CORES[nome]
+	var planta := not nome.begins_with("dino_")
+	m.shader = load("res://scripts/%s.gdshader" % ("planta" if planta else "pele"))
+	m.set_shader_parameter("cor", c[0])
+	m.set_shader_parameter("aspereza", c[1])
+	m.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
+	if planta:
+		m.set_shader_parameter("ponta", Color(0.42, 0.44, 0.20) if nome == "capim" else Color(0.22, 0.33, 0.13))
+		m.set_shader_parameter("altura", 0.9 if nome == "capim" else 0.6)
+	else:
+		m.set_shader_parameter("escamas", load("res://texturas/escamas.png"))
+		m.set_shader_parameter("relevo", load("res://texturas/escamas_n.png"))
+		m.set_shader_parameter("lama", {"dino_trex": 1.3, "dino_deinonychus": 0.35, "dino_brachiosaurus": 1.6}.get(nome, 0.6))
 	return m
 
 static func pintar(no: Node) -> void:

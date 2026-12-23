@@ -22,6 +22,13 @@ var _obs := 0.0
 var _clique := 0.0
 var _mao: BoneAttachment3D
 var _vista: Node3D
+var _bracos := Node3D.new()      # o que se ve em 1a pessoa
+var _esquerda := Node3D.new()
+var _reflexo := OmniLight3D.new()
+var _ergue_e := 0.0
+var _ergue_d := 0.0
+var _lanco := 0.0
+var _olhar := Vector2.ZERO
 var _na_mao := ""
 var _pontos := MultiMeshInstance3D.new()
 var _som: AudioStreamPlayer
@@ -54,8 +61,10 @@ func _ready() -> void:
 	_mao.bone_name = "maoD"
 	esq.add_child(_mao)
 	_vista = Node3D.new()
-	_vista.position = Vector3(0.27, -0.23, -0.58)
-	davi.cam.add_child(_vista)
+	davi.cam.add_child(_bracos)
+	_bracos.scale = Vector3.ONE * 0.5           # menor e mais perto: igual na tela e nao entra nas paredes
+	_bracos.add_child(_vista)
+	_montar_lanterna()
 	Ruido.chamado.connect(_ouvir_animal)
 	Mochila.mudou.connect(_segurar)
 	_segurar()
@@ -70,6 +79,61 @@ func _explicar(chave: String, texto: String) -> void:
 		_primeira[chave] = true
 		dica.emit(texto)
 
+func _montar_lanterna() -> void:
+	_bracos.add_child(_esquerda)
+	var m := _mao_de_perto()
+	m.basis = Basis(Vector3.BACK, PI) * Basis.from_euler(Vector3(1.0, PI, 0)) * Basis.from_scale(Vector3(-1, 1, 1))
+	_esquerda.add_child(m)
+	var l := Kit.modelo("Lanterna")
+	l.rotation.y = PI
+	l.position.z = -0.03
+	_esquerda.add_child(l)
+	_camada(_esquerda)
+	_reflexo.light_color = Color(1, 0.86, 0.66)   # a luz que sobra nas maos
+	_reflexo.omni_range = 0.7
+	_reflexo.light_cull_mask = 2
+	_reflexo.position = Vector3(-0.02, 0.03, -0.42)
+	_bracos.add_child(_reflexo)
+
+func _mao_de_perto() -> Node3D:
+	var m := Kit.modelo("Mao")
+	m.rotation.y = PI
+	return m
+
+func _camada(n: Node) -> void:
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = 2
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Balanco dos passos, atraso do olhar e o gesto de jogar.
+func _mover_bracos(dt: float) -> void:
+	var c := davi.cam
+	var acesa := davi._facho.visible or girando
+	_ergue_e = move_toward(_ergue_e, 1.0 if acesa else 0.0, dt * 3.5)
+	_ergue_d = move_toward(_ergue_d, 1.0 if _na_mao != "" else 0.0, dt * 3.5)
+	_lanco = maxf(0.0, _lanco - dt * 2.6)
+	var olhar := Vector2(c.yaw, c.pitch)
+	var atraso := (olhar - _olhar).limit_length(0.09)
+	_olhar = _olhar.lerp(olhar, 1.0 - exp(-11.0 * dt))
+	var f := davi.mov.fase * TAU
+	var k := c._passada
+	var passo := Vector3(sin(f) * 0.020, -absf(cos(f)) * 0.022, 0) * k
+	var respira := sin(c._t * 1.4) * 0.004
+	_bracos.position = Vector3(atraso.x * 0.35, -atraso.y * 0.35 + respira, 0) * 0.5
+	_bracos.rotation = Vector3(-atraso.y * 0.5, -atraso.x * 0.5, 0)
+	var e := smoothstep(0.0, 1.0, _ergue_e)
+	_esquerda.position = Vector3(-0.27, -0.235 - 0.4 * (1.0 - e), -0.52) + passo * Vector3(1, 1, 1)
+	_esquerda.rotation = Vector3(0.05 - 0.7 * (1.0 - e), -0.10, 0.10)
+	if girando:
+		_esquerda.position += Vector3(cos(c._t * 11.0), sin(c._t * 11.0), 0) * 0.012
+	_esquerda.visible = e > 0.01
+	var g := smoothstep(0.0, 1.0, _ergue_d)
+	var puxa := 1.0 if mirando else 0.0
+	_vista.position = _vista.position.lerp(Vector3(0.28 + 0.05 * puxa, -0.235 - 0.4 * (1.0 - g) + 0.10 * puxa, -0.54 + 0.14 * puxa) + passo * Vector3(1, -1, 1) + Vector3(-0.12, 0.10, -0.25) * _lanco, 1.0 - exp(-16.0 * dt))
+	_vista.rotation = Vector3(0.10 + 0.45 * puxa - 0.9 * _lanco, 0.12, -0.12)
+	_reflexo.visible = davi._facho.visible
+	_reflexo.light_energy = davi._facho.light_energy * 0.014
+
 func _segurar() -> void:
 	var q: String = Mochila.atual if Mochila.tem(Mochila.atual) else ""
 	if q == _na_mao:
@@ -78,23 +142,35 @@ func _segurar() -> void:
 	for lugar: Node3D in [_mao, _vista]:
 		for f in lugar.get_children():
 			f.queue_free()
+		if lugar == _vista and q != "":
+			_vista.add_child(_mao_de_perto())
+			_vista.position.y = -0.6             # troca por baixo da tela
+			_ergue_d = 0.0
 		if q != "":
 			var m := Kit.modelo(q.capitalize())
-			if lugar == _vista:            # a lanterna fica colada na mao e estouraria o objeto
-				for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-					mi.layers = 2
+			if lugar == _vista:
+				if q == "pedra":               # aparece por cima do punho
+					m.position = Vector3(-0.005, 0.058, -0.012)
+					m.scale = Vector3.ONE * 1.15
+				if q == "curativo":
+					m.scale = Vector3.ONE * 0.75
+				if q == "gravador":
+					m.position = Vector3(0, 0.055, -0.03)
+					m.rotation.y = PI
 			if lugar == _mao:
 				m.position = Vector3(0, 0.10, 0.02)
 			lugar.add_child(m)
+	_camada(_vista)
 
 func _ouvir_animal(_especie: String, som: String, pos: Vector3) -> void:
 	if Mochila.FITAS.has(som) and Mochila.tem("gravador") and pos.distance_to(davi.global_position) < 70:
 		chamado = som
 		_chamado_t = 6.0
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_mover_bracos(dt)
 	_mao.visible = davi.cam._visivel and not davi.morto
-	_vista.visible = not davi.cam._visivel and not binoculo and not davi.morto
+	_bracos.visible = not davi.cam._visivel and not binoculo and not davi.morto
 	if not mirando:
 		_pontos.multimesh.visible_instance_count = 0
 		return
@@ -186,6 +262,7 @@ func _usar(dt: float) -> void:
 func arremessar() -> void:
 	var q: String = Mochila.atual
 	davi.gesto("Arremessar")
+	_lanco = 1.0
 	if q == "sinalizador":
 		_tocar("sinalizador_acende", -2)
 	Arremesso.lancar(davi.get_parent(), q, _origem(), _impulso())

@@ -28,6 +28,13 @@ var _anel := MeshInstance3D.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var im := ColorRect.new()               # acabamento da imagem, por baixo de tudo
+	var ism := ShaderMaterial.new()
+	ism.shader = load("res://scripts/imagem.gdshader")
+	im.material = ism
+	im.set_anchors_preset(Control.PRESET_FULL_RECT)
+	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(im)
 	_folego.color = Color(0.85, 0.83, 0.75, 0.7)
 	add_child(_folego)
 	var g := Gradient.new()

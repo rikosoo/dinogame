@@ -27,7 +27,7 @@ Três ferimentos matam (o T. rex mata com um) e você volta ao último ponto seg
 | Tecla | Ação |
 |---|---|
 | WASD, Shift, Ctrl/C, Espaço | Andar, correr, agachar, pular |
-| V | Trocar entre 1ª e 3ª pessoa |
+| V | Trocar entre 1ª pessoa (padrão) e 3ª pessoa |
 | F | Lanterna. Gasta bateria: segure **T** para dar corda (faz barulho) |
 | E | Pegar |
 | 1 a 4 ou roda do mouse | Escolher: pedra, sinalizador, gravador, curativo |

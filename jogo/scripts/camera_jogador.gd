@@ -10,7 +10,7 @@ const RAIO := 0.18
 const SUMIR := 0.75       # mais perto que isto, o corpo some e fica so a sombra
 
 var dono: Davi
-var primeira := false
+var primeira := true       # V troca
 var zoom := false          # binoculo: olha pela 1a pessoa e aproxima
 var yaw := 0.0
 var pitch := 0.0
@@ -18,7 +18,7 @@ var sensibilidade := 0.0022
 var tremor := 0.0         # pisadas de animais grandes
 var distancia_real := 0.0
 
-var _troca := 1.0
+var _troca := 0.0
 var _olhos := 1.64
 var _braco := DISTANCIA
 var _lado := OMBRO

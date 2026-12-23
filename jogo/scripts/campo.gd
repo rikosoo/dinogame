@@ -149,6 +149,8 @@ func _luz() -> void:
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://scripts/ceu.gdshader")
 	sm.set_shader_parameter("lua_dir", LUA)
+	sm.set_shader_parameter("lua_tex", load("res://texturas/lua.png"))
+	sm.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
 	ceu.sky_material = sm
 	_amb.background_mode = Environment.BG_SKY
 	_amb.sky = ceu
@@ -200,7 +202,7 @@ func _terreno() -> void:
 			var x := -LIM + i * passo
 			var z := -LIM + j * passo
 			var t := 1.0 - smoothstep(0.7, 2.2, minf(absf(x - trilha(z)), _do_caminho(x, z) + 0.3) + _r2.get_noise_2d(x * 4, z * 4))
-			st.set_color(Color(0.62, 0.72, 0.62).lerp(Color(1.5, 1.28, 1.05), t))
+			st.set_color(Color(t, 0, 0))
 			st.set_uv(Vector2(x, z))
 			st.add_vertex(Vector3(x, altura(x, z), z))
 	for j in n:
@@ -209,11 +211,13 @@ func _terreno() -> void:
 			for k in [a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1]:
 				st.add_index(k)
 	st.generate_normals()
-	var m := Kit.material("mato").duplicate()
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.75
-	m.normal_scale = 0.45
-	m.uv1_scale = Vector3.ONE * 0.3
+	st.generate_tangents()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/chao_mata.gdshader")
+	for q: String in ["folhico", "mato"]:
+		m.set_shader_parameter({"folhico": "folhas", "mato": "terra"}[q], load("res://texturas/%s.png" % q))
+		m.set_shader_parameter({"folhico": "folhas_n", "mato": "terra_n"}[q], load("res://texturas/%s_n.png" % q))
+	m.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
 	st.set_material(m)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
@@ -222,7 +226,7 @@ func _terreno() -> void:
 	var vale := MeshInstance3D.new()      # o vale la embaixo, onde a manada passa
 	var pl := PlaneMesh.new()
 	pl.size = Vector2(700, 260)
-	pl.material = m
+	pl.material = Kit.material("mato")
 	vale.mesh = pl
 	vale.position = Vector3(0, 1.5, -230)
 	add_child(vale)

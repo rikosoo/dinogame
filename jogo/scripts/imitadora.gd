@@ -21,7 +21,6 @@ var t := 0.0
 var _rota := PackedVector3Array()
 var _fim := Vector3.ZERO
 var _na_linha := false          # depois de uma quina, anda exatamente sobre o caminho
-var _rumo := Vector3.INF
 var _silencio := 0.0
 var _voz_t := 5.0
 var _ruido_t := 4.0
@@ -40,10 +39,10 @@ func preparar(s: Sala) -> void:
 
 ## Se a curva a levaria para dentro de um movel, segue reto para o proximo ponto do caminho.
 func _contornar(p: Vector3, _r: float) -> Vector3:
+	if _na_linha:
+		return _reto()
 	if not sala._solida(p):
 		return p
-	if _na_linha and destino == _rumo:
-		return _reto()
 	var reto := _reto()
 	if not sala._solida(reto):
 		return reto
@@ -51,8 +50,11 @@ func _contornar(p: Vector3, _r: float) -> Vector3:
 	_rota = sala.rota(c, _fim)
 	destino = Vector3.INF
 	_na_linha = true
-	_rumo = _rota[0] if not _rota.is_empty() else Vector3.INF
 	return c
+
+## Sobre a linha, cada quina e pisada em cheio: cortar 40 cm antes a prendia no movel.
+func _chegada(dt: float) -> float:
+	return -1.0 if _na_linha else super(dt)
 
 func _reto() -> Vector3:
 	return global_position + ((destino - global_position) * Vector3(1, 0, 1)).normalized() * vel / Engine.physics_ticks_per_second * Engine.time_scale
@@ -107,6 +109,7 @@ func _mudar(e: int) -> void:
 
 func _tracar(p: Vector3) -> void:
 	_fim = p
+	_na_linha = false
 	_rota = sala.rota(global_position, p)
 	destino = Vector3.INF
 
@@ -126,6 +129,9 @@ func _physics_process(dt: float) -> void:
 	if _espera > 0:
 		rotation.y = rotate_toward(rotation.y, atan2(-(alvo.x - global_position.x), -(alvo.z - global_position.z)), dt * 5.0)
 		return
+	if _na_linha and destino != Vector3.INF and distancia(destino) <= vel * dt:
+		global_position = Vector3(destino.x, global_position.y, destino.z)
+		destino = Vector3.INF
 	var chegou_la := destino == Vector3.INF and _rota.is_empty()
 	match estado:
 		DORME:

@@ -124,7 +124,7 @@ func _physics_process(dt: float) -> void:
 			anim.play("Parado", 0.5)
 		return
 	var d := Vector3(destino.x - global_position.x, 0, destino.z - global_position.z)
-	if d.length() < maxf(0.4, vel * dt * 1.5):
+	if d.length() < _chegada(dt):
 		destino = Vector3.INF
 		chegou.emit()
 		return
@@ -145,6 +145,9 @@ func _physics_process(dt: float) -> void:
 	if f < _fase - 0.5:
 		_pisar()
 	_fase = f
+
+func _chegada(dt: float) -> float:
+	return maxf(0.4, vel * dt * 1.5)
 
 func _pisar() -> void:
 	_pes.stream = Kit.som(_d.pisada)

@@ -35,6 +35,7 @@ func _por(x: float, z: float, yaw: float, pitch := 0.0, primeira := false) -> vo
 	d.reset_physics_interpolation()
 	d.cam.yaw = yaw
 	d.cam.pitch = pitch
+	d.ferramentas._olhar = Vector2(yaw, pitch)
 	d.cam.primeira = primeira
 	d.cam._troca = 0.0 if primeira else 1.0
 
@@ -64,6 +65,38 @@ func _foto(n: String) -> void:
 			campo._rex.recolher()
 			campo.posto.ligar()
 			_por(t.call(24), 22, -1.75, 0.05)
+		"p_mata": _por(t.call(80), 80, 0.1, -0.05, true)
+		"p_chao": _por(t.call(62), 62, 0.5, -0.45, true)
+		"p_campo": _por(t.call(33), 33, 0.35, 0.03, true)
+		"p_lanterna":
+			_por(t.call(66), 66, 0.0, -0.06, true)
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+		"p_rex":
+			_por(t.call(30), 30, 0.1, 0.16, true)
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+			_bicho(campo._rex, -1.5, -9.0, "Parado", 0.6)
+		"m_pedra", "m_gravador", "m_curativo":
+			_por(t.call(80), 80, 0.1, -0.03, true)
+			Mochila.por(n.trim_prefix("m_"), 1)
+			Mochila.escolher(n.trim_prefix("m_"))
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+			campo.davi.ferramentas._ergue_d = 1
+		"p_maos":
+			_por(t.call(80), 80, 0.1, -0.03, true)
+			Mochila.por("sinalizador", 2)
+			Mochila.escolher("sinalizador")
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+			campo.davi.ferramentas._ergue_d = 1
+			campo.davi.ferramentas._vista.position = Vector3(0.28, -0.235, -0.54)
+		"p_raptor":
+			_por(t.call(72), 72, 0.1, -0.03, true)
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+			_bicho(campo._raptores[0], 0.7, -3.6, "Alerta", 0.8)
 		"inicio": _por(t.call(90), 90, campo.davi.cam.yaw)
 		"raptor":
 			_por(t.call(74), 74, 0.05, 0.02, true)
@@ -98,6 +131,7 @@ func _foto(n: String) -> void:
 		"cerco":
 			_por(t.call(70), 70, 0.0, 0.0)
 			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
 			_bicho(campo._raptores[0], 1.6, -8.0, "Alerta", 0.8)
 			_bicho(campo._raptores[1], -4.6, -6.0, "Andar", 0.3)
 			_bicho(campo._raptores[2], 4.4, -4.6, "Correr", 0.2)

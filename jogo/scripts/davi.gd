@@ -332,5 +332,5 @@ func mostrar_corpo(sim: bool) -> void:
 ## Chamado pela camera, depois que ela se posiciona.
 func mirar_lanterna(t: Transform3D, dt: float) -> void:
 	var olho := get_global_transform_interpolated().origin + Vector3.UP * (0.85 if mov.agachado else 1.4)
-	_facho.global_position = olho + t.basis * Vector3(0.22, 0, -0.35)
+	_facho.global_position = olho + t.basis * Vector3(-0.2 if cam.primeira else 0.22, 0, -0.35)
 	_facho.global_basis = Basis(_facho.global_basis.get_rotation_quaternion().slerp(t.basis.get_rotation_quaternion(), 1.0 - exp(-12.0 * dt)))
