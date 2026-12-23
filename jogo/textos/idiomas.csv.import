@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cqoiser0v60de"
+
+[deps]
+
+files=["res://textos/idiomas.pt.translation", "res://textos/idiomas.en.translation", "res://textos/idiomas.fr.translation", "res://textos/idiomas.es.translation"]
+
+source_file="res://textos/idiomas.csv"
+dest_files=["res://textos/idiomas.pt.translation", "res://textos/idiomas.en.translation", "res://textos/idiomas.fr.translation", "res://textos/idiomas.es.translation"]
+
+[params]
+
+compress=true
+delimiter=0

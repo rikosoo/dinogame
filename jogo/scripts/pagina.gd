@@ -37,15 +37,15 @@ func _draw() -> void:
 	if n > 0:
 		draw_texture_rect(_esbocos[e], Rect2(-530, -200, 512, 352), false)
 	else:
-		draw_string(f, Vector2(-510, -20), "Ainda não observei este animal.", HORIZONTAL_ALIGNMENT_CENTER, 480, 20, Color(TINTA, 0.55))
+		draw_string(f, Vector2(-510, -20), tr("Ainda não observei este animal."), HORIZONTAL_ALIGNMENT_CENTER, 480, 20, Color(TINTA, 0.55))
 	draw_rect(Rect2(-510, 196, 470, 6), Color(TINTA, 0.18))
 	draw_rect(Rect2(-510, 196, 470 * Caderno.visto[e], 6), Color(0.45, 0.10, 0.07))
-	draw_string(f, Vector2(-510, 228), "Observação: %d%%" % (Caderno.visto[e] * 100), HORIZONTAL_ALIGNMENT_LEFT, 470, 16, Color(TINTA, 0.8))
+	draw_string(f, Vector2(-510, 228), tr("Observação: %d%%") % (Caderno.visto[e] * 100), HORIZONTAL_ALIGNMENT_LEFT, 470, 16, Color(TINTA, 0.8))
 	var y := -196.0
 	for k in 3:
 		var t: String = Caderno.texto(e, k + 1) if n > k else ". . . . . . . . . ."
 		draw_multiline_string(f, Vector2(44, y), t, HORIZONTAL_ALIGNMENT_LEFT, 470, 20, -1, TINTA if n > k else Color(TINTA, 0.35))
 		y += maxf(96.0, f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 470, 20).y + 34)
-	draw_string(f, Vector2(44, 268), "Observe de longe com o binóculo para completar a página.", HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
-	draw_string(f, Vector2(-510, 268), "%d de %d      A / D vira a página      Tab fecha" % [i + 1, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
+	draw_string(f, Vector2(44, 268), tr("Observe de longe com o binóculo para completar a página."), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
+	draw_string(f, Vector2(-510, 268), Idioma.t("%d de %d      {A} / {D} vira a página      Tab fecha") % [i + 1, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 	draw_set_transform(Vector2.ZERO)

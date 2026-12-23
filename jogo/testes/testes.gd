@@ -8,6 +8,7 @@ func ok(n: String, v: bool, d := "") -> void:
 		falhas += 1
 
 func _ready() -> void:
+	Idioma.usar("pt", false)
 	var qual := OS.get_cmdline_user_args()[0]
 	await call(qual)
 	print("%s: %s" % [qual, "TUDO OK" if falhas == 0 else "%d FALHAS" % falhas])
@@ -757,3 +758,71 @@ func vale() -> void:
 		ok("mãe não interfere", not v.eventos.has("mae"))
 	else:
 		ok("mãe entra no meio de quem se mexe", v.eventos.has("mae"))
+
+## Os quatro idiomas: tudo traduzido, com os mesmos campos, e cabendo na tela.
+func idiomas() -> void:
+	var tab := {}
+	var f := FileAccess.open("res://textos/idiomas.csv", FileAccess.READ)
+	var cab := f.get_csv_line()
+	ok("planilha com os quatro idiomas", Array(cab) == ["keys", "pt", "en", "fr", "es"])
+	var campos := RegEx.create_from_string("%d%%|%[sd]|\\{[A-Z]\\}|\\[(?:[A-Z]|F2|Tab)\\]")
+	var ruins := []
+	while not f.eof_reached():
+		var l := f.get_csv_line()
+		if l.size() < 5:
+			continue
+		tab[l[0]] = l
+		var quer := campos.search_all(l[0]).map(func(m: RegExMatch) -> String: return m.get_string())
+		for i in range(1, 5):
+			var tem := campos.search_all(l[i].replace("\u00a0%%", "%%")).map(func(m: RegExMatch) -> String: return m.get_string())
+			if l[i] == "" or tem != quer or l[i].count("\n") != l[0].count("\n"):
+				ruins.append([cab[i], l[i]])
+	ok("nada vazio, campos e linhas iguais", ruins.is_empty(), "%d frases %s" % [tab.size(), ruins])
+	# toda frase que o codigo mostra precisa estar na planilha
+	var usadas := {Interface.CONTROLES: 1}
+	for p in Caderno.PAGINAS.values():
+		for x: String in p:
+			usadas[x] = 1
+	for d in [Mochila.NOMES, Mochila.FITAS]:
+		for x: String in d.values():
+			usadas[x] = 1
+	for x in ["deinonychus", "trex", "quetzalcoatlus"]:
+		usadas[load("res://dados/%s.tres" % x).regra] = 1
+	var fala := RegEx.create_from_string("(?:legenda\\.emit|dica\\.emit|avisar|_dizer|_explicar|Ponto\\.criar|ui\\.abrir|encerrar|[ (]tr|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
+	var aspas := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	for a in DirAccess.get_files_at("res://scripts"):
+		if not a.ends_with(".gd") or a == "area_teste.gd":
+			continue
+		for m in fala.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
+			for q in aspas.search_all(m.get_string(1)):
+				var x := q.get_string(1).c_unescape()
+				if x.length() > 2 and (x.length() > 14 or " " in x):
+					usadas[x] = 1
+	var faltam := usadas.keys().filter(func(x: String) -> bool: return x != "" and not tab.has(x))
+	ok("nenhuma frase fora da planilha", faltam.is_empty(), "%d usadas, faltam %s" % [usadas.size(), faltam])
+	var fonte := ThemeDB.fallback_font
+	for q: String in Idioma.NOMES:
+		Idioma.usar(q, false)
+		ok("%s ativo" % q, tr("Sem energia.") == tab["Sem energia."][cab.find(q)] and Idioma.t("Ela ouviu.") == Idioma.t(Idioma.t("Ela ouviu.")))
+		var cheio := []
+		for e: String in Caderno.ORDEM:
+			var y := -196.0
+			for k in 3:
+				y += maxf(96.0, fonte.get_multiline_string_size(Caderno.texto(e, k + 1), HORIZONTAL_ALIGNMENT_LEFT, 470, 20).y / fonte.get_height(20) * 29 + 34)      # sem tela a altura da fonte vem errada: conta linhas
+			if y - 34 > 268 - 16:
+				cheio.append([e, y])
+		for x: String in tab:
+			if x.length() < 45 and not x.ends_with(".") and not "\n" in x and fonte.get_string_size("[E] " + tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > 400:
+				cheio.append(tr(x))
+		for x in ["Observe de longe com o binóculo para completar a página.", "%d de %d      {A} / {D} vira a página      Tab fecha"]:
+			if fonte.get_string_size(Idioma.t(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 480:
+				cheio.append(Idioma.t(x))
+		ok("%s cabe na tela" % q, cheio.is_empty(), str(cheio))
+	var glifo := ""
+	for x: String in tab:
+		for i in range(1, 5):
+			for c in tab[x][i]:
+				if c != "\n" and not fonte.has_char(c.unicode_at(0)) and not c in glifo:
+					glifo += c
+	ok("a letra tem todos os acentos", glifo == "", glifo)
+	Idioma.usar("pt", false)

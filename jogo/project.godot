@@ -8,6 +8,7 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 
 [autoload]
+Idioma="*res://scripts/idioma.gd"
 Entrada="*res://scripts/entrada.gd"
 Ruido="*res://scripts/ruido.gd"
 Mochila="*res://scripts/mochila.gd"
@@ -19,6 +20,10 @@ window/size/viewport_height=720
 window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[internationalization]
+locale/translations=PackedStringArray("res://textos/idiomas.pt.translation", "res://textos/idiomas.en.translation", "res://textos/idiomas.fr.translation", "res://textos/idiomas.es.translation")
+locale/fallback="en"
 
 [physics]
 common/physics_interpolation=true

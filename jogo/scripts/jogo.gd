@@ -79,7 +79,7 @@ func _fim() -> void:
 		qual_cena = 0
 		abrir()
 	elif qual_cena == 3:
-		ui.encerrar("VOCÊ SAIU", "A voz continua pedindo socorro lá dentro.\n\n[R] de novo     [F2] próxima cena     [Q] sair")
+		ui.encerrar("VOCÊ SAIU", "A voz continua pedindo socorro lá dentro.\n\n[R] de novo     [F2] próxima cena     [{Q}] sair")
 	else:
 		ui.encerrar()
 
@@ -109,7 +109,9 @@ func _pausar(p: bool) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if ui.pagina.visible:
-		if e.is_action_pressed("caderno") or e.is_action_pressed("pausa"):
+		if e.is_action_pressed("idioma"):
+			Idioma.proximo()
+		elif e.is_action_pressed("caderno") or e.is_action_pressed("pausa"):
 			_caderno(false)
 		elif e.is_action_pressed("esquerda") or e.is_action_pressed("direita"):
 			ui.pagina.virar(1 if e.is_action_pressed("direita") else -1)
@@ -131,7 +133,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("qualidade"):
 		qual = (qual + 1) % 3
 		_qualidade()
-		ui.avisar("Qualidade: " + ["baixa", "média", "alta"][qual])
+		ui.avisar(tr("Qualidade: %s") % tr(["baixa", "média", "alta"][qual]))
+	elif e.is_action_pressed("idioma"):
+		Idioma.proximo()
+		if get_tree().paused:
+			ui.pausar(true)
+		else:
+			ui.avisar(tr("Idioma: %s") % Idioma.NOMES[Idioma.atual])
 	elif e.is_action_pressed("reiniciar") and (get_tree().paused or not cena.davi.controle):
 		abrir()
 	elif e.is_action_pressed("sair") and (get_tree().paused or not cena.davi.controle):

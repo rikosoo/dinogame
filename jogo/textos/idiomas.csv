@@ -1,0 +1,149 @@
+keys,pt,en,fr,es
+THE SILENT AGE,THE SILENT AGE,THE SILENT AGE,THE SILENT AGE,THE SILENT AGE
+Floresta dos Sussurros,Floresta dos Sussurros,Whispering Forest,Forêt des Murmures,Bosque de los Susurros
+Vale dos Gigantes,Vale dos Gigantes,Valley of the Giants,Vallée des Géants,Valle de los Gigantes
+"Posto científico, sala do gerador","Posto científico, sala do gerador","Research outpost, generator room","Poste scientifique, salle du générateur","Puesto científico, sala del generador"
+GÊNESIS   POSTO 3,GÊNESIS   POSTO 3,GENESIS   OUTPOST 3,GENÈSE   POSTE 3,GÉNESIS   PUESTO 3
+Siga a trilha até a luz vermelha. Eles escutam.,Siga a trilha até a luz vermelha. Eles escutam.,Follow the trail to the red light. They are listening.,Suivez le sentier jusqu'à la lumière rouge. Ils écoutent.,Sigue el sendero hasta la luz roja. Ellos escuchan.
+Ela não enxerga. Ela escuta.,Ela não enxerga. Ela escuta.,It cannot see. It listens.,Elle ne voit pas. Elle écoute.,Ella no ve. Ella escucha.
+"{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular
+V troca a câmera    F lanterna    T dá corda nela
+E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno
+Esc pausa    L idioma","{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular
+V troca a câmera    F lanterna    T dá corda nela
+E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno
+Esc pausa    L idioma","{W}{A}{S}{D} walk    Shift run    Ctrl crouch    Space jump
+V switch camera    F flashlight    T wind it up
+E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook
+Esc pause    L language","{W}{A}{S}{D} marcher    Maj courir    Ctrl s'accroupir    Espace sauter
+V changer de vue    F lampe    T la remonter
+E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet
+Échap pause    L langue","{W}{A}{S}{D} caminar    Shift correr    Ctrl agacharse    Espacio saltar
+V cambiar cámara    F linterna    T darle cuerda
+E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno
+Esc pausa    L idioma"
+FIM DA DEMONSTRAÇÃO,FIM DA DEMONSTRAÇÃO,END OF THE DEMO,FIN DE LA DÉMO,FIN DE LA DEMO
+"Lia desapareceu há 22 anos. A voz não envelheceu.
+
+[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
+
+[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
+
+[R] see the Valley again     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
+
+[R] revoir la Vallée     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
+
+[R] volver a ver el Valle     [F2] volver al bosque     [{Q}] salir"
+VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
+"A voz continua pedindo socorro lá dentro.
+
+[R] de novo     [F2] próxima cena     [{Q}] sair","A voz continua pedindo socorro lá dentro.
+
+[R] de novo     [F2] próxima cena     [{Q}] sair","The voice is still calling for help in there.
+
+[R] again     [F2] next scene     [{Q}] quit","La voix appelle toujours à l'aide à l'intérieur.
+
+[R] recommencer     [F2] scène suivante     [{Q}] quitter","La voz sigue pidiendo ayuda ahí dentro.
+
+[R] otra vez     [F2] siguiente escena     [{Q}] salir"
+PAUSADO,PAUSADO,PAUSED,PAUSE,EN PAUSA
+"Esc ou clique para voltar
+L idioma: %s
+F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
+L idioma: %s
+F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
+L language: %s
+F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
+L langue : %s
+F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
+L idioma: %s
+F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
+Idioma: %s,Idioma: %s,Language: %s,Langue : %s,Idioma: %s
+Qualidade: %s,Qualidade: %s,Quality: %s,Qualité : %s,Calidad: %s
+baixa,baixa,low,basse,baja
+média,média,medium,moyenne,media
+alta,alta,high,haute,alta
+[E] Pegar: %s,[E] Pegar: %s,[E] Pick up: %s,[E] Prendre : %s,[E] Recoger: %s
+[G] Gravar: %s,[G] Gravar: %s,[G] Record: %s,[G] Enregistrer : %s,[G] Grabar: %s
+Fita: %s,Fita: %s,Tape: %s,Cassette : %s,Cinta: %s
+Gravado: %s,Gravado: %s,Recorded: %s,Enregistré : %s,Grabado: %s
+Não cabe mais: %s,Não cabe mais: %s,No room for more: %s,Plus de place : %s,No cabe más: %s
+Observando...,Observando...,Observing...,Observation...,Observando...
+pedra,pedra,stone,pierre,piedra
+sinalizador,sinalizador,flare,fusée éclairante,bengala
+gravador,gravador,tape recorder,magnétophone,grabadora
+curativo,curativo,bandage,bandage,vendaje
+pedido de socorro,pedido de socorro,call for help,appel à l'aide,llamada de auxilio
+assobio do Deinonychus,assobio do Deinonychus,Deinonychus whistle,sifflement du Deinonychus,silbido del Deinonychus
+rugido do T. rex,rugido do T. rex,T. rex roar,rugissement du T. rex,rugido del T. rex
+bico do Quetzalcoatlus,bico do Quetzalcoatlus,Quetzalcoatlus beak,bec du Quetzalcoatlus,pico del Quetzalcoatlus
+canto do Brachiosaurus,canto do Brachiosaurus,Brachiosaurus song,chant du Brachiosaurus,canto del Brachiosaurus
+chamado do filhote,chamado do filhote,calf's call,appel du petit,llamada de la cría
+a voz que pede socorro,a voz que pede socorro,the voice calling for help,la voix qui appelle à l'aide,la voz que pide auxilio
+Segure o botão esquerdo para mirar e solte para jogar. O barulho atrai quem escuta.,Segure o botão esquerdo para mirar e solte para jogar. O barulho atrai quem escuta.,"Hold the left button to aim, release to throw. Noise draws whatever is listening.","Maintenez le clic gauche pour viser, relâchez pour lancer. Le bruit attire ceux qui écoutent.",Mantén el botón izquierdo para apuntar y suelta para lanzar. El ruido atrae a quien escucha.
+Fogo afasta os Deinonychus. O T. rex vai até ele.,Fogo afasta os Deinonychus. O T. rex vai até ele.,Fire keeps Deinonychus away. The T. rex walks toward it.,"Le feu éloigne les Deinonychus. Le T. rex, lui, s'en approche.",El fuego ahuyenta a los Deinonychus. El T. rex va hacia él.
+Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.,Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.,Plays a tape on the ground and lures whatever hears it. [G] records an animal's voice.,Joue une cassette au sol et attire ceux qui l'entendent. [G] enregistre la voix d'un animal.,Reproduce una cinta en el suelo y atrae a quien la oiga. [G] graba la voz de un animal.
+"Ferido, fique parado e segure o botão esquerdo.","Ferido, fique parado e segure o botão esquerdo.","When hurt, stand still and hold the left button.","Blessé, restez immobile et maintenez le clic gauche.","Si te hieren, quédate quieto y mantén el botón izquierdo."
+A luz do posto voltou. Dá para ver de longe.,A luz do posto voltou. Dá para ver de longe.,The outpost lights are back. You can see them from afar.,La lumière du poste est revenue. On la voit de loin.,La luz del puesto ha vuelto. Se ve desde lejos.
+Eles estão em volta. Não dê as costas.,Eles estão em volta. Não dê as costas.,They are all around. Don't turn your back.,Ils vous encerclent. Ne leur tournez pas le dos.,Están alrededor. No les des la espalda.
+Corra para as árvores.,Corra para as árvores.,Run for the trees.,Courez vers les arbres.,Corre hacia los árboles.
+Agache no capim e apague a luz.,Agache no capim e apague a luz.,Crouch in the grass and turn off the light.,Accroupissez-vous dans l'herbe et éteignez la lampe.,Agáchate en la hierba y apaga la luz.
+— Socorro. Tem alguém aí? Eu estou aqui embaixo.,— Socorro. Tem alguém aí? Eu estou aqui embaixo.,— Help. Is anyone there? I'm down here.,— À l'aide. Il y a quelqu'un ? Je suis en bas.,—Socorro. ¿Hay alguien ahí? Estoy aquí abajo.
+[rádio] — Davi. Eu estou aqui embaixo. Vem me buscar.,[rádio] — Davi. Eu estou aqui embaixo. Vem me buscar.,[radio] — Davi. I'm down here. Come and get me.,[radio] — Davi. Je suis en bas. Viens me chercher.,[radio] —Davi. Estoy aquí abajo. Ven a buscarme.
+Entrar no posto,Entrar no posto,Enter the outpost,Entrer dans le poste,Entrar al puesto
+Ler a anotação,Ler a anotação,Read the note,Lire la note,Leer la nota
+"“O gerador só pega na manivela. Na última vez ela veio direto para o barulho.
+Deixe outra coisa fazendo som antes de girar.”","“O gerador só pega na manivela. Na última vez ela veio direto para o barulho.
+Deixe outra coisa fazendo som antes de girar.”","“The generator only starts with the crank. Last time it came straight for the noise.
+Leave something else making a sound before you turn it.”","« Le générateur ne démarre qu'à la manivelle. La dernière fois, elle est venue droit sur le bruit.
+Laissez autre chose faire du bruit avant de tourner. »","“El generador solo arranca con la manivela. La última vez vino directa hacia el ruido.
+Deja otra cosa haciendo ruido antes de girar.”"
+Pegar o fusível,Pegar o fusível,Take the fuse,Prendre le fusible,Tomar el fusible
+Um fusível. Deve servir no gerador.,Um fusível. Deve servir no gerador.,A fuse. It should fit the generator.,Un fusible. Il devrait aller sur le générateur.,Un fusible. Debería servir en el generador.
+Encaixar o fusível,Encaixar o fusível,Insert the fuse,Insérer le fusible,Colocar el fusible
+Falta um fusível.,Falta um fusível.,A fuse is missing.,Il manque un fusible.,Falta un fusible.
+Segure para girar a manivela,Segure para girar a manivela,Hold to turn the crank,Maintenir pour tourner la manivelle,Mantén para girar la manivela
+Abrir a porta,Abrir a porta,Open the door,Ouvrir la porte,Abrir la puerta
+Sem energia.,Sem energia.,No power.,Pas de courant.,Sin energía.
+"Emperrou. Só resta a outra saída, e ela precisa de energia.","Emperrou. Só resta a outra saída, e ela precisa de energia.","Jammed. Only the other exit is left, and it needs power.","Bloquée. Il ne reste que l'autre sortie, et il lui faut du courant.","Atascada. Solo queda la otra salida, y necesita energía."
+Ela ouviu.,Ela ouviu.,It heard that.,Elle a entendu.,Te ha oído.
+Caderno: %s    [Tab],Caderno: %s    [Tab],Notebook: %s    [Tab],Carnet : %s    [Tab],Cuaderno: %s    [Tab]
+Caderno: %s — página completa    [Tab],Caderno: %s — página completa    [Tab],Notebook: %s — page complete    [Tab],Carnet : %s — page complète    [Tab],Cuaderno: %s — página completa    [Tab]
+Ainda não observei este animal.,Ainda não observei este animal.,I haven't observed this animal yet.,Je n'ai pas encore observé cet animal.,Aún no he observado a este animal.
+Observação: %d%%,Observação: %d%%,Observation: %d%%,Observation : %d %%,Observación: %d%%
+Observe de longe com o binóculo para completar a página.,Observe de longe com o binóculo para completar a página.,Watch from afar with the binoculars to complete the page.,Observez de loin aux jumelles pour compléter la page.,Observa de lejos con los binoculares para completar la página.
+%d de %d      {A} / {D} vira a página      Tab fecha,%d de %d      {A} / {D} vira a página      Tab fecha,%d of %d      {A} / {D} turn the page      Tab close,%d sur %d      {A} / {D} tourner la page      Tab fermer,%d de %d      {A} / {D} pasar página      Tab cerrar
+Deinonychus,Deinonychus,Deinonychus,Deinonychus,Deinonychus
+Tyrannosaurus rex,Tyrannosaurus rex,Tyrannosaurus rex,Tyrannosaurus rex,Tyrannosaurus rex
+Quetzalcoatlus,Quetzalcoatlus,Quetzalcoatlus,Quetzalcoatlus,Quetzalcoatlus
+Brachiosaurus,Brachiosaurus,Brachiosaurus,Brachiosaurus,Brachiosaurus
+Vivem em trio. Um se mostra enquanto os outros dão a volta.,Vivem em trio. Um se mostra enquanto os outros dão a volta.,They live in threes. One shows itself while the others circle around.,Ils vivent à trois. L'un se montre pendant que les autres contournent.,Viven en tríos. Uno se deja ver mientras los otros dan la vuelta.
+Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.,Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.,They whistle to plan the attack and growl before they pounce. They back off from anyone who stops and stares. Running only excites them.,Ils sifflent pour coordonner l'attaque et grognent avant de bondir. Ils reculent devant qui s'arrête et les fixe. Courir ne fait que les exciter.,Silban para coordinar el ataque y gruñen antes de saltar. Retroceden ante quien se detiene y los mira. Correr solo los anima.
+"A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado.","A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado.","Light and fire keep them away. They never leave the woods: the open field belongs to the T. rex. They flee from its roar, even a recorded one.","La lumière et le feu les éloignent. Ils ne quittent jamais les bois : le terrain découvert est au T. rex. Ils fuient son rugissement, même enregistré.","La luz y el fuego los ahuyentan. Nunca salen del bosque: el campo abierto es del T. rex. Huyen de su rugido, aunque sea grabado."
+"Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.","Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.","Master of the open field. It walks slowly, stops and smells the air. The insects go silent when it comes.","Maître du terrain découvert. Il marche lentement, s'arrête et flaire l'air. Les insectes se taisent à son arrivée.","Dueño del campo abierto. Camina despacio, se detiene y olfatea el aire. Los insectos callan cuando llega."
+"Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.","Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.","It notices movement, noise, light and blood. It roars before giving chase.","Il perçoit le mouvement, le bruit, la lumière et le sang. Il rugit avant de poursuivre.","Percibe movimiento, ruido, luz y sangre. Ruge antes de perseguir."
+"Vê alguém em pé a %d m; agachado no capim, só a %d m. Cansa depois de %d s de perseguição e não passa entre as árvores. Vai atrás de fogo e de barulho longe de você.","Vê alguém em pé a %d m; agachado no capim, só a %d m. Cansa depois de %d s de perseguição e não passa entre as árvores. Vai atrás de fogo e de barulho longe de você.","Sees a standing person at %d m; crouched in the grass, only at %d m. Tires after a %d s chase and cannot pass between the trees. Goes after fire and noise far from you.","Voit quelqu'un debout à %d m ; accroupi dans l'herbe, à %d m seulement. Se fatigue après %d s de poursuite et ne passe pas entre les arbres. Suit le feu et le bruit loin de vous.","Ve a alguien de pie a %d m; agachado en la hierba, solo a %d m. Se cansa tras %d s de persecución y no pasa entre los árboles. Va tras el fuego y el ruido lejos de ti."
+"Mais alto que uma girafa. Caça andando, imóvel entre os troncos.","Mais alto que uma girafa. Caça andando, imóvel entre os troncos.","Taller than a giraffe. Hunts on foot, motionless among the trunks.","Plus haut qu'une girafe. Il chasse à pied, immobile entre les troncs.","Más alto que una jirafa. Caza a pie, inmóvil entre los troncos."
+Estala o bico antes de atacar. Quem se abaixa deixa de parecer uma presa.,Estala o bico antes de atacar. Quem se abaixa deixa de parecer uma presa.,"It clacks its beak before striking. Crouch, and you no longer look like prey.",Il claque du bec avant d'attaquer. Qui se baisse cesse de ressembler à une proie.,Chasquea el pico antes de atacar. Quien se agacha deja de parecer una presa.
+Uma pedra certeira basta para ele ir embora.,Uma pedra certeira basta para ele ir embora.,One well-aimed stone is enough to drive it off.,Une pierre bien lancée suffit à le faire partir.,Una piedra certera basta para que se vaya.
+"Andam em manada ao longo do rio, com os filhotes no meio.","Andam em manada ao longo do rio, com os filhotes no meio.","They travel in herds along the river, with the calves in the middle.","Ils se déplacent en troupeau le long du fleuve, les petits au milieu.","Van en manada a lo largo del río, con las crías en el centro."
+"Não atacam, mas não fique embaixo deles: não olham onde pisam.","Não atacam, mas não fique embaixo deles: não olham onde pisam.","They don't attack, but don't stand beneath them: they don't watch where they step.","Ils n'attaquent pas, mais ne restez pas dessous : ils ne regardent pas où ils marchent.","No atacan, pero no te quedes debajo: no miran dónde pisan."
+"Os filhotes são curiosos e só chegam perto de quem fica parado. Se um se assusta, a mãe entra no meio.","Os filhotes são curiosos e só chegam perto de quem fica parado. Se um se assusta, a mãe entra no meio.","The calves are curious and only approach those who stay still. If one gets scared, its mother steps in.","Les petits sont curieux et n'approchent que ceux qui restent immobiles. Si l'un prend peur, la mère s'interpose.","Las crías son curiosas y solo se acercan a quien se queda quieto. Si una se asusta, la madre se interpone."
+"Eles atacam quem dá as costas.
+Encare. A luz os afasta.","Eles atacam quem dá as costas.
+Encare. A luz os afasta.","They attack those who turn their backs.
+Face them. Light keeps them away.","Ils attaquent ceux qui leur tournent le dos.
+Faites-leur face. La lumière les éloigne.","Atacan a quien les da la espalda.
+Míralos de frente. La luz los ahuyenta."
+"Ele estala o bico antes de atacar.
+Abaixe-se ou espere.","Ele estala o bico antes de atacar.
+Abaixe-se ou espere.","It clacks its beak before it strikes.
+Crouch, or wait.","Il claque du bec avant d'attaquer.
+Baissez-vous ou attendez.","Chasquea el pico antes de atacar.
+Agáchate o espera."
+"Ele percebe movimento, barulho e luz.
+Entre as árvores ele não passa.","Ele percebe movimento, barulho e luz.
+Entre as árvores ele não passa.","It notices movement, noise and light.
+It cannot pass between the trees.","Il perçoit le mouvement, le bruit et la lumière.
+Il ne passe pas entre les arbres.","Percibe movimiento, ruido y luz.
+No puede pasar entre los árboles."

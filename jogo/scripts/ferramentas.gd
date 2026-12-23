@@ -212,7 +212,7 @@ func _physics_process(dt: float) -> void:
 	if chamado != "" and Input.is_action_just_pressed("gravar"):
 		Mochila.fita = chamado
 		_tocar("clique")
-		dica.emit("Gravado: " + Mochila.FITAS[chamado])
+		dica.emit(tr("Gravado: %s") % tr(Mochila.FITAS[chamado]))
 		chamado = ""
 		Mochila.mudou.emit()
 	for i in 4:
@@ -304,7 +304,7 @@ func _procurar() -> void:
 
 func _pegar() -> void:
 	if not Mochila.cabe(alvo.tipo):
-		dica.emit("Não cabe mais: " + Mochila.NOMES[alvo.tipo])
+		dica.emit(tr("Não cabe mais: %s") % tr(Mochila.NOMES[alvo.tipo]))
 		return
 	_tocar("item", -10)
 	alvo.pegar()

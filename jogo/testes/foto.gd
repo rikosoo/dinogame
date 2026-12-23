@@ -1,9 +1,11 @@
 extends Node
 ## Tira fotos do campo em pontos escolhidos. godot --path jogo res://testes/foto.tscn -- <pasta> <nome,...>
 var campo: Campo
+var _ui: Interface
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
+	Idioma.usar(a[2] if a.size() > 2 else "pt", false)
 	if a[1].begins_with("v_"):
 		await _vale(a)
 		return
@@ -12,10 +14,13 @@ func _ready() -> void:
 		return
 	campo = Campo.new()
 	add_child(campo)
-	campo.qualidade(2)
+	campo.qualidade(0 if a[1].begins_with("i_") else 2)
+	if a[1].begins_with("i_"):                 # so interessa o texto
+		get_viewport().scaling_3d_scale = 0.3
 	campo.set_physics_process(false)
 	campo.bando.set_physics_process(false)
 	var ui := Interface.new()
+	_ui = ui
 	ui.cena = campo
 	add_child(ui)
 	ui._preto.color.a = 0
@@ -51,6 +56,19 @@ func _bicho(r: Predador, x: float, z: float, a: String, q: float) -> void:
 func _foto(n: String) -> void:
 	var t := campo.trilha
 	match n:
+		"i_abertura":
+			_por(t.call(80), 80, 0.1, -0.05, true)
+			_ui._mostrar(_ui._ajuda, Idioma.t(Interface.CONTROLES) + "\n\n" + Idioma.t("Siga a trilha até a luz vermelha. Eles escutam."), 0, 0.01)
+		"i_pausa":
+			_ui._mostrar(_ui._ajuda, "", 0.01, 0.01)
+			_ui.pausar(true)
+		"i_caderno1", "i_caderno2":
+			_ui._preto.color.a = 0
+			for e: String in Caderno.ORDEM:
+				Caderno.visto[e] = 1.0
+			_ui.pagina.i = int(n.right(1)) - 1
+			_ui.pagina.visible = true
+			_ui.pagina.queue_redraw()
 		"posto_trilha":
 			_por(t.call(30), 30, -1.5, 0.05)
 		"posto_perto":

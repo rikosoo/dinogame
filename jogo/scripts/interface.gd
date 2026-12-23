@@ -2,6 +2,8 @@ class_name Interface
 extends CanvasLayer
 ## Interface minima. F1 mostra a depuracao: numeros e aneis de som.
 
+const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno\nEsc pausa    L idioma"
+
 var cena: Node3D
 var depurar := false
 var _preto := ColorRect.new()
@@ -65,6 +67,7 @@ func _ready() -> void:
 	_voz = Kit.fonte(self, "", -6)
 	Mochila.mudou.connect(func() -> void: _aceso = 4.0)
 	Caderno.aprendeu.connect(avisar)
+	Idioma.mudou.connect(_retraduzir)
 	for i in 2:                     # faixas de cinema
 		var f := ColorRect.new()
 		f.color = Color.BLACK
@@ -120,10 +123,12 @@ func _texto(l: Label, tam: int, y: float) -> void:
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	l.add_theme_constant_override("outline_size", 6)
 	l.modulate.a = 0
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	add_child(l)
 
 func _mostrar(l: Label, t: String, s: float, entrada := 0.4) -> void:
-	l.text = t
+	l.set_meta("frase", t)                 # para refazer se o idioma mudar
+	l.text = Idioma.t(t)
 	if l.has_meta("tw") and l.get_meta("tw").is_valid():
 		l.get_meta("tw").kill()
 	var tw := l.create_tween()
@@ -132,6 +137,13 @@ func _mostrar(l: Label, t: String, s: float, entrada := 0.4) -> void:
 	if s > 0:
 		tw.tween_interval(s)
 		tw.tween_property(l, "modulate:a", 0.0, 0.8)
+
+## Trocar o idioma no meio do jogo refaz o que esta na tela. Frases montadas com valores passam na proxima vez.
+func _retraduzir() -> void:
+	for l: Label in [_legenda, _titulo, _sub]:
+		if l.has_meta("frase"):
+			l.text = Idioma.t(l.get_meta("frase"))
+	pagina.queue_redraw()
 
 func som(nome: String) -> void:
 	_voz.stream = Kit.som(nome)
@@ -168,7 +180,7 @@ func abrir(titulo: String, lugar: String, ajuda: String, controles: bool) -> voi
 		tw.tween_interval(3.2)
 	tw.tween_property(_preto, "color:a", 0.0, 2.5 if lugar != "" else 0.5)
 	if controles:
-		ajuda = "WASD andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno" + ("\n\n" + ajuda if ajuda != "" else "")
+		ajuda = Idioma.t(CONTROLES) + ("\n\n" + Idioma.t(ajuda) if ajuda != "" else "")
 	if ajuda != "":
 		tw.tween_callback(func() -> void: _mostrar(_ajuda, ajuda, 11.0))
 
@@ -191,7 +203,7 @@ func escurecer(s := 3.0) -> void:
 	tw.tween_property(_preto, "color:a", 1.0, s)
 	await tw.finished
 
-func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] rever o Vale     [F2] voltar à floresta     [Q] sair") -> void:
+func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair") -> void:
 	await escurecer()
 	_mostrar(_titulo, titulo, 0, 1.0)
 	_mostrar(_sub, texto, 0, 2.0)
@@ -200,7 +212,7 @@ func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
 		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, "Esc ou clique para voltar\nF1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    Q sair", 0, 0.05)
+		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nF1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % Idioma.NOMES[Idioma.atual], 0, 0.05)
 	else:
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)
@@ -270,20 +282,21 @@ func _desenhar_itens() -> void:
 	var fe := d.ferramentas
 	var tela := _itens.size
 	var osso := Color(0.88, 0.86, 0.78)
+	var linha := tela.y * (0.64 if _ajuda.modulate.a > 0.05 else 0.74)      # nao cobre a ajuda da abertura
 	if fe.ponto:
-		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.74), "[E] " + fe.ponto.texto, 18, osso)
+		_escreve(Vector2(tela.x / 2 - 200, linha), "[E] " + tr(fe.ponto.texto), 18, osso)
 		if fe.ponto.progresso > 0:
 			_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.ponto.progresso, 32, osso, 4, true)
 	if fe.alvo:
-		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.74), "[E] Pegar " + Mochila.NOMES[fe.alvo.tipo], 18, osso)
+		_escreve(Vector2(tela.x / 2 - 200, linha), tr("[E] Pegar: %s") % tr(Mochila.NOMES[fe.alvo.tipo]), 18, osso)
 	if fe.chamado != "":
-		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.78), "[G] Gravar " + Mochila.FITAS[fe.chamado], 16, Color(1, 0.6, 0.5))
+		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.78), tr("[G] Gravar: %s") % tr(Mochila.FITAS[fe.chamado]), 16, Color(1, 0.6, 0.5))
 	if fe.progresso > 0:
 		_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.progresso, 32, osso, 4, true)
 	if fe.binoculo:
 		if fe.observado != "":
 			var e := fe.observado
-			_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.90), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else "Observando...", Caderno.visto[e] * 100], 17, osso)
+			_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.90), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else tr("Observando..."), Caderno.visto[e] * 100], 17, osso)
 		return
 	var a := clampf(_aceso, 0.0, 1.0) * 0.65 + 0.3
 	for i in 4:
@@ -314,7 +327,7 @@ func _desenhar_itens() -> void:
 		if tem and Mochila.MAXIMO[q] > 1:
 			_itens.draw_string(ThemeDB.fallback_font, o + Vector2(30, 50), "x%d" % Mochila.itens[q], HORIZONTAL_ALIGNMENT_RIGHT, 21, 13, c)
 	if Mochila.atual == "gravador" and Mochila.tem("gravador") and _aceso > 0:
-		_escreve(Vector2(tela.x - 422, tela.y - 84), "Fita: " + Mochila.FITAS[Mochila.fita], 14, Color(osso, a))
+		_escreve(Vector2(tela.x - 422, tela.y - 84), tr("Fita: %s") % tr(Mochila.FITAS[Mochila.fita]), 14, Color(osso, a))
 	if d._facho.visible or fe.girando:
 		var b: float = Mochila.bateria
 		_itens.draw_rect(Rect2(tela.x - 262, tela.y - 12, 234, 3), Color(0, 0, 0, 0.5))

@@ -19,6 +19,7 @@ func _foto(n: String) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/" + n + ".png")
 func _ready() -> void:
+	Idioma.usar("pt", false)
 	var foto := OS.get_cmdline_user_args().size() > 0
 	Engine.time_scale = 10 if foto else 4
 	var j: Node = load("res://cenas/jogo.tscn").instantiate()
@@ -34,6 +35,11 @@ func _ready() -> void:
 		await _seg(0.3)
 		ok("Tab abre o caderno e pausa", j.ui.pagina.visible and j.ui.pagina.size.x > 600 and get_tree().paused)
 		var antes: int = j.ui.pagina.i
+		var vistos := {}
+		for k in 4:
+			await _tecla(KEY_L)
+			vistos[Caderno.texto("deinonychus", 1)] = 1
+		ok("L passa pelos quatro idiomas e volta", vistos.size() == 4 and Idioma.atual == "pt")
 		await _tecla(KEY_D)
 		ok("D vira a página", j.ui.pagina.i != antes)
 		await _tecla(KEY_ESCAPE)
@@ -68,6 +74,9 @@ func _ready() -> void:
 	await _seg(0.5)
 	ok("Esc pausa", get_tree().paused)
 	await _foto("f_pausa")
+	await _tecla(KEY_L)
+	ok("L na pausa muda a tela na hora", j.ui._titulo.text == "PAUSED" and "English" in j.ui._sub.text)
+	Idioma.usar("pt")
 	await _tecla(KEY_ESCAPE)
 	await _seg(0.3)
 	ok("Esc volta", not get_tree().paused)

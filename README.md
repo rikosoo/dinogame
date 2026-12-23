@@ -28,6 +28,7 @@ Três ferimentos matam (o T. rex mata com um) e você volta ao último ponto seg
 |---|---|
 | WASD, Shift, Ctrl/C, Espaço | Andar, correr, agachar, pular |
 | V | Trocar entre 1ª pessoa (padrão) e 3ª pessoa |
+| L | Trocar o idioma: português, inglês, francês, espanhol |
 | F | Lanterna. Gasta bateria: segure **T** para dar corda (faz barulho) |
 | E | Pegar |
 | 1 a 4 ou roda do mouse | Escolher: pedra, sinalizador, gravador, curativo |
@@ -49,7 +50,7 @@ Três ferimentos matam (o T. rex mata com um) e você volta ao último ponto seg
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash
@@ -65,3 +66,7 @@ O **posto científico** fica no meio do campo da floresta, a uns 30 m da trilha:
 - **As manivelas denunciam.** A da lanterna é ouvida a 10 m, a do gerador a 14 m. O progresso do gerador não se perde ao soltar.
 - **Som contínuo cobre os passos.** Perto do gravador ou do motor ligado, ela ouve bem menos.
 - **Material único:** `scripts/envelhecido.gdshader` põe a mesma umidade, musgo e tinta descascada em paredes, piso e móveis.
+
+## Idiomas
+
+Os textos ficam em `jogo/textos/idiomas.csv`, uma linha por frase e uma coluna por idioma. A chave é a frase em português que está no código. O jogo começa no idioma do sistema (inglês, se for outro) e guarda a escolha feita com L. Ao criar uma frase nova, acrescente a linha na planilha e rode o teste `idiomas`: ele acusa o que faltar. O painel de depuração (F1) e a área de teste continuam só em português.
