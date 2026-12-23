@@ -9,8 +9,8 @@ uniform sampler2D relevo : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
 // pele propria: textura e pintura por vertice (R sombra, G lama, B sangue seco)
 uniform bool pintada = false;
-uniform sampler2D cor_tex : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D relevo_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D cor_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D relevo_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 varying float cima;
 varying float alto;
 void vertex() {
@@ -20,14 +20,14 @@ void vertex() {
 void fragment() {
 	if (pintada) {
 		vec4 v = COLOR;
-		vec4 mm = texture(manchas, UV * 6.0);
-		vec3 p = texture(cor_tex, UV).rgb;
+		vec4 mm = texture(manchas, UV * 6.0 / (escala * escala * escala));
+		vec3 p = texture(cor_tex, UV * escala).rgb;
 		p = mix(vec3(dot(p, vec3(0.33))), p, 1.15) * cor * 2.0 * v.r * 1.15 * (0.80 + 0.4 * mm.a);
 		p = mix(p, vec3(0.070, 0.053, 0.038) * (0.7 + 0.6 * mm.g), v.g * 0.85);
 		p = mix(p, vec3(0.085, 0.008, 0.006), v.b * 0.80);
 		ALBEDO = p;
 		ROUGHNESS = clamp(mix(aspereza + (mm.r - 0.5) * 0.4, 0.28, max(v.b * 0.8, v.g * mm.b)), 0.22, 1.0);
-		NORMAL_MAP = texture(relevo_tex, UV).rgb;
+		NORMAL_MAP = texture(relevo_tex, UV * escala).rgb;
 		NORMAL_MAP_DEPTH = 1.6;
 		SPECULAR = 0.5;
 		RIM = 0.25;

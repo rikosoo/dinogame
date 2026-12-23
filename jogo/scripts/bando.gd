@@ -42,7 +42,7 @@ func _distrair(pos: Vector3, _alcance: float, som: String) -> void:
 		return
 	if som == "rugido":                         # o rugido gravado basta para eles fugirem
 		terminar()
-	elif som == "pedra":
+	elif som in ["pedra", "agua"]:
 		for r in membros:
 			if r.distancia(pos) < 3.5 and r.get_meta("fase") in [CERCAR, AVISAR]:
 				repelidos += 0.5

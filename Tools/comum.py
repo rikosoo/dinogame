@@ -11,14 +11,16 @@ def ativo(o): O.object.select_all(action="DESELECT"); o.select_set(True); bpy.co
 def malha(nome,vs,fs,m):
     me=bpy.data.meshes.new(nome); me.from_pydata([tuple(v) for v in vs],[],[tuple(f) for f in fs]); o=bpy.data.objects.new(nome,me); bpy.context.collection.objects.link(o); me.materials.append(m); return o
 def espelhar(c): return [(-p[0],*p[1:]) for p in c]
-def fundir(nome,cadeias,m,vox,faces,ruga=0,freq=3,uv=1):
-    """cadeias de (x,y,z,raio_x,raio_z) -> malha unica fechada"""
+def fundir(nome,cadeias,m,vox,faces,ruga=0,freq=3,uv=1,base=None):
+    """cadeias de (x,y,z,raio_x,raio_z) -> malha unica fechada; base=(vertices,faces) entra na mesma fusao"""
     vs=[]
     for c in cadeias:
         for a,b in zip(c,c[1:]):
             n=max(1,int((V(a[:3])-V(b[:3])).length/(min(a[3],a[4],b[3],b[4])*.35)))
             for i in range(n+1): q=np.array(a)+(np.array(b)-np.array(a))*i/n; vs.append(BV*np.array([q[3],(q[3]+q[4])/2,q[4]])+q[:3])
-    o=malha(nome,np.concatenate(vs),np.concatenate([BF+i*len(BV) for i in range(len(vs))]),m); ativo(o)
+    VS=np.concatenate(vs); FS=[tuple(f) for f in np.concatenate([BF+i*len(BV) for i in range(len(vs))])]
+    if base: FS+=[tuple(int(i)+len(VS) for i in f) for f in base[1]]; VS=np.concatenate([VS,base[0]])
+    o=malha(nome,VS,FS,m); ativo(o)
     def mod(t,**k):
         x=o.modifiers.new("m",t); [setattr(x,a,b) for a,b in k.items()]; O.object.modifier_apply(modifier=x.name)
     mod("REMESH",mode="VOXEL",voxel_size=vox); b=bmesh.new(); b.from_mesh(o.data); falta=set(b.verts); il=[]
@@ -32,7 +34,8 @@ def fundir(nome,cadeias,m,vox,faces,ruga=0,freq=3,uv=1):
         il.append(i)
     il.sort(key=len); bmesh.ops.delete(b,geom=[v for i in il[:-1] for v in i],context="VERTS"); b.to_mesh(o.data); b.free(); mod("SMOOTH",factor=.5,iterations=4)
     if ruga:
-        for v in o.data.vertices: v.co+=v.normal*ruga*(noise.noise(v.co*freq)+.5*noise.noise(v.co*freq*2.7))
+        nr=[v.normal.copy() for v in o.data.vertices]      # antes de mexer: cada mudanca recalcularia todas
+        for v,q in zip(o.data.vertices,nr): v.co+=q*ruga*(noise.noise(v.co*freq)+.5*noise.noise(v.co*freq*2.7))
     if len(o.data.polygons)>faces: mod("DECIMATE",ratio=faces/len(o.data.polygons))
     O.object.shade_smooth(); o.data.materials.clear(); o.data.materials.append(m)
     O.object.mode_set(mode="EDIT"); O.mesh.select_all(action="SELECT"); O.uv.cube_project(cube_size=uv); O.object.mode_set(mode="OBJECT"); return o

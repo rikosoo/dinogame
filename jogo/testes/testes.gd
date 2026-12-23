@@ -193,6 +193,8 @@ func campo() -> void:
 			elif c.eventos.get("ptero", "") == "viu":
 				andar = false
 				Input.action_press("agachar")
+			elif p.z < -18 and p.z > -36:       # a trilha alagada: devagar, que ele sente a água
+				Input.action_press("agachar")
 			if andar:
 				Input.action_press("frente")
 		d._facho.visible = luz and not d.morto
@@ -216,6 +218,7 @@ func campo() -> void:
 	else:
 		ok("cuidadoso sobrevive", regras.is_empty(), "%d golpes" % golpes[0])
 		ok("T. rex não percebe quem se esconde", c.eventos.get("rex", "") == "silencio", c.eventos.get("rex", ""))
+	ok("atravessa o lago", c.eventos.get("espino", "") != "" if imprudente else c.eventos.get("espino", "") == "passou", c.eventos.get("espino", ""))
 	ok("pterossauro e manada", c.eventos.get("ptero", "") == "saiu" and c.eventos.has("manada"))
 	ok("a voz se repete igual", falas.size() >= 2 and falas[-1] == falas[-2])
 
@@ -309,6 +312,86 @@ func predador() -> void:
 	ok("ferido manca", d.ferimentos == 1)
 	await _seg(Davi.SARAR + 1)
 	ok("ferimento sara com o tempo", d.ferimentos == 0)
+
+## O lago: cada jeito de atravessar, e o Espinossauro nunca sai da agua.
+func lago() -> void:
+	_acelerar()
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	c.set_physics_process(false)
+	await _seg(0.5)
+	var e := c._espino
+	ok("trilha alagada, fundo no meio", c.fundura(c.trilha(-27), -27) > 0.2 and c.fundura(c.trilha(-27), -27) < 0.6 and c.fundura(Campo.LAGO.x, Campo.LAGO.y) > 3, "%.2f e %.2f m" % [c.fundura(c.trilha(-27), -27), c.fundura(Campo.LAGO.x, Campo.LAGO.y)])
+	var baixo := 9.0
+	for i in 72:
+		for r: float in [1.12, 1.25]:
+			var x := Campo.LAGO.x + cos(i * TAU / 72) * 16.0 * r
+			var z := Campo.LAGO.y + sin(i * TAU / 72) * 10.0 * r
+			if c._lago(x, z).x > 1.05 and c._lago(x, z).x < 1.3:
+				baixo = minf(baixo, c.altura(x, z) - c.agua)
+	ok("a margem segura a água", baixo > 0.0, "%.2f m acima" % baixo)
+	var seco := 9.0
+	var res := {}
+	for modo in ["agachado", "andando", "correndo", "foge", "pedra", "contorno"]:
+		_soltar()
+		var x0 := c.trilha(-17.0) if modo != "contorno" else -26.0
+		d.reviver(Vector3(x0, c.altura(x0, -17) + 0.05, -17), 0)
+		e.recolher()
+		e.ativar(Vector3(Campo.LAGO.x, 0, Campo.LAGO.y), d.global_position)
+		var t := 0.0
+		var maior := 0.0
+		var bramiu := false
+		if modo == "pedra":
+			var a := Arremesso.lancar(c, "pedra", Vector3(20, c.agua + 3, -27), Vector3(0, 1, 0))
+			await _seg(1.6)
+			ok("a pedra afunda e chama o Espinossauro", not is_instance_valid(a) and e.estado == Predador.CURIOSO and e.ultimo.x > 15, Predador.NOMES[e.estado])
+		while t < 60 and d.global_position.z > -36 and not d.morto:
+			var p := d.global_position
+			var alvo := Vector3(c.trilha(p.z - 2) if modo != "contorno" else -26.0, 0, p.z - 2)
+			_soltar()
+			Input.action_press("frente")
+			if modo == "agachado":
+				Input.action_press("agachar")
+			if modo in ["correndo", "foge"]:
+				Input.action_press("correr")
+			bramiu = bramiu or e.estado == Predador.ALERTA
+			if modo == "foge" and bramiu:
+				alvo = p + Vector3(-3, 0, 1.2)            # larga a trilha e corre para longe do lago
+			_virar(d, alvo)
+			await _seg(0.1)
+			t += 0.1
+			d.agua = maxf(0.0, c.agua - p.y) if c.fundura(p.x, p.z) > 0 else 0.0
+			maior = maxf(maior, e.atencao)
+			seco = minf(seco, c.fundura(e.global_position.x, e.global_position.z))
+			if modo == "foge" and bramiu and p.x < c.trilha(-27) - 22:
+				break
+		res[modo] = [bramiu, d.ferimentos, t, maior]
+		print("     ", modo, ": bramiu ", bramiu, ", ferimentos ", d.ferimentos, ", ", snappedf(t, 0.1), " s, atenção máxima ", snappedf(maior, 0.01), ", parou em ", d.global_position)
+	_soltar()
+	ok("agachado passa sem ser atacado", not res.agachado[0] and res.agachado[1] == 0 and res.agachado[2] < 40)
+	ok("agachado ele chega a desconfiar", res.agachado[3] > 0.3)
+	ok("andando ele brame e ataca", res.andando[0] and res.andando[1] > 0)
+	ok("correndo ele ataca", res.correndo[0] and res.correndo[1] > 0)
+	ok("fugir da água no bramido salva", res.foge[0] and res.foge[1] == 0)
+	ok("com a pedra dá para passar andando", not res.pedra[0] and res.pedra[1] == 0)
+	ok("contornar pelo seco é seguro", not res.contorno[0] and res.contorno[2] < 40)
+	ok("ele nunca sai da água", seco > 0.2, "%.2f m no lugar mais raso" % seco)
+	# depois do ataque volta para o fundo
+	d.reviver(Vector3(-40, c.altura(-40, -17) + 0.05, -17), 0)
+	await _seg(22)
+	ok("larga e volta a nadar no fundo", e.nadando and e.estado == Predador.ROTINA and c.fundura(e.global_position.x, e.global_position.z) > 2, Predador.NOMES[e.estado])
+	# ninguem anda pelo fundo
+	e.recolher()
+	d.reviver(Vector3(-4, c.altura(-4, -27) + 0.05, -27), 0)
+	var fundo := 0.0
+	for i in 120:
+		Input.action_press("frente")
+		_virar(d, Vector3(Campo.LAGO.x + 6, 0, -27))
+		await _seg(0.1)
+		fundo = maxf(fundo, c.agua - d.global_position.y)
+	_soltar()
+	ok("o fundo segura o jogador", fundo > 0.9 and fundo < 1.6, "%.2f m" % fundo)
 
 ## Cada ferramenta, e tres jeitos diferentes de escapar do bando sem encarar ninguem.
 func ferramentas() -> void:
@@ -786,7 +869,7 @@ func idiomas() -> void:
 	for d in [Mochila.NOMES, Mochila.FITAS]:
 		for x: String in d.values():
 			usadas[x] = 1
-	for x in ["deinonychus", "trex", "quetzalcoatlus"]:
+	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus"]:
 		usadas[load("res://dados/%s.tres" % x).regra] = 1
 	var fala := RegEx.create_from_string("(?:legenda\\.emit|dica\\.emit|avisar|_dizer|_explicar|Ponto\\.criar|ui\\.abrir|encerrar|[ (]tr|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
 	var aspas := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")

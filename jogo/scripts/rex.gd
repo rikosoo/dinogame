@@ -18,7 +18,7 @@ func _distrair(pos: Vector3, alcance: float, som: String) -> void:
 	if estado == DESISTE or estado == ALERTA:
 		return
 	if estado == ATAQUE:
-		if ocupado or som == "pedra" or distancia(davi.global_position) < 9 or pos.distance_to(davi.global_position) < 7:
+		if ocupado or som in ["pedra", "agua"] or distancia(davi.global_position) < 9 or pos.distance_to(davi.global_position) < 7:
 			return
 		super(pos, alcance, som)
 		if distraido > 0:

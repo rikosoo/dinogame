@@ -97,3 +97,10 @@ d=.5; save("sinalizador_acende",bp(nz(d),900,9000)*env(d,.03,5)+lp(nz(d),400)*en
 d=.35; save("pedra_bate",bp(nz(d),700,5000)*env(d,.001,38)+tone(t(d)*0+520)*env(d,.001,45)*.5+lp(nz(d),300)*env(d,.002,22)*3,.8)
 d=.9; save("curativo",bp(nz(d),900,5200)*(np.sin(2*np.pi*3.3*t(d))**2)*env(d,.05,1.5),.4)
 d=.6; save("pagina",bp(nz(d),1400,8000)*np.exp(-((t(d)-.2)/.09)**2)+bp(nz(d),2500,9000)*np.exp(-((t(d)-.38)/.05)**2)*.6,.35)
+
+# ---- lago ----
+rng=np.random.default_rng(77)
+d=3.4; x=t(d); f=np.interp(x,[0,.25,1.2,2.4,3.4],[38,66,58,47,30])*(1+.03*lp(nz(d),14)*14); pul=.45+.55*np.maximum(0,np.sin(2*np.pi*np.cumsum(np.interp(x,[0,d],[23,13]))/R))**2
+save("bramido",rev(np.tanh(3*(tone(f)+.9*tone(f*2.01)+.5*tone(f*3.02)+.3*tone(f*4.97)+bp(nz(d),90,520)*1.8))*pul*np.interp(x,[0,.18,2.2,3.4],[0,1,.7,0])+bp(nz(d),500,1900)*.16*np.interp(x,[0,.3,2,3.4],[0,1,.4,0]),2.8,.65),.95)
+d=2.2; x=t(d); g=sum(np.roll(tone(np.interp(x,[0,.12],[260+60*i,900+110*i]))*env(d,.004,34),int((.25+.11*i+.05*(i%3))*R)) for i in range(9))
+save("mergulho",rev(lp(nz(d),520)*env(d,.02,4)*2.2+bp(nz(d),700,5200)*env(d,.05,3.2)*.9+g*.10,1.2,.25),.9)

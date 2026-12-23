@@ -3,7 +3,7 @@ import bpy, sys, os, numpy as np
 from mathutils import Vector as V
 from PIL import Image, ImageFilter
 D=os.path.dirname(os.path.abspath(__file__)); n=sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=f"{D}/blend/{n}.blend"); sc=bpy.context.scene
-L,h,cy={"trex":(12.9,2.6,1.85),"deinonychus":(3.5,.75,.1),"brachiosaurus":(19.5,6.0,.6),"quetzalcoatlus":(7.6,2.6,-.4)}[n]
+L,h,cy={"trex":(12.9,2.6,1.85),"deinonychus":(3.5,.75,.1),"spinosaurus":(14.2,2.9,1.9),"brachiosaurus":(19.5,6.0,.6),"quetzalcoatlus":(7.6,2.6,-.4)}[n]
 sc.render.engine="CYCLES"; sc.cycles.samples=24; sc.cycles.use_denoising=False; sc.render.resolution_x=640; sc.render.resolution_y=440; sc.render.film_transparent=True; sc.view_settings.view_transform="Standard"
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(1,1,1,1); w.node_tree.nodes["Background"].inputs[1].default_value=.45
 l=bpy.data.objects.new("l",bpy.data.lights.new("l","SUN")); l.data.energy=3; l.rotation_euler=(.5,.7,0); sc.collection.objects.link(l)

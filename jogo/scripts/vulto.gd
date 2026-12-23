@@ -12,6 +12,7 @@ const ESPECIES := {
 	"deinonychus": {"andar": 1.25, "correr": 4.6, "pisada": "folhas", "db": -14.0, "tremor": 0.0, "alcance": 30.0},
 	"brachiosaurus": {"andar": 1.45, "correr": 1.45, "pisada": "pisada", "db": 2.0, "tremor": 0.55, "alcance": 140.0},
 	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},
+	"spinosaurus": {"andar": 2.06, "correr": 5.5, "nadar": 2.4, "pisada": "agua2", "db": 4.0, "tremor": 0.7, "alcance": 60.0},
 	"imitadora": {"modelo": "Criatura", "andar": 1.6, "correr": 4.2, "pisada": "garra1", "db": -7.0, "tremor": 0.0, "alcance": 26.0},
 }
 
@@ -32,6 +33,7 @@ var desviar := Callable()       # (posicao, raio) -> posicao fora dos troncos
 var rodear := Callable()        # (de, ate) -> proximo ponto, para dar a volta em construcoes
 var _fase := 0.0
 var _acao := 0
+var passo := ""                # animacao que substitui parado, andar e correr (nadar)
 
 func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
 	especie = qual
@@ -45,7 +47,7 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	add_child(m)
 	scale = Vector3.ONE * escala
 	anim = m.find_children("*", "AnimationPlayer", true, false)[0]
-	for a in ["Parado", "Andar", "Correr", "Farejar"]:
+	for a in ["Parado", "Andar", "Correr", "Farejar", "Nadar"]:
 		if anim.has_animation(a):
 			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	voz = Kit.fonte3d(self, _d.alcance * 1.6, 4.0)
@@ -100,7 +102,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()
@@ -119,9 +121,10 @@ func _physics_process(dt: float) -> void:
 	if ocupado:
 		return
 	if destino == Vector3.INF:
-		if anim.current_animation != "Parado":
-			anim.speed_scale = 1.0
-			anim.play("Parado", 0.5)
+		var fica := "Parado" if passo == "" else passo
+		anim.speed_scale = 1.0 if passo == "" else 0.55
+		if anim.current_animation != fica:
+			anim.play(fica, 0.5)
 		return
 	var d := Vector3(destino.x - global_position.x, 0, destino.z - global_position.z)
 	if d.length() < _chegada(dt):
@@ -137,9 +140,12 @@ func _physics_process(dt: float) -> void:
 	p.y = lerpf(global_position.y, altura.call(p.x, p.z), 1.0 - exp(-8.0 * dt))
 	global_position = p
 	var corre: bool = anim.has_animation("Correr") and vel > (_d.andar + _d.correr) / 2.0
-	var n := "Correr" if corre else "Andar"
+	var n := passo if passo != "" else ("Correr" if corre else "Andar")
 	if anim.current_animation != n:
 		anim.play(n, 0.4)
+	if passo != "":
+		anim.speed_scale = vel / _d.nadar
+		return
 	anim.speed_scale = vel / ((_d.correr if corre else _d.andar) * scale.x)
 	var f := fposmod(anim.current_animation_position / anim.current_animation_length * 2.0 - 0.5, 1.0)
 	if f < _fase - 0.5:

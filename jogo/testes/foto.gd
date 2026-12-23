@@ -133,6 +133,23 @@ func _foto(n: String) -> void:
 			campo.davi.ferramentas._ergue_e = 1
 			_bicho(campo._rex, q[0], q[1], q[2], q[3])
 			campo._rex.rotation.y += q[4]
+		"l_vela", "l_brame", "l_bote", "l_vau", "l_perto":
+			var q: Array = {"l_vela": [-20.5, -0.95, 0.02, 5.0, -26.0, "Nadar", 0.4, true], "l_brame": [-24.0, -1.45, 0.16, 3.0, -26.5, "Rugir", 1.5, false], "l_bote": [-26.5, -1.5, 0.12, -4.0, -26.8, "Golpe", 0.36, false],
+				"l_vau": [-19.0, -0.35, -0.10, 8.0, -29.0, "Nadar", 0.4, true], "l_perto": [-22.0, -1.25, 0.10, 0.0, -25.0, "Parado", 0.4, false]}[n]
+			_por(t.call(q[0]), q[0], q[1], q[2], true)
+			campo.davi._facho.visible = n != "l_vela"
+			var e: Espino = campo._espino
+			e.ativar(Vector3(q[3], 0, q[4]), campo.davi.global_position)
+			e.nadando = q[7]
+			e.colocar(Vector3(q[3], 0, q[4]), campo.davi.global_position)
+			if n in ["l_vela", "l_vau", "l_perto"]:
+				e.rotation.y += 1.0
+			e.set_physics_process(false)
+			e.anim.play(q[5])
+			e.anim.seek(q[6], true)
+			e.anim.pause()
+			for i in 3:
+				campo.onda(e.global_position + e.frente() * (2.0 + i), 1.2)
 		"rex":
 			_por(t.call(40), 40, 0.12, 0.05)
 			campo._rex.visible = true

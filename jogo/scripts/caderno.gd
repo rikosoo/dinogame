@@ -6,10 +6,11 @@ signal aprendeu(texto: String)
 
 const ARQUIVO := "user://caderno.json"
 const NIVEIS := [0.25, 0.6, 1.0]
-const ORDEM := ["deinonychus", "trex", "quetzalcoatlus", "brachiosaurus"]
+const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "brachiosaurus"]
 const PAGINAS := {
 	"deinonychus": ["Deinonychus", "Vivem em trio. Um se mostra enquanto os outros dão a volta.", "Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.", "A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado."],
 	"trex": ["Tyrannosaurus rex", "Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.", "Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.", ""],
+	"spinosaurus": ["Spinosaurus", "Mora no lago do charco. Nada com só a vela de fora e quase não enxerga em terra.", "Sente a água se mexer. Ergue-se e brame antes de atacar, mas não sai da água.", "Quem anda agachado quase não faz onda. Uma pedra na água o leva para longe."],
 	"quetzalcoatlus": ["Quetzalcoatlus", "Mais alto que uma girafa. Caça andando, imóvel entre os troncos.", "Estala o bico antes de atacar. Quem se abaixa deixa de parecer uma presa.", "Uma pedra certeira basta para ele ir embora."],
 	"brachiosaurus": ["Brachiosaurus", "Andam em manada ao longo do rio, com os filhotes no meio.", "Não atacam, mas não fique embaixo deles: não olham onde pisam.", "Os filhotes são curiosos e só chegam perto de quem fica parado. Se um se assusta, a mãe entra no meio."],
 }

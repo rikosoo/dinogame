@@ -93,6 +93,10 @@ func _physics_process(dt: float) -> void:
 	var p := global_position
 	var q := p + vel * dt
 	vel.y -= GRAVIDADE * dt
+	for l in get_tree().get_nodes_in_group("lago"):
+		if l.molhado(q):
+			_afundar(q, l)
+			return
 	if not caiu:
 		rotate_x(dt * 9.0)
 		for v: Vulto in get_tree().get_nodes_in_group("animais"):
@@ -124,6 +128,19 @@ func _bater(p: Vector3) -> void:
 	s.play()
 	if tipo == "pedra":
 		Ruido.distrair(p, 16, "pedra")
+
+## Caiu na agua: a pedra some e o fogo apaga. O barulho atrai quem mora ali.
+func _afundar(p: Vector3, lago: Node) -> void:
+	var s := Kit.fonte3d(get_parent(), 70, 6)
+	s.global_position = p
+	s.stream = Kit.som("agua1")
+	s.pitch_scale = randf_range(0.75, 0.9)
+	s.finished.connect(s.queue_free)
+	s.play()
+	lago.onda(p, 1.5)
+	Ruido.distrair(p, 16, "agua")
+	remove_from_group("fogo")
+	queue_free()
 
 func _parar(p: Vector3, _n: Vector3) -> void:
 	_parou = true

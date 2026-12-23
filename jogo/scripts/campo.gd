@@ -6,6 +6,7 @@ extends Regiao
 const LIM := 104.0
 const LUA := Vector3(-0.22, 0.42, -1.0)
 
+const LAGO := Vector2(10, -27)    # centro do lago, no charco
 const POSTO := Vector2(38, 31)   # centro do posto cientifico, no campo
 
 var torre := Vector3.ZERO
@@ -22,6 +23,10 @@ var _rapt_olhado := 0.0
 var _rapt_ativo: Predador
 var _rex: Rex
 var _ptero: Predador
+var _espino: Espino
+var agua := NAN                  # altura da superficie do lago
+var _lago_mat: ShaderMaterial
+var _aneis: Array[Vector4] = []
 var _tensao: AudioStreamPlayer
 var _obst := {}                  # troncos e pedras em celulas de 4 m, para os animais desviarem
 var _seguro := 92.0              # z do ultimo ponto seguro
@@ -43,10 +48,88 @@ func altura(x: float, z: float) -> float:
 	var d := absf(x - trilha(z))
 	h = lerpf(h - 0.18, h, smoothstep(0.6, 2.4, d))
 	h += pow(maxf(0.0, maxf(absf(x), z) - 88.0) / 16.0, 2.0) * 9.0                     # encosta que fecha o mapa
+	if not is_nan(agua):
+		h = _escavar(h, x, z)
 	h -= 14.0 * smoothstep(-89.0, -101.0, z)                                            # atras da torre, o barranco para o vale
 	if not is_nan(_patamar):
 		h = lerpf(_patamar, h, smoothstep(1.5, 8.0, _do_posto(x, z)))
 	return h
+
+## O lago: [distancia ao centro, em raios; metros de agua]. Um braco raso alaga a trilha.
+func _lago(x: float, z: float) -> Vector2:
+	var o := _r2.get_noise_2d(x * 0.6, z * 0.6) * 0.14
+	var e := Vector2((x - LAGO.x) / 16.0, (z - LAGO.y) / 10.0).length() + o
+	var v := Vector2((x + 8.0) / 12.5, (z - LAGO.y) / 7.0).length() + o
+	return Vector2(minf(e, v), maxf(3.4 * (1.0 - smoothstep(0.35, 1.0, e)), 0.46 * (1.0 - smoothstep(0.66, 1.0, v))))
+
+func fundura(x: float, z: float) -> float:
+	return _lago(x, z).y if x > -24 and x < 30 and z > -40 and z < -14 else 0.0
+
+func _escavar(h: float, x: float, z: float) -> float:
+	var l := _lago(x, z)
+	h = lerpf(maxf(h, agua + 0.10), h, smoothstep(1.35, 1.9, l.x))      # margem sempre acima da agua
+	return lerpf(h, agua - l.y, 1.0 - smoothstep(0.98, 1.12, l.x))
+
+func molhado(p: Vector3) -> bool:
+	return p.y < agua and fundura(p.x, p.z) > 0.05
+
+## Abre um anel na agua.
+func onda(p: Vector3, forca: float) -> void:
+	_aneis.push_back(Vector4(p.x, p.z, Time.get_ticks_msec() / 1000.0, forca))
+	if _aneis.size() > 12:
+		_aneis.pop_front()
+	_lago_mat.set_shader_parameter("aneis", _aneis)
+
+func _encher_lago() -> void:
+	add_to_group("lago")
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in range(-26, 32):
+		for j in range(-42, -12):
+			if _lago(i + 0.5, j + 0.5).x < 1.2:
+				for q in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]:
+					st.add_vertex(Vector3(i + q[0], agua, j + q[1]))
+	_lago_mat = ShaderMaterial.new()
+	_lago_mat.shader = load("res://scripts/lago.gdshader")
+	var nt := NoiseTexture2D.new()
+	nt.seamless = true
+	nt.as_normal_map = true
+	nt.bump_strength = 6
+	nt.generate_mipmaps = true
+	var fn := FastNoiseLite.new()
+	fn.frequency = 0.014
+	nt.noise = fn
+	_lago_mat.set_shader_parameter("ondas", nt)
+	for i in 12:
+		_aneis.append(Vector4.ZERO)
+	_lago_mat.set_shader_parameter("aneis", _aneis)
+	st.set_material(_lago_mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	# daqui para o fundo ninguem passa a pe
+	var c := StaticBody3D.new()
+	c.collision_layer = 8
+	add_child(c)
+	var borda: Array[Vector2] = []
+	for i in 40:
+		var dir := Vector2.from_angle(TAU * i / 40.0)
+		var r := 1.0
+		while fundura(LAGO.x + dir.x * (r + 0.2), LAGO.y + dir.y * (r + 0.2)) > 1.3:
+			r += 0.2
+		borda.append(LAGO + dir * r)
+	for i in 40:
+		var a := borda[i]
+		var b := borda[(i + 1) % 40]
+		var f := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = Vector3(a.distance_to(b) + 0.2, 6, 0.4)
+		f.shape = s
+		f.position = Vector3((a.x + b.x) / 2, agua, (a.y + b.y) / 2)
+		f.rotation.y = -(b - a).angle()
+		c.add_child(f)
 
 ## Distancia ate as paredes do posto (0 dentro).
 func _do_posto(x: float, z: float) -> float:
@@ -102,9 +185,11 @@ func _corta_posto(a: Vector3, b: Vector3) -> bool:
 	return false
 
 func _limpo(x: float, z: float) -> bool:
-	return _do_posto(x, z) > 0.8 and _do_caminho(x, z) > 1.0
+	return _do_posto(x, z) > 0.8 and _do_caminho(x, z) > 1.0 and fundura(x, z) < 0.16
 
 func piso(p: Vector3) -> Array:
+	if molhado(p):
+		return ["Água", 1.15]
 	if absf(p.x - trilha(p.z)) < 1.5:
 		return ["Trilha", 1.0]
 	if p.z < -16 and p.z > -50:
@@ -119,10 +204,15 @@ func _ready() -> void:
 	_r1.frequency = 0.012
 	_r2.seed = 9
 	_r2.frequency = 0.11
+	var nivel := 99.0
+	for z in range(-33, -20, 2):
+		nivel = minf(nivel, altura(trilha(z), z))
+	agua = nivel + 0.12
 	_patamar = altura(POSTO.x, POSTO.y)
 	_luz()
 	_terreno()
 	_montanhas([[330.0, 62.0, 8.0], [560.0, 125.0, 20.0], [900.0, 235.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
+	_encher_lago()
 	_mata()
 	_erguer_posto()
 	_torre_radio()
@@ -292,7 +382,7 @@ func _mata() -> void:
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		var onde := _tr(x, z, e, 0.1, 0.05)
-		if _do_posto(x, z) < 3 or _do_caminho(x, z) < 2:
+		if _do_posto(x, z) < 3 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22:
 			continue                    # o sorteio segue igual, so nao planta
 		_obstaculo(x, z, 0.3)
 		arv[tipo].append(onde)
@@ -332,7 +422,7 @@ func _mata() -> void:
 			if absf(x - trilha(z)) < 3.4 or Vector2(x - torre_x(), z + 84).length() < 6:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
-			if _do_posto(x, z) < 2 or _do_caminho(x, z) < 1.8:
+			if _do_posto(x, z) < 2 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1:
 				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
@@ -342,7 +432,7 @@ func _mata() -> void:
 			corpo.add_child(f)
 		_espalhar(nome, l)
 	var tr := []
-	for q in [[4.6, 74.0], [-5.4, 58.0], [5.0, -24.0], [-5.8, -37.0], [6.2, -47.0]]:
+	for q in [[4.6, 74.0], [-5.4, 58.0], [5.0, -12.0], [-5.8, -38.5], [6.2, -47.0]]:
 		var x: float = trilha(q[1]) + q[0]
 		var t := _tr(x, q[1], 1.0, 0.05)
 		t.basis = Basis(Vector3.UP, atan2(1.0, 0.45) + q[0] * 0.05)
@@ -448,6 +538,19 @@ func _animais() -> void:
 		eventos["rex_saiu"] = true
 		_calado = 0)
 	_ptero = _novo("quetzalcoatlus", Vector3.ZERO, 1.12, Predador.new())
+	_espino = _novo("spinosaurus", Vector3(LAGO.x, 0, LAGO.y), 1.0, Espino.new())
+	_espino.fundura = fundura
+	_espino.centro_lago = LAGO
+	_espino.agua = agua
+	_espino.molhar = onda
+	_espino.mergulhar()
+	_espino.preparar(davi)
+	_espino.recolher()
+	predadores.append(_espino)
+	_espino.curioso.connect(func() -> void: _dizer("vau", "Ele sente a água se mexer. Pare, ou ande devagar."))
+	_espino.bramiu.connect(func() -> void:
+		eventos["espino"] = "atacou"
+		_dizer("bramido", "Saia da água!"))
 	for v: Predador in _raptores + [_rex, _ptero]:
 		v.desviar = desviar
 		v.coberto = no_capim
@@ -483,7 +586,7 @@ func _suprimentos() -> void:
 			Pegavel.criar(self, t, Vector3(x - 0.28 + i * 0.28, y + (0.52 if t == "sinalizador" else 0.56), q[0] + 0.02 * i), deitado)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
-	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -20, -30, -46]:
+	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -17.5, -19, -46]:
 		var x := trilha(z) + rng.randf_range(0.5, 1.2) * (1 if rng.randf() < 0.5 else -1)
 		Pegavel.criar(self, "pedra", Vector3(x, altura(x, z) + 0.03, z), Vector3(0, rng.randf() * TAU, 0))
 	for p in get_children():
@@ -536,6 +639,7 @@ func renascer() -> void:
 	_devolver()
 	bando.recolher()
 	_rex.recolher()
+	_espino.recolher()
 	_rapt_ativo = null
 	_rapt_prox = 7.0
 	_rapt_olhado = 0.0
@@ -558,8 +662,9 @@ func renascer() -> void:
 func _process(dt: float) -> void:
 	_lampada.light_energy = 9.0 if fmod(Time.get_ticks_msec() / 1000.0, 2.4) < 0.55 else 0.0
 	_calado = maxf(0.0, _calado - dt)
+	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
@@ -568,6 +673,7 @@ func _process(dt: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	var p := davi.global_position
+	davi.agua = maxf(0.0, agua - p.y) if fundura(p.x, p.z) > 0 else 0.0
 	if davi.morto:
 		return
 	for z: float in [49.0, -14.0, -54.0]:
@@ -583,6 +689,15 @@ func _physics_process(dt: float) -> void:
 		_cena_rex()
 	if _ptero.ativo:
 		_vigiar_ptero(dt, p)
+	if not _espino.ativo and p.z < -4 and p.z > -52:
+		_espino.ativar(Vector3(LAGO.x + 4, 0, LAGO.y - 1), Vector3(LAGO.x - 8, 0, LAGO.y + 2))
+	elif _espino.ativo and p.z < -60:
+		_espino.recolher()
+	if p.z < -15.5 and p.z > -30 and not eventos.has("lago"):
+		eventos["lago"] = "chegou"
+		_dizer("lago", "A trilha está alagada. Alguma coisa nada ali.")
+	if p.z < -35 and eventos.has("lago") and not eventos.has("espino"):
+		eventos["espino"] = "passou"
 	if not posto.ligado and p.z < 45 and p.z > -4:   # o alto-falante do posto chama quem esta no campo
 		_socorro -= dt
 		if _socorro < 0 and not _rex.ativo:
@@ -655,6 +770,8 @@ func _cacada() -> void:
 func _ouvir(pos: Vector3, alcance: float) -> void:
 	if davi.morto:
 		return
+	if molhado(pos):
+		onda(pos, clampf(alcance / 9.0, 0.35, 1.2))
 	# correr na mata chama o bando antes da hora
 	if alcance > 13 and pos.z > 58 and pos.z < 86 and not bando.ativo and not bando.acabado and is_physics_processing():
 		_cacada()

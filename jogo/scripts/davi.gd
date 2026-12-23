@@ -18,6 +18,7 @@ var ferimentos := 0
 var morto := false
 var piso := "Terra"
 var ultimo_som := 0.0
+var agua := 0.0                 # metros de agua em volta das pernas
 var ultimo_som_em := -99.0
 ## funcao opcional da cena: (Vector3) -> [nome do piso, multiplicador do som]
 var ler_piso := Callable()
@@ -45,7 +46,7 @@ var _dor: AudioStreamPlayer
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | 8            # 8: o fundo do lago, que so segura o jogador
 	floor_max_angle = deg_to_rad(48)
 	floor_snap_length = 0.35
 	_capsula.radius = RAIO
@@ -125,7 +126,7 @@ func _physics_process(dt: float) -> void:
 		mov.vel = mov.vel.lerp(Vector2(velocity.x, velocity.z), 0.5)
 
 	if mov.deu_passo:
-		_tocar(_passos.pick_random(), -26.0 if mov.agachado else (-6.0 if mov.correndo_de_fato() else -14.0), randf_range(0.92, 1.08))
+		_tocar(Kit.som(["agua1", "agua2"].pick_random()) if agua > 0.05 else _passos.pick_random(), -26.0 if mov.agachado else (-6.0 if mov.correndo_de_fato() else -14.0), randf_range(0.92, 1.08))
 		_barulho(mov.som_do_passo())
 	if mov.pulou:
 		_tocar(_passos[0], -16, 1.25)
@@ -292,8 +293,9 @@ func reviver(p: Vector3, yaw: float) -> void:
 func _ferimentos(dt: float) -> void:
 	_sem_dano = maxf(0.0, _sem_dano - dt)
 	var k: float = [1.0, 0.92, 0.82, 0.82][ferimentos]     # manca
+	k *= lerpf(1.0, 0.45, clampf(agua / 1.2, 0.0, 1.0))
 	mov.andar = 1.9 * k
-	mov.correr = 4.8 * k
+	mov.correr = 4.8 * k * lerpf(1.0, 0.6, clampf(agua / 0.4, 0.0, 1.0))      # correr na água quase não adianta
 	if ferimentos == 0 or morto:
 		return
 	_sarando -= dt

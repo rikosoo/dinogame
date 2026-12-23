@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Especie" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/especie.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Espinossauro"
+visao = 8.0
+angulo = 55.0
+audicao = 0.0
+olfato = 0.0
+altura_olhos = 3.4
+ronda = 2.1
+ataque = 6.4
+giro = 1.3
+folego = 14.0
+corpo = 0.9
+dano = 2
+alcance = 6.0
+preparo = 0.62
+regra = "Ele sente a água se mexer.
+Entre devagar, ou jogue uma pedra longe."
