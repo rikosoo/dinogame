@@ -11,6 +11,11 @@ func _ready() -> void:
 	add_child(campo)
 	campo.qualidade(2)
 	campo.set_physics_process(false)
+	campo.bando.set_physics_process(false)
+	var ui := Interface.new()
+	ui.cena = campo
+	add_child(ui)
+	ui._preto.color.a = 0
 	for i in 4:
 		await get_tree().physics_frame
 	for n in a[1].split(","):
@@ -29,6 +34,15 @@ func _por(x: float, z: float, yaw: float, pitch := 0.0, primeira := false) -> vo
 	d.cam.pitch = pitch
 	d.cam.primeira = primeira
 	d.cam._troca = 0.0 if primeira else 1.0
+
+## Poe um predador a (x, z) metros do jogador, relativo ao olhar, olhando para ele.
+func _bicho(r: Predador, x: float, z: float, a: String, q: float) -> void:
+	var d := campo.davi
+	r.ativar(d.global_position + Basis(Vector3.UP, d.cam.yaw) * Vector3(x, 0, z), d.global_position)
+	r.set_physics_process(false)
+	r.anim.play(a)
+	r.anim.seek(q, true)
+	r.anim.pause()
 
 func _foto(n: String) -> void:
 	var t := campo.trilha
@@ -64,6 +78,34 @@ func _foto(n: String) -> void:
 					b.visible = true
 					b.colocar(Vector3(-38 + k * 17, 0, -122 - k % 2 * 9), Vector3(200, 0, -122 - k % 2 * 9))
 					k += 1
+		"cerco":
+			_por(t.call(70), 70, 0.0, 0.0)
+			campo.davi._facho.visible = true
+			_bicho(campo._raptores[0], 1.6, -8.0, "Alerta", 0.8)
+			_bicho(campo._raptores[1], -4.6, -6.0, "Andar", 0.3)
+			_bicho(campo._raptores[2], 4.4, -4.6, "Correr", 0.2)
+		"bote":
+			_por(t.call(72), 72, 0.1, 0.02, true)
+			campo.davi._facho.visible = true
+			campo.davi.ferimentos = 1
+			_bicho(campo._raptores[0], 0.5, -2.7, "Golpe", 0.42)
+			_bicho(campo._raptores[1], -3.8, -8.0, "Parado", 0.2)
+		"rex_caca":
+			_por(t.call(30), 30, PI - 0.35, 0.02)
+			campo.davi.cam.yaw = 0.25
+			campo.davi.ferimentos = 1
+			_bicho(campo._rex, -2.5, -11.0, "Correr", 0.2)
+		"rex_morde":
+			_por(t.call(30), 30, 0.1, 0.2, true)
+			_bicho(campo._rex, 0.3, -6.6, "Golpe", 0.68)
+		"morte":
+			_por(t.call(68), 68, 0.6, -0.28)
+			campo.davi.ferir(3, campo.davi.global_position + Vector3(1, 0, 1))
+			campo.davi._anim.seek(1.1, true)
+			campo.davi.cam._tombo = Vector3.ZERO
+			campo.davi.cam.tremor = 0
+			_bicho(campo._raptores[0], 1.4, -2.4, "Parado", 0.5)
+			_bicho(campo._raptores[1], -2.2, -4.5, "Alerta", 0.8)
 		"lanterna":
 			_por(t.call(66), 66, 0.0, -0.03)
 			campo.davi._facho.visible = true

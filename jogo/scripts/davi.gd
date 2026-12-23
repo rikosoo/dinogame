@@ -5,10 +5,17 @@ extends CharacterBody3D
 const EM_PE := 1.78
 const AGACHADO := 1.2
 const RAIO := 0.28
+const VIDAS := 3
+const SARAR := 16.0             # segundos sem apanhar para melhorar um ferimento
+
+signal ferido
+signal morreu(regra: String)
 
 var mov := Locomocao.new()
 var cam: CameraJogador
 var controle := true            # falso durante cenas
+var ferimentos := 0
+var morto := false
 var piso := "Terra"
 var ultimo_som := 0.0
 var ultimo_som_em := -99.0
@@ -26,6 +33,13 @@ var _corpo: Array[MeshInstance3D] = []
 var _no_ar := 0.0
 var _atual := ""
 var _pular := false
+var _sem_dano := 0.0
+var _sarando := 0.0
+var _gota := 0.0
+var _poca: Array[Decal] = []
+var _jorro := CPUParticles3D.new()
+var _coracao: AudioStreamPlayer
+var _dor: AudioStreamPlayer
 
 func _ready() -> void:
 	collision_layer = 2
@@ -44,7 +58,9 @@ func _ready() -> void:
 		_corpo.append(x)
 	_anim = m.find_children("*", "AnimationPlayer", true, false)[0]
 	for a in _anim.get_animation_list():
-		_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		if a != "Cair":
+			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	_preparar_sangue()
 	_som = Kit.fonte(self)
 	_som.max_polyphony = 3
 	for i in 4:
@@ -93,6 +109,7 @@ func _physics_process(dt: float) -> void:
 	var y := mov.atualizar(dt, d, controle and Input.is_action_pressed("correr"), controle and Input.is_action_pressed("agachar"), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
 	_pular = false
 	_altura(AGACHADO if mov.agachado else EM_PE)
+	_ferimentos(dt)
 	velocity = Vector3(mov.vel.x, y, mov.vel.y)
 	floor_snap_length = 0.0 if mov.vel_y > 0 else 0.35
 	move_and_slide()
@@ -148,6 +165,8 @@ func _barulho(alcance: float) -> void:
 	Ruido.emitir(global_position, ultimo_som)
 
 func _animar(dt: float, sentido: int) -> void:
+	if morto:
+		return
 	_no_ar = 0.0 if mov.no_chao else _no_ar + dt
 	var v := mov.velocidade()
 	var n := "Parado"
@@ -169,6 +188,113 @@ func _animar(dt: float, sentido: int) -> void:
 			_anim.seek(mov.fase * t, true)
 	else:
 		_anim.speed_scale = 1.0
+
+func lanterna() -> bool:
+	return _facho.visible
+
+func _preparar_sangue() -> void:
+	_coracao = Kit.fonte(self, "coracao", -8)
+	_dor = Kit.fonte(self)
+	var m := SphereMesh.new()
+	m.radius = 0.022
+	m.height = 0.044
+	m.radial_segments = 6
+	m.rings = 3
+	var c := StandardMaterial3D.new()
+	c.albedo_color = Color(0.16, 0.005, 0.005)
+	c.roughness = 0.25
+	m.material = c
+	_jorro.mesh = m
+	_jorro.emitting = false
+	_jorro.one_shot = true
+	_jorro.explosiveness = 0.92
+	_jorro.amount = 34
+	_jorro.lifetime = 0.7
+	_jorro.direction = Vector3.UP
+	_jorro.spread = 70
+	_jorro.initial_velocity_min = 1.2
+	_jorro.initial_velocity_max = 4.0
+	_jorro.gravity = Vector3(0, -11, 0)
+	_jorro.local_coords = false
+	_jorro.position.y = 1.15
+	add_child(_jorro)
+
+## Um golpe. Tres ferimentos matam; a regra e a frase que a morte ensina.
+func ferir(n: int, de: Vector3, regra := "") -> void:
+	if morto or _sem_dano > 0:
+		return
+	ferimentos = mini(VIDAS, ferimentos + n)
+	_sem_dano = 1.4
+	_sarando = SARAR
+	var fora := (global_position - de) * Vector3(1, 0, 1)
+	fora = fora.normalized() if fora.length() > 0.01 else Vector3.BACK
+	mov.vel += Vector2(fora.x, fora.z) * 3.5
+	cam.golpe(fora)
+	_jorro.restart()
+	_pingar(1.5)
+	_dor.stream = Kit.som("impacto")
+	_dor.volume_db = -2
+	_dor.play()
+	ferido.emit()
+	if ferimentos >= VIDAS:
+		morto = true
+		controle = false
+		_facho.visible = false
+		_atual = "Cair"
+		_anim.speed_scale = 1.0
+		_anim.play("Cair", 0.12)
+		_pingar(3.2)
+		morreu.emit(regra)
+
+func reviver(p: Vector3, yaw: float) -> void:
+	morto = false
+	controle = true
+	ferimentos = 0
+	_sem_dano = 2.0
+	mov.vel = Vector2.ZERO
+	mov.folego = 1.0
+	global_position = p
+	rotation.y = yaw
+	cam.yaw = yaw
+	cam.pitch = 0.0
+	_atual = ""
+	reset_physics_interpolation()
+
+func _ferimentos(dt: float) -> void:
+	_sem_dano = maxf(0.0, _sem_dano - dt)
+	var k: float = [1.0, 0.92, 0.82, 0.82][ferimentos]     # manca
+	mov.andar = 1.9 * k
+	mov.correr = 4.8 * k
+	if ferimentos == 0 or morto:
+		return
+	_sarando -= dt
+	if _sarando <= 0:
+		ferimentos -= 1
+		_sarando = SARAR
+	_gota -= dt * mov.velocidade()
+	if _gota < 0:                      # deixa rastro, que o T. rex fareja
+		_gota = 1.7
+		_pingar(randf_range(0.25, 0.5))
+	if not _coracao.playing:
+		_coracao.volume_db = -14 + ferimentos * 4
+		_coracao.play()
+
+func _pingar(tam: float) -> void:
+	var s: Decal
+	if _poca.size() < 36:
+		s = Decal.new()
+		s.texture_albedo = load("res://texturas/sangue.png")
+		s.top_level = true
+		s.cull_mask = 1
+		s.upper_fade = 0.1
+		add_child(s)
+	else:
+		s = _poca.pop_front()
+	_poca.append(s)
+	s.size = Vector3(tam, 1.2, tam)
+	s.global_position = global_position + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))
+	s.rotation.y = randf() * TAU
+	s.reset_physics_interpolation()
 
 func mostrar_corpo(sim: bool) -> void:
 	for m in _corpo:

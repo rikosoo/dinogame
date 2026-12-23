@@ -104,6 +104,8 @@ Cada espécie tem um **sentido forte**, um **aviso** antes de atacar e um **jeit
 | **Quetzalcoatlus** | Carnívoro, moderado | Visão, de cima | Fica imóvel entre os troncos; estala o bico | Não passar por baixo; árvores fechadas o atrapalham |
 | **A Imitadora** | Fictícia, extremo | Audição (cega) | Uma frase que se repete igual | Silêncio e sons como isca |
 
+**O dilema da luz:** a lanterna afasta os Deinonychus e atrai o T. rex. Toda região deve ter uma escolha assim, em que a defesa contra um animal expõe a outro.
+
 *Os comportamentos são adaptados para o jogo e não têm intenção científica.*
 
 ### Como a IA decide

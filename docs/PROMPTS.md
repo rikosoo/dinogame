@@ -56,14 +56,14 @@ principal legível e dois desvios. Névoa que varia em densidade e se move em ba
 reduz a visão dos animais tanto quanto a do jogador. Ciclo do escuro ao amanhecer.
 Pronto quando: dá para se orientar sem mapa e a floresta mantém a meta de desempenho.
 ```
-**3. Percepção e IA base**
+**3. Percepção e IA base** (feita para os predadores; faltam as necessidades: fome, sede, sono)
 ```text
 Crie a base de IA de todas as espécies: sentidos (visão, audição, olfato com vento), necessidades
 (fome, sede, sono, medo, filhote, território) e os estados Rotina, Curioso, Alerta, Ataque, Fuga
 e Desiste. Cada espécie é um arquivo de dados. Inclua visualização de sentidos e estado.
 Pronto quando: um animal de teste vive sozinho por 10 minutos sem travar e desiste de perseguir.
 ```
-**4. As três espécies**
+**4. As três espécies** (Deinonychus e Brachiosaurus feitos; falta o Compsognathus)
 ```text
 Modele e anime no Blender: Compsognathus, Deinonychus e Brachiosaurus (parado, andar, correr,
 comer, alerta e uma ação própria). Compsognathus rouba comida e denuncia. Deinonychus caça em

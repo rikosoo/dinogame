@@ -24,6 +24,7 @@ func abrir() -> void:
 	cena.legenda.connect(ui.legendar)
 	cena.cinema.connect(ui.cinema)
 	cena.terminou.connect(_fim)
+	cena.davi.morreu.connect(_morte)
 	_qualidade()
 	match qual_cena:
 		0: ui.abrir("THE SILENT AGE", "Floresta dos Sussurros", "Siga a trilha até a luz vermelha. Eles escutam.", true)
@@ -39,6 +40,14 @@ func _fim() -> void:
 		abrir()
 	else:
 		ui.encerrar()
+
+func _morte(regra: String) -> void:
+	var esta := cena
+	await ui.morrer(regra)
+	if cena != esta or not is_instance_valid(esta):       # recomecou ou trocou de cena no meio
+		return
+	cena.renascer()
+	ui.renascer()
 
 func _qualidade() -> void:
 	get_viewport().scaling_3d_scale = [0.6, 0.8, 1.0][qual]

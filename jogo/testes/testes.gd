@@ -137,44 +137,216 @@ func area() -> void:
 	ok("1ª pessoa no olho e corpo oculto", d.cam.distancia_real < 0.05 and d._corpo[0].cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 	_soltar()
 
+func _virar(d: Davi, alvo: Vector3) -> void:
+	d.cam.yaw = atan2(d.global_position.x - alvo.x, d.global_position.z - alvo.z)
+
+## Cuidadoso: encara o bando com a luz, espera o T. rex passar e se abaixa para o pterossauro.
+## Imprudente: corre com a lanterna acesa e so aprende depois de morrer em cada trecho.
 func campo() -> void:
 	_acelerar()
-	var barulhento := OS.get_cmdline_user_args().size() > 1
+	var imprudente := OS.get_cmdline_user_args().size() > 1
 	var c := Campo.new()
 	add_child(c)
 	var falas := []
+	var regras := []
+	var golpes := [0]
 	c.legenda.connect(func(t: String, _s: float) -> void: falas.append(t))
 	var d := c.davi
+	d.ferido.connect(func() -> void: golpes[0] += 1)
+	var volta := [-1.0]
+	var renascidos := []
+	d.morreu.connect(func(r: String) -> void:
+		regras.append(r.get_slice("\n", 0))
+		await _seg(3)
+		c.renascer()
+		renascidos.append(d.global_position.z)
+		volta[0] = 0)
 	await _seg(1)
-	Input.action_press("frente")
-	if barulhento:
-		Input.action_press("correr")
+	var t := 0.0
 	var parado := 0.0
 	var antes := d.global_position
-	var t := 0.0
-	while not c.eventos.has("fim") and t < 220:
+	var menor_rex := 99.0
+	while not c.eventos.has("fim") and t < 420:
 		var p := d.global_position
+		var bobo: bool = imprudente and not regras.any(func(r: String) -> bool: return r.begins_with("Ele percebe"))
 		var alvo := Vector3(c.trilha(p.z - 3), 0, p.z - 3) if p.z > -80 else c.torre + Vector3(0, 0, 3)
-		if c.eventos.has("torre"):
-			_soltar()
-		elif not barulhento and c.eventos.get("rex", "") in ["espera", "passando"]:
-			Input.action_release("frente")      # espera em silencio
-		else:
+		_soltar()
+		var luz := false
+		if c.eventos.has("torre") or d.morto:
+			pass
+		elif bobo:
 			Input.action_press("frente")
-		d.cam.yaw = atan2(p.x - alvo.x, p.z - alvo.z)
-		await _seg(0.5)
-		t += 0.5
+			Input.action_press("correr")
+			luz = true
+		else:
+			var andar := true
+			if c.bando.ativo:
+				luz = true
+				for r in c._raptores:
+					if r.get_meta("fase") in [Bando.AVISAR, Bando.INVESTIR]:
+						alvo = r.global_position
+						andar = false
+			elif p.z < 46.8 and p.z > 40 and not c.eventos.has("rex_saiu"):
+				andar = false
+				Input.action_press("agachar")
+			elif c.eventos.get("ptero", "") == "viu":
+				andar = false
+				Input.action_press("agachar")
+			if andar:
+				Input.action_press("frente")
+		d._facho.visible = luz and not d.morto
+		if c._rex.ativo:
+			menor_rex = minf(menor_rex, c._rex.distancia(p))
+		_virar(d, alvo)
+		await _seg(0.1)
+		t += 0.1
 		if Input.is_action_pressed("frente"):
-			parado = parado + 0.5 if d.global_position.distance_to(antes) < 0.2 else 0.0
+			parado = parado + 0.1 if d.global_position.distance_to(antes) < 0.02 else 0.0
 			if parado > 4:
 				break
 		antes = d.global_position
-	print("     ", c.eventos, " ", int(t), " s")
+	print("     ", c.eventos, " ", int(t), " s  golpes ", golpes[0], "  bando repelido ", c.bando.repelidos, "  rex a ", snappedf(menor_rex, 0.1), " m  renasceu em ", renascidos)
 	ok("percorre a trilha até a torre", c.eventos.has("fim"), "parou em %s" % d.global_position)
-	ok("Deinonychus apareceu", c.eventos.get("raptor", 0) > 0, str(c.eventos.get("raptor", 0)))
-	ok("T. rex reagiu certo", c.eventos.get("rex", "") == ("rugiu" if barulhento else "silencio"), c.eventos.get("rex", ""))
+	ok("Deinonychus cercaram", c.eventos.has("caca"))
+	if imprudente:
+		ok("quem só corre apanha do bando", golpes[0] >= 3, "%d golpes" % golpes[0])
+		ok("quem só corre morre para o T. rex", regras.any(func(r: String) -> bool: return r.begins_with("Ele percebe")), str(regras))
+		ok("renasce no último ponto seguro", renascidos.size() > 0 and renascidos.all(func(z: float) -> bool: return absf(z - 92) < 1 or absf(z - 49) < 1))
+	else:
+		ok("cuidadoso sobrevive", regras.is_empty(), "%d golpes" % golpes[0])
+		ok("T. rex não percebe quem se esconde", c.eventos.get("rex", "") == "silencio", c.eventos.get("rex", ""))
 	ok("pterossauro e manada", c.eventos.get("ptero", "") == "saiu" and c.eventos.has("manada"))
 	ok("a voz se repete igual", falas.size() >= 2 and falas[-1] == falas[-2])
+
+## Regras de cada predador, uma por vez.
+func predador() -> void:
+	_acelerar()
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	d.controle = true
+	c.set_physics_process(false)
+	await _seg(0.5)
+	var por := func(x: float, z: float) -> void: d.reviver(Vector3(x, c.altura(x, z) + 0.05, z), 0)
+	var ronda: Array[Vector3] = [Vector3(0, 0, 14), Vector3(60, 0, 6)]
+	# T. rex ve de longe quem corre com luz, e nao ve quem se agacha no capim
+	var ve := {}
+	for modo in ["luz", "capim"]:
+		por.call(-22.0, 30.0)
+		d._facho.visible = modo == "luz"
+		if modo == "capim":
+			Input.action_press("agachar")
+		await _seg(0.4)
+		c._rex.entrar(Vector3(-22, 0, 8), ronda)
+		c._rex.rotation.y = PI
+		c._rex.ir(Vector3(-22, 0, 9), 0.1)
+		for i in 20:
+			await _seg(0.1)
+			ve[modo] = maxf(ve.get(modo, 0.0), c._rex.atencao)
+		c._rex.recolher()
+		_soltar()
+	d._facho.visible = false
+	ok("T. rex nota a luz e ignora quem se agacha no capim", ve.luz >= 1 and ve.capim < 0.35, "luz %.2f, capim %.2f" % [ve.luz, ve.capim])
+	# ouviu, rugiu, e quem corre para a mata escapa
+	por.call(c.trilha(36.0), 36.0)
+	await _seg(0.3)
+	c._rex.entrar(Vector3(c.trilha(36.0) - 12, 0, 16), ronda)
+	c._rex._alertar()
+	await _seg(0.2)
+	ok("avisa com rugido antes de atacar", c._rex.estado == Predador.ALERTA and c._rex.ocupado)
+	d.cam.yaw = PI
+	Input.action_press("frente")
+	Input.action_press("correr")
+	var z_max := -99.0
+	var perto := 99.0
+	for i in 160:
+		d.cam.yaw = atan2(d.global_position.x - c.trilha(d.global_position.z + 3), -3.0)
+		if d.global_position.z > 56:
+			_soltar()
+		await _seg(0.1)
+		z_max = maxf(z_max, c._rex.global_position.z)
+		perto = minf(perto, c._rex.distancia(d.global_position))
+	_soltar()
+	ok("quem corre para a mata escapa", not d.morto and d.ferimentos == 0, "chegou a %.1f m" % perto)
+	ok("T. rex não entra na mata e desiste", z_max < 39 and c._rex.estado in [Predador.DESISTE, Predador.ROTINA] or not c._rex.ativo, "z %.1f, %s" % [z_max, Predador.NOMES[c._rex.estado]])
+	c._rex.recolher()
+	# em campo aberto, parado na frente dele, morre num golpe
+	por.call(-20.0, 20.0)
+	c._rex.entrar(Vector3(-20, 0, 2), ronda)
+	c._rex.atencao = 1.0
+	for i in 120:
+		await _seg(0.1)
+		if d.morto:
+			break
+	ok("em campo aberto o T. rex mata", d.morto)
+	c._rex.recolher()
+	# bando: de costas apanha, encarando com luz nao
+	for modo in ["costas", "encara"]:
+		por.call(c.trilha(76.0), 76.0)
+		c.bando.acabado = false
+		await _seg(2.1)
+		c.bando.iniciar()
+		d._facho.visible = modo == "encara"
+		for i in 300:
+			if modo == "encara":
+				for r in c._raptores:
+					if r.get_meta("fase") in [Bando.AVISAR, Bando.INVESTIR]:
+						_virar(d, r.global_position)
+			await _seg(0.1)
+			if d.morto or c.bando.acabado:
+				break
+		if modo == "costas":
+			ok("bando mata quem não reage", d.morto, "%d ferimentos" % d.ferimentos)
+		else:
+			ok("encarar com luz faz o bando desistir", c.bando.acabado and d.ferimentos == 0, "%d ferimentos, repelido %.1f" % [d.ferimentos, c.bando.repelidos])
+		c.bando.recolher()
+	d._facho.visible = false
+	# ferimento sara sozinho
+	por.call(c.trilha(76.0), 76.0)
+	await _seg(2.1)
+	d.ferir(1, Vector3.ZERO)
+	ok("ferido manca", d.ferimentos == 1)
+	await _seg(Davi.SARAR + 1)
+	ok("ferimento sara com o tempo", d.ferimentos == 0)
+
+## O T. rex vive sozinho por 10 minutos sem travar.
+func vida() -> void:
+	Engine.physics_ticks_per_second = 720
+	Engine.max_physics_steps_per_frame = 128
+	Engine.time_scale = 12
+	var c := Campo.new()
+	add_child(c)
+	c.set_physics_process(false)
+	c.davi.controle = false
+	await _seg(0.5)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	var voltas := [0]
+	var entrar := func() -> void:
+		var l: Array[Vector3] = []
+		for i in 6:
+			l.append(Vector3(rng.randf_range(-48, 48), 0, rng.randf_range(0, 36)))
+		c._rex.entrar(l[5] * 0.5, l)
+	c._rex.saiu.connect(func() -> void:
+		voltas[0] += 1
+		entrar.call())
+	entrar.call()
+	var pior := 0.0
+	var parado := 0.0
+	var antes := Vector3.ZERO
+	var dentro := 0
+	for i in 1200:
+		await _seg(0.5)
+		if i % 40 == 0:                 # um barulho aqui e ali
+			Ruido.emitir(Vector3(rng.randf_range(-40, 40), 0, rng.randf_range(0, 40)), 14)
+		var p := c._rex.global_position
+		parado = parado + 0.5 if c._rex.destino != Vector3.INF and p.distance_to(antes) < 0.2 else 0.0
+		pior = maxf(pior, parado)
+		antes = p
+		for o in c._troncos:
+			dentro += int(o.distance_to(Vector2(p.x, p.z)) < 0.6)
+	ok("T. rex vive 10 min sem travar", pior < 2 and voltas[0] >= 3, "%d rondas, maior parada %.1f s" % [voltas[0], pior])
+	ok("não atravessa troncos", dentro == 0, str(dentro))
 
 func vale() -> void:
 	_acelerar()

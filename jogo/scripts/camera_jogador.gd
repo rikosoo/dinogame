@@ -25,6 +25,7 @@ var _passada := 0.0
 var _visivel := true
 var _esfera := SphereShape3D.new()
 var _t := 0.0
+var _tombo := Vector3.ZERO  # sacudida de um golpe
 
 func _ready() -> void:
 	top_level = true
@@ -42,11 +43,18 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("camera"):
 		primeira = not primeira
 
+## Empurra o olhar para o lado oposto do golpe.
+func golpe(fora: Vector3) -> void:
+	tremor = 1.25
+	var l := global_basis.inverse() * fora
+	_tombo = Vector3(-0.16, 0, -0.22 * (signf(l.x) if absf(l.x) > 0.2 else 1.0))
+
 func _process(dt: float) -> void:
 	_t += dt
 	_troca = move_toward(_troca, 0.0 if primeira else 1.0, dt / TROCA)
 	var t := smoothstep(0.0, 1.0, _troca)
-	_olhos = lerpf(_olhos, 1.02 if dono.mov.agachado else 1.64, 1.0 - exp(-10.0 * dt))
+	_olhos = lerpf(_olhos, 0.28 if dono.morto else (1.02 if dono.mov.agachado else 1.64), 1.0 - exp(-10.0 * dt))
+	_tombo = _tombo.lerp(Vector3(0.1, 0, 1.15) * (1.0 - t) if dono.morto else Vector3.ZERO, 1.0 - exp(-4.5 * dt))
 	var b := Basis.from_euler(Vector3(pitch, yaw, 0))
 	var p := dono.get_global_transform_interpolated().origin + Vector3.UP * _olhos
 	_passada = lerpf(_passada, clampf(dono.mov.velocidade() / 4.0, 0, 1) if dono.mov.no_chao else 0.0, 1.0 - exp(-8.0 * dt))
@@ -61,7 +69,7 @@ func _process(dt: float) -> void:
 	distancia_real = pos.distance_to(p)
 	tremor = maxf(0.0, tremor - dt * 1.6)
 	var s := tremor * tremor
-	global_transform = Transform3D(b * Basis.from_euler(Vector3(sin(_t * 41.0) * 0.012, sin(_t * 33.0) * 0.007, sin(_t * 27.0) * 0.010) * s), pos + Vector3.UP * sin(_t * 47.0) * 0.012 * s)
+	global_transform = Transform3D(b * Basis.from_euler(_tombo) * Basis.from_euler(Vector3(sin(_t * 41.0) * 0.012, sin(_t * 33.0) * 0.007, sin(_t * 27.0) * 0.010) * s), pos + Vector3.UP * sin(_t * 47.0) * 0.012 * s)
 	fov = lerpf(72.0, 60.0, t) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0
 	var v := distancia_real > (SUMIR if _visivel else SUMIR + 0.1)
 	if v != _visivel:

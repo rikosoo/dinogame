@@ -1,7 +1,7 @@
 class_name Vulto
 extends Node3D
-## Um dinossauro visto de longe: anda por pontos, faz o chao tremer e reage ao que ouve.
-## E a versao simples para a etapa 1; a IA completa vem na etapa 3.
+## O corpo de um dinossauro: anda por pontos, desvia dos troncos e faz o chao tremer.
+## Quem percebe e ataca e o Predador, que herda daqui.
 
 signal chegou
 
@@ -24,14 +24,18 @@ var ocupado := false            # tocando uma animacao unica (rugir, alerta)
 var voz: AudioStreamPlayer3D
 var _pes: AudioStreamPlayer3D
 var _d: Dictionary
+var giro := 0.0                 # radianos por segundo
+var corpo := 0.0
+var desviar := Callable()       # (posicao, raio) -> posicao fora dos troncos
 var _fase := 0.0
-var _incl := 0.0
+var _acao := 0
 
 func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
 	especie = qual
 	altura = chao
 	cam = camera
 	_d = ESPECIES[qual]
+	giro = 0.9 if _d.tremor > 0 else 4.0
 	var m := Kit.modelo(qual)
 	m.rotation.y = PI
 	add_child(m)
@@ -80,12 +84,15 @@ func parar() -> void:
 ## Animacao unica com som; depois volta ao que estava fazendo.
 func agir(nome: String, som := "", db := 6.0) -> void:
 	ocupado = true
+	_acao += 1
+	var esta := _acao
 	anim.speed_scale = 1.0
 	anim.play(nome, 0.35)
 	if som != "":
 		falar(som, db)
 	await get_tree().create_timer(anim.get_animation(nome).length, false, true).timeout
-	ocupado = false
+	if esta == _acao and is_inside_tree():
+		ocupado = false
 
 func falar(som: String, db := 4.0) -> void:
 	voz.stream = Kit.som(som)
@@ -108,8 +115,10 @@ func _physics_process(dt: float) -> void:
 		destino = Vector3.INF
 		chegou.emit()
 		return
-	rotation.y = rotate_toward(rotation.y, atan2(-d.x, -d.z), dt * (0.9 if _d.tremor > 0 else 4.0))
+	rotation.y = rotate_toward(rotation.y, atan2(-d.x, -d.z), dt * giro)
 	var p := global_position + Vector3(-sin(rotation.y), 0, -cos(rotation.y)) * vel * dt
+	if desviar.is_valid():
+		p = desviar.call(p, corpo)
 	p.y = lerpf(global_position.y, altura.call(p.x, p.z), 1.0 - exp(-8.0 * dt))
 	global_position = p
 	var corre: bool = anim.has_animation("Correr") and vel > (_d.andar + _d.correr) / 2.0

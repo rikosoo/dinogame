@@ -1,0 +1,135 @@
+class_name Predador
+extends Vulto
+## Um animal que percebe o jogador. A atencao sobe com o que ele ve, ouve e cheira:
+## 0,35 desperta a curiosidade e 1 e certeza. O que ele faz com isso fica em Rex e Bando.
+
+enum {ROTINA, CURIOSO, ALERTA, ATAQUE, DESISTE}
+const NOMES := ["rotina", "curioso", "ALERTA", "ATAQUE", "desiste"]
+
+var dados: Especie
+var davi: Davi
+var estado := ROTINA
+var t := 0.0                    # tempo no estado atual
+var atencao := 0.0
+var ultimo := Vector3.INF       # onde acha que o jogador esta
+var vendo := false
+var ativo := false              # fora de cena quando falso
+var coberto := Callable()       # (posicao) -> bool: capim alto esconde quem se agacha
+var _golpe := -1.0              # tempo desde o inicio do golpe
+
+func preparar(jogador: Davi) -> void:
+	davi = jogador
+	dados = load("res://dados/%s.tres" % especie)
+	giro = dados.giro
+	corpo = dados.corpo
+	Ruido.ouvido.connect(_escutar)
+
+func mudar(e: int) -> void:
+	estado = e
+	t = 0.0
+
+func ativar(p: Vector3, olhar := Vector3.INF) -> void:
+	colocar(p, olhar)
+	recolher()
+	ativo = true
+	visible = true
+
+## Volta ao estado inicial. Tambem interrompe golpe e rugido.
+func recolher() -> void:
+	ativo = false
+	visible = false
+	ocupado = false
+	_acao += 1
+	_golpe = -1.0
+	atencao = 0.0
+	ultimo = Vector3.INF
+	vendo = false
+	parar()
+	mudar(ROTINA)
+
+## Quanto o jogador aparece: 1 e andando em pe.
+static func visibilidade(d: Davi, no_capim: bool) -> float:
+	var v := d.mov.velocidade()
+	var k := 0.45 if v < 0.3 else (1.35 if d.mov.correndo_de_fato() else 1.0)
+	if d.mov.agachado:
+		k *= 0.35 if no_capim else 0.55
+	if d.lanterna():
+		k = maxf(k, 0.6) * 1.7
+	return k
+
+func _escutar(pos: Vector3, alcance: float) -> void:
+	if not ativo or davi.morto:
+		return
+	var a := alcance * dados.audicao
+	var d := distancia(pos)
+	if d < a:
+		atencao = minf(1.0, atencao + lerpf(0.42, 0.10, d / a))
+		ultimo = pos
+
+func perceber(dt: float) -> void:
+	vendo = false
+	var p := davi.global_position
+	var d := distancia(p)
+	var ganho := 0.0
+	if not davi.morto:
+		var longe := dados.visao * visibilidade(davi, coberto.is_valid() and coberto.call(p))
+		var dir := ((p - global_position) * Vector3(1, 0, 1)).normalized()
+		if d < longe and frente().dot(dir) > cos(deg_to_rad(dados.angulo)) and _linha_livre(p):
+			vendo = true
+			ganho = lerpf(1.9, 0.25, d / longe)
+			ultimo = p
+		var nariz := dados.olfato * (1.0 + davi.ferimentos * 0.5)
+		if d < nariz:
+			ganho += 0.16 * (1.0 - d / nariz)
+			if atencao > 0.35:
+				ultimo = p
+	atencao = clampf(atencao + (ganho if ganho > 0 else -0.10) * dt, 0.0, 1.0)
+
+func frente() -> Vector3:
+	return Vector3(-sin(rotation.y), 0, -cos(rotation.y))
+
+func _linha_livre(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * dados.altura_olhos, p + Vector3.UP * (0.8 if davi.mov.agachado else 1.4), 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+func olhar_para(p: Vector3, dt: float) -> void:
+	rotation.y = rotate_toward(rotation.y, atan2(-(p.x - global_position.x), -(p.z - global_position.z)), dt * giro)
+
+## Ate onde o corpo pode ir. O T. rex fica preso ao campo.
+func limitar(p: Vector3) -> Vector3:
+	return p
+
+func golpear(som: String) -> void:
+	parar()
+	ocupado = true
+	_acao += 1
+	_golpe = 0.0
+	anim.speed_scale = 1.0
+	anim.play("Golpe", 0.08)
+	falar(som, 4)
+
+## Conduz o golpe. Devolve true no quadro em que ele termina.
+func _conduzir_golpe(dt: float) -> bool:
+	if _golpe < 0:
+		return false
+	var antes := _golpe
+	_golpe += dt
+	if antes < dados.preparo:
+		olhar_para(davi.global_position, dt * 0.6)
+		if distancia(davi.global_position) > dados.alcance * 0.6:     # o bote avanca junto
+			var p := limitar(global_position + frente() * dados.ataque * dt)
+			if desviar.is_valid():
+				p = desviar.call(p, corpo)
+			global_position = Vector3(p.x, altura.call(p.x, p.z), p.z)
+		if _golpe >= dados.preparo and _acerta():
+			davi.ferir(dados.dano, global_position, dados.regra)
+	if _golpe > anim.get_animation("Golpe").length:
+		_golpe = -1.0
+		ocupado = false
+		return true
+	return false
+
+func _acerta() -> bool:
+	var d := distancia(davi.global_position)
+	var dir := ((davi.global_position - global_position) * Vector3(1, 0, 1)).normalized()
+	return d < dados.alcance * 1.12 and (frente().dot(dir) > 0.55 or d < dados.alcance * 0.4)

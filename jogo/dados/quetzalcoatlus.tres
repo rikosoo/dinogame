@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Especie" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/especie.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Quetzalcoatlus"
+visao = 13.0
+angulo = 180.0
+audicao = 1.0
+olfato = 0.0
+altura_olhos = 4.5
+ronda = 2.6
+ataque = 0.6
+giro = 2.5
+folego = 4.6
+corpo = 0.6
+dano = 1
+alcance = 6.5
+preparo = 0.72
+regra = "Ele estala o bico antes de atacar.
+Abaixe-se ou espere."

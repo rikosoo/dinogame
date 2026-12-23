@@ -113,7 +113,10 @@ def agachado_andar(t):
 def ar(t):
     s=sin(2*pi*t); rot("coluna",7); rot("peito",4); rot("cabeca",-8); bracos(0,0,42,34+2*s,14)
     for q,a,j in(("E",42,62),("D",8,48)): rot("coxa"+q,-a); rot("canela"+q,j+2*s); rot("pe"+q,16)
-for n,f,g,c in(("Parado",90,parado,1),("Andar",32,andar,1),("Correr",20,correr,1),("AgachadoParado",90,agachado,1),("AgachadoAndar",36,agachado_andar,1),("Ar",30,ar,0)): anim(n,f,g,c)
+def cair(t):
+    k=1-(1-min(1,t/.8))**2; j=sin(pi*min(1,t/.8)); rot("quadril",88*k,z=14*k); rot("coluna",10*j); rot("peito",8*j+4*k); rot("cabeca",-14*k,z=38*k); bracos(0,0,30+25*k,30+25*k,-10*k)
+    for q,a in(("E",26),("D",8)): rot("coxa"+q,-60*j-a*.3*k); rot("canela"+q,80*j+a*.5*k); rot("pe"+q,55*k)
+for n,f,g,c in(("Cair",34,cair,1),("Parado",90,parado,1),("Andar",32,andar,1),("Correr",20,correr,1),("AgachadoParado",90,agachado,1),("AgachadoAndar",36,agachado_andar,1),("Ar",30,ar,0)): anim(n,f,g,c)
 arm.animation_data.action=bpy.data.actions["Parado"]; sc.frame_set(1); O.wm.save_as_mainfile(filepath=D+"/blend/davi.blend",compress=True)
 O.object.select_all(action="DESELECT"); ob.select_set(True); arm.select_set(True)
 bpy.ops.export_scene.gltf(filepath=D+"/../jogo/modelos/Davi.glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,export_animation_mode="ACTIONS",export_force_sampling=True)

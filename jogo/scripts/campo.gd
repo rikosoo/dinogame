@@ -11,12 +11,17 @@ var _r1 := FastNoiseLite.new()
 var _r2 := FastNoiseLite.new()
 var _insetos: AudioStreamPlayer
 var _calado := 0.0
-var _raptores: Array[Vulto] = []
+var bando := Bando.new()
+var _raptores: Array[Predador] = []
 var _rapt_prox := 6.0
 var _rapt_olhado := 0.0
-var _rapt_ativo: Vulto
-var _rex: Vulto
-var _ptero: Vulto
+var _rapt_ativo: Predador
+var _rex: Rex
+var _ptero: Predador
+var _tensao: AudioStreamPlayer
+var _obst := {}                  # troncos e pedras em celulas de 4 m, para os animais desviarem
+var _seguro := 92.0              # z do ultimo ponto seguro
+var _dica := {}
 var _lampada: OmniLight3D
 var _troncos: Array[Vector2] = []
 
@@ -59,6 +64,7 @@ func _ready() -> void:
 	_insetos = Kit.fonte(self, "insetos_loop", -17)
 	_insetos.play()
 	Kit.fonte(self, "vento_loop", -13).play()
+	_tensao = Kit.fonte(self, "perseguicao_loop", -60)
 	_animais()
 	Ruido.ouvido.connect(_ouvir)
 
@@ -210,6 +216,7 @@ func _mata() -> void:
 		if not ok:
 			continue
 		_troncos.append(Vector2(x, z))
+		_obstaculo(x, z, 0.3)
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		arv[tipo].append(_tr(x, z, e, 0.1, 0.05))
@@ -246,6 +253,7 @@ func _mata() -> void:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
 			l.append(t)
+			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
 			var f := CollisionShape3D.new()
 			f.shape = Kit.malha(nome).create_convex_shape(true, true)
 			f.transform = t
@@ -289,13 +297,33 @@ func _torre_radio() -> void:
 	add_child(l)
 
 func _animais() -> void:
-	for i in 2:
-		_raptores.append(_novo("deinonychus", Vector3(60 + i * 3, 0, 80), 1.3))
-		_raptores[i].visible = false
-	_rex = _novo("trex", Vector3(-66, 0, 4))
-	_rex.visible = false
-	_ptero = _novo("quetzalcoatlus", Vector3(trilha(-36) - 5.5, 0, -36.5), 1.12)
-	_ptero.rotation.y = -0.9
+	add_child(bando)
+	bando.davi = davi
+	for i in 3:
+		var r: Predador = _novo("deinonychus", Vector3(60 + i * 3, 0, 80), 1.3, Predador.new())
+		_raptores.append(r)
+	bando.membros = _raptores
+	bando.comecou.connect(func() -> void:
+		eventos["caca"] = "cercado"
+		_dizer("bando", "Eles estão em volta. Não dê as costas."))
+	bando.acabou.connect(func() -> void: eventos["caca"] = "escapou")
+	_rex = _novo("trex", Vector3(-66, 0, 4), 1.0, Rex.new())
+	_rex.rugiu.connect(func() -> void:
+		eventos["rex"] = "rugiu"
+		_dizer("rex", "Corra para as árvores."))
+	_rex.saiu.connect(func() -> void:
+		if eventos.get("rex") != "rugiu":
+			eventos["rex"] = "silencio"
+		eventos["rex_saiu"] = true
+		_calado = 0)
+	_ptero = _novo("quetzalcoatlus", Vector3.ZERO, 1.12, Predador.new())
+	for v: Predador in _raptores + [_rex, _ptero]:
+		v.desviar = desviar
+		v.coberto = no_capim
+		v.preparar(davi)
+		v.recolher()
+		predadores.append(v)
+	_por_ptero()
 	# manada que passa atras da torre, em fila
 	for i in 4:
 		var esc: float = [1.0, 0.92, 0.45, 1.05][i]
@@ -305,20 +333,89 @@ func _animais() -> void:
 		b.visible = false
 		b.set_meta("manada", true)
 
+func _por_ptero() -> void:
+	_ptero.ativar(Vector3(trilha(-36) - 5.5, 0, -36.5))
+	_ptero.rotation.y = -0.9
+	_ptero.reset_physics_interpolation()
+
+func _obstaculo(x: float, z: float, r: float) -> void:
+	var c := Vector2i(floori(x / 4), floori(z / 4))
+	if not _obst.has(c):
+		_obst[c] = []
+	_obst[c].append(Vector3(x, z, r))
+
+## Empurra um animal para fora dos troncos, escorregando de lado para nunca travar de frente.
+func desviar(p: Vector3, raio: float) -> Vector3:
+	var c := Vector2i(floori(p.x / 4), floori(p.z / 4))
+	for i in range(-1, 2):
+		for j in range(-1, 2):
+			for o: Vector3 in _obst.get(c + Vector2i(i, j), []):
+				var d := Vector2(p.x - o.x, p.z - o.y)
+				var folga := raio + o.z - d.length()
+				if folga > 0:
+					var n := d.normalized() if d.length() > 0.001 else Vector2.RIGHT
+					d = n * folga + n.orthogonal() * 0.03
+					p += Vector3(d.x, 0, d.y)
+	return p
+
+func no_capim(p: Vector3) -> bool:
+	return p.z < 46 and p.z > -10 and absf(p.x - trilha(p.z)) > 1.8
+
+## Uma dica por situacao, so na primeira vez.
+func _dizer(chave: String, texto: String) -> void:
+	if not _dica.has(chave):
+		_dica[chave] = true
+		legenda.emit(texto, 4)
+
+func renascer() -> void:
+	bando.recolher()
+	_rex.recolher()
+	_rapt_ativo = null
+	_rapt_prox = 7.0
+	_rapt_olhado = 0.0
+	_calado = 0.0
+	eventos.erase("rex_saiu")
+	if _seguro > 60:
+		bando.acabado = false
+		eventos.erase("caca")
+		eventos["raptor"] = 0
+	if _seguro > -10:
+		eventos.erase("rex")
+	if _seguro > -50:
+		eventos.erase("ptero")
+		_ptero.recolher()
+		_por_ptero()
+	eventos["mortes"] = eventos.get("mortes", 0) + 1
+	var x := trilha(_seguro)
+	davi.reviver(Vector3(x, altura(x, _seguro) + 0.05, _seguro), atan2(x - trilha(_seguro - 8), 8.0))
+
 func _process(dt: float) -> void:
 	_lampada.light_energy = 9.0 if fmod(Time.get_ticks_msec() / 1000.0, 2.4) < 0.55 else 0.0
 	_calado = maxf(0.0, _calado - dt)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
+	var perigo := (bando.ativo or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
+	if perigo and not _tensao.playing:
+		_tensao.play()
+	elif _tensao.volume_db <= -59 and _tensao.playing:
+		_tensao.stop()
 
 func _physics_process(dt: float) -> void:
 	var p := davi.global_position
-	_espreitar(dt, p)
+	if davi.morto:
+		return
+	for z: float in [49.0, -14.0, -54.0]:
+		if p.z < z and _seguro > z and not bando.ativo and not (_rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]):
+			_seguro = z
+	if not bando.ativo:
+		_espreitar(dt, p)
+		if not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):
+			_cacada()
 	if p.z < 47 and not eventos.has("rex"):
 		eventos["rex"] = "espera"
 		_cena_rex()
-	if _ptero.distancia(p) < 13 and not eventos.has("ptero"):
-		eventos["ptero"] = "viu"
-		_cena_ptero()
+	if _ptero.ativo:
+		_vigiar_ptero(dt, p)
 	if p.z < -52 and not eventos.has("manada"):
 		eventos["manada"] = "passando"
 		_cena_manada()
@@ -342,7 +439,7 @@ func _espreitar(dt: float, p: Vector3) -> void:
 			_fugir_raptor(r, p, encarando)
 		return
 	_rapt_prox -= dt
-	if _rapt_prox > 0 or p.z < 50:
+	if _rapt_prox > 0 or p.z < 50 or bando.acabado:
 		return
 	# escolhe um lugar a frente, fora da trilha
 	var alvo := Vector3.ZERO
@@ -352,8 +449,7 @@ func _espreitar(dt: float, p: Vector3) -> void:
 		if _a_vista(alvo):
 			break
 	_rapt_ativo = _raptores[0]
-	_rapt_ativo.visible = true
-	_rapt_ativo.colocar(alvo, p)
+	_rapt_ativo.ativar(alvo, p)
 	_rapt_olhado = 0
 	_rapt_prox = 14
 	eventos["raptor"] = eventos.get("raptor", 0) + 1
@@ -372,29 +468,39 @@ func _fugir_raptor(r: Vulto, p: Vector3, visto: bool) -> void:
 	var fora := (r.global_position - p) * Vector3(1, 0, 1)
 	r.ir(r.global_position + Vector3(signf(r.global_position.x - trilha(r.global_position.z)) * 38, 0, 0) + fora.normalized() * 6, 6.5)
 	await r.chegou
-	r.visible = false
+	if bando.ativo or _rapt_ativo != r:
+		return
+	r.recolher()
 	_rapt_ativo = null
 	_rapt_prox = _rng.randf_range(9, 17)
 
+func _cacada() -> void:
+	_rapt_ativo = null
+	bando.iniciar()
+
 func _ouvir(pos: Vector3, alcance: float) -> void:
-	# correr na mata: um segundo animal atravessa a trilha na frente
-	if alcance > 13 and pos.z > 58 and pos.z < 84 and not eventos.has("cruzou"):
-		eventos["cruzou"] = true
-		var r := _raptores[1]
-		var z := pos.z - 15
-		r.visible = true
-		r.colocar(Vector3(trilha(z) - 24, 0, z), Vector3(trilha(z), 0, z))
-		r.falar("assobio", 3)
-		r.ir(Vector3(trilha(z) + 34, 0, z - 6), 8.5)
-		await r.chegou
-		r.visible = false
-	if eventos.get("rex", "") == "passando" and _rex.distancia(pos) < alcance * 4.5:
-		eventos["rex"] = "ouviu"
+	if davi.morto:
+		return
+	# correr na mata chama o bando antes da hora
+	if alcance > 13 and pos.z > 58 and pos.z < 86 and not bando.ativo and not bando.acabado and is_physics_processing():
+		_cacada()
+	# e correr no campo traz o T. rex de volta
+	if alcance > 13 and pos.z < 45 and pos.z > -6 and eventos.get("rex", "") == "espera":
+		eventos["rex"] = "correu"       # nem espera: vem cortar o caminho
+		_calado = 120
+		_rex.entrar(Vector3(trilha(pos.z) - 32, 0, clampf(pos.z - 25, 0, 30)), [Vector3(trilha(12), 0, 12), Vector3(20, 0, 24), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
+		_rex.atencao = 0.8
+		_rex.ultimo = pos
+	elif alcance > 13 and pos.z < 40 and pos.z > -6 and eventos.has("rex_saiu") and not _rex.ativo:
+		eventos.erase("rex_saiu")
+		_calado = 90
+		_rex.entrar(Vector3(-50, 0, 12), [Vector3(clampf(pos.x, -40, 40), 0, clampf(pos.z, 0, 36)), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
 
 # ---------- T. rex: o silencio vem antes ----------
 func _cena_rex() -> void:
-	_calado = 45
-	await _esperar(3.5)
+	_calado = 120
+	var vida: int = eventos.get("mortes", 0)
+	await _esperar(3.0)
 	var som := Kit.fonte3d(self, 160, 4)
 	for i in 4:                      # so pisadas, sem nada visivel
 		som.global_position = Vector3(-70 + i * 5, 2, 8)
@@ -403,39 +509,38 @@ func _cena_rex() -> void:
 		davi.cam.tremor = maxf(davi.cam.tremor, 0.35 + i * 0.12)
 		await _esperar(1.15)
 	som.queue_free()
-	var z := clampf(davi.global_position.z - 27, -4, 24)
-	_rex.colocar(Vector3(-44, 0, z - 3), Vector3(0, 0, z))
-	_rex.visible = true
+	if davi.morto or vida != eventos.get("mortes", 0) or eventos.get("rex", "") != "espera":
+		return
 	eventos["rex"] = "passando"
-	_rex.ir(Vector3(trilha(z) - 3, 0, z), 3.3)
-	while _rex.destino != Vector3.INF and eventos["rex"] == "passando":
-		await get_tree().physics_frame
-	if eventos["rex"] == "ouviu":    # ouviu voce: para, vira e ruge
-		var alvo := davi.global_position
-		_rex.ir(_rex.global_position + (alvo - _rex.global_position).normalized() * 5, 2.2)
-		await _rex.chegou
-		davi.cam.tremor = 1.3
-		await _rex.agir("Rugir", "rugido", 12)
-		eventos["rex"] = "rugiu"
-		legenda.emit("Ele ouviu você.", 4)
-	else:
-		_rex.parar()
-		await _esperar(5)
-		eventos["rex"] = "silencio"
-	_rex.ir(Vector3(62, 0, z - 14), 3.3)
-	await _rex.chegou
-	_rex.visible = false
-	_calado = 0
-	eventos["rex_saiu"] = true
+	_dizer("capim", "Agache no capim e apague a luz.")
+	_rex.entrar(Vector3(-46, 0, 14), [Vector3(trilha(22) - 5, 0, 22), Vector3(24, 0, 9), Vector3(-6, 0, 2), Vector3(-22, 0, 26), Vector3(14, 0, 30), Vector3(60, 0, 6)])
 
-func _cena_ptero() -> void:
-	_calado = 9
-	await _ptero.agir("Alerta", "matraca", 2)
-	await _esperar(1.2)
-	_ptero.ir(Vector3(trilha(-36) - 46, 0, -48), 2.6)
-	await _ptero.chegou
-	_ptero.visible = false
-	eventos["ptero"] = "saiu"
+# ---------- Quetzalcoatlus: avisa, e bica quem passa em pe por perto ----------
+func _vigiar_ptero(dt: float, p: Vector3) -> void:
+	var fim := _ptero._conduzir_golpe(dt)
+	var d := _ptero.distancia(p)
+	if not eventos.has("ptero"):
+		if d < _ptero.dados.visao:
+			eventos["ptero"] = "viu"
+			_ptero.t = 0
+			_calado = maxf(_calado, 9)
+			_ptero.agir("Alerta", "matraca", 2)
+		return
+	if eventos["ptero"] == "saiu":
+		if _ptero.destino == Vector3.INF:
+			_ptero.recolher()
+		return
+	_ptero.t += dt
+	if _ptero._golpe >= 0:
+		return
+	_ptero.olhar_para(p, dt)
+	if d < _ptero.dados.alcance and _ptero.t > 1.6 and not davi.mov.agachado and not fim:
+		eventos["bicou"] = true
+		_ptero.golpear("matraca")
+		_ptero.t = _ptero.dados.folego - 0.5
+	elif _ptero.t > _ptero.dados.folego and not _ptero.ocupado:
+		eventos["ptero"] = "saiu"
+		_ptero.ir(Vector3(trilha(-36) - 46, 0, -48), _ptero.dados.ronda)
 
 func _cena_manada() -> void:
 	var m := get_children().filter(func(n: Node) -> bool: return n.has_meta("manada"))

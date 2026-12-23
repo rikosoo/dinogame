@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Especie" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/especie.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Deinonychus"
+visao = 40.0
+angulo = 80.0
+audicao = 1.6
+olfato = 0.0
+altura_olhos = 1.2
+ronda = 4.6
+ataque = 7.6
+giro = 5.0
+folego = 4.0
+corpo = 0.45
+dano = 1
+alcance = 2.2
+preparo = 0.36
+regra = "Eles atacam quem dá as costas.
+Encare. A luz os afasta."

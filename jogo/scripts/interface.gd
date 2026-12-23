@@ -13,6 +13,9 @@ var _debug := Label.new()
 var _aviso := Label.new()
 var _folego := ColorRect.new()
 var _placas := Control.new()
+var _dor := TextureRect.new()
+var _cones := ImmediateMesh.new()
+var _morte: Tween
 var _faixas: Array[ColorRect] = []
 var _aneis: Array = []
 var _malha := ImmediateMesh.new()
@@ -22,6 +25,20 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_folego.color = Color(0.85, 0.83, 0.75, 0.7)
 	add_child(_folego)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(0.2, 0, 0, 0), Color(0.22, 0.0, 0.0, 0.12), Color(0.16, 0, 0, 0.95)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.08, 0.5)
+	_dor.texture = gt
+	_dor.stretch_mode = TextureRect.STRETCH_SCALE
+	_dor.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dor.modulate.a = 0
+	add_child(_dor)
 	for i in 2:                     # faixas de cinema
 		var f := ColorRect.new()
 		f.color = Color.BLACK
@@ -57,6 +74,11 @@ func _ready() -> void:
 	_anel.material_override = m
 	_anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_anel)
+	var mc := MeshInstance3D.new()
+	mc.mesh = _cones
+	mc.material_override = m
+	mc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mc)
 	Ruido.ouvido.connect(func(p: Vector3, a: float) -> void: _aneis.append([p, a, 1.0]))
 
 func _texto(l: Label, tam: int, y: float) -> void:
@@ -104,7 +126,9 @@ func abrir(titulo: String, lugar: String, ajuda: String, controles: bool) -> voi
 	_faixas[0].offset_bottom = 0
 	_faixas[1].offset_top = 0
 	_aneis.clear()
-	_preto.color.a = 1
+	if _morte:
+		_morte.kill()
+	_preto.color = Color.BLACK
 	var tw := create_tween()
 	if lugar != "":
 		tw.tween_callback(func() -> void:
@@ -116,6 +140,20 @@ func abrir(titulo: String, lugar: String, ajuda: String, controles: bool) -> voi
 		ajuda = "WASD andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    Esc pausa" + ("\n\n" + ajuda if ajuda != "" else "")
 	if ajuda != "":
 		tw.tween_callback(func() -> void: _mostrar(_ajuda, ajuda, 11.0))
+
+## A morte ensina a regra do animal e devolve o jogador ao ultimo ponto seguro.
+func morrer(regra: String) -> void:
+	_mostrar(_legenda, "", 0.01, 0.01)
+	_morte = create_tween()
+	_morte.tween_interval(1.3)
+	_morte.tween_property(_preto, "color:a", 1.0, 1.1)
+	_morte.tween_callback(func() -> void: _mostrar(_sub, regra, 3.4, 0.8))
+	_morte.tween_interval(4.8)
+	await _morte.finished
+
+func renascer() -> void:
+	_morte = create_tween()
+	_morte.tween_property(_preto, "color:a", 0.0, 1.6)
 
 func escurecer() -> void:
 	var tw := create_tween()
@@ -142,6 +180,10 @@ func _process(dt: float) -> void:
 		return
 	var d: Davi = cena.davi
 	var tela := get_viewport().get_visible_rect().size
+	var quer := 0.0 if d.ferimentos == 0 else 0.35 + 0.2 * d.ferimentos + 0.08 * sin(Time.get_ticks_msec() * 0.006)
+	if d._sem_dano > 1.1 and d.ferimentos > 0:
+		quer = 1.0
+	_dor.modulate.a = lerpf(_dor.modulate.a, quer, 1.0 - exp(-(16.0 if quer >= 1.0 else 3.0) * dt))
 	_folego.visible = d.mov.folego < 0.995
 	_folego.size = Vector2(150 * d.mov.folego, 3)
 	_folego.position = Vector2(tela.x / 2 - 75, tela.y - 26)
@@ -149,6 +191,7 @@ func _process(dt: float) -> void:
 	_debug.visible = depurar
 	_placas.visible = depurar
 	_malha.clear_surfaces()
+	_cones.clear_surfaces()
 	for a in _aneis:
 		a[2] -= dt
 	_aneis = _aneis.filter(func(a: Array) -> bool: return a[2] > 0)
@@ -157,6 +200,8 @@ func _process(dt: float) -> void:
 	_placas.queue_redraw()
 	var est := "no ar" if not d.mov.no_chao else ("agachado" if d.mov.agachado else ("correndo" if d.mov.correndo else ("andando" if d.mov.velocidade() > 0.25 else "parado")))
 	_debug.text = "Câmera: %s\nEstado: %s, %.1f m/s\nPiso: %s\nÚltimo som: %.1f m\nFôlego: %d%%\n%d quadros/s" % ["1ª pessoa" if d.cam.primeira else "3ª pessoa", est, d.mov.velocidade(), d.piso, d.ultimo_som, d.mov.folego * 100, Engine.get_frames_per_second()]
+	if cena is Regiao:
+		_sentidos()
 	for a in _aneis:
 		var c := Color(0.4, 0.95, 0.75).lerp(Color(1, 0.3, 0.1), clampf(a[1] / 14.0, 0, 1))
 		c.a = a[2]
@@ -170,7 +215,39 @@ func _process(dt: float) -> void:
 				_malha.surface_add_vertex(q)
 		_malha.surface_end()
 
+## Cone de visao e circulo do olfato de cada predador em cena.
+func _sentidos() -> void:
+	for r: Predador in cena.predadores:
+		if not r.visible or not r.ativo:
+			continue
+		var c := Color(0.5, 0.9, 1.0, 0.7).lerp(Color(1, 0.15, 0.05, 0.9), r.atencao)
+		var v: float = r.dados.visao * Predador.visibilidade(r.davi, r.coberto.is_valid() and r.coberto.call(r.davi.global_position))
+		var a := deg_to_rad(r.dados.angulo)
+		_cones.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+		for i in 27:
+			var q := r.global_position
+			if i > 0 and i < 26:
+				var g := r.rotation.y - a + 2 * a * (i - 1) / 24.0
+				q += Vector3(-sin(g), 0, -cos(g)) * v
+			q.y = cena.altura(q.x, q.z) + 0.25
+			_cones.surface_set_color(c)
+			_cones.surface_add_vertex(q)
+		_cones.surface_end()
+
+func _rotulos() -> void:
+	var cam: Camera3D = cena.davi.cam
+	for r: Predador in cena.predadores:
+		var p := r.global_position + Vector3.UP * (r.dados.altura_olhos + 1.0)
+		if not r.visible or not r.ativo or cam.is_position_behind(p):
+			continue
+		var txt: String = "%s: %s  %d%%  %.0f m" % [r.dados.nome, Bando.NOMES[r.get_meta("fase")] if r.has_meta("fase") else Predador.NOMES[r.estado], r.atencao * 100, r.distancia(cena.davi.global_position)]
+		var q := cam.unproject_position(p) + Vector2(-150, 0)
+		_placas.draw_string_outline(ThemeDB.fallback_font, q, txt, HORIZONTAL_ALIGNMENT_CENTER, 300, 15, 5, Color.BLACK)
+		_placas.draw_string(ThemeDB.fallback_font, q, txt, HORIZONTAL_ALIGNMENT_CENTER, 300, 15, Color(1, 0.86, 0.55))
+
 func _desenhar_placas() -> void:
+	if cena is Regiao:
+		_rotulos()
 	if not (cena is AreaTeste):
 		return
 	var cam: Camera3D = cena.davi.cam

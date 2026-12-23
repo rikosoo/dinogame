@@ -29,6 +29,20 @@ func _ready() -> void:
 	await _seg(2)
 	if not foto:
 		ok("começa na floresta", j.cena is Campo)
+		var f: Davi = j.cena.davi
+		f.ferir(1, f.global_position + Vector3.RIGHT)
+		await _seg(2)
+		ok("um golpe fere e não mata", f.ferimentos == 1 and not f.morto and j.ui._dor.modulate.a > 0.2)
+		f.ferir(3, f.global_position + Vector3.RIGHT, "regra")
+		await _seg(5)
+		ok("morte escurece e mostra a regra", f.morto and j.ui._preto.color.a > 0.95 and j.ui._sub.text == "regra")
+		await _seg(5)
+		ok("renasce e a tela volta", not f.morto and f.controle and j.ui._preto.color.a < 0.05)
+		f.ferir(3, f.global_position + Vector3.RIGHT, "regra")
+		await _seg(1)
+		await _tecla(KEY_R)            # recomecar no meio da morte nao pode quebrar nada
+		await _seg(9)
+		ok("R durante a morte recomeça limpo", j.cena is Campo and not j.cena.davi.morto and j.cena.eventos.get("mortes", 0) == 0 and j.ui._preto.color.a < 0.05)
 		j.cena.terminou.emit()
 	await _seg(9)
 	ok("floresta leva ao vale", j.cena is Vale and j.cena.davi.controle)

@@ -6,11 +6,16 @@ signal legenda(texto: String, segundos: float)
 signal cinema(ligado: bool)
 signal terminou
 
+var predadores: Array[Predador] = []   # a depuracao desenha os sentidos deles
 var davi: Davi
 var eventos := {}               # o que ja aconteceu; usado tambem pelos testes
 var _rng := RandomNumberGenerator.new()
 var _amb := Environment.new()
 var _capim: Array[MultiMeshInstance3D] = []
+
+## Volta ao ultimo ponto seguro depois de uma morte.
+func renascer() -> void:
+	pass
 
 func altura(_x: float, _z: float) -> float:
 	return 0.0
@@ -126,8 +131,7 @@ func _tronco_fisico(corpo: StaticBody3D, x: float, z: float, e: float) -> void:
 	f.position = Vector3(x, altura(x, z) + 2, z)
 	corpo.add_child(f)
 
-func _novo(especie: String, p: Vector3, escala := 1.0) -> Vulto:
-	var v := Vulto.new()
+func _novo(especie: String, p: Vector3, escala := 1.0, v := Vulto.new()) -> Vulto:
 	add_child(v)
 	v.iniciar(especie, altura, davi.cam, escala)
 	v.colocar(p)

@@ -61,6 +61,13 @@ def teropode(nome,esc,g,cab,pesc,br,rabo,faces,feroz):
     def alerta(t): k=min(1,sin(pi*t)*1.8); r("peito",-9*k); r("pescoco1",-20*k,z=12*sin(6*pi*t)*k); r("cabeca",24*k-6*k,y=16*sin(4*pi*t)*k); r("mandibula",(8+16*max(0,sin(8*pi*t)))*k); rabo_(t,10,-5*k)
     def rugir(t):
         a=sin(pi*min(1,t/.25)/2) if t<.25 else 1 if t<.75 else cos(pi*(t-.75)/.5); r("peito",6*a); r("pescoco1",10*a,z=7*sin(8*pi*t)*a); r("cabeca",-20*a,y=4*sin(20*pi*t)*a); r("mandibula",36*a); rabo_(t,12,-6*a)
+    def golpe(t):      # recua a cabeca, abre a boca e fecha na frente
+        a=sin(pi*t/.36) if t<.36 else 0; b=0 if t<.25 else sin(pi*(t-.25)/.75)
+        r("peito",-6*a+10*b); r("pescoco1",-22*a+30*b); r("pescoco2",-12*a+14*b); r("cabeca",22*a-26*b); r("mandibula",4+34*max(a,b if t<.5 else 0)); rabo_(t,8,-10*b)
+        if not lento:
+            for s in "ED": r("coxa"+s,-42*b); r("canela"+s,30*b); r("pe"+s,-30*b); r("braco"+s,-50*b)
+            return 0,.22*esc*b
+    P.anim("Golpe",34 if lento else 22,golpe)
     for n,f,fn in(("Parado",120,parado),("Andar",54 if lento else 32,andar),("Correr",30 if lento else 17,correr),("Rugir" if lento else "Alerta",100 if lento else 60,rugir if lento else alerta)): P.anim(n,f,fn)
     arm.animation_data.action=bpy.data.actions["Parado"]; salvar(nome); exportar(nome,[o,arm],True); print(nome,"ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
 def braquio():
@@ -102,6 +109,10 @@ def pterossauro():
         r("pescoco1",7*cos(4*pi*t)); r("cabeca",-7*cos(4*pi*t-.5)); r("quadril",z=3*sin(2*pi*t))
         for s,f in(("E",0),("D",.5)):
             p=2*pi*(t+f); w=max(0,cos(p)); c=20*sin(p); r("coxa"+s,-c-14*w); r("canela"+s,34*w); r("pe"+s,c-20*w); p+=1.6; w=max(0,cos(p)); c=17*sin(p); r("asa"+s,-c-6*w); r("mao"+s,20*w)
+    def bicar(t):
+        a=sin(pi*t/.4) if t<.4 else 0; b=0 if t<.3 else sin(pi*(t-.3)/.7)
+        r("peito",12*b); r("pescoco1",-16*a+44*b); r("pescoco2",-20*a+34*b); r("cabeca",26*a-20*b)
+    P.anim("Golpe",34,bicar)
     P.anim("Parado",150,parado,2); P.anim("Alerta",75,olhar); P.anim("Andar",44,andar); arm.animation_data.action=bpy.data.actions["Parado"]; salvar("quetzalcoatlus"); exportar("quetzalcoatlus",[o,arm],True); print("quetzalcoatlus ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
 q=sys.argv[1] if len(sys.argv)>1 else "tudo"
 if q in("trex","tudo"): teropode("trex",3.4,1.28,1.55,0,.42,1.0,16000,1.15)
