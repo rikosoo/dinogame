@@ -77,6 +77,7 @@ static func velho(nome: String, tipo := 0) -> ShaderMaterial:
 		"concreto": ["concreto", Color(0.80, 0.82, 0.78), 0.85, 0.0, 0.42, 1.0], "azulejo": ["azulejo", Color(0.95, 1.0, 0.95), 0.38, 0.0, 0.62, 1.0],
 		"metal": ["metal", Color(0.62, 0.70, 0.68), 0.48, 0.35, 0.55, 0.8], "escuro": ["metal", Color(0.20, 0.21, 0.21), 0.5, 0.3, 0.55, 0.6],
 		"amarelo": ["concreto", Color(1.25, 0.82, 0.22), 0.55, 0.0, 0.8, 0.7], "mato": ["mato", Color(0.75, 0.75, 0.7), 0.95, 0.0, 0.5, 1.0],
+		"madeira": ["madeira", Color(1.5, 1.42, 1.3), 0.8, 0.0, 0.55, 0.5], "reboco": ["concreto", Color(1.55, 1.36, 1.05), 0.85, 0.0, 0.40, 0.9], "telha": ["madeira", Color(0.85, 0.72, 0.68), 0.7, 0.0, 0.8, 1.0],
 	}[nome]
 	m.set_shader_parameter("base", load("res://texturas/%s.png" % d[0]))
 	m.set_shader_parameter("relevo", load("res://texturas/%s_n.png" % d[0]))
@@ -511,6 +512,7 @@ func _abrir_porta() -> void:
 	_porta_fisica.position.y += 2.4
 
 func _ligar() -> void:
+	Missoes.avancar("posto", 1)
 	if energia:
 		return
 	energia = true

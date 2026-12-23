@@ -1,12 +1,16 @@
 class_name Campo
 extends Regiao
 ## Noite na Floresta dos Sussurros: mata, campo com nevoa, charco de arvores mortas e a torre.
-## O jogador caminha de z = +92 ate z = -92.
+## A trilha principal vai de z = +92 ate z = -92; as estradas a oeste e a leste levam a vila, a clareira,
+## a charneca e a estacao de escuta. A geografia esta em Mundo, e o que ha em cada lugar, em Lugares.
 
-const LIM := 104.0
+signal lugar(nome: String)       # chegou a um lugar pela primeira vez
 
-const LAGO := Vector2(10, -27)    # centro do lago, no charco
-const POSTO := Vector2(38, 31)   # centro do posto cientifico, no campo
+const LIM := Mundo.LIM
+const PASSO := 1.6               # malha do terreno
+
+const LAGO := Mundo.LAGO
+const POSTO := Mundo.POSTO
 
 var torre := Vector3.ZERO
 var posto := Posto.new()
@@ -32,12 +36,19 @@ var _seguro := 92.0              # z do ultimo ponto seguro
 var _dica := {}
 var _lampada: OmniLight3D
 var _troncos: Array[Vector2] = []
+var lugares := Lugares.new()
+var abrigo := Vector2.INF       # ponto seguro fora da trilha
+var _niveis: Array[float] = []  # altura de cada terreno aplainado
+var _alturas := PackedFloat32Array()
+var _na_vila := false           # a cacada em curso e fora da trilha
+var _bando_antes := false
+var _t_leste := 7.0
 var _n_itens := 0
 var _socorro := 6.0
 var _tregua := 3.0              # ao nascer e renascer, ninguem ataca por alguns segundos
 
 func trilha(z: float) -> float:
-	return sin(z * 0.045) * 9.0 + sin(z * 0.11 + 1.0) * 2.5
+	return Mundo.trilha(z)
 
 func altura(x: float, z: float) -> float:
 	var h := _r1.get_noise_2d(x, z) * 5.0 + _r2.get_noise_2d(x, z) * 0.5
@@ -47,12 +58,18 @@ func altura(x: float, z: float) -> float:
 	h += 7.0 * smoothstep(-58.0, -90.0, z)                                              # colina da torre
 	var d := absf(x - trilha(z))
 	h = lerpf(h - 0.18, h, smoothstep(0.6, 2.4, d))
-	h += pow(maxf(0.0, maxf(absf(x), z) - 88.0) / 16.0, 2.0) * 9.0                     # encosta que fecha o mapa
+	h += pow(maxf(0.0, maxf(absf(x) - 150.0, z) - 88.0) / 16.0, 2.0) * 9.0                     # encosta que fecha o mapa
 	if not is_nan(agua):
 		h = _escavar(h, x, z)
 	h -= 14.0 * smoothstep(-89.0, -101.0, z)                                            # atras da torre, o barranco para o vale
 	if not is_nan(_patamar):
 		h = lerpf(_patamar, h, smoothstep(1.5, 8.0, _do_posto(x, z)))
+	if absf(x) > 70:
+		for i in _niveis.size():
+			var pl: Array = Mundo.PLANOS[i]
+			var d2 := Vector2(x, z).distance_to(pl[0])
+			if d2 < pl[1] + 14.0:
+				h = lerpf(_niveis[i], h, smoothstep(pl[1], pl[1] + 14.0, d2))
 	return h
 
 ## O lago: [distancia ao centro, em raios; metros de agua]. Um braco raso alaga a trilha.
@@ -120,7 +137,7 @@ func _do_caminho(x: float, z: float) -> float:
 	var a := Vector2(trilha(POSTO.y - 4), POSTO.y - 4)
 	var b := Vector2(POSTO.x - Posto.LX - 1, POSTO.y)
 	var p := Vector2(x, z + sin(x * 0.35) * 0.9)
-	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+	return minf(p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)), Mundo.da_estrada(x, z))
 
 ## O corpo do T. rex nao cabe a menos de 2,6 m das paredes. Atras do posto e mata: ele so passa pela frente.
 func _fora_do_posto(p: Vector3) -> Vector3:
@@ -170,8 +187,10 @@ func _limpo(x: float, z: float) -> bool:
 func piso(p: Vector3) -> Array:
 	if molhado(p):
 		return ["Água", 1.15]
-	if absf(p.x - trilha(p.z)) < 1.5:
+	if absf(p.x - trilha(p.z)) < 1.5 or Mundo.da_estrada(p.x, p.z) < 1.7:
 		return ["Trilha", 1.0]
+	if Mundo.CHARNECA.has_point(Vector2(p.x, p.z)):
+		return ["Capim", 0.9]
 	if p.z < -16 and p.z > -50:
 		return ["Lama", 0.7]
 	if p.z < 44 and p.z > -8:
@@ -189,11 +208,18 @@ func _ready() -> void:
 		nivel = minf(nivel, altura(trilha(z), z))
 	agua = nivel + 0.12
 	_patamar = altura(POSTO.x, POSTO.y)
+	var nv: Array[float] = []
+	for pl: Array in Mundo.PLANOS:
+		nv.append(altura(pl[0].x, pl[0].y))
+	_niveis = nv
 	_noite()
+	_volume_nevoa(Vector3(96, 22, 112), Vector3(129, 7, 2), 0.075, 4.6, -0.5, Color(0.50, 0.80, 0.80))
 	_terreno()
-	_montanhas([[330.0, 62.0, 8.0], [560.0, 125.0, 20.0], [900.0, 235.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
+	_montanhas([[390.0, 74.0, 8.0], [620.0, 138.0, 20.0], [960.0, 250.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
 	_encher_lago()
 	_mata()
+	lugares.campo = self
+	add_child(lugares)
 	_erguer_posto()
 	_torre_radio()
 	_criar_davi(Vector2(trilha(92), 92), atan2(trilha(92) - trilha(82), 10.0))
@@ -203,6 +229,9 @@ func _ready() -> void:
 	_suprimentos()
 	_tensao = Kit.fonte(self, "perseguicao_loop", -60)
 	_animais()
+	lugares.montar()
+	lugares.animais()
+	_mata_nova()
 	Ruido.ouvido.connect(_ouvir)
 
 func qualidade(n: int) -> void:
@@ -212,40 +241,77 @@ func qualidade(n: int) -> void:
 	for c in _capim:
 		c.visibility_range_end = [22.0, 38.0, 55.0][n]
 
+## Terreno em faixas de 50 m, para a Godot descartar o que esta fora da tela.
 func _terreno() -> void:
-	var passo := 1.6
-	var n := int(LIM * 2 / passo)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for j in n + 1:
-		for i in n + 1:
-			var x := -LIM + i * passo
-			var z := -LIM + j * passo
-			var t := 1.0 - smoothstep(0.7, 2.2, minf(absf(x - trilha(z)), _do_caminho(x, z) + 0.3) + _r2.get_noise_2d(x * 4, z * 4))
-			st.set_color(Color(t, 0, 0))
-			st.set_uv(Vector2(x, z))
-			st.add_vertex(Vector3(x, altura(x, z), z))
-	for j in n:
-		for i in n:
-			var a := j * (n + 1) + i
-			for k in [a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1]:
-				st.add_index(k)
-	st.generate_normals()
-	st.generate_tangents()
-	st.set_material(_chao())
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	add_child(mi)
-	mi.create_trimesh_collision()
+	var nx := int(Mundo.LARGO * 2 / PASSO)
+	var nz := int(LIM * 2 / PASSO)
+	_alturas.resize((nx + 1) * (nz + 1))
+	var cor := PackedColorArray()
+	cor.resize(_alturas.size())
+	# a conta e grande e cada linha e independente: divide entre os nucleos
+	var linhas := []
+	linhas.resize(nz + 1)
+	var grupo := WorkerThreadPool.add_group_task(func(j: int) -> void:
+		var hs := PackedFloat32Array()
+		var cs := PackedColorArray()
+		for i in nx + 1:
+			var x := -Mundo.LARGO + i * PASSO
+			var z := -LIM + j * PASSO
+			hs.append(altura(x, z))
+			cs.append(Color(1.0 - smoothstep(0.7, 2.2, minf(absf(x - trilha(z)), _do_caminho(x, z) + 0.3) + _r2.get_noise_2d(x * 4, z * 4)), 0, 0))
+		linhas[j] = [hs, cs], nz + 1)
+	WorkerThreadPool.wait_for_group_task_completion(grupo)
+	for j in nz + 1:
+		for i in nx + 1:
+			_alturas[j * (nx + 1) + i] = linhas[j][0][i]
+			cor[j * (nx + 1) + i] = linhas[j][1][i]
+	var mat := _chao()
+	var faixa := 35
+	for de in range(0, nx, faixa):
+		var ate := mini(de + faixa, nx)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for j in nz + 1:
+			for i in range(de, ate + 1):
+				var a := j * (nx + 1) + i
+				var e := _alturas[a - 1] if i > 0 else _alturas[a]
+				var d := _alturas[a + 1] if i < nx else _alturas[a]
+				var c := _alturas[a - nx - 1] if j > 0 else _alturas[a]
+				var b := _alturas[a + nx + 1] if j < nz else _alturas[a]
+				st.set_color(cor[a])
+				st.set_normal(Vector3(e - d, 2.0 * PASSO, c - b).normalized())
+				st.set_uv(Vector2(i, j) * PASSO)
+				st.add_vertex(Vector3(-Mundo.LARGO + i * PASSO, _alturas[a], -LIM + j * PASSO))
+		var l := ate - de + 1
+		for j in nz:
+			for i in ate - de:
+				var a := j * l + i
+				for k in [a, a + 1, a + l, a + 1, a + l + 1, a + l]:
+					st.add_index(k)
+		st.generate_tangents()
+		st.set_material(mat)
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		add_child(mi)
+		mi.create_trimesh_collision()
+
+## Altura lida da malha pronta: bem mais barata que a conta inteira.
+func _h(x: float, z: float) -> float:
+	var nx := int(Mundo.LARGO * 2 / PASSO)
+	var u := clampf((x + Mundo.LARGO) / PASSO, 0, nx - 1.001)
+	var v := clampf((z + LIM) / PASSO, 0, int(LIM * 2 / PASSO) - 1.001)
+	var a := int(v) * (nx + 1) + int(u)
+	return lerpf(lerpf(_alturas[a], _alturas[a + 1], fmod(u, 1.0)), lerpf(_alturas[a + nx + 1], _alturas[a + nx + 2], fmod(u, 1.0)), fmod(v, 1.0))
+
 	var vale := MeshInstance3D.new()      # o vale la embaixo, onde a manada passa
 	var pl := PlaneMesh.new()
-	pl.size = Vector2(700, 260)
+	pl.size = Vector2(1300, 260)
 	pl.material = Kit.material("mato")
 	vale.mesh = pl
 	vale.position = Vector3(0, 1.5, -230)
 	add_child(vale)
 	_estacas()
-	for q in [[Vector3(98, 20, 0), Vector3(1, 80, 220)], [Vector3(-98, 20, 0), Vector3(1, 80, 220)], [Vector3(0, 20, 98), Vector3(220, 80, 1)], [Vector3(0, 20, -98), Vector3(220, 80, 1)]]:
+	for q in [[Vector3(246, 20, 0), Vector3(1, 80, 220)], [Vector3(-246, 20, 0), Vector3(1, 80, 220)], [Vector3(0, 20, 98), Vector3(520, 80, 1)], [Vector3(0, 20, -98), Vector3(520, 80, 1)]]:
 		_parede(q[0], q[1])
 
 ## Estacas da Genesis: marcam a trilha com uma luz fraca.
@@ -306,12 +372,11 @@ func _mata() -> void:
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		var onde := _tr(x, z, e, 0.1, 0.05)
-		if _do_posto(x, z) < 3 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22:
+		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22:
 			continue                    # o sorteio segue igual, so nao planta
 		_obstaculo(x, z, 0.3)
 		arv[tipo].append(onde)
-		if d < 45:
-			_tronco_fisico(corpo, x, z, e)
+		_tronco_fisico(corpo, x, z, e)
 	for a in arv:
 		_espalhar(a, arv[a])
 	var sam := []
@@ -346,12 +411,12 @@ func _mata() -> void:
 			if absf(x - trilha(z)) < 3.4 or Vector2(x - torre_x(), z + 84).length() < 6:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
-			if _do_posto(x, z) < 2 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1:
+			if _do_posto(x, z) < 7 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1:
 				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
 			var f := CollisionShape3D.new()
-			f.shape = Kit.malha(nome).create_convex_shape(true, true)
+			f.shape = Kit.casco(nome)
 			f.transform = t
 			corpo.add_child(f)
 		_espalhar(nome, l)
@@ -368,6 +433,98 @@ func _mata() -> void:
 		f.transform = t.translated_local(Vector3(0, 0.32, 0))
 		corpo.add_child(f)
 	_espalhar("tronco", tr)
+
+## A mata a leste e a oeste. Sorteio proprio: o centro continua igual.
+func _mata_nova() -> void:
+	var antes := _rng
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = 23
+	var corpo := StaticBody3D.new()
+	add_child(corpo)
+	var ocupado := {}
+	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
+	var planta := func(x: float, z: float, e: float, afunda: float, tomba: float) -> Transform3D:
+		var b := Basis.from_euler(Vector3(_rng.randf_range(-tomba, tomba), _rng.randf() * TAU, _rng.randf_range(-tomba, tomba))).scaled(Vector3.ONE * e)
+		return Transform3D(b, Vector3(x, _h(x, z) - afunda, z))
+	var vaga := func(x: float, z: float, folga: float) -> bool:
+		if Mundo.da_estrada(x, z) < folga:
+			return false
+		for r in lugares.paredes:
+			if r.grow(folga * 0.3).has_point(Vector2(x, z)):
+				return false
+		return true
+	for i in 7400:
+		var x := _rng.randf_range(100, 250) * (1 if _rng.randf() < 0.5 else -1)
+		var z := _rng.randf_range(-101, 101)
+		var q := Vector2(x, z)
+		var chance := 0.46
+		if Mundo.CHARNECA.grow(4).has_point(q):
+			chance = 0.012
+		elif x > 0:
+			chance = 0.34
+		if _rng.randf() > chance:
+			continue
+		var perto := false
+		for pl: Array in Mundo.PLANOS:
+			perto = perto or q.distance_to(pl[0]) < pl[1] * (0.62 if pl[0] == Mundo.VILA else 0.95) + (4.0 if pl[0] == Mundo.ESTACAO else 0.0)
+		if perto or Vector2(x + 215, z).length() < 19:                   # o pasto dos Brachiosaurus
+			continue
+		var c := Vector2i(floori(x / 2.9), floori(z / 2.9))
+		var livre := true
+		for a in range(-1, 2):
+			for b in range(-1, 2):
+				var o: Vector2 = ocupado.get(c + Vector2i(a, b), Vector2.INF)
+				livre = livre and o.distance_squared_to(q) > 8.0
+		if not livre or not vaga.call(x, z, 3.7):
+			continue
+		ocupado[c] = q
+		var e := _rng.randf_range(0.8, 1.35)
+		var tipo: String = "arvore3" if _rng.randf() < (0.5 if x > 90 else 0.12) else ["arvore1", "arvore2"][_rng.randi() % 2]
+		arv[tipo].append(planta.call(x, z, e, 0.1, 0.05))
+		_obstaculo(x, z, 0.3)
+		_tronco_fisico(corpo, x, z, e)
+	for a in arv:
+		_espalhar(a, arv[a])
+	var sam := []
+	var cap := []
+	for i in 9000:
+		var x := _rng.randf_range(68, 244) * (1 if _rng.randf() < 0.5 else -1)
+		var z := _rng.randf_range(-97, 97)
+		if _r1.get_noise_2d(x * 5, z * 5) < -0.12 or Mundo.CHARNECA.has_point(Vector2(x, z)) and _rng.randf() > 0.08 or not vaga.call(x, z, 1.7):
+			continue
+		sam.append(planta.call(x, z, _rng.randf_range(0.7, 1.75), 0.04, 0.15))
+	for i in 30000:
+		var x := _rng.randf_range(62, 244) * (1 if _rng.randf() < 0.5 else -1)
+		var z := _rng.randf_range(-97, 97)
+		if i > 9000:                               # a charneca e um mar de capim
+			x = _rng.randf_range(Mundo.CHARNECA.position.x - 4, Mundo.CHARNECA.end.x + 6)
+			z = _rng.randf_range(Mundo.CHARNECA.position.y - 4, Mundo.CHARNECA.end.y + 4)
+		if vaga.call(x, z, 1.4):
+			cap.append(planta.call(x, z, _rng.randf_range(0.8, 1.7), 0.0, 0.0))
+	_espalhar("samambaia", sam, 60.0, false)
+	_espalhar("capim", cap, 38.0, false)
+	for nome in ["pedra1", "pedra2"]:
+		var l := []
+		for i in 70:
+			var x := _rng.randf_range(66, 242) * (1 if _rng.randf() < 0.5 else -1)
+			var z := _rng.randf_range(-95, 95)
+			if not vaga.call(x, z, 4.6) or Vector2(x, z).distance_to(Mundo.GIGANTE) < 9:
+				continue
+			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
+			l.append(t)
+			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
+			var f := CollisionShape3D.new()
+			f.shape = Kit.casco(nome)
+			f.transform = t
+			corpo.add_child(f)
+		_espalhar(nome, l)
+	for via: Array in [Mundo.OESTE, Mundo.LESTE]:     # estacas acesas nas estradas, uma a cada curva
+		for i in range(1, via.size() - 1):
+			var lado: Vector2 = (via[i + 1] - via[i - 1]).normalized().orthogonal() * (2.9 if i % 2 else -2.9)
+			var q: Vector2 = via[i] + lado
+			if lugares.paredes.all(func(r: Rect2) -> bool: return not r.has_point(q)):
+				_estaca(q.x, q.y, i)
+	_rng = antes
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
 func _erguer_posto() -> void:
@@ -391,30 +548,63 @@ func estado() -> Dictionary:
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
 			levados.erase(p.get_meta("id"))
-	return {"eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado}
+	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado}
 
 ## Sai pela porta dos fundos do posto, com o mundo como estava.
 func voltar(e: Dictionary) -> void:
-	eventos = e.eventos
+	_repor_mundo(e)
 	eventos["posto"] = true
+	Missoes.avancar("posto", 2)
 	eventos["rex"] = "silencio" if eventos.get("rex") != "rugiu" else "rugiu"
 	eventos["rex_saiu"] = true                    # ele anda por ai: barulho no campo o traz de volta
-	_seguro = e.seguro
-	_dica = e.dica
-	bando.acabado = e.bando
-	if eventos.get("ptero", "") != "":
-		eventos["ptero"] = "saiu"
-		_ptero.recolher()
-	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
-		if p.get_meta("id") in e.levados:
-			p.remove_from_group("pegaveis")
-			p.queue_free()
 	posto.ligar()
 	var x := POSTO.x + 3.0
 	var z := POSTO.y - Posto.LZ - 1.6
 	davi.reviver(Vector3(x, altura(x, z) + 0.05, z), 0.75)
 	guardar()
 	legenda.emit("A luz do posto voltou. Dá para ver de longe.", 5.0)
+
+func _repor_mundo(e: Dictionary) -> void:
+	eventos = e.eventos.duplicate()
+	_seguro = e.seguro
+	abrigo = e.abrigo
+	_dica = e.dica.duplicate()
+	bando.acabado = e.bando
+	if eventos.get("ptero", "") != "":
+		eventos["ptero"] = "saiu"
+		_ptero.recolher()
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.get_meta("id", -1) in e.levados:
+			p.remove_from_group("pegaveis")
+			p.queue_free()
+
+## Continua uma partida guardada, no ultimo ponto seguro.
+func continuar(e: Dictionary) -> void:
+	_repor_mundo(e)
+	if e.posto:
+		posto.ligar()
+	Mochila.carregar(e.mochila)
+	var mortes: int = eventos.get("mortes", 0)
+	renascer()
+	eventos["mortes"] = mortes
+
+## Todo ponto seguro tambem grava a partida.
+func guardar() -> void:
+	super()
+	var e := estado()
+	e["mochila"] = Mochila.copia()
+	Missoes.guardar_partida(e)
+
+func abrigar(p: Vector2) -> void:
+	abrigo = p
+	guardar()
+
+func em_perigo() -> bool:
+	return bando.ativo or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+
+## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
+func na_trilha(p: Vector3, folga := 26.0) -> bool:
+	return absf(p.x - trilha(p.z)) < folga
 
 func torre_x() -> float:
 	return trilha(-84.0) + 5.0
@@ -447,9 +637,17 @@ func _animais() -> void:
 	bando.membros = _raptores
 	add_child(bando)
 	bando.comecou.connect(func() -> void:
+		if _na_vila:
+			return
 		eventos["caca"] = "cercado"
 		_dizer("bando", "Eles estão em volta. Não dê as costas."))
-	bando.acabou.connect(func() -> void: eventos["caca"] = "escapou")
+	bando.acabou.connect(func() -> void:
+		if _na_vila:                       # essa cacada nao conta para a da trilha
+			_na_vila = false
+			bando.acabado = _bando_antes
+			bando.limite_z = 48.0
+		else:
+			eventos["caca"] = "escapou")
 	_rex = _novo("trex", Vector3(-66, 0, 4), 1.0, Rex.new())
 	_rex.rodear = _rodear_posto
 	_rex.fora = _fora_do_posto
@@ -457,6 +655,9 @@ func _animais() -> void:
 		eventos["rex"] = "rugiu"
 		_dizer("rex", "Corra para as árvores."))
 	_rex.saiu.connect(func() -> void:
+		if _rex.campo.position.x > 60:
+			_t_leste = 45.0
+			return
 		if eventos.get("rex") != "rugiu":
 			eventos["rex"] = "silencio"
 		eventos["rex_saiu"] = true
@@ -516,6 +717,7 @@ func _suprimentos() -> void:
 			var t: String = q[2][i]
 			var deitado := Vector3(PI / 2, 0.8, 0) if t == "sinalizador" else Vector3(0, PI + 0.4 * i, 0)
 			Pegavel.criar(self, t, Vector3(x - 0.28 + i * 0.28, y + (0.52 if t == "sinalizador" else 0.56), q[0] + 0.02 * i), deitado)
+	lugares.suprir()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -17.5, -19, -46]:
@@ -559,6 +761,8 @@ func desviar(p: Vector3, raio: float) -> Vector3:
 	return p
 
 func no_capim(p: Vector3) -> bool:
+	if p.x > 75:
+		return Mundo.CHARNECA.has_point(Vector2(p.x, p.z)) and Mundo.da_estrada(p.x, p.z) > 1.8
 	return p.z < 46 and p.z > -10 and absf(p.x - trilha(p.z)) > 1.8
 
 ## Uma dica por situacao, so na primeira vez.
@@ -570,6 +774,11 @@ func _dizer(chave: String, texto: String) -> void:
 func renascer() -> void:
 	_devolver()
 	bando.recolher()
+	if _na_vila:
+		_na_vila = false
+		bando.limite_z = 48.0
+		bando.acabado = _bando_antes
+	_t_leste = 12.0
 	_rex.recolher()
 	_espino.recolher()
 	_rapt_ativo = null
@@ -589,6 +798,9 @@ func renascer() -> void:
 		_ptero.recolher()
 		_por_ptero()
 	eventos["mortes"] = eventos.get("mortes", 0) + 1
+	if abrigo != Vector2.INF:
+		davi.reviver(Vector3(abrigo.x, altura(abrigo.x, abrigo.y) + 0.05, abrigo.y), davi.cam.yaw)
+		return
 	var x := trilha(_seguro)
 	davi.reviver(Vector3(x, altura(x, _seguro) + 0.05, _seguro), atan2(x - trilha(_seguro - 8), 8.0))
 
@@ -610,41 +822,57 @@ func _physics_process(dt: float) -> void:
 	_tregua -= dt
 	if davi.morto:
 		return
-	for z: float in [49.0, -14.0, -54.0]:
-		if p.z < z and _seguro > z and not bando.ativo and not (_rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]):
-			_seguro = z
+	var perto := na_trilha(p)
+	if perto:
+		for i in 3:
+			var z: float = [49.0, -14.0, -54.0][i]
+			if p.z < z and _seguro > z and not em_perigo():
+				_seguro = z
+				abrigo = Vector2.INF
+				Missoes.avancar("principal", i)
+				guardar()
+			elif p.z < z - 2:
+				Missoes.avancar("principal", i)
+		if abrigo != Vector2.INF and absf(p.x - trilha(p.z)) < 9:
+			abrigo = Vector2.INF
 			guardar()
+	lugares.vigiar(dt, p)
+	_leste(dt, p)
 	_pastar(dt)
 	if not bando.ativo:
 		_espreitar(dt, p)
-		if _tregua < 0 and not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):
+		if perto and _tregua < 0 and not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):
 			_cacada()
-	if _tregua < 0 and p.z < 47 and not eventos.has("rex"):
+	if na_trilha(p, 60) and _tregua < 0 and p.z < 47 and p.z > -10 and not eventos.has("rex"):
 		eventos["rex"] = "espera"
 		_cena_rex()
 	if _ptero.ativo:
 		_vigiar_ptero(dt, p)
-	if not _espino.ativo and p.z < -4 and p.z > -52:
+	if not _espino.ativo and absf(p.x) < 62 and p.z < -4 and p.z > -52:
 		_espino.ativar(Vector3(LAGO.x + 4, 0, LAGO.y - 1), Vector3(LAGO.x - 8, 0, LAGO.y + 2))
-	elif _espino.ativo and p.z < -60:
+	elif _espino.ativo and (p.z < -60 or absf(p.x) > 85):
 		_espino.recolher()
-	if p.z < -15.5 and p.z > -30 and not eventos.has("lago"):
+	if perto and p.z < -15.5 and p.z > -30 and not eventos.has("lago"):
 		eventos["lago"] = "chegou"
 		_dizer("lago", "A trilha está alagada. Alguma coisa nada ali.")
 	if p.z < -35 and eventos.has("lago") and not eventos.has("espino"):
 		eventos["espino"] = "passou"
-	if not posto.ligado and p.z < 45 and p.z > -4:   # o alto-falante do posto chama quem esta no campo
+	if not posto.ligado and na_trilha(p, 62) and p.z < 45 and p.z > -4:   # o alto-falante do posto chama quem esta no campo
 		_socorro -= dt
 		if _socorro < 0 and not _rex.ativo:
 			_socorro = 26.0
 			posto.chamar()
+			Missoes.achar("posto")
 			if p.distance_to(posto.global_position) < 48:
 				_dizer("posto", "— Socorro. Tem alguém aí? Eu estou aqui embaixo.")
-	if p.z < -52 and not eventos.has("manada"):
+	if na_trilha(p, 60) and p.z < -52 and not eventos.has("manada"):
 		eventos["manada"] = "passando"
 		_cena_manada()
 	if Vector2(p.x - torre.x, p.z - torre.z).length() < 5.0 and not eventos.has("torre"):
 		eventos["torre"] = "ouviu"
+		for i in 3:
+			Missoes.avancar("principal", i)
+		Missoes.avancar("principal", 3)
 		_cena_torre()
 
 ## Pastam sem pressa; quando o bando chega, somem na mata.
@@ -662,6 +890,8 @@ func _pastar(dt: float) -> void:
 			f.ir(Vector3(trilha(z) + signf(f.global_position.x - trilha(z)) * _rng.randf_range(4.4, 7.0), 0, z), 0.5)
 
 func _debandar() -> void:
+	if _na_vila:
+		return
 	for f in _filhotes:
 		f.ocupado = false
 		f._acao += 1
@@ -684,7 +914,7 @@ func _espreitar(dt: float, p: Vector3) -> void:
 			_fugir_raptor(r, p, encarando)
 		return
 	_rapt_prox -= dt
-	if _rapt_prox > 0 or p.z < 50 or p.z > 83 or bando.acabado:
+	if _rapt_prox > 0 or p.z < 50 or p.z > 83 or bando.acabado or not na_trilha(p):
 		return
 	# escolhe um lugar a frente, fora da trilha
 	var alvo := Vector3.ZERO
@@ -719,6 +949,58 @@ func _fugir_raptor(r: Vulto, p: Vector3, visto: bool) -> void:
 	_rapt_ativo = null
 	_rapt_prox = _rng.randf_range(9, 17)
 
+## O sangue do gigante chama o bando a cada cabo solto.
+func cacada_do_sangue() -> void:
+	if bando.ativo or davi.morto:
+		return
+	_na_vila = true
+	_bando_antes = bando.acabado
+	bando.limite_z = -999.0
+	bando.iniciar()
+	_dizer("sangue", "O sangue atraiu os Deinonychus. Não dê as costas.")
+
+## Alguem veio ver por que o telefone tocou. So olha, e vai embora.
+func visita_na_vila() -> void:
+	if bando.ativo or davi.morto or _rapt_ativo:
+		return
+	var r := _raptores[0]
+	_rapt_ativo = r
+	r.ativar(Vector3(Mundo.CASA.x + 1.4, 0, Mundo.CASA.y + 9.5), davi.global_position)
+	r.falar("assobio", 3)
+	_rapt_olhado = 0.0
+	_rapt_prox = 12.0
+	eventos["visita"] = true
+
+# ---------- a charneca: outro campo aberto, com o mesmo dono ----------
+func _leste(dt: float, p: Vector3) -> void:
+	var dentro := Mundo.CHARNECA.has_point(Vector2(p.x, p.z))
+	if dentro and Missoes.visitar("charneca"):
+		lugar.emit(Mundo.LUGARES["charneca"][0])
+	if _rex.ativo and _rex.campo.position.x > 60:
+		if p.x < 62 and not em_perigo():
+			_rex.recolher()
+		return
+	if not dentro or _rex.ativo or _tregua > 0:
+		return
+	_t_leste -= dt
+	if _t_leste < 0:
+		_soltar_no_leste(p)
+
+func _soltar_no_leste(p: Vector3) -> void:
+	var c := Mundo.CHARNECA
+	var norte := p.z > c.get_center().y
+	_calado = 60
+	_dizer("charneca", "A charneca ficou em silêncio. Agache no capim.")
+	# passa ao lado, a uns 26 m: ele fareja ate 17. Quem sai da estrada e se abaixa no capim escapa
+	var s := 1.0 if p.x < c.get_center().x else -1.0
+	var v := 1.0 if norte else -1.0
+	_por_rex(true, Vector3(p.x + 30 * s, 0, c.position.y - 12 if norte else c.end.y + 12),
+		[Vector3(p.x + 27 * s, 0, p.z - 26 * v), Vector3(p.x + 27 * s, 0, p.z + 24 * v), Vector3(c.end.x + 16 if s > 0 else c.position.x - 16, 0, p.z + 10 * v)])
+
+func _por_rex(no_leste: bool, p: Vector3, ronda: Array[Vector3]) -> void:
+	_rex.campo = Mundo.CHARNECA.grow(-6) if no_leste else Rect2(-52, -3, 104, 41)
+	_rex.entrar(p, ronda)
+
 func _cacada() -> void:
 	_rapt_ativo = null
 	bando.iniciar()
@@ -729,19 +1011,23 @@ func _ouvir(pos: Vector3, alcance: float) -> void:
 	if molhado(pos):
 		onda(pos, clampf(alcance / 9.0, 0.35, 1.2))
 	# correr na mata chama o bando antes da hora
-	if alcance > 13 and pos.z > 58 and pos.z < 83 and _tregua < 0 and not bando.ativo and not bando.acabado and is_physics_processing():
+	if alcance > 13 and Mundo.CHARNECA.has_point(Vector2(pos.x, pos.z)) and not _rex.ativo:
+		_t_leste = minf(_t_leste, 1.5)
+	if not na_trilha(pos, 62):
+		return
+	if alcance > 13 and na_trilha(pos) and pos.z > 58 and pos.z < 83 and _tregua < 0 and not bando.ativo and not bando.acabado and is_physics_processing():
 		_cacada()
 	# e correr no campo traz o T. rex de volta
 	if alcance > 13 and pos.z < 45 and pos.z > -6 and eventos.get("rex", "") == "espera":
 		eventos["rex"] = "correu"       # nem espera: vem cortar o caminho
 		_calado = 120
-		_rex.entrar(Vector3(trilha(pos.z) - 32, 0, clampf(pos.z - 25, 0, 30)), [Vector3(trilha(12), 0, 12), Vector3(20, 0, 24), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
+		_por_rex(false, Vector3(trilha(pos.z) - 32, 0, clampf(pos.z - 25, 0, 30)), [Vector3(trilha(12), 0, 12), Vector3(20, 0, 24), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
 		_rex.atencao = 0.8
 		_rex.ultimo = pos
 	elif alcance > 13 and pos.z < 40 and pos.z > -6 and eventos.has("rex_saiu") and not _rex.ativo:
 		eventos.erase("rex_saiu")
 		_calado = 90
-		_rex.entrar(Vector3(-50, 0, 12), [Vector3(clampf(pos.x, -40, 40), 0, clampf(pos.z, 0, 36)), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
+		_por_rex(false, Vector3(-50, 0, 12), [Vector3(clampf(pos.x, -40, 40), 0, clampf(pos.z, 0, 36)), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
 
 # ---------- T. rex: o silencio vem antes ----------
 func _cena_rex() -> void:
@@ -760,7 +1046,7 @@ func _cena_rex() -> void:
 		return
 	eventos["rex"] = "passando"
 	_dizer("capim", "Agache no capim e apague a luz.")
-	_rex.entrar(Vector3(-46, 0, 14), [Vector3(trilha(22) - 5, 0, 22), Vector3(24, 0, 9), Vector3(-6, 0, 2), Vector3(-22, 0, 26), Vector3(14, 0, 30), Vector3(60, 0, 6)])
+	_por_rex(false, Vector3(-46, 0, 14), [Vector3(trilha(22) - 5, 0, 22), Vector3(24, 0, 9), Vector3(-6, 0, 2), Vector3(-22, 0, 26), Vector3(14, 0, 30), Vector3(60, 0, 6)])
 
 # ---------- Quetzalcoatlus: avisa, e bica quem passa em pe por perto ----------
 func _vigiar_ptero(dt: float, p: Vector3) -> void:

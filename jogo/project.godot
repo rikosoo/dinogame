@@ -13,6 +13,7 @@ Entrada="*res://scripts/entrada.gd"
 Ruido="*res://scripts/ruido.gd"
 Mochila="*res://scripts/mochila.gd"
 Caderno="*res://scripts/caderno.gd"
+Missoes="*res://scripts/missoes.gd"
 
 [display]
 window/size/viewport_width=1280

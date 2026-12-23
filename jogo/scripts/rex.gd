@@ -59,7 +59,7 @@ func _physics_process(dt: float) -> void:
 						recolher()
 						saiu.emit()
 						return
-					ir(limitar(ronda[_i]) if absf(ronda[_i].x) < 52 else ronda[_i], dados.ronda)
+					ir(limitar(ronda[_i]) if ronda[_i].x > campo.position.x and ronda[_i].x < campo.end.x else ronda[_i], dados.ronda)
 					_i += 1
 					_parada = 2.8           # cheira o ar no fim de cada trecho
 		CURIOSO:

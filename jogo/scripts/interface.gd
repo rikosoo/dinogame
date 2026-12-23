@@ -2,7 +2,7 @@ class_name Interface
 extends CanvasLayer
 ## Interface minima. F1 mostra a depuracao: numeros e aneis de som.
 
-const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno\nEsc pausa    L idioma"
+const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa\nEsc pausa    L idioma"
 
 var cena: Node3D
 var depurar := false
@@ -18,6 +18,8 @@ var _placas := Control.new()
 var _dor := TextureRect.new()
 var _cones := ImmediateMesh.new()
 var pagina := Pagina.new()
+var mapa := Mapa.new()
+var _objetivo := 0.0         # segundos em que a tarefa fica escrita sob a bussola
 var _lente := ColorRect.new()
 var _itens := Control.new()
 var _quadro := Control.new()   # a tarefa do treino
@@ -91,11 +93,13 @@ func _ready() -> void:
 	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_preto)
 	add_child(pagina)
+	Missoes.mudou.connect(_tarefa_mudou)
 	_texto(_legenda, 24, 0.84)
 	_texto(_ajuda, 19, 0.70)
 	_texto(_titulo, 58, 0.36)
 	_texto(_sub, 21, 0.50)
-	_texto(_aviso, 18, 0.05)
+	_texto(_aviso, 20, 0.16)
+	add_child(mapa)                 # por cima dos avisos
 	_debug.position = Vector2(18, 14)
 	_debug.add_theme_constant_override("outline_size", 5)
 	_debug.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -149,6 +153,7 @@ func _retraduzir() -> void:
 		if l.has_meta("frase"):
 			l.text = Idioma.t(l.get_meta("frase"))
 	pagina.queue_redraw()
+	mapa.queue_redraw()
 
 func som(nome: String) -> void:
 	_voz.stream = Kit.som(nome)
@@ -156,6 +161,10 @@ func som(nome: String) -> void:
 
 func legendar(t: String, s: float) -> void:
 	_mostrar(_legenda, t, s)
+
+## Nome do lugar, ao chegar nele pela primeira vez.
+func chegou(nome: String) -> void:
+	_mostrar(_sub, nome, 3.0, 1.0)
 
 func avisar(t: String) -> void:
 	_mostrar(_aviso, t, 3.5, 0.1)
@@ -208,7 +217,7 @@ func escurecer(s := 3.0) -> void:
 	tw.tween_property(_preto, "color:a", 1.0, s)
 	await tw.finished
 
-func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair") -> void:
+func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "") -> void:
 	await escurecer()
 	_mostrar(_titulo, titulo, 0, 1.0)
 	_mostrar(_sub, texto, 0, 2.0)
@@ -217,7 +226,7 @@ func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
 		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nN refaz o treino    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % Idioma.NOMES[Idioma.atual], 0, 0.05)
+		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % Idioma.NOMES[Idioma.atual], 0, 0.05)
 	else:
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)
@@ -233,6 +242,8 @@ func _process(dt: float) -> void:
 		quer = 1.0
 	_dor.modulate.a = lerpf(_dor.modulate.a, quer, 1.0 - exp(-(16.0 if quer >= 1.0 else 3.0) * dt))
 	_aceso -= dt
+	if d.controle and not mapa.visible:
+		_objetivo -= dt
 	var fe := d.ferramentas
 	if fe:
 		if not fe.dica.is_connected(_dica):
@@ -287,8 +298,65 @@ func _escreve(p: Vector2, t: String, tam: int, c: Color, larg := 400.0) -> void:
 	_itens.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, 5, Color(0, 0, 0, c.a * 0.8))
 	_itens.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, c)
 
+func _tarefa_mudou(id: String, aviso: String) -> void:
+	mapa.queue_redraw()
+	_objetivo = 9.0
+	if aviso != "":
+		var quanto := "    %d%%" % Missoes.porcento() if Missoes.feita(id) else ""
+		avisar(tr(aviso) % tr(Missoes.LISTA[id].nome) + quanto)
+		som("item")
+
+## Bussola no alto: o rumo, e onde fica a tarefa escolhida.
+func _desenhar_bussola() -> void:
+	if not is_instance_valid(cena) or not (cena is Campo or cena is Vale) or not cena.davi or not cena.davi.controle or cena.davi.morto or pagina.visible or mapa.visible:
+		return
+	var d: Davi = cena.davi
+	if d.ferramentas and d.ferramentas.binoculo or _faixas[0].offset_bottom > 5 or _preto.color.a > 0.3:
+		return
+	var f := ThemeDB.fallback_font
+	var osso := Color(0.92, 0.90, 0.82, 0.8)
+	var ouro := Color(0.95, 0.72, 0.36)
+	var c := Vector2(_quadro.size.x / 2, 30)
+	var meia := 190.0
+	var abre := deg_to_rad(75)
+	_quadro.draw_line(c + Vector2(-meia, 0), c + Vector2(meia, 0), Color(osso, 0.35), 1.5, true)
+	var letras := tr("N L S O").split(" ")
+	for i in 24:                                   # norte e -z; o rumo cresce para leste
+		var a := wrapf(deg_to_rad(i * 15) + d.cam.yaw, -PI, PI)
+		if absf(a) > abre:
+			continue
+		var x := c.x + a / abre * meia
+		var k := 1.0 - pow(absf(a) / abre, 3)
+		if i % 6 == 0:
+			_quadro.draw_string_outline(f, Vector2(x - 15, c.y - 5), letras[i / 6], HORIZONTAL_ALIGNMENT_CENTER, 30, 16, 5, Color(0, 0, 0, 0.6 * k))
+			_quadro.draw_string(f, Vector2(x - 15, c.y - 5), letras[i / 6], HORIZONTAL_ALIGNMENT_CENTER, 30, 16, Color(osso, k))
+		_quadro.draw_line(Vector2(x, c.y), Vector2(x, c.y + (7 if i % 3 == 0 else 4)), Color(osso, 0.6 * k), 1.5, true)
+	var s := Missoes.seguida
+	if not Missoes.achada(s) or Missoes.feita(s):
+		return
+	var alvo := Missoes.alvo(s)
+	if cena is Campo and alvo != Vector2.INF:
+		var p := d.global_position
+		var v := alvo - Vector2(p.x, p.z)
+		var a := wrapf(atan2(v.x, -v.y) + d.cam.yaw, -PI, PI)
+		var m := c + Vector2(clampf(a / abre, -1, 1) * meia, 5)
+		if absf(a) > abre:                         # atras: uma seta diz para que lado virar
+			var l := signf(a)
+			_quadro.draw_colored_polygon(PackedVector2Array([m + Vector2(l * 16, 0), m + Vector2(l * 4, -8), m + Vector2(l * 4, 8)]), ouro)
+		else:
+			_quadro.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -8), m + Vector2(7, 0), m + Vector2(0, 8), m + Vector2(-7, 0)]), ouro)
+		var m_t := "%d m" % int(v.length())
+		_quadro.draw_string_outline(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, 4, Color(0, 0, 0, 0.7))
+		_quadro.draw_string(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, ouro)
+	if _objetivo > 0:
+		var k := clampf(_objetivo, 0, 1)
+		var q := Vector2(c.x - 330, c.y + 50)
+		_quadro.draw_multiline_string_outline(f, q, tr(Missoes.texto(s)), HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, 5, Color(0, 0, 0, 0.75 * k))
+		_quadro.draw_multiline_string(f, q, tr(Missoes.texto(s)), HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, Color(0.92, 0.90, 0.82, k))
+
 ## Uma tarefa de cada vez, no alto a esquerda, com o quanto falta.
 func _desenhar_tarefa() -> void:
+	_desenhar_bussola()
 	var t := cena as Treino if is_instance_valid(cena) else null
 	if t == null or not t.davi or not t.davi.controle or t.passo >= Treino.PASSOS.size() or t.aparece <= 0:
 		return

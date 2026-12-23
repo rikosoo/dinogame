@@ -40,3 +40,8 @@ f=fbm(35); m=sm(fbm(55),-.5,.8)*(.7+.3*sm(noise(3),-1,1)); c=mix(flat([.20,.15,.
 # manchas: quatro ruidos independentes (umidade, musgo, descascado, fino) para o material envelhecido
 ch=[np.clip(.5+n*.22,0,1) for n in (fbm(70),fbm(38),fbm(90,6),fbm(9,3))]
 Image.fromarray((np.stack(ch,-1)*255).astype("uint8"),"RGBA").save(f"{OUT}/manchas.png")
+
+# madeira: tabuas gastas, com veios e mofo
+rng=np.random.default_rng(31); W=N//6; tab=(X//W); fresta=1-sm(np.minimum(X%W,W-X%W).astype(float),1,4); veio=gaussian_filter(rng.standard_normal((N,N)),(42,1.3),mode="wrap"); veio/=veio.std(); tom=rng.standard_normal(6)[np.clip(tab,0,5)]
+c=mix(flat([.27,.19,.12],tom*.5+veio*.55+noise(1)*.12,.30),[.10,.12,.07],sm(fbm(70),.2,1.7)*.7); c=mix(c,[.03,.025,.02],fresta)
+save("madeira",c,veio*.35-fresta*3+tom*.2,.9)

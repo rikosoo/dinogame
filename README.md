@@ -6,7 +6,7 @@ Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + 
 - [Prompts de desenvolvimento, por etapa](docs/PROMPTS.md)
 
 ## O que já dá para jogar
-**Acampamento Genesis** (treino, uns 5 min): a primeira partida começa aqui. São 18 tarefas curtas que ensinam cada controle e cada regra na prática, com uma manada pastando ao lado e um Deinonychus preso na jaula. Não dá para morrer. Segure N para pular; N na pausa refaz.
+**Acampamento Genesis** (treino, uns 5 min): a primeira partida começa aqui. São 19 tarefas curtas que ensinam cada controle e cada regra na prática, com uma manada pastando ao lado e um Deinonychus preso na jaula. Não dá para morrer. Segure N para pular; N na pausa refaz.
 
 **Noite na Floresta dos Sussurros** (3 a 5 min): siga a trilha até a torre de luz vermelha. Os predadores atacam, e você não pode matá-los:
 
@@ -25,6 +25,20 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 | Sinalizador | Não chegam perto do fogo | É atraído, até no meio da perseguição |
 | Gravador | Cercam o aparelho; fogem do rugido do T. rex | Vai investigar |
 
+**Fora da trilha**: na placa perto do começo saem duas estradas, que dão a volta e retornam antes da torre. São 500 x 200 m de mata, charneca e lugares abandonados.
+
+| Lugar | Missão | O que revela |
+|---|---|---|
+| Vila dos Funcionários (oeste) | O Último Aniversário | Lia avisou as famílias antes do acidente |
+| Clareira dos Cabos (oeste) | O Gigante Ferido: solte os três cabos enquanto o bando ronda | Ele reaparece no Vale, com a cicatriz |
+| Estação de Escuta (leste, depois da charneca do T. rex) | Vozes na Frequência | A primeira pista da Imitadora |
+| Ossada, margem do lago e Mirante Velho | A Última Fotografia, que começa na placa | Lia mais velha |
+| Posto 3 (no campo) | O Posto 3 | Quem pedia socorro não era gente |
+
+**Mapa, bússola e porcentagem**: M abre o mapa de papel com a sua posição, as tarefas, o "?" do que falta descobrir e quanto do jogo foi completado (missão principal 40%, cada uma das cinco secundárias 10%, caderno 10%). A bússola no alto aponta para a tarefa escolhida.
+
+**A partida é gravada** em cada ponto seguro e a cada tarefa. Abrir o jogo continua de onde parou. Na pausa, R volta ao começo da trilha sem perder as tarefas, e Delete duas vezes apaga tudo.
+
 **Amanhecer no Vale dos Gigantes**: chega-se a ele pelo fim da floresta, ou com F2. Não há objetivo nem perigo. Pare no mirante, desça até o rio e fique imóvel perto do filhote.
 
 | Tecla | Ação |
@@ -39,11 +53,12 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 | Botão direito | Binóculo |
 | G | Gravar a voz do animal que acabou de chamar |
 | Tab | Caderno de campo |
+| M | Mapa e tarefas (W e S escolhem a que a bússola segue) |
 | N | Segurar pula o treino; na pausa, refaz |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
 | F2 | Trocar entre a floresta, a sala do gerador, o Vale e a área de teste |
 | F3 | Qualidade: baixa, média, alta |
-| Esc | Pausa (R recomeça, Q sai) |
+| Esc | Pausa (R recomeça a trilha, Delete duas vezes apaga o progresso, Q sai) |
 
 ## Pastas
 - `jogo/`: projeto da Godot 4.4. Abra `jogo/project.godot`.
@@ -54,7 +69,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash

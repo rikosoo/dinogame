@@ -14,6 +14,7 @@ const FIM_Z := -140.0
 var sol_nasceu := 0.0           # 0..1
 var caminho: Array[Vector3] = []
 var manada: Array[Vulto] = []
+var marcado: Vulto            # o gigante solto na floresta
 var filhote: Vulto
 var mae: Vulto
 var _nx := 0
@@ -355,7 +356,7 @@ func _plantas() -> void:
 			l.append(t)
 			if ate_caminho(Vector2(x, z)) < 25:
 				var f := CollisionShape3D.new()
-				f.shape = Kit.malha(nome).create_convex_shape(true, true)
+				f.shape = Kit.casco(nome)
 				f.transform = t
 				corpo.add_child(f)
 		_espalhar(nome, l, 0.0, true, Color.WHITE)
@@ -367,6 +368,11 @@ func _animais() -> void:
 		b.set_meta("lado", q[1])
 		b.set_meta("espera", _rng.randf_range(0, 5))
 		manada.append(b)
+	if Missoes.feita("gigante"):             # ele conseguiu chegar
+		marcado = _novo("brachiosaurus", Vector3(rio(58) + 16, 0, 56), 0.72)
+		marcado.set_meta("lado", 16.0)
+		marcado.set_meta("espera", 1.0)
+		manada.append(marcado)
 	mae = _novo("brachiosaurus", Vector3(rio(-26) + 48, 0, -30), 1.0)
 	filhote = _novo("brachiosaurus", Vector3(rio(-26) + 41, 0, -23), 0.36)
 	var irmao := _novo("brachiosaurus", Vector3(rio(-62) - 1, 0, -54), 0.42)
@@ -424,13 +430,18 @@ func _process(dt: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	var p := davi.global_position
+	if marcado and not eventos.has("marcado") and marcado.distancia(p) < 24:
+		eventos["marcado"] = true
+		legenda.emit("A cicatriz na perna. É o gigante da floresta.", 5.0)
 	if not eventos.has("mirante") and p.z < 97 and absf(p.x - MIRANTE.x) < 9:
 		eventos["mirante"] = true
+		Missoes.avancar("principal", 4)
 		_cena_mirante()
 	_pastar(dt)
 	_encontro_filhote(dt, p)
 	if p.z < FIM_Z and not eventos.has("fim"):
 		eventos["fim"] = true
+		Missoes.avancar("principal", 5)
 		create_tween().tween_property(_musica, "volume_db", -40.0, 4.0)
 		terminou.emit()
 

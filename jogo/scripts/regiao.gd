@@ -235,7 +235,7 @@ func _noite() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = _amb
 	add_child(we)
-	_volume_nevoa(Vector3(230, 26, 230), Vector3(0, 9, 0), 0.058, 3.6, -0.5, Color(0.50, 0.80, 0.80))
+	_volume_nevoa(Vector3(530, 26, 230), Vector3(0, 9, 0), 0.058, 3.6, -0.5, Color(0.50, 0.80, 0.80))
 
 func _chao() -> ShaderMaterial:
 	var m := ShaderMaterial.new()

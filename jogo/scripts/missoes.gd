@@ -1,0 +1,140 @@
+extends Node
+## O que ha para fazer, o quanto ja foi feito e a partida guardada em disco.
+## Cada missao anda um passo de cada vez, na ordem.
+
+signal mudou(id: String, aviso: String)
+
+## peso: quanto vale na porcentagem do jogo. pista: onde fica o "?" do mapa antes de ser descoberta.
+const LISTA := {
+	"principal": {"nome": "A voz na frequência 17", "peso": 40.0, "pista": Vector2.ZERO,
+		"fim": "Lia desapareceu há 22 anos. A voz não envelheceu.",
+		"passos": ["Siga a trilha e atravesse a mata.", "Atravesse o campo aberto sem ser visto.", "Passe pelo charco alagado.", "Suba até a torre da luz vermelha.", "Desça ao Vale dos Gigantes e pare no mirante.", "Siga pelo vale, junto do rio."]},
+	"posto": {"nome": "O Posto 3", "peso": 10.0, "pista": Mundo.POSTO,
+		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
+		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
+	"aniversario": {"nome": "O Último Aniversário", "peso": 10.0, "pista": Mundo.VILA,
+		"fim": "Lia avisou as famílias dois dias antes do acidente. Ela sabia.",
+		"passos": ["Há luzes acesas em uma casa da vila. Entre nela.", "Descubra por que a família saiu no meio da festa.", "Atenda o telefone."]},
+	"vozes": {"nome": "Vozes na Frequência", "peso": 10.0, "pista": Mundo.ESTACAO,
+		"fim": "O transmissor está desligado, e a voz continua lá fora.",
+		"passos": ["Uma transmissão pede ajuda. Entre na estação de escuta.", "Procure quem está falando.", "Desligue o transmissor."]},
+	"gigante": {"nome": "O Gigante Ferido", "peso": 10.0, "pista": Mundo.GIGANTE,
+		"fim": "Ele está livre e foi para o norte, na direção do vale.",
+		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
+	"foto": {"nome": "A Última Fotografia", "peso": 10.0, "pista": Vector2(-3, 88),
+		"fim": "A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.",
+		"passos": ["Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”", "Ache o lugar da foto: “A margem leste do lago. Não entre na água.”", "Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”"]},
+}
+const PESO_CADERNO := 10.0
+
+var arquivo := "user://partida.dat"
+var gravar := false              # so o jogo de verdade grava; os testes nao mexem na partida de ninguem
+var passo := {}                  # missao -> passo atual; -1 ainda nao descoberta
+var seguida := "principal"
+var lugares := {}                # lugares ja visitados, que ganham nome no mapa
+var partida := {}                # onde continuar
+
+func _ready() -> void:
+	zerar()
+	ler()
+
+func zerar() -> void:
+	for id in LISTA:
+		passo[id] = -1
+	passo["principal"] = 0
+	seguida = "principal"
+	lugares = {}
+	partida = {}
+
+func ler() -> void:
+	var f := FileAccess.open(arquivo, FileAccess.READ)
+	var v: Variant = f.get_var() if f and f.get_length() > 4 else null
+	if not v is Dictionary:
+		return
+	for id in LISTA:
+		passo[id] = clampi(int(v.get("passo", {}).get(id, passo[id])), -1, total(id))
+	seguida = v.get("seguida", seguida) if v.get("seguida", "") in LISTA else "principal"
+	lugares = v.get("lugares", {})
+	partida = v.get("partida", {})
+
+func salvar() -> void:
+	if not gravar:
+		return
+	var f := FileAccess.open(arquivo, FileAccess.WRITE)
+	if f:
+		f.store_var({"passo": passo, "seguida": seguida, "lugares": lugares, "partida": partida})
+
+func guardar_partida(p: Dictionary) -> void:
+	partida = p
+	salvar()
+
+func total(id: String) -> int:
+	return LISTA[id].passos.size()
+
+func achada(id: String) -> bool:
+	return passo[id] >= 0
+
+func feita(id: String) -> bool:
+	return passo[id] >= total(id)
+
+func ativas() -> Array:
+	return LISTA.keys().filter(func(id: String) -> bool: return achada(id) and not feita(id))
+
+func achar(id: String) -> void:
+	if achada(id):
+		return
+	passo[id] = 0
+	if feita(seguida) or seguida == "principal":
+		seguida = id
+	salvar()
+	mudou.emit(id, "Nova tarefa: %s    [M] mapa")
+
+## So anda se o passo em curso for este: cada coisa acontece uma vez, na ordem.
+func avancar(id: String, de: int) -> bool:
+	if passo[id] != de:
+		return false
+	passo[id] = de + 1
+	if feita(id) and seguida == id:
+		var resto := ativas()
+		seguida = resto[0] if resto.size() else id
+	salvar()
+	mudou.emit(id, "Tarefa concluída: %s" if feita(id) else "")
+	return true
+
+func visitar(lugar: String) -> bool:
+	if lugares.has(lugar):
+		return false
+	lugares[lugar] = true
+	salvar()
+	mudou.emit("", "")
+	return true
+
+func seguir(id: String) -> void:
+	seguida = id
+	salvar()
+	mudou.emit("", "")
+
+func texto(id: String) -> String:
+	return LISTA[id].fim if feita(id) else LISTA[id].passos[passo[id]]
+
+## Onde ir no mapa (x, z). O vale fica ao norte, fora dele.
+func alvo(id: String) -> Vector2:
+	var p: int = passo[id]
+	if p < 0 or feita(id):
+		return Vector2.INF
+	match id:
+		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre(), Mundo.torre() + Vector2(0, -20), Mundo.torre() + Vector2(0, -20)][p]
+		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
+		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
+		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
+		"gigante": return Mundo.GIGANTE
+		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
+	return Vector2.INF
+
+func porcento() -> int:
+	var soma := 0.0
+	for id in LISTA:
+		soma += LISTA[id].peso * clampf(float(passo[id]) / total(id), 0, 1)
+	for e in Caderno.ORDEM:
+		soma += PESO_CADERNO * Caderno.visto[e] / Caderno.ORDEM.size()
+	return int(soma + 0.001)

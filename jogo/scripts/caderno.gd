@@ -23,6 +23,11 @@ func _ready() -> void:
 	for e in PAGINAS:
 		visto[e] = clampf(float(v.get(e, 0.0)), 0, 1) if v is Dictionary else 0.0
 
+func zerar() -> void:
+	for e in PAGINAS:
+		visto[e] = 0.0
+	salvar()
+
 func nivel(e: String) -> int:
 	return NIVEIS.filter(func(n: float) -> bool: return visto[e] >= n - 0.0001).size()
 

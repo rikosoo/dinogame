@@ -140,13 +140,13 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 
 | Missão | História | O que revela ou muda |
 |---|---|---|
-| O Último Aniversário | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
-| Vozes na Frequência | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |
-| O Gigante Ferido | Brachiosaurus preso em uma estrutura; o sangue atrai predadores | Ele reaparece no Vale, com a cicatriz |
+| O Último Aniversário (feita) | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
+| Vozes na Frequência (feita) | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |
+| O Gigante Ferido (feita) | Brachiosaurus preso em uma estrutura; o sangue atrai predadores | Ele reaparece no Vale, com a cicatriz |
 | O Ovo Perdido | Um morador roubou um ovo para vender. Devolver ou entregar? | Muda o humor da manada de Triceratops |
 | A Promessa | Levar os pertences de um morto à filha, que não quer recebê-los | A filha pode ajudar no capítulo 5 |
 | Frequência 17 | Religar três torres | Necessária para o final Coexistência |
-| A Última Fotografia | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
+| A Última Fotografia (feita) | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
 | O Homem da Floresta | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis |
 | O Ninho | Tirar alguém do meio de uma manada sem provocá-la | Missão inteira sem correr |
 | Antes do Silêncio | Reconstruir a última noite da cidade por gravações | Prova que o colapso foi uma escolha |

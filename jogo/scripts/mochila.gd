@@ -52,6 +52,13 @@ func girar(passo: int) -> void:
 func guardar() -> void:
 	_salvo = {"itens": itens.duplicate(), "fita": fita, "bateria": bateria}
 
+func copia() -> Dictionary:
+	return _salvo.duplicate(true)
+
+func carregar(m: Dictionary) -> void:
+	_salvo = m.duplicate(true)
+	restaurar()
+
 func restaurar() -> void:
 	itens = _salvo.itens.duplicate()
 	fita = _salvo.fita

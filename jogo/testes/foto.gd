@@ -87,6 +87,34 @@ func _foto(n: String) -> void:
 			campo.posto.ligar()
 			_por(t.call(24), 22, -1.75, 0.05)
 		"p_inicio": _por(t.call(92), 92, atan2(t.call(92) - t.call(84), 8.0), 0.0, true)
+		"n_vila": _por(-150, 48.5, 1.30, 0.03, true)
+		"n_casa": _por(-163.4, 44.0, 0.42, 0.06, true)
+		"n_festa": _por(-164.6, 38.2, 0.62, -0.16, true)
+		"n_gigante":
+			_ui.mapa.visible = false
+			_por(-172.5, -31.5, 0.05, 0.10, true)
+		"n_mirante": _por(-89.5, -68.5, 0.22, 0.10, true)
+		"n_charneca": _por(108, 41, -0.95, 0.03, true)
+		"n_estacao": _por(181.5, 9.5, -0.42, 0.10, true)
+		"n_radio": _por(186.9, -2.0, 0.12, -0.08, true)
+		"n_ossada": _por(158, -53.5, 0.90, 0.02, true)
+		"n_placa": _por(t.call(82.2) + 1.6, 82.2, -0.12, 0.05, true)
+		"n_bussola":
+			_por(-122, 57, 1.15, 0.02, true)
+			Missoes.achar("aniversario")
+			_ui._objetivo = 5.0
+		"n_mapa", "i_mapa":
+			for id in ["foto", "posto", "aniversario", "gigante"]:
+				Missoes.achar(id)
+			for i in 3:
+				Missoes.avancar("aniversario", i)
+			Missoes.avancar("foto", 0)
+			Missoes.avancar("principal", 0)
+			for l in ["vila", "ossada", "charneca", "gigante"]:
+				Missoes.visitar(l)
+			Missoes.seguir("foto")
+			_ui._aviso.modulate.a = 0
+			_ui.mapa.abrir(Vector2(-60, 78), 1.2)
 		"p_mata": _por(t.call(80), 80, 0.1, -0.05, true)
 		"p_chao": _por(t.call(62), 62, 0.5, -0.45, true)
 		"p_campo": _por(t.call(33), 33, 0.35, 0.03, true)

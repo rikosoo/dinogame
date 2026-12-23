@@ -8,6 +8,7 @@ const PASSOS := [
 	["Ande até a fogueira", "{W} {A} {S} {D} andam.\nV troca entre 1ª e 3ª pessoa."],
 	["Observe de longe", "Segure o botão direito para usar o binóculo e mire nos Brachiosaurus, à esquerda."],
 	["Abra o caderno", "Aperte Tab. O que você observa vira anotação, e ela ajuda a sobreviver.\nTab fecha."],
+	["Abra o mapa", "Aperte M. Ele mostra onde você está, as tarefas e para onde ir.\nM fecha."],
 	["Acenda a lanterna", "Entre no contêiner e aperte F.\nNo escuro ela ajuda, mas também mostra onde você está."],
 	["Dê corda na lanterna", "A bateria está acabando. Segure T até carregar.\nA manivela faz barulho."],
 	["Pule a barreira", "Ande para a frente e aperte Espaço."],
@@ -27,20 +28,21 @@ const OLHAR := 0
 const ANDAR := 1
 const BINOCULO := 2
 const CADERNO := 3
-const LANTERNA := 4
-const CORDA := 5
-const PULAR := 6
-const AGACHAR := 7
-const CURAR := 8
-const CORRER := 9
-const ENCARAR := 10
-const PEDRA := 11
-const FOGO := 12
-const GRAVAR := 13
-const TOCAR := 14
-const FURTIVO := 15
-const AGUA := 16
-const PORTAO := 17
+const MAPA := 4
+const LANTERNA := 5
+const CORDA := 6
+const PULAR := 7
+const AGACHAR := 8
+const CURAR := 9
+const CORRER := 10
+const ENCARAR := 11
+const PEDRA := 12
+const FOGO := 13
+const GRAVAR := 14
+const TOCAR := 15
+const FURTIVO := 16
+const AGUA := 17
+const PORTAO := 18
 
 const LADO := 7.0                                    # metade da largura do corredor
 const JAULA := Rect2(3.2, -70, 10, 26)               # x, z, largura, comprimento
@@ -284,7 +286,7 @@ func _acampamento() -> void:
 		_objeto(q[0], Vector2(q[1], q[2]), q[3])
 		_barrar(Vector3(q[1], 0.45, q[2]), Vector3(0.7, 0.9, 0.7), q[3])
 	# conteiner: a unica passagem, e e escuro
-	_divisoria(-12, CADERNO)
+	_divisoria(-12, MAPA)
 	_divisoria(-20, CORDA)
 	for lado in [-1.0, 1.0]:
 		Kit.caixa(self, Vector3(lado * 1.38, 1.25, -16), Vector3(0.12, 2.6, 7.7), "metal", "Metal", 1.6)
@@ -486,7 +488,7 @@ func _medir(dt: float) -> float:
 		BINOCULO:
 			var olha := davi.ferramentas.binoculo and davi.ferramentas.observado == "brachiosaurus"
 			return quanto + (dt / 2.5 if olha else 0.0)
-		CADERNO, PORTAO: return 1.0 if _marca else (_portao.progresso * 0.99)
+		CADERNO, MAPA, PORTAO: return 1.0 if _marca else (_portao.progresso * 0.99)
 		LANTERNA: return 1.0 if davi._facho.visible and p.z < -12.4 else 0.0
 		CORDA: return Mochila.bateria / 0.5
 		PULAR: return 1.0 if p.z < -25.7 else 0.0
@@ -521,6 +523,10 @@ func _medir(dt: float) -> float:
 ## O Jogo avisa quando o caderno abre e fecha.
 func caderno(aberto: bool) -> void:
 	if passo == CADERNO and not aberto:
+		_marca = true
+
+func mapa(aberto: bool) -> void:
+	if passo == MAPA and not aberto:
 		_marca = true
 
 func _voltar_para(z: float, texto: String) -> void:

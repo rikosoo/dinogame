@@ -1,8 +1,8 @@
 extends Node
 ## Percorre o jogo de verdade: floresta, passagem para o vale, pausa, final e recomeco.
 var falhas := 0
-func ok(n: String, c: bool) -> void:
-	print(("ok    " if c else "FALHA ") + n)
+func ok(n: String, c: bool, d := "") -> void:
+	print(("ok    " if c else "FALHA ") + n + "  " + d)
 	falhas += int(not c)
 func _seg(s: float) -> void:
 	await get_tree().create_timer(s, true).timeout
@@ -26,6 +26,9 @@ func _ready() -> void:
 	if foto:                 # com imagem, so o vale: sem placa de video as duas cenas demoram demais
 		j.qual_cena = 1
 		j.qual = 0
+	Missoes.arquivo = "user://teste_fluxo.dat"          # nao mexe na partida de quem roda o teste
+	Missoes.zerar()
+	var caderno := Caderno.visto.duplicate()
 	Treino.marcar(false)
 	add_child(j)
 	await _seg(2)
@@ -58,6 +61,17 @@ func _ready() -> void:
 		await _tecla(KEY_ESCAPE)
 		await _seg(0.3)
 		ok("Esc fecha o caderno sem pausar", not j.ui.pagina.visible and not get_tree().paused)
+		await _tecla(KEY_M)
+		await _seg(0.3)
+		ok("M abre o mapa e pausa", j.ui.mapa.visible and get_tree().paused and j.ui.mapa.quem.distance_to(Vector2(f.global_position.x, f.global_position.z)) < 0.1)
+		Missoes.achar("foto")
+		await _tecla(KEY_W)
+		await _tecla(KEY_S)
+		await _tecla(KEY_S)
+		ok("S e W escolhem a tarefa", Missoes.seguida == "principal", Missoes.seguida)
+		await _tecla(KEY_M)
+		await _seg(0.3)
+		ok("M fecha", not j.ui.mapa.visible and not get_tree().paused)
 		f.ferir(1, f.global_position + Vector3.RIGHT)
 		await _seg(2)
 		ok("um golpe fere e não mata", f.ferimentos == 1 and not f.morto and j.ui._dor.modulate.a > 0.2)
@@ -156,5 +170,39 @@ func _ready() -> void:
 	await _tecla(KEY_N)
 	await _seg(3)
 	ok("N na pausa refaz o treino", j.cena is Treino and not get_tree().paused)
+	# fechar e abrir de novo: continua no ultimo ponto seguro
+	j.qual_cena = 0
+	await j.abrir()
+	await _seg(4)
+	j.cena.abrigar(Lugares.ABRIGOS.vila)
+	Missoes.visitar("vila")
+	Mochila.por("curativo", 2)
+	j.cena.guardar()
+	j.queue_free()
+	await _seg(0.5)
+	Missoes.zerar()
+	Mochila.zerar()
+	Missoes.ler()
+	Treino.marcar(true)
+	j = load("res://cenas/jogo.tscn").instantiate()
+	add_child(j)
+	await _seg(9)
+	var onde: Vector3 = j.cena.davi.global_position
+	ok("abrir de novo continua na vila, com a mochila", j.cena is Campo and Vector2(onde.x, onde.z).distance_to(Lugares.ABRIGOS.vila) < 1 and Mochila.itens.curativo >= 2 and Missoes.achada("foto") and Missoes.lugares.has("vila"), str(onde))
+	await _tecla(KEY_ESCAPE)
+	await _tecla(KEY_R)
+	await _seg(9)
+	ok("R volta ao começo da trilha sem perder as tarefas", absf(j.cena.davi.global_position.z - 92) < 1 and Missoes.achada("foto"))
+	await _tecla(KEY_ESCAPE)
+	await _tecla(KEY_DELETE)
+	await _seg(0.3)
+	ok("um Delete só avisa", Missoes.achada("foto") and get_tree().paused)
+	await _tecla(KEY_DELETE)
+	await _seg(9)
+	ok("dois apagam tudo", not Missoes.achada("foto") and Missoes.lugares.is_empty() and Missoes.porcento() == 0 and j.cena is Campo and not get_tree().paused)
+	Caderno.visto = caderno
+	Caderno.salvar()
+	Missoes.gravar = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Missoes.arquivo))
 	print("fluxo: ", "TUDO OK" if falhas == 0 else "%d FALHAS" % falhas)
 	get_tree().quit(falhas)

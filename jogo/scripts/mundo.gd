@@ -1,0 +1,48 @@
+class_name Mundo
+extends RefCounted
+## A geografia da Floresta dos Sussurros, usada pelo terreno, pelas missoes e pelo mapa de papel.
+## x cresce para leste, z cresce para sul.
+
+const LARGO := 252.0                # meia largura do terreno (x)
+const LIM := 104.0                  # meio comprimento (z)
+const LAGO := Vector2(10, -27)      # centro do lago, no charco
+const POSTO := Vector2(38, 31)      # centro do posto cientifico, no campo
+const VILA := Vector2(-168, 46)
+const CASA := Vector2(-166, 35.5)   # a casa da festa
+const GIGANTE := Vector2(-172, -44)
+const MIRANTE := Vector2(-92, -80)
+const ESTACAO := Vector2(188, -4)
+const OSSADA := Vector2(146, -71)
+const MARGEM := Vector2(31, -34)    # margem leste do lago
+const CHARNECA := Rect2(90, -46, 78, 96)      # campo aberto a leste: territorio do T. rex
+## Terreno aplainado: [centro, raio]
+const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0]]
+## As duas voltas saem perto do comeco e devolvem a trilha antes da torre.
+const OESTE := [Vector2(-7, 80), Vector2(-34, 85), Vector2(-66, 78), Vector2(-104, 66), Vector2(-136, 49), Vector2(-168, 46), Vector2(-190, 34), Vector2(-196, 6), Vector2(-184, -22), Vector2(-160, -36), Vector2(-128, -52), Vector2(-92, -69), Vector2(-50, -66), Vector2(-1, -61)]
+const LESTE := [Vector2(-7, 80), Vector2(38, 80), Vector2(76, 68), Vector2(104, 44), Vector2(128, 20), Vector2(154, 6), Vector2(176, 6), Vector2(200, 1), Vector2(207, -22), Vector2(184, -46), Vector2(150, -53), Vector2(112, -66), Vector2(66, -62), Vector2(-1, -61)]
+const LUGARES := {
+	"vila": ["Vila dos Funcionários", VILA], "gigante": ["Clareira dos Cabos", GIGANTE], "mirante": ["Mirante Velho", MIRANTE],
+	"estacao": ["Estação de Escuta", ESTACAO], "ossada": ["Ossada", OSSADA], "charneca": ["Charneca", Vector2(126, 6)], "posto": ["Posto 3", POSTO], "lago": ["Lago", LAGO],
+}
+
+static func trilha(z: float) -> float:
+	return sin(z * 0.045) * 9.0 + sin(z * 0.11 + 1.0) * 2.5
+
+static func na_trilha(z: float) -> Vector2:
+	return Vector2(trilha(z), z)
+
+static func torre() -> Vector2:
+	return Vector2(trilha(-84.0) + 5.0, -84)
+
+## Distancia ate a estrada de terra mais proxima; longe de todas devolve 99.
+static func da_estrada(x: float, z: float) -> float:
+	var melhor := 99.0
+	var p := Vector2(x + sin(z * 0.21) * 0.9, z + sin(x * 0.17) * 1.3)
+	for via: Array in [OESTE, LESTE]:
+		for i in via.size() - 1:
+			var a: Vector2 = via[i]
+			var b: Vector2 = via[i + 1]
+			if p.x < minf(a.x, b.x) - 5 or p.x > maxf(a.x, b.x) + 5 or p.y < minf(a.y, b.y) - 5 or p.y > maxf(a.y, b.y) + 5:
+				continue
+			melhor = minf(melhor, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)))
+	return melhor

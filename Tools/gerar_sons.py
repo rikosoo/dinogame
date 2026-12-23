@@ -104,3 +104,9 @@ d=3.4; x=t(d); f=np.interp(x,[0,.25,1.2,2.4,3.4],[38,66,58,47,30])*(1+.03*lp(nz(
 save("bramido",rev(np.tanh(3*(tone(f)+.9*tone(f*2.01)+.5*tone(f*3.02)+.3*tone(f*4.97)+bp(nz(d),90,520)*1.8))*pul*np.interp(x,[0,.18,2.2,3.4],[0,1,.7,0])+bp(nz(d),500,1900)*.16*np.interp(x,[0,.3,2,3.4],[0,1,.4,0]),2.8,.65),.95)
 d=2.2; x=t(d); g=sum(np.roll(tone(np.interp(x,[0,.12],[260+60*i,900+110*i]))*env(d,.004,34),int((.25+.11*i+.05*(i%3))*R)) for i in range(9))
 save("mergulho",rev(lp(nz(d),520)*env(d,.02,4)*2.2+bp(nz(d),700,5200)*env(d,.05,3.2)*.9+g*.10,1.2,.25),.9)
+
+# ---- lugares ----
+rng=np.random.default_rng(91)
+d=3.0; x=t(d); toca=((x%1.5)<.95)*np.minimum(1,(x%1.5)/.01)*np.minimum(1,np.maximum(0,.95-(x%1.5))/.02+((x%1.5)<.9)); mart=.5+.5*np.sign(np.sin(2*np.pi*21*x)); sino=sum(a*np.sin(2*np.pi*f*x) for f,a in((1210,1),(1518,.8),(2630,.35),(3390,.2)))
+save("telefone_loop",sino*(.35+.65*lp(mart,120))*np.clip(toca,0,1),.6,False)
+save("telefone_lia",radio(fala("Aqui é Lia Moura, da Gênesis. Saiam agora. Não esperem o aviso oficial. Ele não vem.",62,125,"pt-br+f3")),.75)

@@ -8,13 +8,15 @@ const PROXIMA := [3, 2, 0, 1, 0]
 var qual := 1
 var viagem := {}                # estado da floresta enquanto ele esta dentro do posto
 var _voltando := false
+var _apagar := 0                # quando o primeiro Delete foi apertado
 var _treinou := false           # acabou de sair do treino: nao repete a lista de teclas
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
-	if qual_cena < 0:               # quem ja treinou comeca direto na floresta
-		qual_cena = 0 if Treino.feito() else 4
+	Missoes.gravar = true
+	if qual_cena < 0:               # quem ja treinou continua de onde parou
+		qual_cena = Missoes.partida.get("cena", 0) if Treino.feito() else 4
 	abrir()
 
 func abrir() -> void:
@@ -47,6 +49,13 @@ func abrir() -> void:
 	cena.terminou.connect(_fim)
 	cena.viajar.connect(_entrar_no_posto)
 	cena.davi.morreu.connect(_morte)
+	if cena is Campo:
+		cena.lugar.connect(ui.chegou)
+		if not _voltando and not Missoes.partida.is_empty() and Missoes.partida.cena == 0:
+			cena.continuar(Missoes.partida)
+	elif cena is Vale:
+		Missoes.guardar_partida({"cena": 1})
+	ui._objetivo = 16.0
 	_qualidade()
 	if _voltando:
 		_voltando = false
@@ -69,6 +78,8 @@ func _entrar_no_posto() -> void:
 	await ui.escurecer(1.2)
 	if cena != esta or not is_instance_valid(esta) or esta.davi.morto:
 		return
+	Missoes.achar("posto")
+	Missoes.avancar("posto", 0)
 	viagem = cena.estado()
 	Mochila.guardar()
 	qual_cena = 3
@@ -95,7 +106,9 @@ func _fim() -> void:
 	elif qual_cena == 3:
 		ui.encerrar("VOCÊ SAIU", "A voz continua pedindo socorro lá dentro.\n\n[R] de novo     [F2] próxima cena     [{Q}] sair")
 	else:
-		ui.encerrar()
+		if qual_cena == 1:
+			Missoes.guardar_partida({})
+		ui.encerrar("FIM DA DEMONSTRAÇÃO", Idioma.t("Lia desapareceu há 22 anos. A voz não envelheceu.\nJogo completado: %d%%\n\n[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair") % Missoes.porcento())
 
 func _morte(regra: String) -> void:
 	var esta := cena
@@ -118,6 +131,26 @@ func _caderno(abrir_: bool) -> void:
 	if cena is Treino:
 		cena.caderno(abrir_)
 
+## O mapa mostra a floresta de qualquer cena; em cada uma, a seta fica no lugar dela.
+func _mapa(abrir_: bool) -> void:
+	if abrir_:
+		var p: Vector3 = cena.davi.global_position
+		var q := Vector2(p.x, p.z)
+		if cena is Sala:
+			q = Mundo.POSTO
+		elif cena is Treino:
+			q = Vector2(Mundo.trilha(98), 101)
+		elif cena is Vale:
+			q = Mundo.torre() + Vector2(0, -20)
+		ui.mapa.abrir(q, cena.davi.cam.yaw)
+	else:
+		ui.mapa.visible = false
+		ui._objetivo = 7.0
+	get_tree().paused = abrir_
+	ui.som("pagina")
+	if cena is Treino:
+		cena.mapa(abrir_)
+
 func _pausar(p: bool) -> void:
 	get_tree().paused = p
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if p else Input.MOUSE_MODE_CAPTURED
@@ -133,7 +166,17 @@ func _unhandled_input(e: InputEvent) -> void:
 			ui.pagina.virar(1 if e.is_action_pressed("direita") else -1)
 			ui.som("pagina")
 		return
-	if e.is_action_pressed("caderno") and not get_tree().paused and cena.davi.controle:
+	if ui.mapa.visible:
+		if e.is_action_pressed("idioma"):
+			Idioma.proximo()
+		elif e.is_action_pressed("mapa") or e.is_action_pressed("pausa") or e.is_action_pressed("caderno"):
+			_mapa(false)
+		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
+			ui.mapa.escolher(1 if e.is_action_pressed("tras") else -1)
+		return
+	if e.is_action_pressed("mapa") and not get_tree().paused and cena.davi.controle and not cena is AreaTeste:
+		_mapa(true)
+	elif e.is_action_pressed("caderno") and not get_tree().paused and cena.davi.controle:
 		_caderno(true)
 	elif e.is_action_pressed("pausa"):
 		_pausar(not get_tree().paused)
@@ -157,7 +200,21 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			ui.avisar(tr("Idioma: %s") % Idioma.NOMES[Idioma.atual])
 	elif e.is_action_pressed("reiniciar") and (get_tree().paused or not cena.davi.controle):
+		if qual_cena == 0:                  # recomeca a caminhada; tarefas e caderno ficam
+			Missoes.guardar_partida({})
 		abrir()
+	elif e.is_action_pressed("apagar") and get_tree().paused:
+		if Time.get_ticks_msec() - _apagar > 5000 or _apagar == 0:
+			_apagar = Time.get_ticks_msec()
+			ui.avisar("Aperte Delete de novo para apagar tarefas, mapa e caderno.")
+		else:
+			_apagar = 0
+			Missoes.zerar()
+			Missoes.salvar()
+			Caderno.zerar()
+			viagem = {}
+			qual_cena = 0
+			abrir()
 	elif e.is_action_pressed("treino") and get_tree().paused:
 		viagem = {}
 		qual_cena = 4

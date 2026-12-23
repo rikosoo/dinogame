@@ -4,6 +4,7 @@ extends RefCounted
 
 static var _mats := {}
 static var _malhas := {}
+static var _cascos := {}
 
 const CORES := {
 	"casca": [Color(0.95, 0.95, 0.95), 0.9, "casca"], "folhagem": [Color(0.13, 0.23, 0.13), 0.62, ""], "capim": [Color(0.20, 0.26, 0.14), 0.7, ""],
@@ -109,6 +110,12 @@ static func malha(nome: String) -> Mesh:
 		_malhas[nome] = m
 		n.free()
 	return _malhas[nome]
+
+## Forma fisica de uma pedra. A conta demora: uma vez por modelo basta.
+static func casco(nome: String) -> Shape3D:
+	if not _cascos.has(nome):
+		_cascos[nome] = malha(nome).create_convex_shape(true, true)
+	return _cascos[nome]
 
 static func som(nome: String) -> AudioStreamWAV:
 	var s: AudioStreamWAV = load("res://sons/%s.wav" % nome)

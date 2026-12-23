@@ -8,30 +8,35 @@ Siga a trilha até a luz vermelha. Eles escutam.,Siga a trilha até a luz vermel
 Ela não enxerga. Ela escuta.,Ela não enxerga. Ela escuta.,It cannot see. It listens.,Elle ne voit pas. Elle écoute.,Ella no ve. Ella escucha.
 "{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
-E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno
+E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa
 Esc pausa    L idioma","{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
-E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno
+E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa
 Esc pausa    L idioma","{W}{A}{S}{D} walk    Shift run    Ctrl crouch    Space jump
 V switch camera    F flashlight    T wind it up
-E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook
+E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook    M map
 Esc pause    L language","{W}{A}{S}{D} marcher    Maj courir    Ctrl s'accroupir    Espace sauter
 V changer de vue    F lampe    T la remonter
-E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet
+E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet    M carte
 Échap pause    L langue","{W}{A}{S}{D} caminar    Shift correr    Ctrl agacharse    Espacio saltar
 V cambiar cámara    F linterna    T darle cuerda
-E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno
+E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno    M mapa
 Esc pausa    L idioma"
 FIM DA DEMONSTRAÇÃO,FIM DA DEMONSTRAÇÃO,END OF THE DEMO,FIN DE LA DÉMO,FIN DE LA DEMO
 "Lia desapareceu há 22 anos. A voz não envelheceu.
+Jogo completado: %d%%
 
 [R] rever o Vale     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
+Jogo completado: %d%%
 
 [R] rever o Vale     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
+Game completed: %d%%
 
 [R] see the Valley again     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
+Jeu terminé à %d%%
 
 [R] revoir la Vallée     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
+Juego completado: %d%%
 
 [R] volver a ver el Valle     [F2] volver al bosque     [{Q}] salir"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
@@ -49,15 +54,15 @@ VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 PAUSADO,PAUSADO,PAUSED,PAUSE,EN PAUSA
 "Esc ou clique para voltar
 L idioma: %s
-N refaz o treino    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
+N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
 L idioma: %s
-N refaz o treino    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
+N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
 L language: %s
-N redo training    F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
+N redo training    Delete erases progress    F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
 L langue : %s
-N refaire l'entraînement    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
+N refaire l'entraînement    Suppr efface la progression    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
 L idioma: %s
-N repetir el entrenamiento    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
+N repetir el entrenamiento    Supr borra el progreso    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
 Idioma: %s,Idioma: %s,Language: %s,Langue : %s,Idioma: %s
 Qualidade: %s,Qualidade: %s,Quality: %s,Qualité : %s,Calidad: %s
 baixa,baixa,low,basse,baja
@@ -228,3 +233,121 @@ Atravesse a água,Atravesse a água,Cross the water,Traversez l'eau,Cruza el agu
 "Quem mora na água sente ela se mexer. Vá agachado, sem balançar as latas.","Quem mora na água sente ela se mexer. Vá agachado, sem balançar as latas.","What lives in water feels it move. Go crouched, without rattling the cans.","Ce qui vit dans l'eau la sent bouger. Avancez accroupi, sans faire tinter les boîtes.","Quien vive en el agua siente cómo se mueve. Ve agachado, sin hacer sonar las latas."
 Abra o portão,Abra o portão,Open the gate,Ouvrez le portail,Abre el portón
 Segure E no portão. Lá fora nenhum deles está preso.,Segure E no portão. Lá fora nenhum deles está preso.,"Hold E at the gate. Out there, none of them are caged.","Maintenez E devant le portail. Dehors, aucun d'eux n'est en cage.",Mantén E en el portón. Ahí fuera ninguno está enjaulado.
+Abra o mapa,Abra o mapa,Open the map,Ouvrez la carte,Abre el mapa
+"Aperte M. Ele mostra onde você está, as tarefas e para onde ir.
+M fecha.","Aperte M. Ele mostra onde você está, as tarefas e para onde ir.
+M fecha.","Press M. It shows where you are, your tasks and where to go.
+M closes it.","Appuyez sur M. Elle montre où vous êtes, vos tâches et où aller.
+M la ferme.","Pulsa M. Muestra dónde estás, las tareas y adónde ir.
+M lo cierra."
+A voz na frequência 17,A voz na frequência 17,The Voice on Frequency 17,La voix sur la fréquence 17,La voz en la frecuencia 17
+Lia desapareceu há 22 anos. A voz não envelheceu.,Lia desapareceu há 22 anos. A voz não envelheceu.,Lia vanished 22 years ago. The voice has not aged.,Lia a disparu il y a 22 ans. La voix n’a pas vieilli.,Lia desapareció hace 22 años. La voz no ha envejecido.
+Tarefas,Tarefas,Tasks,Tâches,Tareas
+principal,principal,main,principale,principal
+secundária,secundária,side,secondaire,secundaria
+concluída,concluída,done,terminée,completada
+N L S O,N L S O,N E S W,N E S O,N E S O
+Siga a trilha e atravesse a mata.,Siga a trilha e atravesse a mata.,Follow the trail through the woods.,Suivez le sentier à travers les bois.,Sigue el sendero y atraviesa el bosque.
+Atravesse o campo aberto sem ser visto.,Atravesse o campo aberto sem ser visto.,Cross the open field without being seen.,Traversez le champ à découvert sans être vu.,Cruza el campo abierto sin que te vean.
+Passe pelo charco alagado.,Passe pelo charco alagado.,Get through the flooded marsh.,Traversez le marais inondé.,Atraviesa el pantano inundado.
+Suba até a torre da luz vermelha.,Suba até a torre da luz vermelha.,Climb to the tower with the red light.,Montez jusqu’à la tour à la lumière rouge.,Sube hasta la torre de la luz roja.
+Desça ao Vale dos Gigantes e pare no mirante.,Desça ao Vale dos Gigantes e pare no mirante.,Go down to the Valley of the Giants and stop at the overlook.,Descendez dans la Vallée des Géants et arrêtez-vous au belvédère.,Baja al Valle de los Gigantes y detente en el mirador.
+"Siga pelo vale, junto do rio.","Siga pelo vale, junto do rio.",Follow the valley along the river.,Suivez la vallée le long de la rivière.,"Sigue por el valle, junto al río."
+O Posto 3,O Posto 3,Outpost 3,Le Poste 3,El Puesto 3
+A luz do posto voltou. A voz que pedia socorro não era de gente.,A luz do posto voltou. A voz que pedia socorro não era de gente.,The outpost has power again. The voice calling for help was not human.,Le poste a retrouvé la lumière. La voix qui appelait à l’aide n’était pas humaine.,Volvió la luz del puesto. La voz que pedía socorro no era humana.
+Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.,Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.,Someone is calling for help in the field. Follow the red light to the outpost door.,Quelqu’un appelle à l’aide dans le champ. Suivez la lumière rouge jusqu’à la porte du poste.,Alguien pide socorro en el campo. Sigue la luz roja hasta la puerta del puesto.
+Ligue o gerador do posto.,Ligue o gerador do posto.,Start the outpost generator.,Démarrez le générateur du poste.,Enciende el generador del puesto.
+Saia do posto.,Saia do posto.,Leave the outpost.,Sortez du poste.,Sal del puesto.
+O Último Aniversário,O Último Aniversário,The Last Birthday,Le Dernier Anniversaire,El Último Cumpleaños
+Lia avisou as famílias dois dias antes do acidente. Ela sabia.,Lia avisou as famílias dois dias antes do acidente. Ela sabia.,Lia warned the families two days before the accident. She knew.,Lia a prévenu les familles deux jours avant l’accident. Elle savait.,Lia avisó a las familias dos días antes del accidente. Ella lo sabía.
+Há luzes acesas em uma casa da vila. Entre nela.,Há luzes acesas em uma casa da vila. Entre nela.,The lights are on in one of the village houses. Go inside.,Il y a de la lumière dans une maison du village. Entrez.,Hay luces encendidas en una casa de la villa. Entra.
+Descubra por que a família saiu no meio da festa.,Descubra por que a família saiu no meio da festa.,Find out why the family left in the middle of the party.,Découvrez pourquoi la famille est partie en pleine fête.,Descubre por qué la familia se fue en plena fiesta.
+Atenda o telefone.,Atenda o telefone.,Answer the phone.,Répondez au téléphone.,Contesta el teléfono.
+Vozes na Frequência,Vozes na Frequência,Voices on the Frequency,Des voix sur la fréquence,Voces en la Frecuencia
+"O transmissor está desligado, e a voz continua lá fora.","O transmissor está desligado, e a voz continua lá fora.","The transmitter is off, and the voice is still out there.","L’émetteur est éteint, et la voix est toujours dehors.","El transmisor está apagado, y la voz sigue ahí fuera."
+Uma transmissão pede ajuda. Entre na estação de escuta.,Uma transmissão pede ajuda. Entre na estação de escuta.,A transmission is asking for help. Enter the listening station.,Une transmission appelle à l’aide. Entrez dans la station d’écoute.,Una transmisión pide ayuda. Entra en la estación de escucha.
+Procure quem está falando.,Procure quem está falando.,Look for whoever is speaking.,Cherchez qui est en train de parler.,Busca a quien está hablando.
+Desligue o transmissor.,Desligue o transmissor.,Turn off the transmitter.,Éteignez l’émetteur.,Apaga el transmisor.
+O Gigante Ferido,O Gigante Ferido,The Wounded Giant,Le Géant blessé,El Gigante Herido
+"Ele está livre e foi para o norte, na direção do vale.","Ele está livre e foi para o norte, na direção do vale.","It is free and has gone north, toward the valley.","Il est libre et est parti vers le nord, en direction de la vallée.","Está libre y se fue al norte, hacia el valle."
+Um animal enorme geme na mata. Chegue perto.,Um animal enorme geme na mata. Chegue perto.,A huge animal is moaning in the woods. Get closer.,Un animal énorme gémit dans les bois. Approchez-vous.,Un animal enorme gime en el bosque. Acércate.
+Solte o primeiro cabo.,Solte o primeiro cabo.,Release the first cable.,Détachez le premier câble.,Suelta el primer cable.
+Solte o segundo cabo. O sangue atraiu os Deinonychus.,Solte o segundo cabo. O sangue atraiu os Deinonychus.,Release the second cable. The blood has drawn the Deinonychus.,Détachez le deuxième câble. Le sang a attiré les Deinonychus.,Suelta el segundo cable. La sangre atrajo a los Deinonychus.
+Solte o último cabo.,Solte o último cabo.,Release the last cable.,Détachez le dernier câble.,Suelta el último cable.
+A Última Fotografia,A Última Fotografia,The Last Photograph,La Dernière Photographie,La Última Fotografía
+A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.,A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.,The last photo shows an older Lia. It is dated six years after the accident.,La dernière photo montre Lia plus âgée. Elle est datée de six ans après l’accident.,La última foto muestra a Lia mayor. La fecha es de seis años después del accidente.
+"Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”","Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”","Find the place in the photo: “The sleeping giant, to the east, where the moor ends.”","Trouvez le lieu de la photo : « Le géant endormi, à l’est, là où la lande s’arrête. »","Encuentra el lugar de la foto: “El gigante que duerme, al este, donde acaba el páramo.”"
+Ache o lugar da foto: “A margem leste do lago. Não entre na água.”,Ache o lugar da foto: “A margem leste do lago. Não entre na água.”,Find the place in the photo: “The east shore of the lake. Stay out of the water.”,Trouvez le lieu de la photo : « La rive est du lac. N’entrez pas dans l’eau. »,Encuentra el lugar de la foto: “La orilla este del lago. No entres en el agua.”
+"Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”","Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”","Find the place in the photo: “The old lookout, to the west. You can see the valley from there.”","Trouvez le lieu de la photo : « Le vieux belvédère, à l’ouest. De là, on voit la vallée. »","Encuentra el lugar de la foto: “El viejo mirador, al oeste. Desde ahí se ve el valle.”"
+Vila dos Funcionários,Vila dos Funcionários,Staff Village,Village du personnel,Villa de los Empleados
+Clareira dos Cabos,Clareira dos Cabos,Cable Clearing,Clairière des câbles,Claro de los Cables
+Mirante Velho,Mirante Velho,Old Lookout,Vieux belvédère,Mirador Viejo
+Estação de Escuta,Estação de Escuta,Listening Station,Station d’écoute,Estación de Escucha
+Ossada,Ossada,Boneyard,Ossements,Osamenta
+Charneca,Charneca,The Moor,La Lande,El Páramo
+Posto 3,Posto 3,Outpost 3,Poste 3,Puesto 3
+Lago,Lago,Lake,Lac,Lago
+O sangue atraiu os Deinonychus. Não dê as costas.,O sangue atraiu os Deinonychus. Não dê as costas.,The blood has drawn the Deinonychus. Don’t turn your back.,Le sang a attiré les Deinonychus. Ne leur tournez pas le dos.,La sangre atrajo a los Deinonychus. No les des la espalda.
+A charneca ficou em silêncio. Agache no capim.,A charneca ficou em silêncio. Agache no capim.,The moor has gone silent. Crouch in the grass.,La lande s’est tue. Accroupissez-vous dans l’herbe.,El páramo quedó en silencio. Agáchate en la hierba.
+"Aperte Delete de novo para apagar tarefas, mapa e caderno.","Aperte Delete de novo para apagar tarefas, mapa e caderno.","Press Delete again to erase tasks, map and notebook.","Appuyez encore sur Suppr pour effacer tâches, carte et carnet.","Pulsa Supr otra vez para borrar tareas, mapa y cuaderno."
+<  VILA,<  VILA,<  VILLAGE,<  VILLAGE,<  VILLA
+ESTAÇÃO  >,ESTAÇÃO  >,STATION  >,STATION  >,ESTACIÓN  >
+"“Fotografei quatro lugares antes de ir embora. Quem achar esta, procure as outras.”","“Fotografei quatro lugares antes de ir embora. Quem achar esta, procure as outras.”","“I photographed four places before I left. Whoever finds this one, look for the others.”","« J’ai photographié quatre lieux avant de partir. Si vous trouvez celle-ci, cherchez les autres. »","“Fotografié cuatro lugares antes de irme. Quien encuentre esta, que busque las otras.”"
+Pegar a fotografia,Pegar a fotografia,Take the photograph,Prendre la photographie,Tomar la fotografía
+"FELIZ ANIVERSÁRIO, BIA","FELIZ ANIVERSÁRIO, BIA","HAPPY BIRTHDAY, BIA","JOYEUX ANNIVERSAIRE, BIA","FELIZ CUMPLEAÑOS, BIA"
+Ler o cartão,Ler o cartão,Read the card,Lire la carte,Leer la tarjeta
+"“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”
+Ninguém chegou a cortar o bolo.","“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”
+Ninguém chegou a cortar o bolo.","“Happy 10th birthday, Bia! Dad will come as soon as his shift at Outpost 3 is over.”
+No one ever cut the cake.","« Joyeux 10 ans, Bia ! Papa arrive dès la fin de son service au Poste 3. »
+Personne n’a jamais coupé le gâteau.","“¡Felices 10 años, Bia! Papá viene en cuanto acabe su turno en el Puesto 3.”
+Nadie llegó a cortar el pastel."
+Atender o telefone,Atender o telefone,Answer the phone,Répondre au téléphone,Contestar el teléfono
+"[telefone] — Aqui é Lia Moura, da Gênesis. Saiam agora.
+Não esperem o aviso oficial. Ele não vem.","[telefone] — Aqui é Lia Moura, da Gênesis. Saiam agora.
+Não esperem o aviso oficial. Ele não vem.","[phone] — This is Lia Moura, from Genesis. Get out now.
+Don’t wait for the official warning. It isn’t coming.","[téléphone] — Ici Lia Moura, de Genesis. Partez maintenant.
+N’attendez pas l’alerte officielle. Elle ne viendra pas.","[teléfono] — Soy Lia Moura, de Génesis. Salgan ahora.
+No esperen el aviso oficial. No va a llegar."
+A gravação é de dois dias antes do acidente.,A gravação é de dois dias antes do acidente.,The recording is from two days before the accident.,L’enregistrement date de deux jours avant l’accident.,La grabación es de dos días antes del accidente.
+Segure para soltar o cabo,Segure para soltar o cabo,Hold to release the cable,Maintenir pour détacher le câble,Mantén para soltar el cable
+Ele está de pé. Os cabos deixaram uma cicatriz na perna.,Ele está de pé. Os cabos deixaram uma cicatriz na perna.,It is on its feet. The cables left a scar on its leg.,Il est debout. Les câbles ont laissé une cicatrice sur sa patte.,Está de pie. Los cables le dejaron una cicatriz en la pata.
+"A mulher da foto é Lia, de cabelo já grisalho.
+A data é de seis anos depois do acidente.","A mulher da foto é Lia, de cabelo já grisalho.
+A data é de seis anos depois do acidente.","The woman in the photo is Lia, her hair already graying.
+It is dated six years after the accident.","La femme sur la photo est Lia, les cheveux déjà grisonnants.
+Elle est datée de six ans après l’accident.","La mujer de la foto es Lia, ya con canas.
+La fecha es de seis años después del accidente."
+Ler o diário de escuta,Ler o diário de escuta,Read the listening log,Lire le journal d’écoute,Leer el diario de escucha
+"“Dia 9. A voz pede socorro na mesma hora, com as mesmas palavras.
+Dia 12. Não é gravação. Hoje ela me chamou com a minha própria voz.”","“Dia 9. A voz pede socorro na mesma hora, com as mesmas palavras.
+Dia 12. Não é gravação. Hoje ela me chamou com a minha própria voz.”","“Day 9. The voice calls for help at the same hour, in the same words.
+Day 12. It is not a recording. Today it called me with my own voice.”","« Jour 9. La voix appelle à l’aide à la même heure, avec les mêmes mots.
+Jour 12. Ce n’est pas un enregistrement. Aujourd’hui, elle m’a appelé avec ma propre voix. »","“Día 9. La voz pide socorro a la misma hora, con las mismas palabras.
+Día 12. No es una grabación. Hoy me llamó con mi propia voz.”"
+Segure para desligar o transmissor,Segure para desligar o transmissor,Hold to turn off the transmitter,Maintenir pour éteindre l’émetteur,Mantén para apagar el transmisor
+— Socorro. Tem alguém aí?,— Socorro. Tem alguém aí?,— Help. Is anyone there?,— À l’aide. Il y a quelqu’un ?,— Socorro. ¿Hay alguien ahí?
+O transmissor está desligado. A voz veio lá de fora.,O transmissor está desligado. A voz veio lá de fora.,The transmitter is off. The voice came from outside.,L’émetteur est éteint. La voix venait de dehors.,El transmisor está apagado. La voz vino de fuera.
+"Na foto, o esqueleto e duas crianças sentadas no crânio.
+Atrás: “A margem leste do lago. Não entre na água.”","Na foto, o esqueleto e duas crianças sentadas no crânio.
+Atrás: “A margem leste do lago. Não entre na água.”","In the photo, the skeleton, and two children sitting on the skull.
+On the back: “The east shore of the lake. Stay out of the water.”","Sur la photo, le squelette et deux enfants assis sur le crâne.
+Au dos : « La rive est du lac. N’entrez pas dans l’eau. »","En la foto, el esqueleto y dos niños sentados en el cráneo.
+Detrás: “La orilla este del lago. No entres en el agua.”"
+"Na foto, a vela de um Espinossauro corta a água ao pôr do sol.
+Atrás: “O mirante velho, a oeste. Dali se vê o vale.”","Na foto, a vela de um Espinossauro corta a água ao pôr do sol.
+Atrás: “O mirante velho, a oeste. Dali se vê o vale.”","In the photo, the sail of a Spinosaurus cuts the water at sunset.
+On the back: “The old lookout, to the west. You can see the valley from there.”","Sur la photo, la voile d’un Spinosaurus fend l’eau au coucher du soleil.
+Au dos : « Le vieux belvédère, à l’ouest. De là, on voit la vallée. »","En la foto, la vela de un Spinosaurus corta el agua al atardecer.
+Detrás: “El viejo mirador, al oeste. Desde ahí se ve el valle.”"
+A mesa ainda está posta.,A mesa ainda está posta.,The table is still set.,La table est encore mise.,La mesa sigue puesta.
+O telefone está tocando.,O telefone está tocando.,The phone is ringing.,Le téléphone sonne.,El teléfono está sonando.
+[rádio] — Socorro. Tem alguém aí? Eu estou aqui embaixo.,[rádio] — Socorro. Tem alguém aí? Eu estou aqui embaixo.,[radio] — Help. Is anyone there? I’m down here.,"[radio] — À l’aide. Il y a quelqu’un ? Je suis ici, en bas.",[radio] — Socorro. ¿Hay alguien ahí? Estoy aquí abajo.
+Não há ninguém aqui. Só o rádio.,Não há ninguém aqui. Só o rádio.,There is no one here. Just the radio.,Il n’y a personne ici. Juste la radio.,No hay nadie aquí. Solo la radio.
+Os cabos da torre caída prendem as pernas dele.,Os cabos da torre caída prendem as pernas dele.,The cables of the fallen tower are holding its legs.,Les câbles de la tour effondrée lui retiennent les pattes.,Los cables de la torre caída le sujetan las patas.
+Jogo completado,Jogo completado,Game completed,Jeu terminé à,Juego completado
+%d por descobrir: procure os ? no mapa.,%d por descobrir: procure os ? no mapa.,%d to discover: look for the ? on the map.,%d à découvrir : cherchez les ? sur la carte.,%d por descubrir: busca los ? en el mapa.
+{W} / {S} escolhe a tarefa que a bússola segue      M fecha,{W} / {S} escolhe a tarefa que a bússola segue      M fecha,{W} / {S} choose the task the compass follows      M closes,{W} / {S} choisit la tâche suivie par la boussole      M ferme,{W} / {S} elige la tarea que sigue la brújula      M cierra
+Nova tarefa: %s    [M] mapa,Nova tarefa: %s    [M] mapa,New task: %s    [M] map,Nouvelle tâche : %s    [M] carte,Nueva tarea: %s    [M] mapa
+Tarefa concluída: %s,Tarefa concluída: %s,Task completed: %s,Tâche terminée : %s,Tarea completada: %s
+A cicatriz na perna. É o gigante da floresta.,A cicatriz na perna. É o gigante da floresta.,The scar on its leg. It is the giant from the forest.,La cicatrice sur la patte. C’est le géant de la forêt.,La cicatriz en la pata. Es el gigante del bosque.
