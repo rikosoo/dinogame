@@ -1,0 +1,193 @@
+# The Silent Age (nome provisório): documento de design
+
+> Você não precisa dominar a natureza para sobreviver. Precisa aprender a fazer parte dela.
+
+**Em uma frase:** aventura de sobrevivência em mundo semiaberto, em 1ª ou 3ª pessoa, em que você procura sua irmã numa região tomada por dinossauros que você **não pode matar**, só entender.
+
+| | |
+|---|---|
+| Gênero | Aventura, sobrevivência e suspense, um jogador |
+| Público | Maduro: sangue, corpos, ataques |
+| Exploração | Regiões conectadas; o conhecimento e as ferramentas abrem caminhos |
+| Narrativa | Caminho principal claro e histórias secundárias que mudam o sentido dele |
+| Motor | Unity (C#), modelos no Blender |
+
+**Pilares.** Toda ideia nova precisa servir a pelo menos um:
+1. **Animais, não monstros.** Todo ataque tem um motivo que o jogador pode descobrir.
+2. **Conhecimento é a arma.** Você fica mais forte porque entende mais, não porque causa mais dano.
+3. **Medo e beleza se alternam.** Depois de cada trecho tenso vem um respiro.
+4. **A névoa esconde e protege.** Ela esconde o predador de você e você dele.
+
+---
+
+## 1. História
+
+### Situação
+Há 22 anos, a organização **Gênesis** perdeu o controle da região do Vale. O governo isolou tudo e chamou de acidente químico.
+
+**Protagonista: Davi Moura, 36 anos**, técnico de rádio. Tinha 14 quando a irmã, **Lia**, bióloga da Gênesis, sumiu no colapso. Uma noite, ele capta a voz dela na frequência 17:
+
+> "Davi. Eu estou aqui embaixo. Vem me buscar."
+
+**A pista escondida à vista de todos:** Lia teria 48 anos hoje. A voz no rádio continua com 26, e a frase é sempre idêntica, até na respiração.
+
+### A verdade
+- **O objetivo real:** trazer os dinossauros de volta era só a fachada para investidores. A Gênesis queria animais que obedecessem à voz humana.
+- **Eles conseguiram.** A décima espécie, a **Imitadora** (cega, pálida, criada no escuro), aprendeu a repetir vozes. Depois aprendeu para que elas servem: chamar gente.
+- **Por que abandonaram o projeto:** porque deu certo, e ele seria entregue como arma. Lia e parte da equipe soltaram os outros animais, trancaram a Imitadora no subsolo e derrubaram as comunicações. **O colapso foi uma escolha.**
+- **A transmissão:** a Imitadora aprendeu a frase com a própria Lia, que a dizia no rádio esperando por Davi. Quando alguém religou a energia do Complexo, a voz voltou ao ar.
+- **Quem religou:** Tomé, líder dos sobreviventes, que precisava da energia para a enfermaria e não sabia o que havia embaixo.
+
+### Capítulos
+
+| # | Região | O que acontece | Pergunta que fica |
+|---|---|---|---|
+| Prólogo | Fronteira | Davi atravessa a cerca à noite. Primeiro ataque: ele perde o equipamento e se fere | Quem mantém a cerca ligada? |
+| 1 | Floresta dos Sussurros | Aprende a se esconder. Conhece **Iara**, rastreadora de 19 anos nascida ali | Como há gente viva aqui? |
+| 2 | Vale dos Gigantes | A cena do amanhecer. Chega à comunidade de Tomé | Por que ninguém fala do Complexo? |
+| 3 | Cidade Abandonada | Descobre que a cidade foi evacuada **antes** do colapso | Quem avisou? |
+| 4 | Pântano dos Esquecidos | Laboratório submerso, gravações de Lia | Ela causou isso? |
+| 5 | Montanhas do Silêncio | A torre da frequência 17. A transmissão vem de baixo da terra | Quem está falando? |
+| 6 | Complexo Gênesis | Terror fechado. A voz da irmã no escuro, e depois a voz do próprio Davi | — |
+
+### Finais
+A escolha é uma ação no jogo, não um menu. As missões secundárias mudam quem está presente e o que Davi sabe.
+- **Silêncio:** cortar a energia. A Imitadora fica presa e a comunidade perde a enfermaria.
+- **Porta aberta:** revelar tudo ao mundo. A verdade sai, e com ela quem quer a tecnologia.
+- **Coexistência** (exige a história de Iara e "Frequência 17"): levar a Imitadora para uma caverna isolada, guiando-a com a voz gravada de Lia.
+
+**O destino de Lia:** ela viveu mais seis anos na região. Davi encontra o abrigo e o túmulo dela, cuidado por Iara, a criança que Lia criou.
+
+---
+
+## 2. Mundo
+
+```
+            Montanhas do Silêncio
+                     |
+ Floresta ---- Vale dos Gigantes ---- Cidade Abandonada
+ dos Sussurros       |                      |
+     |               |                      |
+ (Fronteira)   Pântano dos Esquecidos ------+
+                     |
+              Complexo Gênesis (subsolo)
+```
+
+O Vale é o centro e fica visível de quase todo lugar. A torre na montanha é o ponto de referência que nunca some: o jogador sempre sabe para onde ir.
+
+| Região | Névoa | Espécies principais | O que abre o caminho |
+|---|---|---|---|
+| Floresta dos Sussurros | Densa, constante | Deinonychus, Compsognathus | Início |
+| Vale dos Gigantes | Rasteira, só ao amanhecer | Brachiosaurus, Triceratops, Parasaurolophus, Carnotaurus | Binóculo |
+| Cidade Abandonada | Em bolsões, entre prédios | T. rex, Compsognathus | Alicate de corte |
+| Pântano dos Esquecidos | Baixa, esverdeada | Spinosaurus, Ankylosaurus | Caderno: ler sinais na água |
+| Montanhas do Silêncio | Nuvens que passam e cegam | Carnotaurus, T. rex em migração | Gancho de escalada, roupa de frio |
+| Complexo Gênesis | Vapor, poeira | A Imitadora | Três cartões de acesso |
+
+---
+
+## 3. Dinossauros
+
+Cada espécie tem um **sentido forte**, um **aviso** antes de atacar e um **jeito de resolver**. Sem o aviso, a morte parece injusta.
+
+| Espécie | Dieta / perigo | Sentido forte | Aviso | Como lidar |
+|---|---|---|---|---|
+| **Tyrannosaurus rex** | Carnívoro, extremo | Olfato | Pássaros calam, água treme | Lama, vento a favor, lugar estreito |
+| **Deinonychus** | Carnívoro, alto | Visão, em grupo | Assobios em lados opostos | Quebrar o cerco: subir, fechar porta, ficar perto de herbívoros grandes |
+| **Spinosaurus** | Carnívoro, alto | Vibração na água | Bolhas, peixes fugindo | Atravessar por pedras, jogar isca longe |
+| **Carnotaurus** | Carnívoro, alto | Visão de movimento | Raspa o chão | Parar, ou fazê-lo errar a curva: é rápido e vira mal |
+| **Compsognathus** | Carnívoro, baixo | Curiosidade | Risadinha | Dar comida; se assustado, denuncia você |
+| **Triceratops** | Herbívoro, moderado | Visão curta | Balança a cabeça, fica na frente do filhote | Recuar devagar, nunca correr |
+| **Ankylosaurus** | Herbívoro, moderado | Vibração no chão | Bate a cauda | Contornar; a cauda dele abre paredes |
+| **Parasaurolophus** | Herbívoro, baixo | Audição | O canto muda de tom | É o alarme do mundo: aprender os chamados |
+| **Brachiosaurus** | Herbívoro, baixo | — | Passos no chão | Não ficar embaixo; abre caminho na mata |
+| **A Imitadora** | Fictícia, extremo | Audição (cega) | Uma frase que se repete igual | Silêncio e sons como isca |
+
+*Os comportamentos são adaptados para o jogo e não têm intenção científica.*
+
+### Como a IA decide
+**Necessidades** (fome, sede, sono, medo, filhote, território) sobem com o tempo. A maior define o objetivo, e o que ele percebe pode interromper.
+
+```
+Rotina -> Curioso -> Alerta (aviso) -> Ataque ou Fuga -> Desiste -> Rotina
+```
+- **Desistir é obrigatório:** cansaço, distância do território ou presa melhor encerram a perseguição.
+- **Um animal alimentado ignora o jogador.** Isso pode ser usado a seu favor.
+- **Longe do jogador**, o bando vira simulação simples (posição e necessidades), sem corpo na cena.
+
+---
+
+## 4. Jogabilidade
+
+**Ciclo:** observar → planejar → atravessar → descobrir → descansar e registrar.
+
+- **Caderno de campo (o "nível" do jogador).** Observar um animal preenche a página dele. Página completa libera informação real: alcance da audição, horários, chamados. Substitui pontos de experiência.
+- **Três medidores para o animal:** som, visão e cheiro. Na tela aparecem só por sinais discretos.
+- **Ferramentas:** pedra, sinalizador, gravador (grava e toca sons), binóculo, isca, lama, gancho, lanterna a manivela.
+- **Ferimentos com consequência:** sangramento deixa rastro de cheiro, perna machucada manca. Curar leva tempo e exige um lugar seguro.
+- **Abrigos:** salvam, passam o tempo e iniciam conversas.
+- **Câmera:** 3ª pessoa para explorar, 1ª para tensão. Troca com uma tecla. O Complexo é melhor em 1ª, sem obrigar.
+- **Sem repetição vazia:** nada de coletar 20 galhos. Poucos itens, todos úteis.
+
+---
+
+## 5. Missões secundárias
+
+Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à história principal.
+
+| Missão | História | O que revela ou muda |
+|---|---|---|
+| O Último Aniversário | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
+| Vozes na Frequência | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |
+| O Gigante Ferido | Brachiosaurus preso em uma estrutura; o sangue atrai predadores | Ele reaparece no Vale, com a cicatriz |
+| O Ovo Perdido | Um morador roubou um ovo para vender. Devolver ou entregar? | Muda o humor da manada de Triceratops |
+| A Promessa | Levar os pertences de um morto à filha, que não quer recebê-los | A filha pode ajudar no capítulo 5 |
+| Frequência 17 | Religar três torres | Necessária para o final Coexistência |
+| A Última Fotografia | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
+| O Homem da Floresta | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis |
+| O Ninho | Tirar alguém do meio de uma manada sem provocá-la | Missão inteira sem correr |
+| Antes do Silêncio | Reconstruir a última noite da cidade por gravações | Prova que o colapso foi uma escolha |
+
+**Acontecimentos no mundo:** migração cruzando a estrada, caçada entre animais, tempestade que muda rotas, pedido de socorro que pode ser verdadeiro ou não.
+
+---
+
+## 6. A cena do Vale
+
+Vem logo depois da pior perseguição da floresta.
+1. Davi sai da mata ferido, no escuro. A música some e só resta a respiração.
+2. O chão treme. O jogador espera um predador.
+3. O sol nasce e a névoa se abre: são Brachiosaurus, com filhotes entre as patas.
+4. Um filhote para e olha. Se o jogador ficar parado, ele chega perto; se andar, a mãe se coloca na frente.
+5. Sem objetivo na tela e sem tempo. **A cena termina quando o jogador decide sair.**
+
+A inspiração é o sentimento de encanto. Local, animais, enquadramento e desfecho são próprios.
+
+## 7. Violência
+O sangue informa: rastro indica direção, carcaça indica território, roupa manchada atrai predador. Ataques são rápidos e pesados, sem câmera lenta sobre o sofrimento. Opções: reduzir sangue, avisos de conteúdo, reduzir sustos.
+
+## 8. Som
+O som é metade do jogo. Áudio 3D com cada espécie reconhecível de ouvido. **O silêncio é um aviso:** quando os insetos param, há um predador perto. Música quase só em abrigos e no Vale.
+
+---
+
+## 9. Demo: "A Floresta e o Vale" (20 a 30 min)
+
+| Min | Trecho | Testa |
+|---|---|---|
+| 0–4 | Mata com névoa, rádio, tutorial | Movimento, câmeras, atmosfera |
+| 4–10 | Compsognathus roubam comida; rastros de Deinonychus | Som e distração |
+| 10–18 | Posto científico: achar o cartão, religar a luz, sair | Suspense em ambiente fechado |
+| 18–22 | Deinonychus cercam na volta | IA em grupo |
+| 22–28 | O Vale ao amanhecer, Brachiosaurus | Emoção |
+
+- **Espécies:** Compsognathus, Deinonychus, Brachiosaurus.
+- **Secundárias:** *O Último Aniversário* e *Vozes na Frequência*, em versão curta.
+- **Pronta quando:** pessoas de fora terminam sem ajuda, conseguem explicar por que morreram e param para olhar no Vale.
+
+**Fora da demo:** escalada livre, natação, fabricação, clima completo, as outras regiões.
+
+## 10. Riscos
+- **Tamanho.** Campanha de 12 a 18 h em mundo aberto é trabalho de estúdio. A demo decide se vale expandir, e uma versão menor (3 regiões, 4 a 6 h) já conta a história inteira.
+- **Realismo.** O estilo recomendado é realismo estilizado: formas simples, luz e névoa fortes. Combina com o tom e cabe numa equipe pequena.
+- **Nome.** Já existe um jogo chamado *The Silent Age* (House on Fire, aventura). *The Lost Wild* também é um jogo de dinossauros. Alternativas da lista: **Primal Silence**, **Beneath the Mist**, **Where Giants Roam**. Pesquisar em lojas e registro de marca antes de decidir.
