@@ -21,6 +21,9 @@ namespace Ninhada
         public static bool Lanterna { get { return A(Key.F); } }
         public static bool Reiniciar { get { return A(Key.R); } }
         public static bool Pausa { get { return A(Key.Escape); } }
+        public static bool Saltar { get { return A(Key.Space); } }
+        public static bool TrocarCamera { get { return A(Key.V); } }
+        public static bool Depurar { get { return A(Key.F1); } }
         public static bool Clique { get { return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame; } }
 #else
         public static Vector2 Mover { get { return new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0), (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0)); } }
@@ -33,6 +36,9 @@ namespace Ninhada
         public static bool Lanterna { get { return Input.GetKeyDown(KeyCode.F); } }
         public static bool Reiniciar { get { return Input.GetKeyDown(KeyCode.R); } }
         public static bool Pausa { get { return Input.GetKeyDown(KeyCode.Escape); } }
+        public static bool Saltar { get { return Input.GetKeyDown(KeyCode.Space); } }
+        public static bool TrocarCamera { get { return Input.GetKeyDown(KeyCode.V); } }
+        public static bool Depurar { get { return Input.GetKeyDown(KeyCode.F1); } }
         public static bool Clique { get { return Input.GetMouseButtonDown(0); } }
 #endif
     }

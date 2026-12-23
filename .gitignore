@@ -12,3 +12,6 @@
 .idea/
 __pycache__/
 *.blend1
+/Tools/**/bin/
+/Tools/**/obj/
+!/Tools/testes/testes.csproj

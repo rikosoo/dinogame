@@ -20,28 +20,41 @@ namespace Ninhada.EditorNinhada
         static Montador() { EditorApplication.delayCall += PrimeiraVez; }
         static void PrimeiraVez()
         {
-            if (File.Exists(Cena) || EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
+            const string teste = SilentAge.EditorSilentAge.MontadorTeste.Cena;
+            if ((File.Exists(Cena) && File.Exists(teste)) || EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += PrimeiraVez; return; }
-            Montar();
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!File.Exists(Cena)) Montar();
+            if (!File.Exists(teste)) SilentAge.EditorSilentAge.MontadorTeste.Montar();   // fica aberta por ultimo
         }
         [MenuItem("Ninhada/Montar cena (recria do zero)")]
         static void Menu()
         {
             if (File.Exists(Cena) && !EditorUtility.DisplayDialog("Ninhada", "Isto recria a cena Ninhada.unity e apaga mudanças feitas nela à mão.", "Recriar", "Cancelar")) return;
-            Montar();
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Montar();
         }
 
-        static T Carregar<T>(string p) where T : Object
+        static T Carregar<T>(string p, string raiz = Raiz) where T : Object
         {
-            var a = AssetDatabase.LoadAssetAtPath<T>(Raiz + p); if (!a) throw new FileNotFoundException("Ninhada: arquivo não encontrado ou não importado: " + Raiz + p); return a;
+            var a = AssetDatabase.LoadAssetAtPath<T>(raiz + p); if (!a) throw new FileNotFoundException("Arquivo não encontrado ou não importado: " + raiz + p); return a;
         }
-        static AudioClip Som(string n) { return Carregar<AudioClip>("Audio/" + n + ".wav"); }
+        internal static AudioClip Som(string n) { return Carregar<AudioClip>("Audio/" + n + ".wav"); }
+
+        /// <summary>Configuracoes do projeto e materiais em comum; as cenas novas tambem usam.</summary>
+        internal static void Preparar()
+        {
+            Directory.CreateDirectory(PastaMat); AssetDatabase.Refresh();
+            PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.productName = "The Silent Age"; QualitySettings.pixelLightCount = 8; QualitySettings.shadowDistance = 30;
+            CriarMateriais();
+        }
+        internal static void RegistrarCena(string caminho, bool primeira)
+        {
+            var l = EditorBuildSettings.scenes.Where(x => x.path != caminho && File.Exists(x.path)).ToList(); l.Insert(primeira ? 0 : l.Count, new EditorBuildSettingsScene(caminho, true)); EditorBuildSettings.scenes = l.ToArray();
+        }
 
         public static void Montar()
         {
-            Directory.CreateDirectory(Raiz + "Scenes"); Directory.CreateDirectory(PastaMat); AssetDatabase.Refresh();
-            PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.productName = "Ninhada"; QualitySettings.pixelLightCount = 8; QualitySettings.shadowDistance = 30;
-            CriarMateriais();
+            Directory.CreateDirectory(Raiz + "Scenes"); Preparar();
             var cena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.022f, .026f, .028f); RenderSettings.skybox = null;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.reflectionIntensity = 0;
@@ -69,20 +82,20 @@ namespace Ninhada.EditorNinhada
             j.radio = Som("radio_socorro"); j.item = Som("item"); j.impacto = Som("impacto"); j.elevador = Som("elevador");
 
             EditorSceneManager.SaveScene(cena, Cena);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Cena, true) }; AssetDatabase.SaveAssets();
+            RegistrarCena(Cena, false); AssetDatabase.SaveAssets();
             Debug.Log("Ninhada: cena montada. Aperte Play.");
         }
 
         static Transform Filho(string n, Transform pai) { var t = new GameObject(n).transform; t.SetParent(pai, false); return t; }
         /// Invólucro com o modelo dentro: a rotacao de eixo do FBX fica no filho e nao atrapalha o giro.
-        static Transform Modelo(string n, Vector3 pos, float giro, Transform pai)
+        internal static Transform Modelo(string n, Vector3 pos, float giro, Transform pai, string raiz = Raiz)
         {
             var t = Filho(n, pai); t.localPosition = pos; t.localRotation = Quaternion.Euler(0, giro, 0);
-            var m = (GameObject)PrefabUtility.InstantiatePrefab(Carregar<GameObject>("Models/" + n + ".fbx")); m.transform.SetParent(t, false);
+            var m = (GameObject)PrefabUtility.InstantiatePrefab(Carregar<GameObject>("Models/" + n + ".fbx", raiz)); m.transform.SetParent(t, false);
             foreach (var r in m.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(x => Achar(x ? x.name : "")).ToArray();
             return t;
         }
-        static Material Achar(string n) { foreach (var k in mats) if (n.StartsWith(k.Key)) return k.Value; Debug.LogWarning("Ninhada: material desconhecido '" + n + "'"); return mats["metal"]; }
+        internal static Material Achar(string n) { foreach (var k in mats.OrderByDescending(x => x.Key.Length)) if (n.StartsWith(k.Key)) return k.Value; Debug.LogWarning("Ninhada: material desconhecido '" + n + "'"); return mats["metal"]; }
 
         static void CriarMateriais()
         {
@@ -92,7 +105,7 @@ namespace Ninhada.EditorNinhada
             Mat("papel", new Color(.65f, .61f, .5f), 0, .1f); Mat("vidro", new Color(.30f, .42f, .38f), .1f, .9f); Mat("latao", new Color(.7f, .52f, .22f), .8f, .6f);
             var m = Mat("brilho", b, 0, .3f); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; m.SetColor("_EmissionColor", new Color(1, .85f, .6f)); EditorUtility.SetDirty(m);
         }
-        static Material Mat(string n, Color cor, float metal, float liso, string tex = null)
+        internal static Material Mat(string n, Color cor, float metal, float liso, string tex = null)
         {
             string p = PastaMat + n + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find("Standard")); AssetDatabase.CreateAsset(m, p); }
             m.color = cor; m.SetFloat("_Metallic", metal); m.SetFloat("_Glossiness", liso);
@@ -100,10 +113,10 @@ namespace Ninhada.EditorNinhada
             EditorUtility.SetDirty(m); mats[n] = m; return m;
         }
 
-        static void CriarBloco(Bloco b, Transform pai)
+        internal static Transform CriarBloco(Bloco b, Transform pai)
         {
             var g = new GameObject(b.nome); g.transform.SetParent(pai, false); g.transform.localPosition = b.centro;
-            g.AddComponent<MeshFilter>().sharedMesh = Cubo(b.centro, b.tamanho); g.AddComponent<MeshRenderer>().sharedMaterial = mats[b.material]; g.AddComponent<BoxCollider>().size = b.tamanho;
+            g.AddComponent<MeshFilter>().sharedMesh = Cubo(b.centro, b.tamanho); g.AddComponent<MeshRenderer>().sharedMaterial = mats[b.material]; g.AddComponent<BoxCollider>().size = b.tamanho; return g.transform;
         }
         /// Caixa com UV em metros do mundo, para a textura nao esticar nem quebrar entre paredes.
         static Mesh Cubo(Vector3 c, Vector3 t)
@@ -122,7 +135,7 @@ namespace Ninhada.EditorNinhada
             var m = new Mesh { name = "Bloco" }; m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(tri, 0); m.RecalculateTangents(); m.RecalculateBounds(); return m;
         }
 
-        static AudioSource Fonte(GameObject g, AudioClip c, float espacial, float vol, bool loop, float max = 25)
+        internal static AudioSource Fonte(GameObject g, AudioClip c, float espacial, float vol, bool loop, float max = 25)
         {
             var a = g.AddComponent<AudioSource>(); a.clip = c; a.spatialBlend = espacial; a.volume = vol; a.loop = loop; a.playOnAwake = loop; a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 1.5f; a.maxDistance = max; a.dopplerLevel = 0; return a;
         }
