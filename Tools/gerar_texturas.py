@@ -37,3 +37,6 @@ save("pele",c,p*.5+noise(7)*.8+v*.8,.8)
 f=fbm(30); w=np.abs(fbm(35,4)); c=mix(flat([.30,.09,.07],f,.35),[.07,.02,.02],sm(w,.3,1.4)); save("carne",c,-w*2+noise(3)*.3,1.2)
 # chao de mata: terra umida com musgo
 f=fbm(35); m=sm(fbm(55),-.5,.8)*(.7+.3*sm(noise(3),-1,1)); c=mix(flat([.20,.15,.10],f*.6+noise(1.5)*.4,.25),[.13,.18,.07],m); save("mato",c,noise(2)*.8+f*.6+m,.9)
+# manchas: quatro ruidos independentes (umidade, musgo, descascado, fino) para o material envelhecido
+ch=[np.clip(.5+n*.22,0,1) for n in (fbm(70),fbm(38),fbm(90,6),fbm(9,3))]
+Image.fromarray((np.stack(ch,-1)*255).astype("uint8"),"RGBA").save(f"{OUT}/manchas.png")

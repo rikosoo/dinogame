@@ -14,7 +14,7 @@ const CORES := {
 	"davi_jaqueta": [Color(0.27, 0.31, 0.23), 0.8, ""], "davi_calca": [Color(0.25, 0.23, 0.21), 0.9, ""], "davi_pele": [Color(0.66, 0.50, 0.41), 0.55, ""], "davi_cabelo": [Color(0.11, 0.09, 0.08), 0.8, ""],
 	"davi_couro": [Color(0.25, 0.17, 0.12), 0.6, ""], "davi_mochila": [Color(0.40, 0.33, 0.24), 0.85, ""], "davi_gorro": [Color(0.36, 0.17, 0.15), 0.95, ""], "davi_metal": [Color(0.45, 0.45, 0.45), 0.4, ""],
 	"escuro": [Color(0.10, 0.10, 0.11), 0.6, ""], "amarelo": [Color(0.6, 0.42, 0.08), 0.6, ""], "vermelho": [Color(0.55, 0.06, 0.05), 0.5, ""], "papel": [Color(0.65, 0.61, 0.5), 0.9, ""], "vidro": [Color(0.3, 0.42, 0.38), 0.1, ""], "latao": [Color(0.7, 0.52, 0.22), 0.4, ""],
-	"brilho": [Color(1, 0.9, 0.6), 0.5, ""], "olho_dino": [Color(0.8, 0.5, 0.1), 0.15, ""], "luz_vermelha": [Color(1, 0.1, 0.05), 0.5, ""],
+	"brilho": [Color(1, 0.9, 0.6), 0.5, ""], "olho_dino": [Color(0.8, 0.5, 0.1), 0.15, ""], "luz_vermelha": [Color(1, 0.1, 0.05), 0.5, ""], "luz_verde": [Color(0.15, 1, 0.35), 0.5, ""],
 }
 
 static func material(nome: String) -> StandardMaterial3D:
@@ -41,7 +41,7 @@ static func material(nome: String) -> StandardMaterial3D:
 		m.backlight = Color(m.albedo_color) * 0.8
 	if nome in ["folhagem", "capim"]:
 		m.vertex_color_use_as_albedo = true
-	if nome in ["brilho", "luz_vermelha", "olho_dino"]:
+	if nome in ["brilho", "luz_vermelha", "luz_verde", "olho_dino"]:
 		m.emission_enabled = true
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = 3.0 if nome == "olho_dino" else 5.0

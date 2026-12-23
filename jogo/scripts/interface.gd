@@ -179,15 +179,15 @@ func renascer() -> void:
 	_morte = create_tween()
 	_morte.tween_property(_preto, "color:a", 0.0, 1.6)
 
-func escurecer() -> void:
+func escurecer(s := 3.0) -> void:
 	var tw := create_tween()
-	tw.tween_property(_preto, "color:a", 1.0, 3.0)
+	tw.tween_property(_preto, "color:a", 1.0, s)
 	await tw.finished
 
-func encerrar() -> void:
+func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] rever o Vale     [F2] voltar à floresta     [Q] sair") -> void:
 	await escurecer()
-	_mostrar(_titulo, "FIM DA DEMONSTRAÇÃO", 0, 1.0)
-	_mostrar(_sub, "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] rever o Vale     [F2] voltar à floresta     [Q] sair", 0, 2.0)
+	_mostrar(_titulo, titulo, 0, 1.0)
+	_mostrar(_sub, texto, 0, 2.0)
 
 func pausar(p: bool) -> void:
 	if p:
@@ -263,6 +263,10 @@ func _desenhar_itens() -> void:
 	var fe := d.ferramentas
 	var tela := _itens.size
 	var osso := Color(0.88, 0.86, 0.78)
+	if fe.ponto:
+		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.74), "[E] " + fe.ponto.texto, 18, osso)
+		if fe.ponto.progresso > 0:
+			_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.ponto.progresso, 32, osso, 4, true)
 	if fe.alvo:
 		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.74), "[E] Pegar " + Mochila.NOMES[fe.alvo.tipo], 18, osso)
 	if fe.chamado != "":

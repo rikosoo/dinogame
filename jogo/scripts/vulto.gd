@@ -12,6 +12,7 @@ const ESPECIES := {
 	"deinonychus": {"andar": 1.25, "correr": 4.6, "pisada": "folhas", "db": -14.0, "tremor": 0.0, "alcance": 30.0},
 	"brachiosaurus": {"andar": 1.45, "correr": 1.45, "pisada": "pisada", "db": 2.0, "tremor": 0.55, "alcance": 140.0},
 	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},
+	"imitadora": {"modelo": "Criatura", "andar": 1.6, "correr": 4.2, "pisada": "garra1", "db": -7.0, "tremor": 0.0, "alcance": 26.0},
 }
 
 var especie := ""
@@ -28,6 +29,7 @@ var _d: Dictionary
 var giro := 0.0                 # radianos por segundo
 var corpo := 0.0
 var desviar := Callable()       # (posicao, raio) -> posicao fora dos troncos
+var rodear := Callable()        # (de, ate) -> proximo ponto, para dar a volta em construcoes
 var _fase := 0.0
 var _acao := 0
 
@@ -38,12 +40,12 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	cam = camera
 	_d = ESPECIES[qual]
 	giro = 0.9 if _d.tremor > 0 else 4.0
-	var m := Kit.modelo(qual)
+	var m := Kit.modelo(_d.get("modelo", qual))
 	m.rotation.y = PI
 	add_child(m)
 	scale = Vector3.ONE * escala
 	anim = m.find_children("*", "AnimationPlayer", true, false)[0]
-	for a in ["Parado", "Andar", "Correr"]:
+	for a in ["Parado", "Andar", "Correr", "Farejar"]:
 		if anim.has_animation(a):
 			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	voz = Kit.fonte3d(self, _d.alcance * 1.6, 4.0)
@@ -98,7 +100,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()
@@ -126,6 +128,8 @@ func _physics_process(dt: float) -> void:
 		destino = Vector3.INF
 		chegou.emit()
 		return
+	if rodear.is_valid():
+		d = (rodear.call(global_position, destino) - global_position) * Vector3(1, 0, 1)
 	rotation.y = rotate_toward(rotation.y, atan2(-d.x, -d.z), dt * giro)
 	var p := global_position + Vector3(-sin(rotation.y), 0, -cos(rotation.y)) * vel * dt
 	if desviar.is_valid():

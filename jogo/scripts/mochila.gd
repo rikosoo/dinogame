@@ -6,7 +6,7 @@ signal mudou
 const ORDEM := ["pedra", "sinalizador", "gravador", "curativo"]
 const MAXIMO := {"pedra": 5, "sinalizador": 3, "gravador": 1, "curativo": 3}
 const NOMES := {"pedra": "pedra", "sinalizador": "sinalizador", "gravador": "gravador", "curativo": "curativo"}
-const FITAS := {"radio_socorro": "pedido de socorro", "assobio": "assobio do Deinonychus", "rugido": "rugido do T. rex", "matraca": "bico do Quetzalcoatlus", "canto_gigante": "canto do Brachiosaurus", "canto_filhote": "chamado do filhote"}
+const FITAS := {"radio_socorro": "pedido de socorro", "assobio": "assobio do Deinonychus", "rugido": "rugido do T. rex", "matraca": "bico do Quetzalcoatlus", "canto_gigante": "canto do Brachiosaurus", "canto_filhote": "chamado do filhote", "voz_imitada": "a voz que pede socorro"}
 
 var itens := {}
 var fita := ""

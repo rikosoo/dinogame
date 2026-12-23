@@ -3,8 +3,11 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := 0              # 0 floresta, 1 vale, 2 area de teste
+var qual_cena := 0              # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador
+const PROXIMA := [3, 2, 0, 1]
 var qual := 1
+var viagem := {}                # estado da floresta enquanto ele esta dentro do posto
+var _voltando := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -16,12 +19,19 @@ func abrir() -> void:
 	if cena:
 		cena.queue_free()
 		await cena.tree_exited
-	if qual_cena == 0:
+	if qual_cena == 0 and not _voltando:
+		viagem = {}
 		Mochila.zerar()
+	elif qual_cena == 3 and not viagem.is_empty():
+		Mochila.restaurar()
+	elif qual_cena == 3:
+		Mochila.zerar()
+		Mochila.por("pedra", 2)
+		Mochila.bateria = 0.35
 	elif qual_cena == 2:
 		for q in Mochila.MAXIMO:
 			Mochila.por(q, Mochila.MAXIMO[q])
-	cena = [Campo, Vale, AreaTeste][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	ui.cena = cena
@@ -29,13 +39,32 @@ func abrir() -> void:
 	cena.legenda.connect(ui.legendar)
 	cena.cinema.connect(ui.cinema)
 	cena.terminou.connect(_fim)
+	cena.viajar.connect(_entrar_no_posto)
 	cena.davi.morreu.connect(_morte)
 	_qualidade()
+	if _voltando:
+		_voltando = false
+		cena.voltar(viagem)
+		viagem = {}
+		ui.abrir("", "", "", false)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
 	match qual_cena:
 		0: ui.abrir("THE SILENT AGE", "Floresta dos Sussurros", "Siga a trilha até a luz vermelha. Eles escutam.", true)
 		1: ui.abrir("", "Vale dos Gigantes", "", false)
 		2: ui.abrir("", "", "", true)
+		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _entrar_no_posto() -> void:
+	var esta := cena
+	await ui.escurecer(1.2)
+	if cena != esta or not is_instance_valid(esta) or esta.davi.morto:
+		return
+	viagem = cena.estado()
+	Mochila.guardar()
+	qual_cena = 3
+	abrir()
 
 func _fim() -> void:
 	cena.davi.controle = false
@@ -43,6 +72,14 @@ func _fim() -> void:
 		await ui.escurecer()
 		qual_cena = 1
 		abrir()
+	elif qual_cena == 3 and not viagem.is_empty():
+		await ui.escurecer(1.5)
+		Mochila.guardar()
+		_voltando = true
+		qual_cena = 0
+		abrir()
+	elif qual_cena == 3:
+		ui.encerrar("VOCÊ SAIU", "A voz continua pedindo socorro lá dentro.\n\n[R] de novo     [F2] próxima cena     [Q] sair")
 	else:
 		ui.encerrar()
 
@@ -88,7 +125,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		ui.depurar = not ui.depurar
 	elif e.is_action_pressed("trocar_cena"):
 		var no_fim: bool = qual_cena == 1 and not cena.davi.controle
-		qual_cena = 0 if no_fim else (qual_cena + 1) % 3
+		viagem = {}
+		qual_cena = 0 if no_fim else PROXIMA[qual_cena]
 		abrir()
 	elif e.is_action_pressed("qualidade"):
 		qual = (qual + 1) % 3

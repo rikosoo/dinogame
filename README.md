@@ -36,7 +36,7 @@ Três ferimentos matam (o T. rex mata com um) e você volta ao último ponto seg
 | G | Gravar a voz do animal que acabou de chamar |
 | Tab | Caderno de campo |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
-| F2 | Trocar entre a floresta, o Vale e a área de teste |
+| F2 | Trocar entre a floresta, a sala do gerador, o Vale e a área de teste |
 | F3 | Qualidade: baixa, média, alta |
 | Esc | Pausa (R recomeça, Q sai) |
 
@@ -49,7 +49,7 @@ Três ferimentos matam (o T. rex mata com um) e você volta ao último ponto seg
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `ferramentas` (cada ferramenta e cinco saídas para o bando), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash
@@ -57,3 +57,11 @@ godot --headless --path jogo --export-release Windows ../builds/TheSilentAge.exe
 ```
 
 O protótipo antigo em Unity está no histórico, no commit `0cac12a`.
+
+## Sala do gerador
+O **posto científico** fica no meio do campo da floresta, a uns 30 m da trilha: siga a luz vermelha na névoa. A porta leva à sala do gerador e a saída devolve ao mesmo mundo, agora com a luz do posto acesa. Morrer lá dentro recomeça só o posto. **F2** também leva direto à sala.
+
+- **A Imitadora é cega.** Ela não reage a luz nem a movimento, só a som. Um ruído a faz conferir; vários seguidos a fazem correr até **o lugar do som**.
+- **As manivelas denunciam.** A da lanterna é ouvida a 10 m, a do gerador a 14 m. O progresso do gerador não se perde ao soltar.
+- **Som contínuo cobre os passos.** Perto do gravador ou do motor ligado, ela ouve bem menos.
+- **Material único:** `scripts/envelhecido.gdshader` põe a mesma umidade, musgo e tinta descascada em paredes, piso e móveis.

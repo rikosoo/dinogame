@@ -13,6 +13,7 @@ var mirando := false
 var binoculo := false
 var girando := false            # a manivela
 var progresso := 0.0            # do curativo, 0..1
+var ponto: Ponto                # o que da para usar com E agora
 var alvo: Pegavel               # o que da para pegar agora
 var chamado := ""               # ultima voz ouvida, que ainda da para gravar
 var observado := ""
@@ -79,6 +80,9 @@ func _segurar() -> void:
 			f.queue_free()
 		if q != "":
 			var m := Kit.modelo(q.capitalize())
+			if lugar == _vista:            # a lanterna fica colada na mao e estouraria o objeto
+				for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+					mi.layers = 2
 			if lugar == _mao:
 				m.position = Vector3(0, 0.10, 0.02)
 			lugar.add_child(m)
@@ -118,12 +122,16 @@ func _physics_process(dt: float) -> void:
 		binoculo = false
 		progresso = 0
 		alvo = null
+		ponto = null
 		davi.cam.zoom = false
 		return
 	binoculo = Input.is_action_pressed("binoculo")
 	davi.cam.zoom = binoculo
 	_procurar()
-	if alvo and Input.is_action_just_pressed("pegar"):
+	if ponto:
+		if Input.is_action_pressed("pegar"):
+			ponto.usar(dt, Input.is_action_just_pressed("pegar"))
+	elif alvo and Input.is_action_just_pressed("pegar"):
 		_pegar()
 	if chamado != "" and Input.is_action_just_pressed("gravar"):
 		Mochila.fita = chamado
@@ -193,6 +201,7 @@ func largar_gravador() -> void:
 
 func _procurar() -> void:
 	alvo = null
+	ponto = null
 	var menor := 2.0
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.pego:
@@ -201,6 +210,20 @@ func _procurar() -> void:
 		if absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < menor:
 			menor = Vector2(d.x, d.z).length()
 			alvo = p
+
+	# entre varias coisas ao alcance, vale a que ele esta olhando
+	var olhar := -davi.cam.global_basis.z * Vector3(1, 0, 1)
+	var nota := func(p: Vector3) -> float:
+		var d := (p - davi.global_position) * Vector3(1, 0, 1)
+		return d.length() - 0.8 * olhar.normalized().dot(d.normalized())
+	var melhor: float = nota.call(alvo.global_position) if alvo else INF
+	for p: Ponto in get_tree().get_nodes_in_group("pontos"):
+		var d := p.global_position - davi.global_position
+		if p.ativo and Vector2(d.x, d.z).length() < p.alcance and nota.call(p.global_position) < melhor:
+			melhor = nota.call(p.global_position)
+			ponto = p
+	if ponto:
+		alvo = null
 
 func _pegar() -> void:
 	if not Mochila.cabe(alvo.tipo):
@@ -225,7 +248,7 @@ func _lanterna(dt: float) -> void:
 		if _clique < 0:                 # dar corda faz barulho
 			_clique = 0.55
 			_tocar("manivela", -12)
-			davi._barulho(5.0)
+			davi._barulho(10.0)
 	var b: float = Mochila.bateria
 	var pisca := 1.0 if b > 0.12 else 0.55 + 0.45 * signf(sin(Time.get_ticks_msec() * 0.021) + 0.4)
 	davi._facho.light_energy = 5.0 * smoothstep(0.0, 0.3, b) * pisca

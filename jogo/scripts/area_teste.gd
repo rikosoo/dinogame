@@ -5,6 +5,7 @@ extends Node3D
 signal legenda(texto: String, segundos: float)
 signal cinema(ligado: bool)
 signal terminou
+signal viajar
 
 var davi: Davi
 var placas := []       # [posicao, texto]

@@ -7,6 +7,9 @@ func _ready() -> void:
 	if a[1].begins_with("v_"):
 		await _vale(a)
 		return
+	if a[1].begins_with("s_"):
+		await _sala(a)
+		return
 	campo = Campo.new()
 	add_child(campo)
 	campo.qualidade(2)
@@ -47,6 +50,20 @@ func _bicho(r: Predador, x: float, z: float, a: String, q: float) -> void:
 func _foto(n: String) -> void:
 	var t := campo.trilha
 	match n:
+		"posto_trilha":
+			_por(t.call(30), 30, -1.5, 0.05)
+		"posto_perto":
+			_por(17, 27.5, -1.62, 0.07)
+		"posto_porta":
+			_por(26.0, 32.6, -1.25, 0.06)
+		"posto_rex":
+			_por(t.call(36) + 3, 37, -1.35, 0.05, true)
+			_bicho(campo._rex, -5.5, -17.0, "Andar", 0.3)
+			campo._rex.rotation.y = 0.4
+		"posto_luz":
+			campo._rex.recolher()
+			campo.posto.ligar()
+			_por(t.call(24), 22, -1.75, 0.05)
 		"inicio": _por(t.call(90), 90, campo.davi.cam.yaw)
 		"raptor":
 			_por(t.call(74), 74, 0.05, 0.02, true)
@@ -174,6 +191,55 @@ func _vale(a: PackedStringArray) -> void:
 			d.cam._perto = 1
 			Caderno.visto["brachiosaurus"] = 0.41
 		for i in 8:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
+
+func _sala(a: PackedStringArray) -> void:
+	Mochila.zerar()
+	Mochila.por("pedra", 2)
+	var s := Sala.new()
+	add_child(s)
+	s.qualidade(2)
+	s.ela.set_physics_process(false)
+	var ui := Interface.new()
+	ui.cena = s
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 4:
+		await get_tree().physics_frame
+	for n in a[1].split(","):
+		# x, z, yaw, pitch, 1a pessoa, ela x, ela z, olha para x, z, animacao, tempo
+		var q: Array = {
+			"s_entrada": [-5.2, 4.2, -0.78, 0.05, false, 1.4, -1.2, 0, 0, "Farejar", 1.0],
+			"s_monte": [-3.2, 5.3, -0.45, 0.06, true, 0.5, -1.0, -4, 4, "Parado", 0.6],
+			"s_gerador": [-5.0, -1.2, 0.95, -0.02, false, 5, 3, 0, 0, "Parado", 0.0],
+			"s_fusivel": [5.6, 0.2, -2.0, -0.18, true, -5, -5, 0, 0, "Parado", 0.0],
+			"s_perto": [3.4, 3.4, 0.55, 0.0, true, 1.9, 0.3, 3.4, 3.4, "Farejar", 1.4],
+			"s_caca": [-6.0, 4.6, -0.75, 0.0, true, -2.4, 0.6, -6.0, 4.6, "Correr", 0.2],
+			"s_luz": [-5.2, 4.2, -0.72, 0.03, false, -4.6, -2.4, -8, -2.6, "Atacar", 0.4],
+			"s_porta": [3.4, -2.4, -0.45, 0.0, false, -5, 3, 0, 0, "Parado", 0.0],
+		}[n]
+		var d := s.davi
+		d.global_position = Vector3(q[0], s.altura(q[0], q[1]) + 0.03, q[1])
+		d.rotation.y = q[2]
+		d.reset_physics_interpolation()
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.cam.primeira = q[4]
+		d.cam._troca = 0.0 if q[4] else 1.0
+		s.ela.colocar(Vector3(q[5], 0, q[6]), Vector3(q[7], 0, q[8]))
+		s.ela.anim.play(q[9])
+		s.ela.anim.seek(q[10], true)
+		s.ela.anim.pause()
+		d._facho.visible = n in ["s_caca", "s_perto"]
+		if n == "s_luz":
+			s.energia = true
+			s._liberar()
+			for i in s._luzes.size():
+				s._luzes[i].visible = true
+				s._acender_tubo(s._tubos[i], true)
+		for i in 10:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()

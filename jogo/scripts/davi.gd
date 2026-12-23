@@ -68,6 +68,7 @@ func _ready() -> void:
 	for i in 4:
 		_passos.append(Kit.som("passo%d" % (i + 1)))
 	_facho.spot_range = 24
+	_facho.light_cull_mask = ~2
 	_facho.spot_angle = 27
 	_facho.spot_attenuation = 0.8
 	_facho.light_energy = 5

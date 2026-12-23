@@ -86,12 +86,49 @@ func _ready() -> void:
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 volta à floresta", j.cena is Campo)
-	await _tecla(KEY_F2)
+	# entrar no posto e voltar para o mesmo mundo
+	var c: Campo = j.cena
+	Mochila.por("sinalizador", 2)
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.get_meta("id") == 4:
+			p.pegar()
+	c.bando.acabado = true
+	c._seguro = 49.0
+	c.posto.entrar.emit()
+	await _seg(5)
+	ok("a porta leva ao posto com a mochila", j.cena is Sala and Mochila.itens.sinalizador == 2 and j.cena.davi.controle)
+	await _tecla(KEY_ESCAPE)
+	await _tecla(KEY_R)
+	await _seg(3)
+	ok("R no posto recomeça só o posto", j.cena is Sala and Mochila.itens.sinalizador == 2 and not j.viagem.is_empty())
+	Mochila.por("sinalizador", -1)
+	j.cena.terminou.emit()
+	await _seg(6)
+	var v := j.cena as Campo
+	ok("sair devolve ao campo, com a luz acesa", v != null and v.posto.ligado and v.davi.controle and Vector2(v.davi.global_position.x - Campo.POSTO.x, v.davi.global_position.z - Campo.POSTO.y).length() < 12 and j.ui._preto.color.a < 0.05)
+	ok("o mundo lembra do que ele fez", v.bando.acabado and v._seguro == 49.0 and Mochila.itens.sinalizador == 1 and not get_tree().get_nodes_in_group("pegaveis").any(func(p: Pegavel) -> bool: return p.get_meta("id", -1) == 4))
+	v.davi.ferir(3, Vector3.ZERO, "x")
+	await _seg(9)
+	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1)
+	j.qual_cena = 1
+	j.abrir()
 	await _seg(2)
 	j.cena.terminou.emit()
 	await _seg(9)
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 na tela final volta à floresta", j.cena is Campo)
+	await _tecla(KEY_F2)
+	await _seg(4)
+	ok("F2 leva à sala do gerador", j.cena is Sala and j.cena.davi.controle and Mochila.itens.pedra == 2)
+	j.cena.ela.recolher(j.cena.davi.global_position + Vector3(0.6, 0, -0.6))
+	j.cena.ela.estado = Imitadora.FAREJA
+	await _seg(5)
+	ok("encostar nela mata e ensina a regra", j.cena.davi.morto and "escuta" in j.ui._sub.text)
+	await _seg(5)
+	ok("renasce na sala", not j.cena.davi.morto and j.cena.davi.controle)
+	j.cena.terminou.emit()
+	await _seg(5)
+	ok("sair da sala mostra o fim", j.ui._titulo.text == "VOCÊ SAIU")
 	print("fluxo: ", "TUDO OK" if falhas == 0 else "%d FALHAS" % falhas)
 	get_tree().quit(falhas)

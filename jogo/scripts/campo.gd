@@ -6,7 +6,11 @@ extends Regiao
 const LIM := 104.0
 const LUA := Vector3(-0.22, 0.42, -1.0)
 
+const POSTO := Vector2(38, 31)   # centro do posto cientifico, no campo
+
 var torre := Vector3.ZERO
+var posto := Posto.new()
+var _patamar := NAN              # altura do chao em volta do posto
 var _r1 := FastNoiseLite.new()
 var _r2 := FastNoiseLite.new()
 var _insetos: AudioStreamPlayer
@@ -24,6 +28,8 @@ var _seguro := 92.0              # z do ultimo ponto seguro
 var _dica := {}
 var _lampada: OmniLight3D
 var _troncos: Array[Vector2] = []
+var _n_itens := 0
+var _socorro := 6.0
 
 func trilha(z: float) -> float:
 	return sin(z * 0.045) * 9.0 + sin(z * 0.11 + 1.0) * 2.5
@@ -38,7 +44,65 @@ func altura(x: float, z: float) -> float:
 	h = lerpf(h - 0.18, h, smoothstep(0.6, 2.4, d))
 	h += pow(maxf(0.0, maxf(absf(x), z) - 88.0) / 16.0, 2.0) * 9.0                     # encosta que fecha o mapa
 	h -= 14.0 * smoothstep(-89.0, -101.0, z)                                            # atras da torre, o barranco para o vale
+	if not is_nan(_patamar):
+		h = lerpf(_patamar, h, smoothstep(1.5, 8.0, _do_posto(x, z)))
 	return h
+
+## Distancia ate as paredes do posto (0 dentro).
+func _do_posto(x: float, z: float) -> float:
+	return Vector2(maxf(0, absf(x - POSTO.x) - Posto.LX), maxf(0, absf(z - POSTO.y) - Posto.LZ)).length()
+
+## Distancia ate o caminho de terra que liga a trilha a porta.
+func _do_caminho(x: float, z: float) -> float:
+	var a := Vector2(trilha(POSTO.y - 4), POSTO.y - 4)
+	var b := Vector2(POSTO.x - Posto.LX - 1, POSTO.y)
+	var p := Vector2(x, z + sin(x * 0.35) * 0.9)
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+
+## O corpo do T. rex nao cabe a menos de 2,6 m das paredes. Atras do posto e mata: ele so passa pela frente.
+func _fora_do_posto(p: Vector3) -> Vector3:
+	var mx := Posto.LX + 2.6
+	var norte := POSTO.y - Posto.LZ - 2.6
+	if absf(p.x - POSTO.x) >= mx or p.z <= norte:
+		return p
+	var oeste := p.x - (POSTO.x - mx)
+	var leste := POSTO.x + mx - p.x
+	var cima := p.z - norte
+	if cima <= minf(oeste, leste):
+		return Vector3(p.x, p.y, norte)
+	return Vector3(POSTO.x + (-mx if oeste < leste else mx), p.y, p.z)
+
+func _rodear_posto(de: Vector3, ate: Vector3) -> Vector3:
+	if not _corta_posto(de, ate):
+		return ate
+	if _corta_posto(de, de):                      # encostou na parede: primeiro se afasta
+		return _fora_do_posto(de)
+	var melhor := ate
+	var menor := INF
+	for i in 2:
+		var q: Array[Vector3] = [Vector3(POSTO.x - Posto.LX - 3.4, 0, POSTO.y - Posto.LZ - 3.4), Vector3(POSTO.x + Posto.LX + 3.4, 0, POSTO.y - Posto.LZ - 3.4)]
+		if _corta_posto(de, q[i]):
+			continue
+		var custo := de.distance_to(q[i]) + (q[i].distance_to(q[1 - i]) + q[1 - i].distance_to(ate) if _corta_posto(q[i], ate) else q[i].distance_to(ate))
+		if custo < menor:
+			menor = custo
+			melhor = q[i]
+	return melhor
+
+func _corta_posto(a: Vector3, b: Vector3) -> bool:
+	var r := Rect2(POSTO - Vector2(Posto.LX + 1.5, Posto.LZ + 1.5), Vector2(Posto.LX * 2 + 3, 30))
+	var p := Vector2(a.x, a.z)
+	var q := Vector2(b.x, b.z)
+	if r.has_point(p) or r.has_point(q):
+		return true
+	var c: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for i in 4:
+		if Geometry2D.segment_intersects_segment(p, q, c[i], c[(i + 1) % 4]) != null:
+			return true
+	return false
+
+func _limpo(x: float, z: float) -> bool:
+	return _do_posto(x, z) > 0.8 and _do_caminho(x, z) > 1.0
 
 func piso(p: Vector3) -> Array:
 	if absf(p.x - trilha(p.z)) < 1.5:
@@ -55,10 +119,12 @@ func _ready() -> void:
 	_r1.frequency = 0.012
 	_r2.seed = 9
 	_r2.frequency = 0.11
+	_patamar = altura(POSTO.x, POSTO.y)
 	_luz()
 	_terreno()
 	_montanhas([[330.0, 62.0, 8.0], [560.0, 125.0, 20.0], [900.0, 235.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
 	_mata()
+	_erguer_posto()
 	_torre_radio()
 	_criar_davi(Vector2(trilha(92), 92), atan2(trilha(92) - trilha(82), 10.0))
 	_insetos = Kit.fonte(self, "insetos_loop", -17)
@@ -133,7 +199,7 @@ func _terreno() -> void:
 		for i in n + 1:
 			var x := -LIM + i * passo
 			var z := -LIM + j * passo
-			var t := 1.0 - smoothstep(0.7, 2.2, absf(x - trilha(z)) + _r2.get_noise_2d(x * 4, z * 4))
+			var t := 1.0 - smoothstep(0.7, 2.2, minf(absf(x - trilha(z)), _do_caminho(x, z) + 0.3) + _r2.get_noise_2d(x * 4, z * 4))
 			st.set_color(Color(0.62, 0.72, 0.62).lerp(Color(1.5, 1.28, 1.05), t))
 			st.set_uv(Vector2(x, z))
 			st.add_vertex(Vector3(x, altura(x, z), z))
@@ -170,23 +236,25 @@ func _estacas() -> void:
 		var z := 84.0 - i * 20.5
 		if z < 44 and z > -8:
 			continue            # no campo aberto elas sumiram
-		var x := trilha(z) + (1.7 if i % 2 == 0 else -1.7)
-		var y := altura(x, z)
-		Kit.caixa(self, Vector3(x, y + 0.45, z), Vector3(0.07, 1.1, 0.07), "metal").rotation = Vector3(0.06, i, 0.08)
-		var b := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		s.radius = 0.035
-		s.height = 0.07
-		s.material = Kit.material("brilho")
-		b.mesh = s
-		b.position = Vector3(x, y + 1.05, z)
-		add_child(b)
-		var l := OmniLight3D.new()
-		l.position = b.position
-		l.light_color = Color(1, 0.72, 0.38)
-		l.light_energy = 0.7
-		l.omni_range = 4.5
-		add_child(l)
+		_estaca(trilha(z) + (1.7 if i % 2 == 0 else -1.7), z, i)
+
+func _estaca(x: float, z: float, i := 0) -> void:
+	var y := altura(x, z)
+	Kit.caixa(self, Vector3(x, y + 0.45, z), Vector3(0.07, 1.1, 0.07), "metal").rotation = Vector3(0.06, i, 0.08)
+	var b := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.035
+	s.height = 0.07
+	s.material = Kit.material("brilho")
+	b.mesh = s
+	b.position = Vector3(x, y + 1.05, z)
+	add_child(b)
+	var l := OmniLight3D.new()
+	l.position = b.position
+	l.light_color = Color(1, 0.72, 0.38)
+	l.light_energy = 0.7
+	l.omni_range = 4.5
+	add_child(l)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -217,10 +285,13 @@ func _mata() -> void:
 		if not ok:
 			continue
 		_troncos.append(Vector2(x, z))
-		_obstaculo(x, z, 0.3)
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
-		arv[tipo].append(_tr(x, z, e, 0.1, 0.05))
+		var onde := _tr(x, z, e, 0.1, 0.05)
+		if _do_posto(x, z) < 3 or _do_caminho(x, z) < 2:
+			continue                    # o sorteio segue igual, so nao planta
+		_obstaculo(x, z, 0.3)
+		arv[tipo].append(onde)
 		if d < 45:
 			_tronco_fisico(corpo, x, z, e)
 	for a in arv:
@@ -234,7 +305,9 @@ func _mata() -> void:
 		var campo := z < 44 and z > -8
 		if d < 1.7 or (campo and _rng.randf() > 0.10) or _r1.get_noise_2d(x * 5, z * 5) < -0.12:
 			continue
-		sam.append(_tr(x, z, _rng.randf_range(0.7, 1.75) * (1.15 if d < 5 else 1.0), 0.04, 0.15))
+		var s := _tr(x, z, _rng.randf_range(0.7, 1.75) * (1.15 if d < 5 else 1.0), 0.04, 0.15)
+		if _limpo(x, z):
+			sam.append(s)
 	for i in 30000:
 		var x := _rng.randf_range(-62, 62)
 		var z := _rng.randf_range(-97, 97)
@@ -242,7 +315,9 @@ func _mata() -> void:
 		var campo := z < 48 and z > -12
 		if d < 1.1 or (not campo and _rng.randf() > 0.22):
 			continue
-		cap.append(_tr(x, z, _rng.randf_range(0.8, 1.6) * (1.25 if campo and d > 3 else 0.8)))
+		var c := _tr(x, z, _rng.randf_range(0.8, 1.6) * (1.25 if campo and d > 3 else 0.8))
+		if _limpo(x, z):
+			cap.append(c)
 	_espalhar("samambaia", sam, 60.0, false)
 	_espalhar("capim", cap, 38.0, false)
 	for nome in ["pedra1", "pedra2"]:
@@ -253,6 +328,8 @@ func _mata() -> void:
 			if absf(x - trilha(z)) < 3.4 or Vector2(x - torre_x(), z + 84).length() < 6:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
+			if _do_posto(x, z) < 2 or _do_caminho(x, z) < 1.8:
+				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
 			var f := CollisionShape3D.new()
@@ -273,6 +350,53 @@ func _mata() -> void:
 		f.transform = t.translated_local(Vector3(0, 0.32, 0))
 		corpo.add_child(f)
 	_espalhar("tronco", tr)
+
+## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
+func _erguer_posto() -> void:
+	posto.position = Vector3(POSTO.x, _patamar, POSTO.y)
+	add_child(posto)
+	posto.entrar.connect(func() -> void:
+		if davi.controle:
+			davi.controle = false
+			viajar.emit())
+	for x in range(-7, 8, 2):                     # os animais contornam o predio
+		for z in range(-6, 7, 2):
+			if absi(x) > 5 or absi(z) > 4:
+				_obstaculo(POSTO.x + x, POSTO.y + z, 2.0)
+	for t: float in [0.30, 0.68]:                 # estacas acesas no caminho
+		var a := Vector2(trilha(POSTO.y - 4), POSTO.y - 4).lerp(Vector2(POSTO.x - Posto.LX - 1, POSTO.y), t)
+		_estaca(a.x, a.y - 1.9)
+
+## Tudo que precisa sobreviver a uma visita ao posto.
+func estado() -> Dictionary:
+	var levados := range(_n_itens)
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
+			levados.erase(p.get_meta("id"))
+	return {"eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado}
+
+## Sai pela porta dos fundos do posto, com o mundo como estava.
+func voltar(e: Dictionary) -> void:
+	eventos = e.eventos
+	eventos["posto"] = true
+	eventos["rex"] = "silencio" if eventos.get("rex") != "rugiu" else "rugiu"
+	eventos["rex_saiu"] = true                    # ele anda por ai: barulho no campo o traz de volta
+	_seguro = e.seguro
+	_dica = e.dica
+	bando.acabado = e.bando
+	if eventos.get("ptero", "") != "":
+		eventos["ptero"] = "saiu"
+		_ptero.recolher()
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.get_meta("id") in e.levados:
+			p.remove_from_group("pegaveis")
+			p.queue_free()
+	posto.ligar()
+	var x := POSTO.x + 3.0
+	var z := POSTO.y - Posto.LZ - 1.6
+	davi.reviver(Vector3(x, altura(x, z) + 0.05, z), 0.75)
+	guardar()
+	legenda.emit("A luz do posto voltou. Dá para ver de longe.", 5.0)
 
 func torre_x() -> float:
 	return trilha(-84.0) + 5.0
@@ -309,6 +433,8 @@ func _animais() -> void:
 		_dizer("bando", "Eles estão em volta. Não dê as costas."))
 	bando.acabou.connect(func() -> void: eventos["caca"] = "escapou")
 	_rex = _novo("trex", Vector3(-66, 0, 4), 1.0, Rex.new())
+	_rex.rodear = _rodear_posto
+	_rex.fora = _fora_do_posto
 	_rex.rugiu.connect(func() -> void:
 		eventos["rex"] = "rugiu"
 		_dizer("rex", "Corra para as árvores."))
@@ -356,6 +482,10 @@ func _suprimentos() -> void:
 	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -20, -30, -46]:
 		var x := trilha(z) + rng.randf_range(0.5, 1.2) * (1 if rng.randf() < 0.5 else -1)
 		Pegavel.criar(self, "pedra", Vector3(x, altura(x, z) + 0.03, z), Vector3(0, rng.randf() * TAU, 0))
+	for p in get_children():
+		if p is Pegavel:
+			p.set_meta("id", _n_itens)
+			_n_itens += 1
 
 func _espantar_ptero() -> void:
 	if _ptero.ativo and eventos.get("ptero", "") != "saiu":
@@ -449,6 +579,13 @@ func _physics_process(dt: float) -> void:
 		_cena_rex()
 	if _ptero.ativo:
 		_vigiar_ptero(dt, p)
+	if not posto.ligado and p.z < 45 and p.z > -4:   # o alto-falante do posto chama quem esta no campo
+		_socorro -= dt
+		if _socorro < 0 and not _rex.ativo:
+			_socorro = 26.0
+			posto.chamar()
+			if p.distance_to(posto.global_position) < 48:
+				_dizer("posto", "— Socorro. Tem alguém aí? Eu estou aqui embaixo.")
 	if p.z < -52 and not eventos.has("manada"):
 		eventos["manada"] = "passando"
 		_cena_manada()

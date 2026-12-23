@@ -78,7 +78,7 @@ Sangramento que deixa rastro de cheiro e curativo que leva tempo. Caderno de cam
 preenche observando animais e revela informação útil.
 Pronto quando: o encontro com os Deinonychus tem três soluções diferentes.
 ```
-**6. Posto científico e missões**
+**6. Posto científico e missões** (uma sala feita: gerador e Imitadora; faltam missões, gravações, salvamento e o resto do posto)
 ```text
 Crie o posto científico abandonado, com os objetos que já existem em jogo/modelos (gerador, portas, mesas, armários). Sistema de missões e gravações de áudio com legenda. Inclua a missão
 principal e versões curtas de "O Último Aniversário" e "Vozes na Frequência". Salvamento nos

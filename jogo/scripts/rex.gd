@@ -9,6 +9,7 @@ signal saiu
 var campo := Rect2(-52, -3, 104, 41)    # x, z por onde o corpo passa; o focinho vai 6 m alem
 var ronda: Array[Vector3] = []
 var _i := 0
+var fora := Callable()          # (posicao) -> posicao fora das construcoes
 var _parada := 0.0
 var _cego := 0.0
 
@@ -33,7 +34,8 @@ func entrar(p: Vector3, pontos: Array[Vector3]) -> void:
 	ativar(p, pontos[0])
 
 func limitar(p: Vector3) -> Vector3:
-	return Vector3(clampf(p.x, campo.position.x, campo.end.x), 0, clampf(p.z, campo.position.y, campo.end.y))
+	p = Vector3(clampf(p.x, campo.position.x, campo.end.x), 0, clampf(p.z, campo.position.y, campo.end.y))
+	return fora.call(p) if fora.is_valid() else p
 
 func _physics_process(dt: float) -> void:
 	super(dt)
@@ -57,7 +59,7 @@ func _physics_process(dt: float) -> void:
 						recolher()
 						saiu.emit()
 						return
-					ir(ronda[_i], dados.ronda)
+					ir(limitar(ronda[_i]) if absf(ronda[_i].x) < 52 else ronda[_i], dados.ronda)
 					_i += 1
 					_parada = 2.8           # cheira o ar no fim de cada trecho
 		CURIOSO:

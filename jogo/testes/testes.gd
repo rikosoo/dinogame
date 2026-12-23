@@ -448,6 +448,225 @@ func ferramentas() -> void:
 	Caderno.visto = salvo
 	Caderno.salvar()
 
+## O posto no campo: da para chegar a pe, a porta funciona e o T. rex contorna o predio.
+func posto() -> void:
+	_acelerar()
+	var c := Campo.new()
+	add_child(c)
+	c.set_physics_process(false)
+	var d := c.davi
+	var foi := [0]
+	c.viajar.connect(func() -> void: foi[0] += 1)
+	await _seg(0.5)
+	d.reviver(Vector3(c.trilha(27), c.altura(c.trilha(27), 27) + 0.05, 27), 0)
+	var porta := c.posto.porta.global_position
+	var fim := c.posto.global_position + Vector3(-Posto.LX - 1.4, 0, 0)
+	for i in 400:
+		_virar(d, fim)
+		Input.action_press("frente")
+		await _seg(0.1)
+		if Vector2(d.global_position.x - fim.x, d.global_position.z - fim.z).length() < 0.5:
+			break
+	_soltar()
+	await _seg(0.3)
+	ok("chega à porta andando", d.ferramentas.ponto == c.posto.porta, "a %.1f m" % d.global_position.distance_to(porta))
+	Input.action_press("pegar")
+	await _seg(0.1)
+	Input.action_release("pegar")
+	ok("a porta leva para dentro", foi[0] == 1 and not d.controle)
+	d.controle = true
+	var dentro := 0
+	# com o proprio T. rex cacando alguem encostado na parede dos fundos
+	d.reviver(Vector3(Campo.POSTO.x, c.altura(Campo.POSTO.x, 23) + 0.05, 23), 0)
+	c._rex.entrar(Vector3(22, 0, 34), [Vector3(50, 0, 22), Vector3(24, 0, 36), Vector3(50, 0, 24)])
+	for i in 600:
+		await _seg(0.1)
+		if d.morto:
+			d.reviver(d.global_position, 0)
+		dentro += int(c._do_posto(c._rex.global_position.x, c._rex.global_position.z) < 0.4)
+	ok("o T. rex não atravessa o prédio", dentro == 0, "%d de 600" % dentro)
+	var e := c.estado()
+	ok("guarda o estado do mundo", e.levados.is_empty() and c._n_itens > 15, "%d itens" % c._n_itens)
+
+## Leva o jogador por um caminho livre. Para se ele morrer.
+func _andar_sala(c: Sala, ate: Vector3, agachado := true) -> void:
+	var d := c.davi
+	if agachado:
+		Input.action_press("agachar")
+	for q in c.rota(d.global_position, ate):
+		Input.action_press("frente")
+		for i in 400:
+			_virar(d, q)
+			await _seg(0.05)
+			if d.morto or Vector2(d.global_position.x - q.x, d.global_position.z - q.z).length() < 0.3:
+				break
+	_soltar()
+
+func sala() -> void:
+	_acelerar()
+	Mochila.zerar()
+	var c := Sala.new()
+	add_child(c)
+	var d := c.davi
+	var e := c.ela
+	await _seg(1)
+	var por := func(jog: Vector3, bicho: Vector3) -> void:
+		e.recolher(bicho)
+		d.reviver(jog + Vector3.UP * (c.altura(jog.x, jog.z) + 0.05), 0)
+	# todo ponto de ronda e alcancavel
+	var ruins := c.pontos_ronda.filter(func(p: Vector3) -> bool: return c._solida(p) or c.rota(Sala.COVIL, p).is_empty())
+	ok("ela alcança toda a sala", ruins.is_empty(), str(ruins))
+	# parado e em silencio: passa por perto e nao percebe
+	por.call(Vector3(-5.6, 0, 0.4), Vector3(-5.2, 0, -4.4))
+	e._rng.seed = 1
+	e.estado = Imitadora.FAREJA
+	await _seg(3)
+	ok("quem fica quieto não é caçado", e.estado != Imitadora.CACA and e.susto == 0 and not d.morto)
+	# agachado, longe, com ela acordada
+	por.call(Vector3(-6.2, 0, 4.6), Vector3(4.8, 0, -4.4))
+	e._mudar(Imitadora.FAREJA)
+	Input.action_press("agachar")
+	Input.action_press("frente")
+	d.cam.yaw = -1.2
+	await _seg(1.5)
+	ok("agachado não chama atenção", e.susto == 0)
+	_soltar()
+	# a manivela da lanterna denuncia
+	por.call(Vector3(-6.2, 0, 4.6), Vector3(-5.2, 0, -3.4))
+	e._mudar(Imitadora.FAREJA)
+	await _seg(0.2)
+	Mochila.bateria = 0.1
+	var pos := d.global_position
+	Input.action_press("manivela")
+	await _seg(0.1)
+	var um := e.estado
+	await _seg(2.0)
+	Input.action_release("manivela")
+	ok("uma volta da manivela a faz investigar", um == Imitadora.INVESTIGA, Imitadora.NOMES[um])
+	ok("insistir faz ela caçar o lugar do som", e.estado == Imitadora.CACA and e.alvo.distance_to(pos) < 0.5, Imitadora.NOMES[e.estado])
+	await _seg(4)
+	ok("quem fica onde fez barulho morre", d.morto)
+	# mas quem sai em silencio escapa
+	por.call(Vector3(-5.4, 0, -0.4), Vector3(5.2, 0, -4.8))
+	e._mudar(Imitadora.FAREJA)
+	await _seg(0.2)
+	for i in 3:
+		d._barulho(20)
+		await _seg(0.2)
+	var cacou := e.estado == Imitadora.CACA
+	await _andar_sala(c, Vector3(-5.2, 0, 4.6))
+	ok("quem faz barulho e sai agachado escapa", cacou and not d.morto, "a %.1f m, %s" % [e.distancia(d.global_position), Imitadora.NOMES[e.estado]])
+	# pedra
+	por.call(Vector3(-5.4, 0, 4.6), Vector3(-5.2, 0, -0.8))
+	e._mudar(Imitadora.FAREJA)
+	await _seg(0.2)
+	Arremesso.lancar(c, "pedra", d.global_position + Vector3(0, 1.6, -0.2), Vector3(12, 4, 0))
+	await _seg(2.5)
+	ok("pedra leva ela para longe", e.alvo.x > 1 and not d.morto, "foi para x %.1f" % e.alvo.x)
+	# renascer
+	c.eventos["fusivel"] = true
+	d.ferir(3, Vector3.ZERO)
+	c.renascer()
+	ok("renasce na entrada e guarda o que descobriu", not d.morto and e.estado == Imitadora.DORME and c.eventos.has("fusivel"))
+	c.eventos.erase("fusivel")
+	# a sala inteira, com o gravador
+	por.call(Sala.INICIO, Sala.COVIL)
+	var tentativas := 0
+	while not c.eventos.has("saiu") and tentativas < 4:
+		tentativas += 1
+		await _roteiro_sala(c)
+		if d.morto:
+			await _seg(1)
+			c.renascer()
+			await _seg(0.5)
+	ok("dá para ligar o gerador e sair", c.eventos.has("saiu"), "%d tentativa(s), %s" % [tentativas, c.eventos])
+
+func _usar_ponto(c: Sala, p: Ponto) -> void:
+	_virar(c.davi, p.global_position)
+	await _seg(0.2)
+	Input.action_press("pegar")
+	await _seg(0.1)
+	Input.action_release("pegar")
+	await _seg(0.1)
+
+func _roteiro_sala(c: Sala) -> void:
+	var d := c.davi
+	var e := c.ela
+	if not c.eventos.has("fusivel"):
+		await _andar_sala(c, Vector3(6.2, 0, 1.0))
+		await _usar_ponto(c, c.fusivel)
+	if d.morto:
+		return
+	Gravador.tocar(c, "voz_imitada", Vector3(6.0, 0, 0.0), 0)      # deixa a fita do outro lado
+	await _andar_sala(c, Vector3(-5.7, 0, -2.6))
+	if not c.eventos.has("encaixado"):
+		await _usar_ponto(c, c.encaixe)
+	while not c.energia and not d.morto:
+		while e.distancia(d.global_position) < 8 and not d.morto:   # espera ela se afastar
+			await _seg(0.2)
+		_virar(d, c.manivela.global_position)
+		await _seg(0.1)
+		Input.action_press("pegar")
+		for i in 80:
+			await _seg(0.1)
+			if c.energia or d.morto or e.distancia(d.global_position) < 5.5 or (e.estado == Imitadora.CACA and e._espera > 0.2):
+				break
+		Input.action_release("pegar")
+		if not c.energia:
+			await _andar_sala(c, Vector3(-5.2, 0, 1.2))
+			await _seg(4)
+			await _andar_sala(c, Vector3(-5.7, 0, -2.3))
+	if d.morto:
+		return
+	await _andar_sala(c, Vector3(-3.6, 0, 0.9))
+	await _seg(3)
+	await _andar_sala(c, Vector3(5.4, 0, -5.8))
+	await _usar_ponto(c, c.saida)
+	await _seg(2)
+	d.cam.yaw = 0
+	Input.action_press("frente")
+	await _seg(3)
+	_soltar()
+
+## Ela sozinha na sala por 8 minutos: nunca entra em movel nem fica presa.
+func sala_vida() -> void:
+	_acelerar()
+	var c := Sala.new()
+	add_child(c)
+	c.davi.collision_layer = 0
+	await _seg(0.3)
+	c.davi.global_position = Vector3(PORTAO, 0.1, -8.4)
+	c.davi.controle = false
+	c.set_physics_process(false)
+	var dentro := 0
+	var parada := 0.0
+	var pior := 0.0
+	var antes := c.ela.global_position
+	var visitou := {}
+	var falou := [0]
+	c.ela.disse.connect(func(_t: String) -> void: falou[0] += 1)
+	for i in 4800:
+		await _seg(0.1)
+		var p := c.ela.global_position
+		dentro += int(c._solida(p))
+		if c.ela.estado != Imitadora.FAREJA and c.ela.estado != Imitadora.DORME and p.distance_to(antes) < 0.02:
+			parada += 0.1
+		else:
+			parada = 0
+		pior = maxf(pior, parada)
+		antes = p
+		for q in c.pontos_ronda:
+			if c.ela.distancia(q) < 0.8:
+				visitou[q] = true
+		if i % 300 == 299:
+			Ruido.emitir(Vector3(c._rng.randf_range(-7, 7), 0, c._rng.randf_range(-6, 6)), 30)
+	ok("nunca entra nos móveis", dentro == 0, "%d de 4800" % dentro)
+	ok("nunca fica presa", pior < 1.5, "%.1f s" % pior)
+	ok("passa pela sala toda", visitou.size() >= 8, "%d de 10 pontos" % visitou.size())
+	ok("a voz pede socorro de tempos em tempos", falou[0] >= 6, "%d vezes" % falou[0])
+
+const PORTAO := 5.4
+
 ## O T. rex vive sozinho por 10 minutos sem travar.
 func vida() -> void:
 	Engine.physics_ticks_per_second = 720
@@ -481,6 +700,8 @@ func vida() -> void:
 		var p := c._rex.global_position
 		parado = parado + 0.5 if c._rex.destino != Vector3.INF and p.distance_to(antes) < 0.2 else 0.0
 		pior = maxf(pior, parado)
+		if parado == 2.0:
+			print("     travou em ", p, " indo para ", c._rex.destino, " via ", c._rodear_posto(p, c._rex.destino), " ", Predador.NOMES[c._rex.estado])
 		antes = p
 		for o in c._troncos:
 			dentro += int(o.distance_to(Vector2(p.x, p.z)) < 0.6)

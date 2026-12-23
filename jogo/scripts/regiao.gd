@@ -5,6 +5,7 @@ extends Node3D
 signal legenda(texto: String, segundos: float)
 signal cinema(ligado: bool)
 signal terminou
+signal viajar                    # entrar em um lugar que e outra cena
 
 var predadores: Array[Predador] = []   # a depuracao desenha os sentidos deles
 var davi: Davi
