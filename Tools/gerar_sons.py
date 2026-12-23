@@ -110,3 +110,8 @@ rng=np.random.default_rng(91)
 d=3.0; x=t(d); toca=((x%1.5)<.95)*np.minimum(1,(x%1.5)/.01)*np.minimum(1,np.maximum(0,.95-(x%1.5))/.02+((x%1.5)<.9)); mart=.5+.5*np.sign(np.sin(2*np.pi*21*x)); sino=sum(a*np.sin(2*np.pi*f*x) for f,a in((1210,1),(1518,.8),(2630,.35),(3390,.2)))
 save("telefone_loop",sino*(.35+.65*lp(mart,120))*np.clip(toca,0,1),.6,False)
 save("telefone_lia",radio(fala("Aqui é Lia Moura, da Gênesis. Saiam agora. Não esperem o aviso oficial. Ele não vem.",62,125,"pt-br+f3")),.75)
+
+# ---- triceratops ----
+rng=np.random.default_rng(117)
+d=1.5; x=t(d); ar=bp(nz(d),160,1500)*(env(d,.02,7)+.8*np.interp(x,[0,.55,.60,.8,1.1,1.5],[0,0,1,.55,.1,0])); pul=.5+.5*np.maximum(0,np.sin(2*np.pi*31*x)); save("bufo",rev(np.tanh(2*ar/np.abs(ar).max())*pul+.5*tone(np.interp(x,[0,d],[74,48]))*np.abs(lp(np.abs(ar),20))/np.abs(ar).max()*2,1.0,.3),.8)
+d=2.2; x=t(d); f=np.interp(x,[0,.2,.9,1.6,2.2],[72,128,118,92,64])*(1+.04*lp(nz(d),22)*18); save("brado",rev(np.tanh(2.6*(tone(f)+.8*tone(f*2.02)+.55*tone(f*3.01)+.35*tone(f*5.03)+bp(nz(d),200,1400)*.9))*np.interp(x,[0,.1,1.5,2.2],[0,1,.7,0]),2.0,.5),.9)

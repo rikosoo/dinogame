@@ -13,6 +13,7 @@ const ESPECIES := {
 	"brachiosaurus": {"andar": 1.45, "correr": 1.45, "pisada": "pisada", "db": 2.0, "tremor": 0.55, "alcance": 140.0},
 	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},
 	"spinosaurus": {"andar": 2.06, "correr": 5.5, "nadar": 2.4, "pisada": "agua2", "db": 4.0, "tremor": 0.7, "alcance": 60.0},
+	"triceratops": {"andar": 0.95, "correr": 5.0, "pisada": "pisada", "db": -4.0, "tremor": 0.5, "alcance": 55.0},
 	"imitadora": {"modelo": "Criatura", "andar": 1.6, "correr": 4.2, "pisada": "garra1", "db": -7.0, "tremor": 0.0, "alcance": 26.0},
 }
 
@@ -35,6 +36,7 @@ var _fase := 0.0
 var _acao := 0
 var _penas := 0.0
 var _tw: Tween
+var _solido: AnimatableBody3D
 var passo := ""                # animacao que substitui parado, andar e correr (nadar)
 
 func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
@@ -57,6 +59,8 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	_pes = Kit.fonte3d(self, _d.alcance, _d.db)
 	if qual == "brachiosaurus":
 		_pernas_fisicas(escala)
+	elif qual == "triceratops":
+		_tronco_fisico(escala)
 	anim.play("Parado")
 	anim.seek(randf() * 2.0)
 
@@ -74,6 +78,23 @@ func _pernas_fisicas(e: float) -> void:
 		f.position = Vector3(q.x, 1.8, q.y) * e
 		c.add_child(f)
 	add_child(c)
+
+## O corpo baixo e largo do Triceratops barra o caminho inteiro.
+func _tronco_fisico(e: float) -> void:
+	_solido = AnimatableBody3D.new()
+	_solido.sync_to_physics = false
+	_solido.scale = Vector3.ONE / e
+	for q: Array in [[Vector3(1.7, 2.4, 4.2), Vector3(0, 1.4, 0.3)], [Vector3(1.0, 1.5, 1.5), Vector3(0, 1.4, -2.6)]]:
+		var f := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = q[0] * e
+		f.shape = s
+		f.position = q[1] * e
+		_solido.add_child(f)
+	add_child(_solido)
+
+func solido(sim: bool) -> void:
+	_solido.collision_layer = 1 if sim else 0
 
 func colocar(p: Vector3, olhar := Vector3.INF) -> void:
 	global_position = Vector3(p.x, altura.call(p.x, p.z), p.z)
@@ -119,7 +140,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()

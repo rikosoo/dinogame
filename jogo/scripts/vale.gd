@@ -17,6 +17,7 @@ var manada: Array[Vulto] = []
 var marcado: Vulto            # o gigante solto na floresta
 var filhote: Vulto
 var mae: Vulto
+var chifres: Chifres
 var _nx := 0
 var _nz := 0
 var _grade := PackedFloat32Array()
@@ -72,6 +73,10 @@ func altura(x: float, z: float) -> float:
 	var j := int(fz)
 	var a := lerpf(_grade[j * _nx + i], _grade[j * _nx + i + 1], fx - i)
 	return lerpf(a, lerpf(_grade[(j + 1) * _nx + i], _grade[(j + 1) * _nx + i + 1], fx - i), fz - j)
+
+## Onde pasta a familia de Triceratops.
+func _campina() -> Vector2:
+	return Vector2(rio(-84) + 41, -84)
 
 func ate_caminho(p: Vector2) -> float:
 	var m := 1e9
@@ -322,7 +327,11 @@ func _plantas() -> void:
 			continue
 		postos.append(p)
 		var e := _rng.randf_range(0.75, 1.35)
-		arv["arvore3" if _rng.randf() < 0.05 else ["arvore1", "arvore2"][_rng.randi() % 2]].append(_tr(x, z, e, 0.2, 0.04))
+		var tipo: String = "arvore3" if _rng.randf() < 0.05 else ["arvore1", "arvore2"][_rng.randi() % 2]
+		var onde := _tr(x, z, e, 0.2, 0.04)
+		if p.distance_to(_campina()) < 13:            # o sorteio segue igual, so nao planta
+			continue
+		arv[tipo].append(onde)
 		if ate_caminho(p) < 30:
 			_tronco_fisico(corpo, x, z, e)
 	for a in arv:
@@ -353,6 +362,8 @@ func _plantas() -> void:
 			if ate_caminho(Vector2(x, z)) < 3.5:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.35, 1.5) * (2.4 if altura(x, z) > 6 else 1.0), 0.15, 0.4)
+			if Vector2(x, z).distance_to(_campina()) < 12:
+				continue
 			l.append(t)
 			if ate_caminho(Vector2(x, z)) < 25:
 				var f := CollisionShape3D.new()
@@ -379,6 +390,9 @@ func _animais() -> void:
 	irmao.set_meta("lado", 0.0)
 	irmao.set_meta("espera", 3.0)
 	manada.append(irmao)
+	chifres = Chifres.new()                  # outra familia, longe do caminho: aqui so avisam
+	add_child(chifres)
+	chifres.montar(self, _campina(), false)
 	for b: Vulto in manada + [mae, filhote]:
 		b.forca = 0.3
 		b.rotation.y = _rng.randf() * TAU
@@ -439,6 +453,7 @@ func _physics_process(dt: float) -> void:
 		_cena_mirante()
 	_pastar(dt)
 	_encontro_filhote(dt, p)
+	chifres.vigiar(dt, p)
 	if p.z < FIM_Z and not eventos.has("fim"):
 		eventos["fim"] = true
 		Missoes.avancar("principal", 5)

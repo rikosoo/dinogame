@@ -16,8 +16,9 @@ Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + 
 | T. rex | Percebe movimento, barulho, luz e sangue. Apague a lanterna, agache no capim, espere. Se rugir, corra para as árvores |
 | Espinossauro | Mora no lago que alaga a trilha e sente a água se mexer. Atravesse agachado, jogue uma pedra na água longe de você ou contorne pelo seco. Se bramir, saia da água |
 | Quetzalcoatlus | Estala o bico antes de bicar. Abaixe-se ou espere |
+| Triceratops (família) | Não caça: pasta na Campina dos Chifres, ao lado da estrada oeste. Se balançar os chifres, recue devagar. Quem corre ou insiste leva a investida; saia de lado, porque ele quase não faz curva |
 
-Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e você volta ao último ponto seguro. Ferimentos saram devagar, ou na hora com um curativo.
+Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Triceratops com dois) e você volta ao último ponto seguro. Ferimentos saram devagar, ou na hora com um curativo.
 
 | Ferramenta | Deinonychus | T. rex |
 |---|---|---|
@@ -71,7 +72,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `trice` (o aviso e a investida do Triceratops), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash

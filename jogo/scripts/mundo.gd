@@ -17,6 +17,7 @@ const MARGEM := Vector2(31, -34)    # margem leste do lago
 const ACAMPAMENTO := Vector2(-112, 22)       # cacadores, fora da estrada
 const NINHO := Vector2(-204, -4)
 const BEBEDOURO := Vector2(92, -78)
+const CAMPINA := Vector2(-83, 55)            # a familia de Triceratops, ao lado da estrada velha
 const CHARNECA := Rect2(90, -46, 78, 96)      # campo aberto a leste: territorio do T. rex
 ## Terreno aplainado: [centro, raio]
 const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0], [ACAMPAMENTO, 6.0], [NINHO, 4.0], [BEBEDOURO, 8.0]]
@@ -26,7 +27,7 @@ const LESTE := [Vector2(-7, 80), Vector2(38, 80), Vector2(76, 68), Vector2(104, 
 const LUGARES := {
 	"vila": ["Vila dos Funcionários", VILA], "gigante": ["Clareira dos Cabos", GIGANTE], "mirante": ["Mirante Velho", MIRANTE],
 	"estacao": ["Estação de Escuta", ESTACAO], "ossada": ["Ossada", OSSADA], "charneca": ["Charneca", Vector2(126, 6)], "posto": ["Posto 3", POSTO], "lago": ["Lago", LAGO],
-	"acampamento": ["Acampamento dos Caçadores", ACAMPAMENTO], "ninho": ["Ninho", NINHO], "bebedouro": ["Bebedouro", BEBEDOURO],
+	"acampamento": ["Acampamento dos Caçadores", ACAMPAMENTO], "ninho": ["Ninho", NINHO], "bebedouro": ["Bebedouro", BEBEDOURO], "campina": ["Campina dos Chifres", CAMPINA],
 }
 
 static func trilha(z: float) -> float:

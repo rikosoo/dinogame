@@ -97,7 +97,7 @@ Cada espécie tem um **sentido forte**, um **aviso** antes de atacar e um **jeit
 | **Spinosaurus** | Carnívoro, alto | Vibração na água | Bolhas, peixes fugindo | Atravessar por pedras, jogar isca longe |
 | **Carnotaurus** | Carnívoro, alto | Visão de movimento | Raspa o chão | Parar, ou fazê-lo errar a curva: é rápido e vira mal |
 | **Compsognathus** | Carnívoro, baixo | Curiosidade | Risadinha | Dar comida; se assustado, denuncia você |
-| **Triceratops** | Herbívoro, moderado | Visão curta | Balança a cabeça, fica na frente do filhote | Recuar devagar, nunca correr |
+| **Triceratops** | Herbívoro, moderado | Visão curta | Balança a cabeça, fica na frente do filhote | Recuar devagar, nunca correr. **No jogo**: uma família na Campina dos Chifres, na floresta, e outra no Vale, que só avisa |
 | **Ankylosaurus** | Herbívoro, moderado | Vibração no chão | Bate a cauda | Contornar; a cauda dele abre paredes |
 | **Parasaurolophus** | Herbívoro, baixo | Audição | O canto muda de tom | É o alarme do mundo: aprender os chamados |
 | **Brachiosaurus** | Herbívoro, baixo | — | Passos no chão | Não ficar embaixo; abre caminho na mata |

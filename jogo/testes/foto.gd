@@ -65,7 +65,7 @@ func _foto(n: String) -> void:
 		"i_pausa":
 			_ui._mostrar(_ui._ajuda, "", 0.01, 0.01)
 			_ui.pausar(true)
-		"i_caderno1", "i_caderno2":
+		"i_caderno1", "i_caderno2", "i_caderno6":
 			_ui._preto.color.a = 0
 			for e: String in Caderno.ORDEM:
 				Caderno.visto[e] = 1.0
@@ -101,6 +101,22 @@ func _foto(n: String) -> void:
 			Missoes.passo["filhote"] = 3
 			campo.lugares.crias.repor(Vector2.INF)
 			_por(81.5, -72.5, -1.15, 0.08, true)
+		"c_trice", "c_trice2", "c_trice3":
+			var k := campo.lugares.chifres
+			var q := {"c_trice": [-87.0, 70.8, -0.25, true], "c_trice2": [-84.0, 63.0, 0.06, true], "c_trice3": [-79.0, 67.5, 0.35, false]}
+			var o: Array = q[n]
+			_por(o[0], o[1], o[2], -0.02, o[3])
+			var p := campo.davi.global_position
+			campo.davi._facho.visible = n == "c_trice2"
+			for v: Array in [[k.macho, "Alerta" if n != "c_trice" else "Parado", 1.3], [k.femea, "Baixar", 3.0], [k.filhote, "Parado", 0.5]]:
+				var u: Vulto = v[0]
+				u.set_physics_process(false)
+				u.ocupado = true
+				if u == k.macho and n != "c_trice":
+					u.colocar(Vector3(-84.6, 0, 55.5), p)
+				u.anim.play(v[1])
+				u.anim.seek(v[2], true)
+				u.anim.pause()
 		"c_mapa":
 			for id in Missoes.LISTA:
 				Missoes.achar(id)
@@ -304,7 +320,7 @@ func _vale(a: PackedStringArray) -> void:
 		await get_tree().physics_frame
 	for n in a[1].split(","):
 		v._amanhecer(0.0 if n == "v_antes" else 1.0)
-		var q: Array = {"v_antes": [-6, 84, 0.0, -0.10], "v_mirante": [-5, 83, -0.05, -0.12], "v_cachoeira": [-4, 84, 0.85, -0.14], "v_vista": [-3, 81.5, -0.12, -0.32], "v_binoculo": [-3, 81.5, -0.12, -0.32], "v_descida": [72, 55, 1.1, -0.06], "v_filhote": [v.rio(-22) + 19, -22, -0.9, 0.05], "v_rio": [v.rio(20) + 17, 20, 0.35, 0.03]}[n]
+		var q: Array = {"v_antes": [-6, 84, 0.0, -0.10], "v_mirante": [-5, 83, -0.05, -0.12], "v_cachoeira": [-4, 84, 0.85, -0.14], "v_vista": [-3, 81.5, -0.12, -0.32], "v_binoculo": [-3, 81.5, -0.12, -0.32], "v_descida": [72, 55, 1.1, -0.06], "v_filhote": [v.rio(-22) + 19, -22, -0.9, 0.05], "v_trice": [v.rio(-80) + 24, -76, -1.0, 0.0], "v_rio": [v.rio(20) + 17, 20, 0.35, 0.03]}[n]
 		var d := v.davi
 		var y := v.altura(q[0], q[1])
 		d.global_position = Vector3(q[0], (Vale.TOPO + 0.2) if n in ["v_antes", "v_mirante", "v_cachoeira", "v_vista", "v_binoculo"] else y + 0.05, q[1])

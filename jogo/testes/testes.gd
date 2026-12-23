@@ -1511,3 +1511,121 @@ func crias() -> void:
 			await _seg(1)
 		ok("a voz da manada chama o filhote", k.onde_filhote().x > antes.x + 5, str(k.onde_filhote()))
 	Missoes.zerar()
+
+## A familia de Triceratops: avisa, perdoa quem recua e investe em quem corre ou insiste.
+func trice() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	var k := c.lugares.chifres
+	var casa := Vector3(Mundo.CAMPINA.x, 0, Mundo.CAMPINA.y)
+	var mortes := [0]
+	d.morreu.connect(func(_r: String) -> void: mortes[0] += 1)
+	await _seg(0.5)
+	c._tregua = 9999
+	var por := func(x: float, z: float) -> void:
+		_soltar()
+		k.repor()
+		d.reviver(Vector3(x, c.altura(x, z) + 0.05, z), 0.0)
+		await _seg(2.2)
+	# passa pela estrada velha
+	await por.call(-68, 77.5)
+	var topo := 0.0
+	var t := 0.0
+	Input.action_press("frente")
+	while d.global_position.x > -102 and t < 40:
+		_virar(d, Vector3(-104, 0, 66))
+		await _seg(0.1)
+		t += 0.1
+		topo = maxf(topo, k.raiva)
+	ok("quem anda pela estrada não os incomoda", d.global_position.x <= -101.9 and topo < 0.3 and k.estado == Chifres.CALMO, "raiva %.2f  em %s" % [topo, d.global_position])
+	ok("a campina entra no mapa", Missoes.lugares.has("campina"))
+	# chega perto, para no aviso e recua de frente para ele
+	await por.call(casa.x, casa.z + 17)
+	t = 0.0
+	Input.action_press("frente")
+	while k.estado == Chifres.CALMO and t < 20:
+		_virar(d, casa)
+		await _seg(0.1)
+		t += 0.1
+	var ate := k._perto(d.global_position)
+	ok("chegar perto rende um aviso", k.estado == Chifres.AVISO, "a %.1f m" % ate)
+	_soltar()
+	await _seg(1.5)
+	var meio := k.guarda.distancia(d.global_position) < k.filhote.distancia(d.global_position)
+	ok("o adulto fica entre o jogador e o filhote", meio)
+	Input.action_press("tras")
+	await _seg(7)
+	_soltar()
+	await _seg(3)
+	ok("recuar devagar acalma", k.estado == Chifres.CALMO and d.ferimentos == 0, "raiva %.2f" % k.raiva)
+	# insiste
+	await por.call(casa.x, casa.z + 14)
+	t = 0.0
+	var avisou := 0.0
+	Input.action_press("frente")
+	while not k.atacando() and t < 25:
+		_virar(d, k.filhote.global_position)
+		avisou += 0.1 if k.estado == Chifres.AVISO else 0.0
+		await _seg(0.1)
+		t += 0.1
+	ok("quem insiste é atacado, mas só depois do aviso", k.atacando() and avisou > 1.5, "aviso de %.1f s" % avisou)
+	ok("é perigo de verdade", c.em_perigo())
+	_soltar()
+	t = 0.0
+	while d.ferimentos == 0 and t < 8:
+		await _seg(0.1)
+		t += 0.1
+	ok("a investida fere, sem matar de primeira", d.ferimentos == 2 and mortes[0] == 0, "%d ferimentos em %.1f s" % [d.ferimentos, t])
+	# corre perto dele e sai de lado na hora certa
+	await por.call(casa.x - 3, casa.z + 14)
+	t = 0.0
+	while k.estado < Chifres.PREPARO and t < 25:
+		var foco := k.guarda.global_position
+		_virar(d, foco if k._perto(d.global_position) > 9 else d.global_position + Vector3(6 if int(t * 1.5) % 2 else -6, 0, 0))
+		Input.action_press("frente")
+		Input.action_press("correr")
+		await _seg(0.1)
+		t += 0.1
+	_soltar()
+	ok("correr perto deles provoca a investida", k.atacando(), "em %.1f s" % t)
+	await _seg(0.6)                       # o tempo de ouvir o brado e reagir
+	var lado := (d.global_position - k.guarda.global_position).cross(Vector3.UP).normalized()
+	if absf(d.global_position.x + lado.x * 8 - casa.x) < absf(d.global_position.x - lado.x * 8 - casa.x):
+		lado = -lado
+	t = 0.0
+	while k.atacando() and t < 6:
+		_virar(d, d.global_position + lado * 5)
+		Input.action_press("frente")
+		Input.action_press("correr")
+		await _seg(0.1)
+		t += 0.1
+	_soltar()
+	ok("sair de lado escapa", d.ferimentos == 0 and k.estado == Chifres.VOLTA, "%d ferimentos, %.1f s" % [d.ferimentos, t])
+	# fogo
+	await por.call(casa.x, casa.z + 12)
+	k.raiva = 0.9
+	await _seg(0.5)
+	Ruido.distrair(d.global_position, 30, "fogo")
+	await _seg(3)
+	ok("o fogo os faz recuar", k.estado == Chifres.CALMO and k.raiva < 0.1)
+	# o corpo barra a passagem
+	await por.call(casa.x + 12, casa.z)
+	k._tregua = 99
+	var m := k.macho
+	m.parar()
+	Input.action_press("frente")
+	var menor := 99.0
+	for i in 90:
+		_virar(d, m.global_position)
+		await _seg(0.1)
+		menor = minf(menor, m.distancia(d.global_position))
+	_soltar()
+	ok("não dá para atravessar o corpo", menor > 0.9, "%.2f m do centro" % menor)
+	k.repor()
+	await _seg(0.5)
+	ok("renascer os devolve ao lugar", k.estado == Chifres.CALMO and k.macho.distancia(casa) < 5)
+	Missoes.zerar()

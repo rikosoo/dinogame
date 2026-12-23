@@ -375,7 +375,7 @@ func _mata() -> void:
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		var onde := _tr(x, z, e, 0.1, 0.05)
-		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
+		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Mundo.CAMPINA) < 14.5 or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
 			continue                    # o sorteio segue igual, so nao planta
 		_obstaculo(x, z, 0.3)
 		arv[tipo].append(onde)
@@ -514,6 +514,8 @@ func _mata_nova() -> void:
 			if not vaga.call(x, z, 4.6) or Vector2(x, z).distance_to(Mundo.GIGANTE) < 9:
 				continue
 			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
+			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14:
+				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
 			var f := CollisionShape3D.new()
@@ -604,7 +606,7 @@ func abrigar(p: Vector2) -> void:
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -784,6 +786,7 @@ func renascer() -> void:
 		bando.acabado = _bando_antes
 	_t_leste = 12.0
 	lugares.crias.repor(lugares.crias.onde_filhote())
+	lugares.chifres.repor()
 	_rex.recolher()
 	_espino.recolher()
 	_rapt_ativo = null
@@ -814,7 +817,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()

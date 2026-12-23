@@ -160,6 +160,11 @@ func _marcas() -> void:
 	if Missoes.lugares.has("bebedouro"):
 		draw_rect(Rect2(_em(Mundo.BEBEDOURO) - Vector2(7, 5), Vector2(14, 10)), c, false, 1.6)
 		draw_rect(Rect2(_em(Mundo.BEBEDOURO) + Vector2(2, -3), Vector2(3, 6)), Color(0.25, 0.42, 0.46))
+	if Missoes.lugares.has("campina"):                 # tres chifres
+		var q := _em(Mundo.CAMPINA)
+		draw_arc(q + Vector2(0, 3), 6, PI, TAU, 14, c, 2, true)
+		for x in [-5, 0, 5]:
+			draw_line(q + Vector2(x * 0.7, -1), q + Vector2(x * 1.3, -9 if x else -6), c, 1.8, true)
 	var t := _em(Mundo.torre())
 	draw_line(t + Vector2(-4, 4), t + Vector2(0, -13), c, 1.6, true)
 	draw_line(t + Vector2(4, 4), t + Vector2(0, -13), c, 1.6, true)

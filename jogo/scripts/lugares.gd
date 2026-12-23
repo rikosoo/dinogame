@@ -4,7 +4,7 @@ extends Node3D
 ## Cada lugar guarda uma missao; o andamento fica em Missoes.
 
 const ABRIGOS := {"vila": Vector2(-146, 48), "gigante": Vector2(-184, -22), "mirante": Vector2(-95, -69.5), "estacao": Vector2(178, 6), "ossada": Vector2(158, -51),
-	"acampamento": Vector2(-108, 27), "ninho": Vector2(-193.5, 0), "bebedouro": Vector2(84, -72)}
+	"acampamento": Vector2(-108, 27), "ninho": Vector2(-193.5, 0), "bebedouro": Vector2(84, -72), "campina": Vector2(-84, 72.3)}
 const ENTRADA_LESTE := Vector2(76, 68)       # ultimo ponto seguro antes da charneca
 const CORES_FESTA := [Color(0.9, 0.25, 0.2), Color(0.95, 0.75, 0.25), Color(0.25, 0.6, 0.85), Color(0.35, 0.75, 0.4)]
 
@@ -18,6 +18,7 @@ var fotos: Array[Ponto] = []
 var ferido: Vulto
 var pasto: Array[Vulto] = []
 var crias := Crias.new()
+var chifres := Chifres.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -556,6 +557,8 @@ func animais() -> void:
 		b.rotation.y = q[0].y
 		b.forca = 0.0
 		pasto.append(b)
+	add_child(chifres)
+	chifres.montar(campo, Mundo.CAMPINA)
 
 # ---------- andamento ----------
 
@@ -615,11 +618,12 @@ func vigiar(dt: float, p: Vector3) -> void:
 	if ferido and ferido.visible:
 		_ferido(dt, q.distance_to(Vector2(ferido.global_position.x, ferido.global_position.z)))
 	crias.vigiar(dt, p)
+	chifres.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0
 		var b: Vulto = pasto.pick_random()
-		if not b.ocupado:
+		if not b.ocupado and b.destino == Vector3.INF:      # nao para no meio do caminho
 			b.agir("Baixar")
 
 func _ferido(dt: float, d: float) -> void:
