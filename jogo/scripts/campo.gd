@@ -1,24 +1,16 @@
 class_name Campo
-extends Node3D
+extends Regiao
 ## Noite na Floresta dos Sussurros: mata, campo com nevoa, charco de arvores mortas e a torre.
 ## O jogador caminha de z = +92 ate z = -92.
-
-signal legenda(texto: String, segundos: float)
-signal terminou
 
 const LIM := 104.0
 const LUA := Vector3(-0.22, 0.42, -1.0)
 
-var davi: Davi
-var eventos := {}               # usado tambem pelos testes
 var torre := Vector3.ZERO
 var _r1 := FastNoiseLite.new()
 var _r2 := FastNoiseLite.new()
-var _rng := RandomNumberGenerator.new()
-var _amb: Environment
 var _insetos: AudioStreamPlayer
 var _calado := 0.0
-var _capim: Array[MultiMeshInstance3D] = []
 var _raptores: Array[Vulto] = []
 var _rapt_prox := 6.0
 var _rapt_olhado := 0.0
@@ -26,7 +18,6 @@ var _rapt_ativo: Vulto
 var _rex: Vulto
 var _ptero: Vulto
 var _lampada: OmniLight3D
-var _fog: FogVolume
 var _troncos: Array[Vector2] = []
 
 func trilha(z: float) -> float:
@@ -61,20 +52,10 @@ func _ready() -> void:
 	_r2.frequency = 0.11
 	_luz()
 	_terreno()
-	_montanhas()
+	_montanhas([[330.0, 62.0, 8.0], [560.0, 125.0, 20.0], [900.0, 235.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
 	_mata()
 	_torre_radio()
-	davi = Davi.new()
-	davi.cam = CameraJogador.new()
-	davi.cam.dono = davi
-	davi.position = Vector3(trilha(92), altura(trilha(92), 92) + 0.05, 92)
-	davi.ler_piso = piso
-	add_child(davi)
-	add_child(davi.cam)
-	davi.cam.make_current()
-	davi.cam.yaw = atan2(trilha(92) - trilha(82), 10.0)
-	davi.rotation.y = davi.cam.yaw
-	davi.reset_physics_interpolation()
+	_criar_davi(Vector2(trilha(92), 92), atan2(trilha(92) - trilha(82), 10.0))
 	_insetos = Kit.fonte(self, "insetos_loop", -17)
 	_insetos.play()
 	Kit.fonte(self, "vento_loop", -13).play()
@@ -91,7 +72,6 @@ func _luz() -> void:
 	lua.shadow_blur = 1.6
 	lua.look_at_from_position(LUA.normalized() * 50, Vector3.ZERO)
 	add_child(lua)
-	_amb = Environment.new()
 	var ceu := Sky.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://scripts/ceu.gdshader")
@@ -128,22 +108,7 @@ func _luz() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = _amb
 	add_child(we)
-	_fog = FogVolume.new()
-	_fog.size = Vector3(230, 26, 230)
-	_fog.position.y = 9
-	var fm := ShaderMaterial.new()
-	fm.shader = load("res://scripts/nevoa.gdshader")
-	var nt := NoiseTexture3D.new()
-	nt.width = 64
-	nt.height = 32
-	nt.depth = 64
-	nt.seamless = true
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.035
-	nt.noise = fn
-	fm.set_shader_parameter("ruido", nt)
-	_fog.material = fm
-	add_child(_fog)
+	_volume_nevoa(Vector3(230, 26, 230), Vector3(0, 9, 0), 0.058, 3.6, -0.5, Color(0.50, 0.80, 0.80))
 
 func qualidade(n: int) -> void:
 	_amb.volumetric_fog_enabled = n > 0
@@ -190,14 +155,7 @@ func _terreno() -> void:
 	add_child(vale)
 	_estacas()
 	for q in [[Vector3(98, 20, 0), Vector3(1, 80, 220)], [Vector3(-98, 20, 0), Vector3(1, 80, 220)], [Vector3(0, 20, 98), Vector3(220, 80, 1)], [Vector3(0, 20, -98), Vector3(220, 80, 1)]]:
-		var c := StaticBody3D.new()
-		var f := CollisionShape3D.new()
-		var b := BoxShape3D.new()
-		b.size = q[1]
-		f.shape = b
-		c.add_child(f)
-		c.position = q[0]
-		add_child(c)
+		_parede(q[0], q[1])
 
 ## Estacas da Genesis: marcam a trilha com uma luz fraca.
 func _estacas() -> void:
@@ -222,75 +180,6 @@ func _estacas() -> void:
 		l.light_energy = 0.7
 		l.omni_range = 4.5
 		add_child(l)
-
-## Tres cordilheiras em anel, cada vez mais altas e mais apagadas.
-func _montanhas() -> void:
-	var rn := FastNoiseLite.new()
-	rn.seed = 21
-	rn.frequency = 0.9
-	rn.fractal_octaves = 6
-	for k in 3:
-		var raio: float = [330.0, 560.0, 900.0][k]
-		var alt: float = [62.0, 125.0, 235.0][k]
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var n := 420
-		for i in n + 1:
-			var a := TAU * i / n
-			var h := alt * (0.42 + 0.95 * absf(rn.get_noise_3d(cos(a) * 1.7, sin(a) * 1.7, k * 7.0)) + 0.35 * rn.get_noise_3d(cos(a) * 6, sin(a) * 6, k * 3.0))
-			for y in [-40.0, h]:
-				st.set_color(Color(k / 2.0, 0, 0))
-				st.add_vertex(Vector3(cos(a) * raio, y, sin(a) * raio))
-		for i in n:
-			for q in [0, 1, 2, 1, 3, 2]:
-				st.add_index(i * 2 + q)
-		var m := ShaderMaterial.new()
-		m.shader = load("res://scripts/montanha.gdshader")
-		m.set_shader_parameter("nevoa", Color(0.075, 0.185, 0.195))
-		m.set_shader_parameter("rocha", Color(0.030, 0.068, 0.078))
-		m.set_shader_parameter("base", [8.0, 20.0, 45.0][k])
-		m.set_shader_parameter("topo", alt * 0.95)
-		st.set_material(m)
-		var mi := MeshInstance3D.new()
-		mi.mesh = st.commit()
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-
-func _espalhar(malha: String, lista: Array, fim := 0.0, sombra := true) -> void:
-	# divide em blocos de 34 m para a Godot descartar o que esta fora da tela
-	var blocos := {}
-	for t: Transform3D in lista:
-		var c := Vector2i(int(floorf(t.origin.x / 34.0)), int(floorf(t.origin.z / 34.0)))
-		if not blocos.has(c):
-			blocos[c] = []
-		blocos[c].append(t)
-	for c: Vector2i in blocos:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = Kit.malha(malha)
-		mm.instance_count = blocos[c].size()
-		var centro := Vector3(c.x * 34.0 + 17.0, 0, c.y * 34.0 + 17.0)
-		for i in blocos[c].size():
-			var t: Transform3D = blocos[c][i]
-			t.origin -= centro
-			mm.set_instance_transform(i, t)
-			var v := _rng.randf_range(0.65, 1.2)
-			mm.set_instance_color(i, Color(v * _rng.randf_range(0.9, 1.15), v, v * 0.95))
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.position = centro
-		if not sombra:
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if fim > 0:
-			mi.visibility_range_end = fim
-			mi.visibility_range_end_margin = 6
-			_capim.append(mi)
-		add_child(mi)
-
-func _tr(x: float, z: float, esc: float, afunda := 0.0, tomba := 0.0) -> Transform3D:
-	var b := Basis.from_euler(Vector3(_rng.randf_range(-tomba, tomba), _rng.randf() * TAU, _rng.randf_range(-tomba, tomba))).scaled(Vector3.ONE * esc)
-	return Transform3D(b, Vector3(x, altura(x, z) - afunda, z))
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -325,13 +214,7 @@ func _mata() -> void:
 		var e := _rng.randf_range(0.8, 1.3)
 		arv[tipo].append(_tr(x, z, e, 0.1, 0.05))
 		if d < 45:
-			var f := CollisionShape3D.new()
-			var c := CylinderShape3D.new()
-			c.radius = 0.30 * e
-			c.height = 5
-			f.shape = c
-			f.position = Vector3(x, altura(x, z) + 2, z)
-			corpo.add_child(f)
+			_tronco_fisico(corpo, x, z, e)
 	for a in arv:
 		_espalhar(a, arv[a])
 	var sam := []
@@ -404,13 +287,6 @@ func _torre_radio() -> void:
 	l.omni_range = 5
 	l.light_energy = 1.2
 	add_child(l)
-
-func _novo(especie: String, p: Vector3, escala := 1.0) -> Vulto:
-	var v := Vulto.new()
-	add_child(v)
-	v.iniciar(especie, altura, davi.cam, escala)
-	v.colocar(p)
-	return v
 
 func _animais() -> void:
 	for i in 2:
@@ -584,6 +460,3 @@ func _cena_torre() -> void:
 	await _esperar(7)
 	eventos["fim"] = true
 	terminou.emit()
-
-func _esperar(s: float) -> void:
-	await get_tree().create_timer(s, false, true).timeout

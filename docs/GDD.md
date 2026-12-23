@@ -155,6 +155,8 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 
 ## 6. A cena do Vale
 
+> Primeira versão jogável em `jogo/scripts/vale.gd`: sem objetivo e sem cronômetro. O contraste entre terror e beleza é a identidade emocional do jogo.
+
 Vem logo depois da pior perseguição da floresta.
 1. Davi sai da mata ferido, no escuro. A música some e só resta a respiração.
 2. O chão treme. O jogador espera um predador.
@@ -171,8 +173,8 @@ Imagens enviadas por Henrique, usadas como clima, não como cópia.
 |---|---|---|
 | Silhueta de um grande predador contra a névoa verde-azulada | Floresta dos Sussurros, o campo | Feita |
 | Pterossauro imóvel entre troncos mortos e samambaias | Charco da floresta | Feita |
-| Brachiosaurus num rio, nascer do sol dourado, montanhas com pinheiros | Vale dos Gigantes, a cena acima | Etapa 7 |
-| Mirante na beira do penhasco, cachoeira, rio e manadas lá embaixo | Chegada ao Vale, primeira vista do mapa | Etapa 7 |
+| Brachiosaurus num rio, nascer do sol dourado, montanhas com pinheiros | Vale dos Gigantes, a cena acima | Feita |
+| Mirante na beira do penhasco, cachoeira, rio e manadas lá embaixo | Chegada ao Vale, primeira vista do mapa | Feita |
 
 ## 7. Violência
 O sangue informa: rastro indica direção, carcaça indica território, roupa manchada atrai predador. Ataques são rápidos e pesados, sem câmera lenta sobre o sofrimento. Opções: reduzir sangue, avisos de conteúdo, reduzir sustos.

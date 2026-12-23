@@ -175,3 +175,53 @@ func campo() -> void:
 	ok("T. rex reagiu certo", c.eventos.get("rex", "") == ("rugiu" if barulhento else "silencio"), c.eventos.get("rex", ""))
 	ok("pterossauro e manada", c.eventos.get("ptero", "") == "saiu" and c.eventos.has("manada"))
 	ok("a voz se repete igual", falas.size() >= 2 and falas[-1] == falas[-2])
+
+func vale() -> void:
+	_acelerar()
+	var parado := OS.get_cmdline_user_args().size() == 1
+	var ini := Time.get_ticks_msec()
+	var v := Vale.new()
+	add_child(v)
+	print("      montou em %.1f s" % ((Time.get_ticks_msec() - ini) / 1000.0))
+	var d := v.davi
+	await _seg(1)
+	var i := 1
+	var t := 0.0
+	var preso := 0.0
+	var antes := d.global_position
+	var menor := 99.0
+	while not v.eventos.has("fim") and t < 420:
+		var p := d.global_position
+		var alvo := v.caminho[mini(i, v.caminho.size() - 1)]
+		if Vector2(p.x - alvo.x, p.z - alvo.z).length() < 1.5:
+			i += 1
+		if v.eventos.has("filhote"):
+			menor = minf(menor, v.filhote.distancia(p))
+		var espera: bool = parado and v.eventos.get("filhote", "") in ["viu", "perto"]
+		if not parado and v._encontro == "vem" and v.filhote.distancia(p) > 9:
+			espera = true        # deixa chegar perto e entao se mexe
+		if espera:
+			_soltar()
+		else:
+			Input.action_press("frente")
+			if p.z > 60 and i > 3:
+				Input.action_press("correr")
+			else:
+				Input.action_release("correr")
+			if not parado and v._encontro == "curioso":
+				_soltar()
+		d.cam.yaw = atan2(p.x - alvo.x, p.z - alvo.z)
+		await _seg(0.25)
+		t += 0.25
+		preso = preso + 0.25 if Input.is_action_pressed("frente") and p.distance_to(antes) < 0.1 else 0.0
+		antes = p
+		if preso > 5:
+			break
+	print("     ", v.eventos, " ", int(t), " s")
+	ok("mirante e nascer do sol", v.eventos.has("mirante") and v.sol_nasceu >= 1.0)
+	ok("caminha do mirante até a saída", v.eventos.has("fim"), "parou em %s" % d.global_position)
+	if parado:
+		ok("filhote cheira quem fica parado", v.eventos.get("filhote", "") == "cheirou", "chegou a %.1f m" % menor)
+		ok("mãe não interfere", not v.eventos.has("mae"))
+	else:
+		ok("mãe entra no meio de quem se mexe", v.eventos.has("mae"))

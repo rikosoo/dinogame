@@ -3,7 +3,7 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var no_campo := true
+var qual_cena := 0              # 0 floresta, 1 vale, 2 area de teste
 var qual := 1
 
 func _ready() -> void:
@@ -16,18 +16,29 @@ func abrir() -> void:
 	if cena:
 		cena.queue_free()
 		await cena.tree_exited
-	cena = Campo.new() if no_campo else AreaTeste.new()
+	cena = [Campo, Vale, AreaTeste][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	ui.cena = cena
-	ui.depurar = not no_campo
+	ui.depurar = qual_cena == 2
 	cena.legenda.connect(ui.legendar)
-	cena.terminou.connect(func() -> void:
-		cena.davi.controle = false
-		ui.encerrar())
+	cena.cinema.connect(ui.cinema)
+	cena.terminou.connect(_fim)
 	_qualidade()
-	ui.abrir(no_campo)
+	match qual_cena:
+		0: ui.abrir("THE SILENT AGE", "Floresta dos Sussurros", "Siga a trilha até a luz vermelha. Eles escutam.", true)
+		1: ui.abrir("", "Vale dos Gigantes", "", false)
+		2: ui.abrir("", "", "", true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _fim() -> void:
+	cena.davi.controle = false
+	if qual_cena == 0:
+		await ui.escurecer()
+		qual_cena = 1
+		abrir()
+	else:
+		ui.encerrar()
 
 func _qualidade() -> void:
 	get_viewport().scaling_3d_scale = [0.6, 0.8, 1.0][qual]
@@ -47,7 +58,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("depurar"):
 		ui.depurar = not ui.depurar
 	elif e.is_action_pressed("trocar_cena"):
-		no_campo = not no_campo
+		var no_fim: bool = qual_cena == 1 and not cena.davi.controle
+		qual_cena = 0 if no_fim else (qual_cena + 1) % 3
 		abrir()
 	elif e.is_action_pressed("qualidade"):
 		qual = (qual + 1) % 3

@@ -85,7 +85,7 @@ principal e versões curtas de "O Último Aniversário" e "Vozes na Frequência"
 abrigos.
 Pronto quando: dá para fechar o jogo no meio, voltar e terminar.
 ```
-**7. O Vale**
+**7. O Vale** (primeira versão feita)
 ```text
 Crie a cena do Vale descrita na seção 6 do GDD: silêncio, tremor, névoa abrindo ao nascer do sol,
 manada com filhotes. O filhote se aproxima se o jogador ficar parado. O jogador mantém o

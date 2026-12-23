@@ -4,6 +4,9 @@ var campo: Campo
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
+	if a[1].begins_with("v_"):
+		await _vale(a)
+		return
 	campo = Campo.new()
 	add_child(campo)
 	campo.qualidade(2)
@@ -64,3 +67,33 @@ func _foto(n: String) -> void:
 		"lanterna":
 			_por(t.call(66), 66, 0.0, -0.03)
 			campo.davi._facho.visible = true
+
+func _vale(a: PackedStringArray) -> void:
+	var v := Vale.new()
+	add_child(v)
+	v.qualidade(2)
+	v.set_physics_process(false)
+	for i in 4:
+		await get_tree().physics_frame
+	for n in a[1].split(","):
+		v._amanhecer(0.0 if n == "v_antes" else 1.0)
+		var q: Array = {"v_antes": [-6, 84, 0.0, -0.10], "v_mirante": [-5, 83, -0.05, -0.12], "v_cachoeira": [-4, 84, 0.85, -0.14], "v_vista": [-3, 81.5, -0.12, -0.32], "v_descida": [72, 55, 1.1, -0.06], "v_filhote": [v.rio(-22) + 19, -22, -0.9, 0.05], "v_rio": [v.rio(20) + 17, 20, 0.35, 0.03]}[n]
+		var d := v.davi
+		var y := v.altura(q[0], q[1])
+		d.global_position = Vector3(q[0], (Vale.TOPO + 0.2) if n in ["v_antes", "v_mirante", "v_cachoeira", "v_vista"] else y + 0.05, q[1])
+		d.rotation.y = q[2]
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.reset_physics_interpolation()
+		if n == "v_filhote":
+			var f := v.filhote
+			f.colocar(d.global_position + Basis(Vector3.UP, q[2]) * Vector3(1.3, 0, -3.9), d.global_position)
+			f.ocupado = true
+			f.anim.play("Baixar")
+			f.anim.seek(4.0, true)
+			f.anim.pause()
+			v.mae.colocar(d.global_position + Basis(Vector3.UP, q[2]) * Vector3(-7, 0, -17), d.global_position + Vector3(20, 0, 0))
+		for i in 8:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()

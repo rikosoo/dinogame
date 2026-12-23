@@ -64,3 +64,29 @@ d=6; x=t(d); f=np.interp(x,[0,1,3,4.8,6],[62,96,118,92,58]); save("canto_gigante
 d=1.6; x=t(d); q=sum(np.roll(bp(nz(d),700,2600)*env(d,.001,70),int(i*.085*R*(1-.02*i))) for i in range(11)); save("matraca",rev(q,1.8,.5),.7)
 save("folhas",bp(nz(.9),1800,8000)*np.sin(np.pi*t(.9)/.9)*(1+lp(nz(.9),18)*12),.45)
 save("radio_lia",radio(fala("Davi. Eu estou aqui embaixo. Vem me buscar.",62,112,"pt-br+f3")),.75)
+
+# ---- vale ----
+x=t(16); save("rio_loop",loop(bp(nz(16),300,1400)*(1+.35*lp(nz(16),1.5)*60)+bp(nz(16),1500,5000)*.35*(1+.5*lp(nz(16),4)*40),2),.5,False)
+save("cachoeira_loop",loop(lp(nz(12),700)*3+bp(nz(12),700,6000)*.8,2),.6,False)
+o=np.zeros(24*R)
+for i in range(46):
+    p=int(rng.uniform(0,22.5)*R); n=rng.integers(1,6); f0=rng.uniform(2100,4600); v=rng.uniform(.12,.7)
+    for j in range(n): d=rng.uniform(.05,.16); y=t(d); c=tone(f0*(1+rng.uniform(-.15,.25)*y/d+.03*np.sin(2*np.pi*40*y)))*np.sin(np.pi*y/d)*v; q=p+int(j*.17*R); c=c[:max(0,len(o)-q)]; o[q:q+len(c)]+=c
+save("passaros_loop",loop(rev(o,1.8,.5)[:len(o)],1),.5,False)
+for i in range(2): d=.55; save(f"agua{i+1}",bp(nz(d),350+i*150,3200)*env(d,.02,7)+tone(np.interp(t(d),[0,d],[420,900]))*env(d,.05,16)*.12,.6)
+d=3.2; y=t(d); f=np.interp(y,[0,.6,1.7,3.2],[190,265,300,215])*(1+.012*np.sin(2*np.pi*5.5*y)); save("canto_filhote",rev((tone(f)+.4*tone(f*2)+.15*tone(f*3))*np.sin(np.pi*y/d)**1.2,2.6,.7),.6)
+# musica: piano lento e cordas em re maior
+Rm=32000; B=60/54; L=72; esp=lambda n:440*2**((n-69)/12); MU=np.zeros((int((L+8)*Rm),2)); tm=lambda d:np.arange(int(d*Rm))/Rm
+def somar(c,q,pan):
+    i=int(q*B*Rm); c=c[:max(0,len(MU)-i)]; MU[i:i+len(c),0]+=c*(1-pan); MU[i:i+len(c),1]+=c*pan
+def nota(q,n,v,pan): y=tm(5); f=esp(n); somar(sum(np.sin(2*np.pi*f*k*(1+.0004*k*k)*y)*np.exp(-y*(.9+.55*k))/k**1.5 for k in range(1,8))*np.minimum(y/.012,1)*v,q,pan)
+def corda(q,dur,n,v,pan): d=dur*B+2.5; y=tm(d); ph=2*np.pi*np.cumsum(esp(n)*(1+.0025*np.sin(2*np.pi*4.6*y+n)))/Rm; somar(sum(np.sin(ph*k*(1+dt)+dt*900)/k**1.9 for k in range(1,7) for dt in(-.0016,0,.0019))*np.minimum(y/2.2,1)*np.minimum((d-y)/2.4,1)*v,q,pan)
+AC=[(38,[62,66,69]),(35,[62,66,71]),(43,[62,67,71]),(33,[61,64,69]),(38,[66,69,74]),(42,[61,66,69]),(43,[62,67,74]),(33,[64,69,73]),(35,[62,66,71]),(43,[62,67,71]),(38,[62,66,69]),(33,[61,64,69]),(43,[62,67,71]),(33,[64,69,73]),(38,[62,66,69]),(38,[62,66,69])]
+MEL=[(0,81),(2,78),(4,76),(5,78),(6,74),(8,79),(10,78),(11,76),(12,73),(16,81),(18,86),(20,85),(21,81),(22,78),(24,79),(26,83),(28,81),(32,78),(34,74),(36,76),(37,78),(38,79),(40,78),(42,74),(44,73),(46,76),(48,79),(50,78),(52,76),(54,73),(56,74)]
+for i,(b,ac) in enumerate(AC):
+    q=i*4; f=.25+.75*min(1,i/6); nota(q,b+12,.30,.45); corda(q,4,b+12,.045*f,.6)
+    for j in range(6): nota(q+.5+j*.5,ac[j%3],.11+.03*(j==0),.35+.1*(j%3))
+    for j,n in enumerate(ac): corda(q,4,n,.022*f,.3+.2*j)
+for q,n in MEL: nota(q,n,.24,.55)
+ir=rng.standard_normal((int(3.2*Rm),2))*np.exp(-tm(3.2)*1.7)[:,None]; n=len(MU)+len(ir); w=np.fft.irfft(np.fft.rfft(MU,n,axis=0)*np.fft.rfft(ir,n,axis=0),n,axis=0)[:len(MU)]; MU=MU+w/np.abs(w).max()*np.abs(MU).max()*.55; MU[-3*Rm:]*=np.linspace(1,0,3*Rm)[:,None]
+wavfile.write(OUT+"/musica_vale.wav",Rm,(MU/np.abs(MU).max()*.8*32767).astype("int16"))

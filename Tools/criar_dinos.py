@@ -77,7 +77,11 @@ def braquio():
     def andar(t):
         pescoco(t,2.5); r("quadril",y=1.5*sin(2*pi*t))
         for pre,s,f in(("t","E",0),("f","E",.25),("t","D",.5),("f","D",.75)): p=2*pi*(t+f); w=max(0,cos(p)); c=15*sin(p); r(pre+"cima"+s,-c-9*w); r(pre+"meio"+s,26*w); r(pre+"baixo"+s,c-14*w)
-    P.anim("Parado",180,lambda t:pescoco(t,5),2); P.anim("Andar",96,andar,2); arm.animation_data.action=bpy.data.actions["Parado"]; salvar("brachiosaurus"); exportar("brachiosaurus",[o,arm],True); print("brachiosaurus ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
+    
+    def baixar(t):     # abaixa o pescoco (beber, cheirar o jogador) e volta
+        k=.5-.5*cos(pi*min(1,t/.3)) if t<.3 else 1 if t<.72 else .5+.5*cos(pi*(t-.72)/.28); pescoco(t,2.5*(1-k)); s_=sin(8*pi*t)*k
+        r("peito",x=5*k); r("pescoco1",x=30*k); r("pescoco2",x=34*k+2*s_); r("pescoco3",x=28*k,z=6*s_); r("cabeca",x=-30*k+4*s_)
+    P.anim("Parado",180,lambda t:pescoco(t,5),2); P.anim("Baixar",240,baixar,2); P.anim("Andar",96,andar,2); arm.animation_data.action=bpy.data.actions["Parado"]; salvar("brachiosaurus"); exportar("brachiosaurus",[o,arm],True); print("brachiosaurus ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
 def pterossauro():
     limpar(); m=mat("dino_quetzalcoatlus",(.10,.10,.09)); bico=mat("bico",(.16,.12,.08))
     L=[[(0,.62,1.95,.15,.17),(0,.2,2.12,.21,.25),(0,-.22,2.42,.24,.28),(0,-.42,2.72,.15,.18)],[(0,-.42,2.72,.14,.17),(0,-.50,3.3,.095,.11),(0,-.46,3.9,.085,.10),(0,-.56,4.35,.095,.11)],[(0,-.56,4.38,.10,.13),(0,-.80,4.32,.085,.12),(0,-1.1,4.20,.06,.08)],[(0,-.62,4.50,.022,.10),(0,-.42,4.80,.022,.13),(0,-.16,5.02,.018,.09),(0,.05,5.08,.015,.03)]]

@@ -19,6 +19,7 @@ var vel := 0.0
 var altura := Callable()        # (x, z) -> altura do chao
 var cam: CameraJogador
 var anim: AnimationPlayer
+var forca := 1.0               # multiplica o tremor das pisadas
 var ocupado := false            # tocando uma animacao unica (rugir, alerta)
 var voz: AudioStreamPlayer3D
 var _pes: AudioStreamPlayer3D
@@ -42,8 +43,25 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	voz = Kit.fonte3d(self, _d.alcance * 1.6, 4.0)
 	voz.position.y = 2.0
 	_pes = Kit.fonte3d(self, _d.alcance, _d.db)
+	if qual == "brachiosaurus":
+		_pernas_fisicas(escala)
 	anim.play("Parado")
 	anim.seek(randf() * 2.0)
+
+## Quatro colunas que acompanham o animal, para o jogador nao atravessar as pernas.
+func _pernas_fisicas(e: float) -> void:
+	var c := AnimatableBody3D.new()
+	c.sync_to_physics = false
+	c.scale = Vector3.ONE / e
+	for q in [Vector2(0.8, -1.0), Vector2(-0.8, -1.0), Vector2(0.74, 2.0), Vector2(-0.74, 2.0)]:
+		var f := CollisionShape3D.new()
+		var s := CylinderShape3D.new()
+		s.radius = 0.42 * e
+		s.height = 3.6 * e
+		f.shape = s
+		f.position = Vector3(q.x, 1.8, q.y) * e
+		c.add_child(f)
+	add_child(c)
 
 func colocar(p: Vector3, olhar := Vector3.INF) -> void:
 	global_position = Vector3(p.x, altura.call(p.x, p.z), p.z)
@@ -110,4 +128,4 @@ func _pisar() -> void:
 	_pes.play()
 	if _d.tremor > 0 and cam:
 		var k := clampf(1.0 - distancia(cam.global_position) / (_d.alcance * 0.75), 0, 1)
-		cam.tremor = maxf(cam.tremor, _d.tremor * k)
+		cam.tremor = maxf(cam.tremor, _d.tremor * k * forca)

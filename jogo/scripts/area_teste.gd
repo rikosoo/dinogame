@@ -3,6 +3,7 @@ extends Node3D
 ## Area para testar movimento, cameras e alcance do som.
 
 signal legenda(texto: String, segundos: float)
+signal cinema(ligado: bool)
 signal terminou
 
 var davi: Davi

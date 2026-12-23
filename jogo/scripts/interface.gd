@@ -13,6 +13,7 @@ var _debug := Label.new()
 var _aviso := Label.new()
 var _folego := ColorRect.new()
 var _placas := Control.new()
+var _faixas: Array[ColorRect] = []
 var _aneis: Array = []
 var _malha := ImmediateMesh.new()
 var _anel := MeshInstance3D.new()
@@ -21,6 +22,15 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_folego.color = Color(0.85, 0.83, 0.75, 0.7)
 	add_child(_folego)
+	for i in 2:                     # faixas de cinema
+		var f := ColorRect.new()
+		f.color = Color.BLACK
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.anchor_right = 1
+		f.anchor_top = i
+		f.anchor_bottom = i
+		add_child(f)
+		_faixas.append(f)
 	add_child(_placas)
 	_placas.draw.connect(_desenhar_placas)
 	_placas.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -80,28 +90,42 @@ func legendar(t: String, s: float) -> void:
 func avisar(t: String) -> void:
 	_mostrar(_aviso, t, 2.0, 0.1)
 
-func abrir(campo: bool) -> void:
+func cinema(ligado: bool) -> void:
+	var h := 62.0 if ligado else 0.0
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_faixas[0], "offset_bottom", h, 2.5)
+	tw.tween_property(_faixas[1], "offset_top", -h, 2.5)
+
+func abrir(titulo: String, lugar: String, ajuda: String, controles: bool) -> void:
 	for l: Label in [_legenda, _ajuda, _titulo, _sub]:
 		if l.has_meta("tw") and l.get_meta("tw").is_valid():
 			l.get_meta("tw").kill()
 		l.modulate.a = 0
+	_faixas[0].offset_bottom = 0
+	_faixas[1].offset_top = 0
 	_aneis.clear()
 	_preto.color.a = 1
 	var tw := create_tween()
-	if campo:
+	if lugar != "":
 		tw.tween_callback(func() -> void:
-			_mostrar(_titulo, "THE SILENT AGE", 2.6, 1.0)
-			_mostrar(_sub, "Floresta dos Sussurros", 2.6, 1.6))
+			_mostrar(_titulo, titulo, 2.6, 1.0)
+			_mostrar(_sub, lugar, 2.6, 1.6))
 		tw.tween_interval(3.2)
-	tw.tween_property(_preto, "color:a", 0.0, 2.5 if campo else 0.5)
-	tw.tween_callback(func() -> void: _mostrar(_ajuda, "WASD andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    Esc pausa" + ("\n\nSiga a trilha até a luz vermelha. Eles escutam." if campo else ""), 11.0))
+	tw.tween_property(_preto, "color:a", 0.0, 2.5 if lugar != "" else 0.5)
+	if controles:
+		ajuda = "WASD andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    Esc pausa" + ("\n\n" + ajuda if ajuda != "" else "")
+	if ajuda != "":
+		tw.tween_callback(func() -> void: _mostrar(_ajuda, ajuda, 11.0))
 
-func encerrar() -> void:
+func escurecer() -> void:
 	var tw := create_tween()
 	tw.tween_property(_preto, "color:a", 1.0, 3.0)
-	tw.tween_callback(func() -> void:
-		_mostrar(_titulo, "FIM DO TRECHO", 0, 1.0)
-		_mostrar(_sub, "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] recomeçar     [Q] sair", 0, 2.0))
+	await tw.finished
+
+func encerrar() -> void:
+	await escurecer()
+	_mostrar(_titulo, "FIM DA DEMONSTRAÇÃO", 0, 1.0)
+	_mostrar(_sub, "Lia desapareceu há 22 anos. A voz não envelheceu.\n\n[R] rever o Vale     [F2] voltar à floresta     [Q] sair", 0, 2.0)
 
 func pausar(p: bool) -> void:
 	if p:
@@ -141,7 +165,7 @@ func _process(dt: float) -> void:
 			var v := Vector3(cos(TAU * i / 64), 0, sin(TAU * i / 64))
 			for r in [a[1], a[1] + 0.07]:
 				var q: Vector3 = a[0] + v * r
-				q.y = (cena.altura(q.x, q.z) if cena is Campo else a[0].y) + 0.12
+				q.y = (cena.altura(q.x, q.z) if cena is Regiao else a[0].y) + 0.12
 				_malha.surface_set_color(c)
 				_malha.surface_add_vertex(q)
 		_malha.surface_end()

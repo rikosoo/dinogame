@@ -62,4 +62,13 @@ for i in range(4):
     m.add(tubo([(q(i,-.3),.055),(q(i,H),.03)],5))
     for j in range(15): a,b=H*j/15,H*(j+1)/15; m.add(tubo([(q(i,a),.022),(q((i+1)%4,b),.022)],4)); m.add(tubo([(q(i,b),.022),(q((i+1)%4,b),.022)],4))
 m.add(tubo([(V((0,0,H)),.04),(V((0,0,H+4)),.015)],5)); v.add(tubo([(V((0,0,H+3.9)),.05),(V((0,0,H+4.0)),.16),(V((0,0,H+4.2)),.16),(V((0,0,H+4.3)),.04)],8)); fim("torre",[(m,fer),(v,verm)])
+# laje do mirante: rocha em camadas, topo quase plano em z=0, comprida em Y
+vs=[];fs=[]; N=30; cam=11
+for c in range(cam+1):
+    rec=1-.045*c-(.05 if c%2 else 0)
+    for k in range(N):
+        a=2*pi*k/N; r=1+.10*noise.noise(V((cos(a)*2.2,sin(a)*2.2,c*.35)))+.05*noise.noise(V((cos(a)*7,sin(a)*7,c)))
+        vs.append(V((cos(a)*4.6*r*rec,sin(a)*7.5*r*rec,-c*.55+.05*noise.noise(V((cos(a)*3,sin(a)*3,c*2)))*(c>0))))
+for c in range(cam): fs+=[(c*N+k,c*N+(k+1)%N,(c+1)*N+(k+1)%N,(c+1)*N+k) for k in range(N)]
+m=M(); m.v=vs+[V((0,0,.02))]; m.f=[f[::-1] for f in fs]+[(k,(k+1)%N,len(vs)) for k in range(N)]; fim("mirante",[(m,pedra)])
 salvar("mata")
