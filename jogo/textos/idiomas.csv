@@ -351,3 +351,44 @@ Jogo completado,Jogo completado,Game completed,Jeu terminé à,Juego completado
 Nova tarefa: %s    [M] mapa,Nova tarefa: %s    [M] mapa,New task: %s    [M] map,Nouvelle tâche : %s    [M] carte,Nueva tarea: %s    [M] mapa
 Tarefa concluída: %s,Tarefa concluída: %s,Task completed: %s,Tâche terminée : %s,Tarea completada: %s
 A cicatriz na perna. É o gigante da floresta.,A cicatriz na perna. É o gigante da floresta.,The scar on its leg. It is the giant from the forest.,La cicatrice sur la patte. C’est le géant de la forêt.,La cicatriz en la pata. Es el gigante del bosque.
+O Ovo Perdido,O Ovo Perdido,The Lost Egg,L’Œuf perdu,El Huevo Perdido
+"O ovo voltou ao ninho. Quem o encomendou assina como Gênesis, com a data deste mês.","O ovo voltou ao ninho. Quem o encomendou assina como Gênesis, com a data deste mês.","The egg is back in the nest. Whoever ordered it signs as Genesis, dated this month.","L’œuf est de retour au nid. Celui qui l’a commandé signe Genesis, à la date de ce mois-ci.","El huevo volvió al nido. Quien lo encargó firma como Génesis, con fecha de este mes."
+"Há fumaça na mata, longe da estrada. Veja de quem é a fogueira.","Há fumaça na mata, longe da estrada. Veja de quem é a fogueira.","There is smoke in the woods, away from the road. See whose campfire it is.","Il y a de la fumée dans les bois, loin de la route. Voyez à qui est ce feu.","Hay humo en el bosque, lejos del camino. Mira de quién es la fogata."
+Pegue o ovo que está na jaula.,Pegue o ovo que está na jaula.,Take the egg from the cage.,Prenez l’œuf dans la cage.,Toma el huevo que está en la jaula.
+"Leve o ovo ao ninho, no pasto dos gigantes.","Leve o ovo ao ninho, no pasto dos gigantes.","Carry the egg to the nest, in the giants’ pasture.","Portez l’œuf au nid, dans le pâturage des géants.","Lleva el huevo al nido, en el pasto de los gigantes."
+Afaste-se do ninho sem correr.,Afaste-se do ninho sem correr.,Move away from the nest without running.,Éloignez-vous du nid sans courir.,Aléjate del nido sin correr.
+Água para o Filhote,Água para o Filhote,Water for the Calf,De l’eau pour le petit,Agua para la Cría
+O filhote está seguro no bebedouro. A manada já sabe onde ele está.,O filhote está seguro no bebedouro. A manada já sabe onde ele está.,The calf is safe at the watering pen. The herd knows where it is.,Le petit est en sécurité à l’abreuvoir. Le troupeau sait où il est.,La cría está a salvo en el bebedero. La manada ya sabe dónde está.
+Um filhote chama a leste da torre. Encontre-o.,Um filhote chama a leste da torre. Encontre-o.,"A calf is calling, east of the tower. Find it.",Un petit appelle à l’est de la tour. Trouvez-le.,Una cría llama al este de la torre. Encuéntrala.
+Colha folhas para ele.,Colha folhas para ele.,Gather leaves for it.,Cueillez des feuilles pour lui.,Recoge hojas para ella.
+"Leve o filhote até o bebedouro: dê folhas e ande devagar, ou toque a voz da manada.","Leve o filhote até o bebedouro: dê folhas e ande devagar, ou toque a voz da manada.","Lead the calf to the watering pen: give it leaves and walk slowly, or play the herd’s voice.","Menez le petit à l’abreuvoir : donnez des feuilles et marchez lentement, ou passez la voix du troupeau.","Lleva la cría al bebedero: dale hojas y camina despacio, o pon la voz de la manada."
+Feche a porteira.,Feche a porteira.,Close the gate.,Fermez la barrière.,Cierra el portón.
+Acampamento dos Caçadores,Acampamento dos Caçadores,Poachers’ Camp,Camp des braconniers,Campamento de los Cazadores
+Ninho,Ninho,Nest,Nid,Nido
+Bebedouro,Bebedouro,Watering Pen,Abreuvoir,Bebedero
+Segure para pegar o ovo,Segure para pegar o ovo,Hold to pick up the egg,Maintenir pour prendre l’œuf,Mantén para tomar el huevo
+Ler a encomenda,Ler a encomenda,Read the order,Lire la commande,Leer el encargo
+"“Um ovo, vivo e quente. Pagamento no portão norte. Assinado: Gênesis.”
+A data é deste mês.","“Um ovo, vivo e quente. Pagamento no portão norte. Assinado: Gênesis.”
+A data é deste mês.","“One egg, alive and warm. Payment at the north gate. Signed: Genesis.”
+It is dated this month.","« Un œuf, vivant et chaud. Paiement à la porte nord. Signé : Genesis. »
+La date est de ce mois-ci.","“Un huevo, vivo y caliente. Pago en el portón norte. Firmado: Génesis.”
+La fecha es de este mes."
+Segure para devolver o ovo,Segure para devolver o ovo,Hold to return the egg,Maintenir pour rendre l’œuf,Mantén para devolver el huevo
+"O ovo ainda está quente. Com ele nas mãos, não dá para correr nem usar os itens.","O ovo ainda está quente. Com ele nas mãos, não dá para correr nem usar os itens.","The egg is still warm. While carrying it, you can’t run or use items.","L’œuf est encore chaud. En le portant, impossible de courir ou d’utiliser les objets.",El huevo sigue caliente. Con él en las manos no puedes correr ni usar objetos.
+O ovo caiu. Pegue de novo.,O ovo caiu. Pegue de novo.,You dropped the egg. Pick it up again.,L’œuf est tombé. Ramassez-le.,El huevo se cayó. Tómalo de nuevo.
+"A mãe está vindo. Afaste-se devagar, sem correr.","A mãe está vindo. Afaste-se devagar, sem correr.","The mother is coming. Back away slowly, don’t run.","La mère arrive. Éloignez-vous lentement, sans courir.","Viene la madre. Aléjate despacio, sin correr."
+Caçadores. Fugiram às pressas e deixaram a carga.,Caçadores. Fugiram às pressas e deixaram a carga.,Poachers. They fled in a hurry and left their cargo.,Des braconniers. Ils ont fui en laissant leur cargaison.,Cazadores. Huyeron deprisa y dejaron la carga.
+O cheiro do ovo atraiu os Deinonychus. Encare-os com a luz.,O cheiro do ovo atraiu os Deinonychus. Encare-os com a luz.,The scent of the egg has drawn the Deinonychus. Face them with your light.,L’odeur de l’œuf a attiré les Deinonychus. Faites-leur face avec la lampe.,El olor del huevo atrajo a los Deinonychus. Enfréntalos con la luz.
+"Perto dos gigantes, os Deinonychus não atacam.","Perto dos gigantes, os Deinonychus não atacam.","Near the giants, the Deinonychus won’t attack.","Près des géants, les Deinonychus n’attaquent pas.","Cerca de los gigantes, los Deinonychus no atacan."
+Segure para fechar a porteira,Segure para fechar a porteira,Hold to close the gate,Maintenir pour fermer la barrière,Mantén para cerrar el portón
+"Aqui nada alcança ele. Ao longe, a manada respondeu.","Aqui nada alcança ele. Ao longe, a manada respondeu.","Nothing can reach it here. Far away, the herd answered.","Ici, rien ne peut l’atteindre. Au loin, le troupeau a répondu.","Aquí nada la alcanza. A lo lejos, la manada respondió."
+Dar folhas ao filhote,Dar folhas ao filhote,Give leaves to the calf,Donner des feuilles au petit,Dar hojas a la cría
+Colher folhas,Colher folhas,Gather leaves,Cueillir des feuilles,Recoger hojas
+Ele come da sua mão. Dê folhas e ande devagar: ele vem atrás.,Ele come da sua mão. Dê folhas e ande devagar: ele vem atrás.,It eats from your hand. Give it leaves and walk slowly: it will follow.,Il mange dans votre main. Donnez des feuilles et marchez lentement : il suivra.,Come de tu mano. Dale hojas y camina despacio: te seguirá.
+Ela bateu as patas no chão. Não corra perto do ninho.,Ela bateu as patas no chão. Não corra perto do ninho.,She stomped the ground. Don’t run near the nest.,Elle a frappé le sol. Ne courez pas près du nid.,Golpeó el suelo con las patas. No corras cerca del nido.
+Você assustou o filhote. Não corra perto dele.,Você assustou o filhote. Não corra perto dele.,You scared the calf. Don’t run near it.,Vous avez effrayé le petit. Ne courez pas près de lui.,Asustaste a la cría. No corras cerca de ella.
+"Está sozinho, com sede e com medo. Talvez aceite comida.","Está sozinho, com sede e com medo. Talvez aceite comida.","It is alone, thirsty and scared. Maybe it will take food.","Il est seul, il a soif et peur. Il acceptera peut-être à manger.","Está sola, con sed y con miedo. Quizá acepte comida."
+Ele achou a água. Feche a porteira antes que algo o siga.,Ele achou a água. Feche a porteira antes que algo o siga.,It found the water. Close the gate before something follows it.,Il a trouvé l’eau. Fermez la barrière avant que quelque chose ne le suive.,Encontró el agua. Cierra el portón antes de que algo la siga.
+Os Deinonychus farejaram o filhote. Fique entre eles e use a luz.,Os Deinonychus farejaram o filhote. Fique entre eles e use a luz.,The Deinonychus have caught the calf’s scent. Stand between them and use your light.,Les Deinonychus ont flairé le petit. Placez-vous entre eux et utilisez la lampe.,Los Deinonychus olfatearon a la cría. Ponte en medio y usa la luz.
+"Ele parou. Dê mais folhas, ou toque a voz da manada no gravador.","Ele parou. Dê mais folhas, ou toque a voz da manada no gravador.","It stopped. Give it more leaves, or play the herd’s voice on the recorder.","Il s’est arrêté. Donnez-lui des feuilles, ou passez la voix du troupeau sur l’enregistreur.",Se detuvo. Dale más hojas o pon la voz de la manada en la grabadora.

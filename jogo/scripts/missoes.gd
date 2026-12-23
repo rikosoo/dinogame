@@ -4,27 +4,36 @@ extends Node
 
 signal mudou(id: String, aviso: String)
 
-## peso: quanto vale na porcentagem do jogo. pista: onde fica o "?" do mapa antes de ser descoberta.
+## pista: onde fica o "?" do mapa antes de ser descoberta.
 const LISTA := {
-	"principal": {"nome": "A voz na frequência 17", "peso": 40.0, "pista": Vector2.ZERO,
+	"principal": {"nome": "A voz na frequência 17", "pista": Vector2.ZERO,
 		"fim": "Lia desapareceu há 22 anos. A voz não envelheceu.",
 		"passos": ["Siga a trilha e atravesse a mata.", "Atravesse o campo aberto sem ser visto.", "Passe pelo charco alagado.", "Suba até a torre da luz vermelha.", "Desça ao Vale dos Gigantes e pare no mirante.", "Siga pelo vale, junto do rio."]},
-	"posto": {"nome": "O Posto 3", "peso": 10.0, "pista": Mundo.POSTO,
+	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
-	"aniversario": {"nome": "O Último Aniversário", "peso": 10.0, "pista": Mundo.VILA,
+	"aniversario": {"nome": "O Último Aniversário", "pista": Mundo.VILA,
 		"fim": "Lia avisou as famílias dois dias antes do acidente. Ela sabia.",
 		"passos": ["Há luzes acesas em uma casa da vila. Entre nela.", "Descubra por que a família saiu no meio da festa.", "Atenda o telefone."]},
-	"vozes": {"nome": "Vozes na Frequência", "peso": 10.0, "pista": Mundo.ESTACAO,
+	"vozes": {"nome": "Vozes na Frequência", "pista": Mundo.ESTACAO,
 		"fim": "O transmissor está desligado, e a voz continua lá fora.",
 		"passos": ["Uma transmissão pede ajuda. Entre na estação de escuta.", "Procure quem está falando.", "Desligue o transmissor."]},
-	"gigante": {"nome": "O Gigante Ferido", "peso": 10.0, "pista": Mundo.GIGANTE,
+	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
-	"foto": {"nome": "A Última Fotografia", "peso": 10.0, "pista": Vector2(-3, 88),
+	"foto": {"nome": "A Última Fotografia", "pista": Vector2(-3, 88),
 		"fim": "A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.",
 		"passos": ["Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”", "Ache o lugar da foto: “A margem leste do lago. Não entre na água.”", "Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”"]},
+	"ovo": {"nome": "O Ovo Perdido", "pista": Mundo.ACAMPAMENTO,
+		"fim": "O ovo voltou ao ninho. Quem o encomendou assina como Gênesis, com a data deste mês.",
+		"passos": ["Há fumaça na mata, longe da estrada. Veja de quem é a fogueira.", "Pegue o ovo que está na jaula.", "Leve o ovo ao ninho, no pasto dos gigantes.", "Afaste-se do ninho sem correr."]},
+	"filhote": {"nome": "Água para o Filhote", "pista": Vector2(48, -76),
+		"fim": "O filhote está seguro no bebedouro. A manada já sabe onde ele está.",
+		"passos": ["Um filhote chama a leste da torre. Encontre-o.", "Colha folhas para ele.", "Leve o filhote até o bebedouro: dê folhas e ande devagar, ou toque a voz da manada.", "Feche a porteira."]},
 }
+# quanto vale cada parte na porcentagem do jogo; as secundarias dividem a fatia delas
+const PESO_PRINCIPAL := 40.0
+const PESO_LADO := 50.0
 const PESO_CADERNO := 10.0
 
 var arquivo := "user://partida.dat"
@@ -129,12 +138,14 @@ func alvo(id: String) -> Vector2:
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
 		"gigante": return Mundo.GIGANTE
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
+		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
+		"filhote": return Vector2(48, -76) if p < 2 else Mundo.BEBEDOURO
 	return Vector2.INF
 
 func porcento() -> int:
 	var soma := 0.0
 	for id in LISTA:
-		soma += LISTA[id].peso * clampf(float(passo[id]) / total(id), 0, 1)
+		soma += (PESO_PRINCIPAL if id == "principal" else PESO_LADO / (LISTA.size() - 1)) * clampf(float(passo[id]) / total(id), 0, 1)
 	for e in Caderno.ORDEM:
 		soma += PESO_CADERNO * Caderno.visto[e] / Caderno.ORDEM.size()
 	return int(soma + 0.001)

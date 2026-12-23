@@ -1166,6 +1166,8 @@ func mundo() -> void:
 		await _seg(0.2)
 	await _seg(0.5)
 	ok("começa com uma tarefa e quase 0%", Missoes.ativas() == ["principal"] and Missoes.porcento() == 0)
+	for z: float in [88, 85, 82]:             # pela trilha: ha uma estaca na beirada da curva
+		await ate.call(Mundo.trilha(z), z, 0.5)
 	await ate.call(-3.6, 80.6, 0.8)
 	var f := c.lugares.fotos[3]
 	await ate.call(f.global_position.x - 0.9, f.global_position.z, 0.4, 8)
@@ -1336,3 +1338,176 @@ func mundo() -> void:
 	Missoes.zerar()
 	Caderno.visto = visto
 	Caderno.salvar()
+
+## As missoes de cuidar: `crias` leva o ovo ao ninho, `crias filhote` leva o filhote ao bebedouro.
+func crias() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	var k := c.lugares.crias
+	var caiu := [0]
+	var mortes := [0]
+	d.morreu.connect(func(_r: String) -> void: mortes[0] += 1)
+	c.legenda.connect(func(t: String, _s: float) -> void: caiu[0] += int(t.begins_with("O ovo caiu")))
+	await _seg(0.5)
+	ok("o mapa tem paredes nas bordas", not d.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(240, 40, 0), Vector3(250, 40, 0), 1)).is_empty())
+	var por := func(q: Vector2) -> void:
+		d.reviver(Vector3(q.x, c.altura(q.x, q.y) + 0.05, q.y), 0.0)
+		c.abrigo = q
+		c._tregua = 0.0
+		await _seg(0.4)
+	# segura E sobre um ponto
+	var usar := func(n: Ponto, s := 2.6) -> void:
+		_virar(d, n.global_position)
+		d.cam.pitch = -0.3
+		await _seg(0.2)
+		Input.action_press("pegar")
+		await _seg(s)
+		Input.action_release("pegar")
+		await _seg(0.2)
+	var presos := [0]
+	# anda ate (x, z), se defendendo no caminho; devolve se chegou
+	var andar := func(x: float, z: float, perto: float, s: float) -> bool:
+		var t := 0.0
+		var antes := d.global_position
+		var preso := 0.0
+		while t < s and not d.morto:
+			if Vector2(d.global_position.x - x, d.global_position.z - z).length() < perto:
+				break
+			if c.bando.ativo:
+				Input.action_release("frente")
+				d._facho.visible = true
+				for r in c._raptores:
+					if r.get_meta("fase") in [Bando.AVISAR, Bando.INVESTIR]:
+						_virar(d, r.global_position)
+				preso = 0.0
+			elif k.ovo.ativo and Missoes.passo["ovo"] == 2:
+				_virar(d, k.ovo.global_position)
+				Input.action_press("pegar")
+			else:
+				Input.action_release("pegar")
+				var rumo := Vector3(x, 0, z)
+				if preso > 0.6:                    # contorna o tronco
+					rumo = d.global_position + (rumo - d.global_position).normalized().rotated(Vector3.UP, 1.3 if presos[0] % 2 else -1.3) * 4
+				_virar(d, rumo)
+				Input.action_press("frente")
+				if k.filhote.distancia(d.global_position) > 18:
+					Input.action_press("correr")
+				else:
+					Input.action_release("correr")
+				if d.carregando:
+					presos[1] = maxf(presos[1], d.mov.velocidade()) if presos.size() > 1 else 0
+			await _seg(0.1)
+			t += 0.1
+			preso = preso + 0.1 if d.global_position.distance_to(antes) < 0.05 else maxf(0.0, preso - 0.04)
+			antes = d.global_position
+			if preso > 1.6:
+				presos[0] += 1
+				preso = 0.7
+		_soltar()
+		Input.action_release("correr")
+		return Vector2(d.global_position.x - x, d.global_position.z - z).length() < perto + 0.1
+	presos.append(0.0)
+	if OS.get_cmdline_user_args().size() < 2:
+		await por.call(Mundo.ACAMPAMENTO + Vector2(4, 36))
+		await _seg(0.3)
+		ok("a fumaça chama da estrada", Missoes.passo["ovo"] == 0, str(Missoes.passo))
+		ok("chega ao acampamento", await andar.call(Mundo.ACAMPAMENTO.x + 3.4, Mundo.ACAMPAMENTO.y + 4.0, 0.7, 60) and Missoes.passo["ovo"] == 1, str(d.global_position))
+		await andar.call(k.ovo.global_position.x + 0.2, k.ovo.global_position.z + 1.6, 0.5, 8)
+		await usar.call(k.ovo, 0.4)
+		ok("um toque não pega", not d.carregando)
+		await usar.call(k.ovo)
+		ok("pega o ovo", d.carregando and Missoes.passo["ovo"] == 2, str(d.global_position))
+		Mochila.por("pedra", 2)
+		Input.action_press("usar")
+		await _seg(0.3)
+		Input.action_release("usar")
+		await _seg(0.2)
+		ok("de mãos ocupadas não arremessa", Mochila.itens.pedra == 2)
+		d.ferir(1, d.global_position + Vector3.RIGHT)
+		await _seg(0.3)
+		ok("um golpe derruba o ovo", not d.carregando and k.ovo.ativo and caiu[0] == 1)
+		await _seg(1.5)
+		await usar.call(k.ovo)
+		ok("dá para pegar de novo", d.carregando)
+		var fim := true
+		for q: Vector2 in [Vector2(-116, 40), Vector2(-120, 57), Vector2(-136, 49), Vector2(-168, 46), Vector2(-190, 34), Vector2(-196, 6), Vector2(-201.9, -2.4)]:
+			fim = await andar.call(q.x, q.y, 0.8, 150) and fim
+		ok("leva o ovo até o ninho, mesmo com o bando atrás", fim and k._cheiro and mortes[0] == 0, "%s  bando %s  mortes %d  caiu %d  desvios %d" % [d.global_position, k._cheiro, mortes[0], caiu[0], presos[0]])
+		ok("com o ovo não se corre", presos[1] < 2.3, "%.2f m/s" % presos[1])
+		await usar.call(k.ninho)
+		ok("devolve o ovo", Missoes.passo["ovo"] == 3 and not d.carregando and k._no_ninho.visible)
+		await andar.call(-190, 2, 1.0, 20)
+		ok("afastou-se, e a missão termina", Missoes.feita("ovo"), str(d.global_position))
+		await _seg(8)
+		ok("a mãe vai até o ninho", c.lugares.pasto[0].distancia(Vector3(Mundo.NINHO.x, 0, Mundo.NINHO.y)) < 8)
+	else:
+		await por.call(Vector2(34, -64))
+		await _seg(3)
+		ok("o filhote chama", Missoes.passo["filhote"] == 0)
+		await andar.call(43, -71.6, 0.6, 30)
+		ok("encontra o filhote", Missoes.passo["filhote"] == 1, str(d.global_position))
+		await usar.call(k.moitas[0], 0.2)
+		ok("colhe folhas", Missoes.passo["filhote"] == 2 and k.folhas == 3, str(d.global_position))
+		var antes: Vector2 = k.onde_filhote()
+		await _seg(4)
+		ok("sem comida ele não vem", k.onde_filhote().distance_to(antes) < 0.5)
+		# guia: da folhas quando ele para, e segue em frente
+		var t := 0.0
+		var destino := [Vector2(56, -75), Vector2(66, -75), Vector2(76, -77), Vector2(84.5, -78), Vector2(93, -78)]
+		var i := 0
+		var susto := false
+		while Missoes.passo["filhote"] == 2 and t < 260 and mortes[0] == 0:
+			var f := k.filhote
+			if c.bando.ativo:
+				await andar.call(d.global_position.x + 5, d.global_position.z, 0.1, 0.5)
+			elif k.confia <= 1 and k.medo <= 0:
+				if k.folhas == 0:
+					var m: Ponto = null
+					for n in k.moitas:
+						if n.ativo and (m == null or n.global_position.distance_to(d.global_position) < m.global_position.distance_to(d.global_position)):
+							m = n
+					if m:
+						await andar.call(m.global_position.x, m.global_position.z, 1.6, 40)
+						await usar.call(m, 0.2)
+				await andar.call(f.global_position.x, f.global_position.z, 2.8, 30)
+				await usar.call(k.oferta, 0.2)
+			elif f.distancia(d.global_position) < 9 and i < destino.size():
+				Input.action_release("correr")
+				_virar(d, Vector3(destino[i].x, 0, destino[i].y))
+				Input.action_press("frente")
+				await _seg(0.2)
+				if Vector2(d.global_position.x, d.global_position.z).distance_to(destino[i]) < 1.5:
+					i += 1
+			else:
+				Input.action_release("frente")
+				await _seg(0.2)
+			if not susto and i == 1 and not c.bando.ativo:
+				susto = true
+				k._ouvir(f.global_position + Vector3(3, 0, 0), 16)
+				ok("correr perto assusta", k.medo > 0 and f.destino != Vector3.INF)
+			if OS.has_environment("VER") and int(t * 5) % 10 == 0:
+				print("     %.0f filhote %s jogador %s i %d folhas %d confia %.1f medo %.1f bando %s" % [t, k.onde_filhote(), d.global_position, i, k.folhas, k.confia, k.medo, c.bando.ativo])
+			t += 0.2
+		_soltar()
+		ok("o filhote entra no bebedouro", Missoes.passo["filhote"] == 3, "%s  jogador %s  folhas %d  confia %.1f  mortes %d  %.0f" % [k.onde_filhote(), d.global_position, k.folhas, k.confia, mortes[0], t])
+		ok("os Deinonychus vieram no caminho", k._rastro)
+		await _seg(5)
+		ok("ele bebe perto do tanque", k.dentro(k.onde_filhote()), str(k.onde_filhote()))
+		await andar.call(88.3, -76.4, 0.6, 20)
+		ok("há passagem de gente ao lado da porteira", await andar.call(85.4, -75.9, 0.6, 20), str(d.global_position))
+		await usar.call(k.porteira)
+		ok("fecha a porteira", Missoes.feita("filhote"), str(d.global_position))
+		# a voz da manada tambem chama
+		Missoes.passo["filhote"] = 2
+		k.repor(Vector2(60, -75))
+		k.confia = 0
+		antes = k.onde_filhote()
+		for j in 8:
+			Ruido.distrair(Vector3(74, 0, -76), 30, "canto_gigante")
+			await _seg(1)
+		ok("a voz da manada chama o filhote", k.onde_filhote().x > antes.x + 5, str(k.onde_filhote()))
+	Missoes.zerar()

@@ -9,6 +9,7 @@ const VIDAS := 3
 const SARAR := 50.0             # segundos sem apanhar para melhorar sozinho; o curativo e na hora
 
 signal ferido
+signal carregou
 signal morreu(regra: String)
 
 var mov := Locomocao.new()
@@ -16,6 +17,7 @@ var cam: CameraJogador
 var controle := true            # falso durante cenas
 var ferimentos := 0
 var morto := false
+var carregando := false         # um ovo nos bracos: nao corre nem usa os itens
 var piso := "Terra"
 var ultimo_som := 0.0
 var agua := 0.0                 # metros de agua em volta das pernas
@@ -113,7 +115,7 @@ func _physics_process(dt: float) -> void:
 	var frente := Vector2(-sin(rotation.y), -cos(rotation.y))
 	var sentido := -1 if frente.dot(mov.vel) < -0.2 else 1
 
-	var y := mov.atualizar(dt, d, controle and Input.is_action_pressed("correr"), controle and Input.is_action_pressed("agachar"), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
+	var y := mov.atualizar(dt, d, controle and not carregando and Input.is_action_pressed("correr"), controle and Input.is_action_pressed("agachar"), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
 	_pular = false
 	_altura(AGACHADO if mov.agachado else EM_PE)
 	_ferimentos(dt)
@@ -217,6 +219,10 @@ func gesto(nome: String) -> void:
 		_atual = nome
 		_anim.speed_scale = 1.0
 		_anim.play(nome, 0.08)
+
+func carregar(sim: bool) -> void:
+	carregando = sim
+	carregou.emit()
 
 func curar() -> void:
 	ferimentos = maxi(0, ferimentos - 1)

@@ -33,9 +33,11 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 | Clareira dos Cabos (oeste) | O Gigante Ferido: solte os três cabos enquanto o bando ronda | Ele reaparece no Vale, com a cicatriz |
 | Estação de Escuta (leste, depois da charneca do T. rex) | Vozes na Frequência | A primeira pista da Imitadora |
 | Ossada, margem do lago e Mirante Velho | A Última Fotografia, que começa na placa | Lia mais velha |
+| Acampamento dos Caçadores e Ninho (oeste) | O Ovo Perdido: leve o ovo ao ninho sem correr, com o bando no rastro | Alguém ainda compra em nome da Gênesis |
+| Mata a leste da torre e Bebedouro | Água para o Filhote: guie o filhote com folhas, ou com a voz da manada no gravador, e feche a porteira | A manada responde |
 | Posto 3 (no campo) | O Posto 3 | Quem pedia socorro não era gente |
 
-**Mapa, bússola e porcentagem**: M abre o mapa de papel com a sua posição, as tarefas, o "?" do que falta descobrir e quanto do jogo foi completado (missão principal 40%, cada uma das cinco secundárias 10%, caderno 10%). A bússola no alto aponta para a tarefa escolhida.
+**Mapa, bússola e porcentagem**: M abre o mapa de papel com a sua posição, as tarefas, o "?" do que falta descobrir e quanto do jogo foi completado (missão principal 40%, as sete secundárias dividem 50%, caderno 10%). A bússola no alto aponta para a tarefa escolhida.
 
 **A partida é gravada** em cada ponto seguro e a cada tarefa. Abrir o jogo continua de onde parou. Na pausa, R volta ao começo da trilha sem perder as tarefas, e Delete duas vezes apaga tudo.
 
@@ -69,7 +71,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash

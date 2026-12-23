@@ -14,15 +14,19 @@ const MIRANTE := Vector2(-92, -80)
 const ESTACAO := Vector2(188, -4)
 const OSSADA := Vector2(146, -71)
 const MARGEM := Vector2(31, -34)    # margem leste do lago
+const ACAMPAMENTO := Vector2(-112, 22)       # cacadores, fora da estrada
+const NINHO := Vector2(-204, -4)
+const BEBEDOURO := Vector2(92, -78)
 const CHARNECA := Rect2(90, -46, 78, 96)      # campo aberto a leste: territorio do T. rex
 ## Terreno aplainado: [centro, raio]
-const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0]]
+const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0], [ACAMPAMENTO, 6.0], [NINHO, 4.0], [BEBEDOURO, 8.0]]
 ## As duas voltas saem perto do comeco e devolvem a trilha antes da torre.
 const OESTE := [Vector2(-7, 80), Vector2(-34, 85), Vector2(-66, 78), Vector2(-104, 66), Vector2(-136, 49), Vector2(-168, 46), Vector2(-190, 34), Vector2(-196, 6), Vector2(-184, -22), Vector2(-160, -36), Vector2(-128, -52), Vector2(-92, -69), Vector2(-50, -66), Vector2(-1, -61)]
 const LESTE := [Vector2(-7, 80), Vector2(38, 80), Vector2(76, 68), Vector2(104, 44), Vector2(128, 20), Vector2(154, 6), Vector2(176, 6), Vector2(200, 1), Vector2(207, -22), Vector2(184, -46), Vector2(150, -53), Vector2(112, -66), Vector2(66, -62), Vector2(-1, -61)]
 const LUGARES := {
 	"vila": ["Vila dos Funcionários", VILA], "gigante": ["Clareira dos Cabos", GIGANTE], "mirante": ["Mirante Velho", MIRANTE],
 	"estacao": ["Estação de Escuta", ESTACAO], "ossada": ["Ossada", OSSADA], "charneca": ["Charneca", Vector2(126, 6)], "posto": ["Posto 3", POSTO], "lago": ["Lago", LAGO],
+	"acampamento": ["Acampamento dos Caçadores", ACAMPAMENTO], "ninho": ["Ninho", NINHO], "bebedouro": ["Bebedouro", BEBEDOURO],
 }
 
 static func trilha(z: float) -> float:

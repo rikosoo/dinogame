@@ -149,6 +149,17 @@ func _marcas() -> void:
 	if Missoes.lugares.has("gigante"):
 		var q := _em(Mundo.GIGANTE + Vector2(0, -7))
 		draw_line(q + Vector2(-14, 2), q + Vector2(14, -2), c, 3, true)
+	if Missoes.lugares.has("acampamento"):
+		var q := _em(Mundo.ACAMPAMENTO)
+		draw_polyline(PackedVector2Array([q + Vector2(-7, 4), q + Vector2(0, -7), q + Vector2(7, 4), q + Vector2(-7, 4)]), c, 1.8, true)
+	if Missoes.lugares.has("ninho"):
+		var q := _em(Mundo.NINHO)
+		draw_arc(q, 6, 0, PI, 14, c, 2, true)
+		for x in [-3, 1]:
+			draw_circle(q + Vector2(x + 1, -1), 2.4, c)
+	if Missoes.lugares.has("bebedouro"):
+		draw_rect(Rect2(_em(Mundo.BEBEDOURO) - Vector2(7, 5), Vector2(14, 10)), c, false, 1.6)
+		draw_rect(Rect2(_em(Mundo.BEBEDOURO) + Vector2(2, -3), Vector2(3, 6)), Color(0.25, 0.42, 0.46))
 	var t := _em(Mundo.torre())
 	draw_line(t + Vector2(-4, 4), t + Vector2(0, -13), c, 1.6, true)
 	draw_line(t + Vector2(4, 4), t + Vector2(0, -13), c, 1.6, true)

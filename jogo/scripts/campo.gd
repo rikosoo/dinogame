@@ -294,15 +294,10 @@ func _terreno() -> void:
 		mi.mesh = st.commit()
 		add_child(mi)
 		mi.create_trimesh_collision()
+	_contorno()
 
-## Altura lida da malha pronta: bem mais barata que a conta inteira.
-func _h(x: float, z: float) -> float:
-	var nx := int(Mundo.LARGO * 2 / PASSO)
-	var u := clampf((x + Mundo.LARGO) / PASSO, 0, nx - 1.001)
-	var v := clampf((z + LIM) / PASSO, 0, int(LIM * 2 / PASSO) - 1.001)
-	var a := int(v) * (nx + 1) + int(u)
-	return lerpf(lerpf(_alturas[a], _alturas[a + 1], fmod(u, 1.0)), lerpf(_alturas[a + nx + 1], _alturas[a + nx + 2], fmod(u, 1.0)), fmod(v, 1.0))
-
+## O vale la embaixo, as estacas e as paredes que fecham o mapa.
+func _contorno() -> void:
 	var vale := MeshInstance3D.new()      # o vale la embaixo, onde a manada passa
 	var pl := PlaneMesh.new()
 	pl.size = Vector2(1300, 260)
@@ -313,6 +308,14 @@ func _h(x: float, z: float) -> float:
 	_estacas()
 	for q in [[Vector3(246, 20, 0), Vector3(1, 80, 220)], [Vector3(-246, 20, 0), Vector3(1, 80, 220)], [Vector3(0, 20, 98), Vector3(520, 80, 1)], [Vector3(0, 20, -98), Vector3(520, 80, 1)]]:
 		_parede(q[0], q[1])
+
+## Altura lida da malha pronta: bem mais barata que a conta inteira.
+func _h(x: float, z: float) -> float:
+	var nx := int(Mundo.LARGO * 2 / PASSO)
+	var u := clampf((x + Mundo.LARGO) / PASSO, 0, nx - 1.001)
+	var v := clampf((z + LIM) / PASSO, 0, int(LIM * 2 / PASSO) - 1.001)
+	var a := int(v) * (nx + 1) + int(u)
+	return lerpf(lerpf(_alturas[a], _alturas[a + 1], fmod(u, 1.0)), lerpf(_alturas[a + nx + 1], _alturas[a + nx + 2], fmod(u, 1.0)), fmod(v, 1.0))
 
 ## Estacas da Genesis: marcam a trilha com uma luz fraca.
 func _estacas() -> void:
@@ -372,7 +375,7 @@ func _mata() -> void:
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		var onde := _tr(x, z, e, 0.1, 0.05)
-		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22:
+		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
 			continue                    # o sorteio segue igual, so nao planta
 		_obstaculo(x, z, 0.3)
 		arv[tipo].append(onde)
@@ -548,7 +551,7 @@ func estado() -> Dictionary:
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
 			levados.erase(p.get_meta("id"))
-	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado}
+	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado, "filhote": lugares.crias.onde_filhote()}
 
 ## Sai pela porta dos fundos do posto, com o mundo como estava.
 func voltar(e: Dictionary) -> void:
@@ -577,6 +580,7 @@ func _repor_mundo(e: Dictionary) -> void:
 		if p.get_meta("id", -1) in e.levados:
 			p.remove_from_group("pegaveis")
 			p.queue_free()
+	lugares.crias.repor(e.get("filhote", Vector2.INF))
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
 func continuar(e: Dictionary) -> void:
@@ -779,6 +783,7 @@ func renascer() -> void:
 		bando.limite_z = 48.0
 		bando.acabado = _bando_antes
 	_t_leste = 12.0
+	lugares.crias.repor(lugares.crias.onde_filhote())
 	_rex.recolher()
 	_espino.recolher()
 	_rapt_ativo = null
@@ -951,13 +956,17 @@ func _fugir_raptor(r: Vulto, p: Vector3, visto: bool) -> void:
 
 ## O sangue do gigante chama o bando a cada cabo solto.
 func cacada_do_sangue() -> void:
+	cacada_fora("sangue", "O sangue atraiu os Deinonychus. Não dê as costas.")
+
+## Uma cacada longe da trilha: nao conta para a da historia.
+func cacada_fora(chave: String, texto: String) -> void:
 	if bando.ativo or davi.morto:
 		return
 	_na_vila = true
 	_bando_antes = bando.acabado
 	bando.limite_z = -999.0
 	bando.iniciar()
-	_dizer("sangue", "O sangue atraiu os Deinonychus. Não dê as costas.")
+	_dizer(chave, texto)
 
 ## Alguem veio ver por que o telefone tocou. So olha, e vai embora.
 func visita_na_vila() -> void:

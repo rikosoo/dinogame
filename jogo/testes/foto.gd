@@ -87,6 +87,29 @@ func _foto(n: String) -> void:
 			campo.posto.ligar()
 			_por(t.call(24), 22, -1.75, 0.05)
 		"p_inicio": _por(t.call(92), 92, atan2(t.call(92) - t.call(84), 8.0), 0.0, true)
+		"c_acampamento": _por(-106.5, 28.5, 0.75, -0.06, true)
+		"c_ovo":
+			Missoes.passo["ovo"] = 2
+			campo.lugares.crias.repor(Vector2.INF)
+			_por(-198.5, 0.5, 0.88, 0.02, true)
+		"c_filhote":
+			Missoes.passo["filhote"] = 2
+			campo.lugares.crias.repor(Vector2(56, -76))
+			campo.lugares.crias._pontos_do_filhote()
+			_por(51.5, -72.5, -0.95, -0.02, true)
+		"c_bebedouro":
+			Missoes.passo["filhote"] = 3
+			campo.lugares.crias.repor(Vector2.INF)
+			_por(81.5, -72.5, -1.15, 0.08, true)
+		"c_mapa":
+			for id in Missoes.LISTA:
+				Missoes.achar(id)
+			for l in Mundo.LUGARES:
+				Missoes.visitar(l)
+			Missoes.avancar("filhote", 0)
+			Missoes.avancar("filhote", 1)
+			Missoes.seguir("filhote")
+			_ui.mapa.abrir(Vector2(50, -70), -1.2)
 		"n_vila": _por(-150, 48.5, 1.30, 0.03, true)
 		"n_casa": _por(-163.4, 44.0, 0.42, 0.06, true)
 		"n_festa": _por(-164.6, 38.2, 0.62, -0.16, true)

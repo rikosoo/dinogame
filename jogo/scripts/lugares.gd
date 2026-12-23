@@ -3,7 +3,8 @@ extends Node3D
 ## O que existe fora da trilha: a vila, a clareira dos cabos, o mirante velho, a estacao de escuta e a ossada.
 ## Cada lugar guarda uma missao; o andamento fica em Missoes.
 
-const ABRIGOS := {"vila": Vector2(-146, 48), "gigante": Vector2(-184, -22), "mirante": Vector2(-95, -69.5), "estacao": Vector2(178, 6), "ossada": Vector2(158, -51)}
+const ABRIGOS := {"vila": Vector2(-146, 48), "gigante": Vector2(-184, -22), "mirante": Vector2(-95, -69.5), "estacao": Vector2(178, 6), "ossada": Vector2(158, -51),
+	"acampamento": Vector2(-108, 27), "ninho": Vector2(-193.5, 0), "bebedouro": Vector2(84, -72)}
 const ENTRADA_LESTE := Vector2(76, 68)       # ultimo ponto seguro antes da charneca
 const CORES_FESTA := [Color(0.9, 0.25, 0.2), Color(0.95, 0.75, 0.25), Color(0.25, 0.6, 0.85), Color(0.35, 0.75, 0.4)]
 
@@ -16,6 +17,7 @@ var cabos: Array[Ponto] = []
 var fotos: Array[Ponto] = []
 var ferido: Vulto
 var pasto: Array[Vulto] = []
+var crias := Crias.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -187,6 +189,9 @@ func montar() -> void:
 	_estacao()
 	_ossada()
 	_encruzilhada()
+	crias.l = self
+	add_child(crias)
+	crias.montar()
 	_atualizar()
 
 func _encruzilhada() -> void:
@@ -539,7 +544,7 @@ func _ossada() -> void:
 ## Coisas uteis para quem sai da trilha.
 func suprir() -> void:
 	for q: Array in [["curativo", Mundo.CASA + Vector2(-3.6, -1.2), 0.08], ["sinalizador", Mundo.CASA + Vector2(3.9, 0.4), 0.09], ["sinalizador", Mundo.ESTACAO + Vector2(2.6, -1.6), 0.09], ["curativo", Mundo.ESTACAO + Vector2(-3.0, -2.2), 0.72],
-			["sinalizador", Mundo.GIGANTE + Vector2(-9, 7), 0.06], ["curativo", Mundo.GIGANTE + Vector2(-8.4, 7.4), 0.06], ["sinalizador", Mundo.OSSADA + Vector2(3, 5), 0.06]]:
+			["sinalizador", Mundo.GIGANTE + Vector2(-9, 7), 0.06], ["curativo", Mundo.GIGANTE + Vector2(-8.4, 7.4), 0.06], ["sinalizador", Mundo.OSSADA + Vector2(3, 5), 0.06], ["curativo", Mundo.ACAMPAMENTO + Vector2(2.6, -2.6), 0.84], ["sinalizador", Mundo.BEBEDOURO + Vector2(-6.4, 3.2), 0.06]]:
 		var p: Vector2 = q[1]
 		Pegavel.criar(campo, q[0], Vector3(p.x, campo.altura(p.x, p.y) + q[2], p.y), Vector3(PI / 2, 0.8, 0) if q[0] == "sinalizador" else Vector3(0, 0.6, 0))
 	for p: Vector2 in [Vector2(-60, 80), Vector2(-130, 53), Vector2(-172, 48), Vector2(-194, 10), Vector2(-181, -26), Vector2(-178, -36), Vector2(-120, -55), Vector2(60, 73), Vector2(110, 40), Vector2(132, 18), Vector2(172, 7), Vector2(199, -8), Vector2(160, -51), Vector2(100, -64)]:
@@ -609,6 +614,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 			campo.legenda.emit("Não há ninguém aqui. Só o rádio.", 4.0)
 	if ferido and ferido.visible:
 		_ferido(dt, q.distance_to(Vector2(ferido.global_position.x, ferido.global_position.z)))
+	crias.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0

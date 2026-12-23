@@ -67,6 +67,7 @@ func _ready() -> void:
 	_montar_lanterna()
 	Ruido.chamado.connect(_ouvir_animal)
 	Mochila.mudou.connect(_segurar)
+	davi.carregou.connect(_segurar)
 	_segurar()
 
 func _tocar(som: String, db := -6.0) -> void:
@@ -135,7 +136,7 @@ func _mover_bracos(dt: float) -> void:
 	_reflexo.light_energy = davi._facho.light_energy * 0.014
 
 func _segurar() -> void:
-	var q: String = Mochila.atual if Mochila.tem(Mochila.atual) else ""
+	var q: String = "ovo" if davi.carregando else (Mochila.atual if Mochila.tem(Mochila.atual) else "")
 	if q == _na_mao:
 		return
 	_na_mao = q
@@ -143,7 +144,8 @@ func _segurar() -> void:
 		for f in lugar.get_children():
 			f.queue_free()
 		if lugar == _vista and q != "":
-			_vista.add_child(_mao_de_perto())
+			if q != "ovo":                       # o ovo vai junto do peito, nos dois bracos
+				_vista.add_child(_mao_de_perto())
 			_vista.position.y = -0.6             # troca por baixo da tela
 			_ergue_d = 0.0
 		if q != "":
@@ -152,6 +154,15 @@ func _segurar() -> void:
 				if q == "pedra":               # aparece por cima do punho
 					m.position = Vector3(-0.005, 0.058, -0.012)
 					m.scale = Vector3.ONE * 1.15
+				if q == "ovo":
+					m.position = Vector3(-0.22, -0.20, 0.0)
+					m.rotation = Vector3(0.25, 0.6, 0.12)
+					m.scale = Vector3.ONE * 0.5
+					var limpo := StandardMaterial3D.new()          # sem os gravetos do ninho grudados na casca
+					limpo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					limpo.albedo_color.a = 0.0
+					for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+						mi.set_surface_override_material(1, limpo)
 				if q == "curativo":
 					m.scale = Vector3.ONE * 0.75
 				if q == "gravador":
@@ -159,6 +170,8 @@ func _segurar() -> void:
 					m.rotation.y = PI
 			if lugar == _mao:
 				m.position = Vector3(0, 0.10, 0.02)
+				if q == "ovo":
+					m.scale = Vector3.ONE * 0.6
 			lugar.add_child(m)
 	_camada(_vista)
 
@@ -233,7 +246,7 @@ func _physics_process(dt: float) -> void:
 
 func _usar(dt: float) -> void:
 	var q: String = Mochila.atual
-	if binoculo or not Mochila.tem(q):
+	if binoculo or davi.carregando or not Mochila.tem(q):
 		mirando = false
 		progresso = 0
 		return
