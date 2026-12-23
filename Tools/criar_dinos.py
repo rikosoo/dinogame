@@ -1,4 +1,4 @@
-"""T. rex, Deinonychus e Brachiosaurus. Uso: python criar_dinos.py [trex|deinonychus|brachiosaurus|quetzalcoatlus]"""
+"""Deinonychus, Brachiosaurus e Quetzalcoatlus (o T. rex vem de preparar_trex.py). Uso: python criar_dinos.py [deinonychus|brachiosaurus|quetzalcoatlus]"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from comum import *
 def pernas(P,t,amp,joelho,lados=(("E",0),("D",.5)),pre=("coxa","canela","meta","pe")):
@@ -114,8 +114,8 @@ def pterossauro():
         r("peito",12*b); r("pescoco1",-16*a+44*b); r("pescoco2",-20*a+34*b); r("cabeca",26*a-20*b)
     P.anim("Golpe",34,bicar)
     P.anim("Parado",150,parado,2); P.anim("Alerta",75,olhar); P.anim("Andar",44,andar); arm.animation_data.action=bpy.data.actions["Parado"]; salvar("quetzalcoatlus"); exportar("quetzalcoatlus",[o,arm],True); print("quetzalcoatlus ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
-q=sys.argv[1] if len(sys.argv)>1 else "tudo"
-if q in("trex","tudo"): teropode("trex",3.4,1.28,1.55,0,.42,1.0,16000,1.15)
+q="" if __name__!="__main__" else sys.argv[1] if len(sys.argv)>1 else "tudo"
+if q=="trex_antigo": teropode("trex",3.4,1.28,1.55,0,.42,1.0,16000,1.15)
 if q in("deinonychus","tudo"): teropode("deinonychus",.95,.78,.82,1.0,1.25,1.05,11000,.8)
 if q in("brachiosaurus","tudo"): braquio()
 if q in("quetzalcoatlus","tudo"): pterossauro()

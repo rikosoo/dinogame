@@ -8,7 +8,7 @@ signal atingido(tipo: String)    # levou uma pedra ou um sinalizador
 
 # velocidade natural das animacoes (m/s), som da pisada, tremor
 const ESPECIES := {
-	"trex": {"andar": 2.75, "correr": 8.0, "pisada": "pisada", "db": 6.0, "tremor": 1.25, "alcance": 90.0},
+	"trex": {"andar": 2.66, "correr": 7.3, "pisada": "pisada", "db": 6.0, "tremor": 1.25, "alcance": 90.0},
 	"deinonychus": {"andar": 1.25, "correr": 4.6, "pisada": "folhas", "db": -14.0, "tremor": 0.0, "alcance": 30.0},
 	"brachiosaurus": {"andar": 1.45, "correr": 1.45, "pisada": "pisada", "db": 2.0, "tremor": 0.55, "alcance": 140.0},
 	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},

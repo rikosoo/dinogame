@@ -125,6 +125,14 @@ func _foto(n: String) -> void:
 			campo._espreitar(0.1, campo.davi.global_position)
 			var r := campo._rapt_ativo.global_position
 			campo.davi.cam.yaw = atan2(campo.davi.global_position.x - r.x, campo.davi.global_position.z - r.z) + 0.12
+		"x_lado", "x_frente", "x_rugir", "x_morde", "x_morde2", "x_corre", "x_cara":
+			var q: Array = {"x_lado": [-1.0, -13.0, "Andar", 0.3, 1.35], "x_frente": [-1.2, -11.0, "Andar", 0.9, 0.35], "x_rugir": [-1.0, -10.0, "Rugir", 1.6, 0.5], "x_morde": [0.2, -6.2, "Golpe", 0.40, 0.0],
+				"x_morde2": [1.5, -8.0, "Golpe", 0.62, 1.4], "x_corre": [-1.0, -13.0, "Correr", 0.3, 1.2], "x_cara": [-1.5, -6.5, "Parado", 0.6, 0.6]}[n]
+			_por(t.call(30), 30, 0.1, 0.30 if n == "x_cara" else (0.22 if n == "x_morde" else 0.10), true)
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+			_bicho(campo._rex, q[0], q[1], q[2], q[3])
+			campo._rex.rotation.y += q[4]
 		"rex":
 			_por(t.call(40), 40, 0.12, 0.05)
 			campo._rex.visible = true
