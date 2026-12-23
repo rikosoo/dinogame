@@ -4,6 +4,7 @@ extends Node3D
 ## Quem percebe e ataca e o Predador, que herda daqui.
 
 signal chegou
+signal atingido(tipo: String)    # levou uma pedra ou um sinalizador
 
 # velocidade natural das animacoes (m/s), som da pisada, tremor
 const ESPECIES := {
@@ -33,6 +34,7 @@ var _acao := 0
 func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
 	especie = qual
 	altura = chao
+	add_to_group("animais")
 	cam = camera
 	_d = ESPECIES[qual]
 	giro = 0.9 if _d.tremor > 0 else 4.0
@@ -94,7 +96,16 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 	if esta == _acao and is_inside_tree():
 		ocupado = false
 
+## Altura do meio do corpo.
+func centro() -> float:
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4}[especie] * scale.x
+
+func acertou(p: Vector3) -> bool:
+	var c := centro()
+	return absf(p.y - global_position.y - c) < c * 0.75 + 0.2 and distancia(p) < c * 0.55 + 0.35
+
 func falar(som: String, db := 4.0) -> void:
+	Ruido.chamado.emit(especie, som, global_position)
 	voz.stream = Kit.som(som)
 	voz.volume_db = db
 	voz.play()

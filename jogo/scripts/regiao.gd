@@ -17,6 +17,24 @@ var _capim: Array[MultiMeshInstance3D] = []
 func renascer() -> void:
 	pass
 
+## Ponto seguro: a mochila e as coisas pegas ficam registradas.
+func guardar() -> void:
+	Mochila.guardar()
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.pego:
+			p.queue_free()
+		p.solto = false
+
+func _devolver() -> void:
+	Mochila.restaurar()
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.solto:
+			p.queue_free()
+		elif p.pego:
+			p.voltar()
+	for f in get_tree().get_nodes_in_group("fogo"):
+		f.queue_free()
+
 func altura(_x: float, _z: float) -> float:
 	return 0.0
 

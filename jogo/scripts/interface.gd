@@ -15,6 +15,11 @@ var _folego := ColorRect.new()
 var _placas := Control.new()
 var _dor := TextureRect.new()
 var _cones := ImmediateMesh.new()
+var pagina := Pagina.new()
+var _lente := ColorRect.new()
+var _itens := Control.new()
+var _aceso := 0.0             # segundos em que a mochila fica nitida
+var _voz: AudioStreamPlayer
 var _morte: Tween
 var _faixas: Array[ColorRect] = []
 var _aneis: Array = []
@@ -39,6 +44,20 @@ func _ready() -> void:
 	_dor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dor.modulate.a = 0
 	add_child(_dor)
+	var sl := ShaderMaterial.new()
+	sl.shader = load("res://scripts/binoculo.gdshader")
+	_lente.material = sl
+	_lente.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lente.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lente.visible = false
+	add_child(_lente)
+	_itens.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_itens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_itens.draw.connect(_desenhar_itens)
+	add_child(_itens)
+	_voz = Kit.fonte(self, "", -6)
+	Mochila.mudou.connect(func() -> void: _aceso = 4.0)
+	Caderno.aprendeu.connect(avisar)
 	for i in 2:                     # faixas de cinema
 		var f := ColorRect.new()
 		f.color = Color.BLACK
@@ -56,6 +75,7 @@ func _ready() -> void:
 	_preto.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_preto)
+	add_child(pagina)
 	_texto(_legenda, 24, 0.84)
 	_texto(_ajuda, 19, 0.70)
 	_texto(_titulo, 58, 0.36)
@@ -106,11 +126,15 @@ func _mostrar(l: Label, t: String, s: float, entrada := 0.4) -> void:
 		tw.tween_interval(s)
 		tw.tween_property(l, "modulate:a", 0.0, 0.8)
 
+func som(nome: String) -> void:
+	_voz.stream = Kit.som(nome)
+	_voz.play()
+
 func legendar(t: String, s: float) -> void:
 	_mostrar(_legenda, t, s)
 
 func avisar(t: String) -> void:
-	_mostrar(_aviso, t, 2.0, 0.1)
+	_mostrar(_aviso, t, 3.5, 0.1)
 
 func cinema(ligado: bool) -> void:
 	var h := 62.0 if ligado else 0.0
@@ -137,7 +161,7 @@ func abrir(titulo: String, lugar: String, ajuda: String, controles: bool) -> voi
 		tw.tween_interval(3.2)
 	tw.tween_property(_preto, "color:a", 0.0, 2.5 if lugar != "" else 0.5)
 	if controles:
-		ajuda = "WASD andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    Esc pausa" + ("\n\n" + ajuda if ajuda != "" else "")
+		ajuda = "WASD andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno" + ("\n\n" + ajuda if ajuda != "" else "")
 	if ajuda != "":
 		tw.tween_callback(func() -> void: _mostrar(_ajuda, ajuda, 11.0))
 
@@ -184,6 +208,14 @@ func _process(dt: float) -> void:
 	if d._sem_dano > 1.1 and d.ferimentos > 0:
 		quer = 1.0
 	_dor.modulate.a = lerpf(_dor.modulate.a, quer, 1.0 - exp(-(16.0 if quer >= 1.0 else 3.0) * dt))
+	_aceso -= dt
+	var fe := d.ferramentas
+	if fe:
+		if not fe.dica.is_connected(_dica):
+			fe.dica.connect(_dica)
+		_lente.visible = fe.binoculo and d.cam._perto > 0.3
+		_lente.material.set_shader_parameter("proporcao", tela.x / tela.y)
+	_itens.queue_redraw()
 	_folego.visible = d.mov.folego < 0.995
 	_folego.size = Vector2(150 * d.mov.folego, 3)
 	_folego.position = Vector2(tela.x / 2 - 75, tela.y - 26)
@@ -214,6 +246,68 @@ func _process(dt: float) -> void:
 				_malha.surface_set_color(c)
 				_malha.surface_add_vertex(q)
 		_malha.surface_end()
+
+func _dica(t: String) -> void:
+	legendar(t, 5.0)
+
+func _escreve(p: Vector2, t: String, tam: int, c: Color, larg := 400.0) -> void:
+	var f := ThemeDB.fallback_font
+	_itens.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, 5, Color(0, 0, 0, c.a * 0.8))
+	_itens.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, c)
+
+## Mochila no canto, bateria, o que da para pegar e o curativo em andamento.
+func _desenhar_itens() -> void:
+	if not is_instance_valid(cena) or not cena.davi or not cena.davi.ferramentas or cena.davi.morto or not cena.davi.controle:
+		return
+	var d: Davi = cena.davi
+	var fe := d.ferramentas
+	var tela := _itens.size
+	var osso := Color(0.88, 0.86, 0.78)
+	if fe.alvo:
+		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.74), "[E] Pegar " + Mochila.NOMES[fe.alvo.tipo], 18, osso)
+	if fe.chamado != "":
+		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.78), "[G] Gravar " + Mochila.FITAS[fe.chamado], 16, Color(1, 0.6, 0.5))
+	if fe.progresso > 0:
+		_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.progresso, 32, osso, 4, true)
+	if fe.binoculo:
+		if fe.observado != "":
+			var e := fe.observado
+			_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.90), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else "Observando...", Caderno.visto[e] * 100], 17, osso)
+		return
+	var a := clampf(_aceso, 0.0, 1.0) * 0.65 + 0.3
+	for i in 4:
+		var q: String = Mochila.ORDEM[i]
+		var o := Vector2(tela.x - 262 + i * 60, tela.y - 74)
+		var tem := Mochila.tem(q)
+		var c := Color(osso, a if tem else a * 0.3)
+		_itens.draw_rect(Rect2(o, Vector2(54, 54)), Color(0, 0, 0, a * 0.35))
+		if q == Mochila.atual and tem:
+			_itens.draw_rect(Rect2(o, Vector2(54, 54)), Color(osso, a), false, 1.5)
+		var m := o + Vector2(27, 25)
+		match q:
+			"pedra": _itens.draw_colored_polygon(PackedVector2Array([m + Vector2(-13, 4), m + Vector2(-8, -8), m + Vector2(3, -11), m + Vector2(13, -3), m + Vector2(10, 8), m + Vector2(-5, 10)]), c)
+			"sinalizador":
+				_itens.draw_line(m + Vector2(-9, 11), m + Vector2(6, -5), Color(0.85, 0.25, 0.18, c.a), 6, true)
+				for k in 5:
+					var g := -PI / 4 + (k - 2) * 0.5
+					_itens.draw_line(m + Vector2(8, -7) + Vector2.from_angle(g) * 3, m + Vector2(8, -7) + Vector2.from_angle(g) * 9, c, 1.5, true)
+			"gravador":
+				_itens.draw_rect(Rect2(m + Vector2(-15, -9), Vector2(30, 19)), c, false, 2)
+				for k in [-6, 6]:
+					_itens.draw_arc(m + Vector2(k, -1), 3.6, 0, TAU, 14, c, 1.8, true)
+			"curativo":
+				_itens.draw_rect(Rect2(m + Vector2(-13, -9), Vector2(26, 19)), c)
+				_itens.draw_rect(Rect2(m + Vector2(-2, -6), Vector2(4, 13)), Color(0.6, 0.08, 0.06, c.a))
+				_itens.draw_rect(Rect2(m + Vector2(-6.5, -1.5), Vector2(13, 4)), Color(0.6, 0.08, 0.06, c.a))
+		_itens.draw_string(ThemeDB.fallback_font, o + Vector2(4, 50), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, 20, 11, Color(osso, a * 0.6))
+		if tem and Mochila.MAXIMO[q] > 1:
+			_itens.draw_string(ThemeDB.fallback_font, o + Vector2(30, 50), "x%d" % Mochila.itens[q], HORIZONTAL_ALIGNMENT_RIGHT, 21, 13, c)
+	if Mochila.atual == "gravador" and Mochila.tem("gravador") and _aceso > 0:
+		_escreve(Vector2(tela.x - 422, tela.y - 84), "Fita: " + Mochila.FITAS[Mochila.fita], 14, Color(osso, a))
+	if d._facho.visible or fe.girando:
+		var b: float = Mochila.bateria
+		_itens.draw_rect(Rect2(tela.x - 262, tela.y - 12, 234, 3), Color(0, 0, 0, 0.5))
+		_itens.draw_rect(Rect2(tela.x - 262, tela.y - 12, 234 * b, 3), Color(1, 0.8, 0.45, 0.9) if b > 0.15 else Color(0.9, 0.25, 0.15, 0.9))
 
 ## Cone de visao e circulo do olfato de cada predador em cena.
 func _sentidos() -> void:

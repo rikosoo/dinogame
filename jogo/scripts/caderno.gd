@@ -1,0 +1,44 @@
+extends Node
+## Caderno de campo: observar um animal preenche a pagina dele com informacao que ajuda a sobreviver.
+## Fica salvo entre partidas.
+
+signal aprendeu(texto: String)
+
+const ARQUIVO := "user://caderno.json"
+const NIVEIS := [0.25, 0.6, 1.0]
+const ORDEM := ["deinonychus", "trex", "quetzalcoatlus", "brachiosaurus"]
+const PAGINAS := {
+	"deinonychus": ["Deinonychus", "Vivem em trio. Um se mostra enquanto os outros dão a volta.", "Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.", "A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado."],
+	"trex": ["Tyrannosaurus rex", "Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.", "Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.", ""],
+	"quetzalcoatlus": ["Quetzalcoatlus", "Mais alto que uma girafa. Caça andando, imóvel entre os troncos.", "Estala o bico antes de atacar. Quem se abaixa deixa de parecer uma presa.", "Uma pedra certeira basta para ele ir embora."],
+	"brachiosaurus": ["Brachiosaurus", "Andam em manada ao longo do rio, com os filhotes no meio.", "Não atacam, mas não ficam embaixo deles: não olham onde pisam.", "Os filhotes são curiosos e só chegam perto de quem fica parado. Se um se assusta, a mãe entra no meio."],
+}
+
+var visto := {}
+
+func _ready() -> void:
+	var f := FileAccess.open(ARQUIVO, FileAccess.READ)
+	var v: Variant = JSON.parse_string(f.get_as_text()) if f else null
+	for e in PAGINAS:
+		visto[e] = clampf(float(v.get(e, 0.0)), 0, 1) if v is Dictionary else 0.0
+
+func nivel(e: String) -> int:
+	return NIVEIS.filter(func(n: float) -> bool: return visto[e] >= n - 0.0001).size()
+
+func observar(e: String, quanto: float) -> void:
+	var antes := nivel(e)
+	visto[e] = minf(1.0, visto[e] + quanto)
+	if nivel(e) > antes:
+		aprendeu.emit("Caderno: %s%s    [Tab]" % [PAGINAS[e][0], " — página completa" if nivel(e) == 3 else ""])
+		salvar()
+
+func texto(e: String, n: int) -> String:
+	if e == "trex" and n == 3:       # os numeros vem dos dados reais do animal
+		var d: Especie = load("res://dados/trex.tres")
+		return "Vê alguém em pé a %d m; agachado no capim, só a %d m. Cansa depois de %d s de perseguição e não passa entre as árvores. Vai atrás de fogo e de barulho longe de você." % [d.visao, d.visao * 0.45 * 0.35, d.folego]
+	return PAGINAS[e][n]
+
+func salvar() -> void:
+	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(visto))

@@ -64,6 +64,7 @@ func _ready() -> void:
 	_insetos = Kit.fonte(self, "insetos_loop", -17)
 	_insetos.play()
 	Kit.fonte(self, "vento_loop", -13).play()
+	_suprimentos()
 	_tensao = Kit.fonte(self, "perseguicao_loop", -60)
 	_animais()
 	Ruido.ouvido.connect(_ouvir)
@@ -297,12 +298,12 @@ func _torre_radio() -> void:
 	add_child(l)
 
 func _animais() -> void:
-	add_child(bando)
 	bando.davi = davi
 	for i in 3:
 		var r: Predador = _novo("deinonychus", Vector3(60 + i * 3, 0, 80), 1.3, Predador.new())
 		_raptores.append(r)
 	bando.membros = _raptores
+	add_child(bando)
 	bando.comecou.connect(func() -> void:
 		eventos["caca"] = "cercado"
 		_dizer("bando", "Eles estão em volta. Não dê as costas."))
@@ -323,6 +324,7 @@ func _animais() -> void:
 		v.preparar(davi)
 		v.recolher()
 		predadores.append(v)
+	_ptero.atingido.connect(func(_t: String) -> void: _espantar_ptero())
 	_por_ptero()
 	# manada que passa atras da torre, em fila
 	for i in 4:
@@ -332,6 +334,35 @@ func _animais() -> void:
 		b.colocar(b.global_position, b.global_position + Vector3.RIGHT)
 		b.visible = false
 		b.set_meta("manada", true)
+
+## Caixas da Genesis e pedras soltas ao longo da trilha.
+func _suprimentos() -> void:
+	for q in [[86.0, 2.6, ["gravador", "sinalizador", "curativo"]], [50.5, -2.8, ["sinalizador", "curativo"]], [-15.0, 2.7, ["sinalizador"]]]:
+		var x: float = trilha(q[0]) + q[1]
+		var y := altura(x, q[0])
+		Kit.caixa(self, Vector3(x, y + 0.24, q[0]), Vector3(0.95, 0.52, 0.6), "metal").rotation.y = 0.3
+		var l := OmniLight3D.new()
+		l.position = Vector3(x, y + 1.0, q[0])
+		l.light_color = Color(1, 0.72, 0.38)
+		l.light_energy = 0.8
+		l.omni_range = 3.2
+		add_child(l)
+		for i in q[2].size():
+			var t: String = q[2][i]
+			var deitado := Vector3(PI / 2, 0.8, 0) if t == "sinalizador" else Vector3(0, PI + 0.4 * i, 0)
+			Pegavel.criar(self, t, Vector3(x - 0.28 + i * 0.28, y + (0.52 if t == "sinalizador" else 0.56), q[0] + 0.02 * i), deitado)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -20, -30, -46]:
+		var x := trilha(z) + rng.randf_range(0.5, 1.2) * (1 if rng.randf() < 0.5 else -1)
+		Pegavel.criar(self, "pedra", Vector3(x, altura(x, z) + 0.03, z), Vector3(0, rng.randf() * TAU, 0))
+
+func _espantar_ptero() -> void:
+	if _ptero.ativo and eventos.get("ptero", "") != "saiu":
+		eventos["ptero"] = "saiu"
+		_ptero._golpe = -1.0
+		_ptero.ocupado = false
+		_ptero.ir(Vector3(trilha(-36) - 46, 0, -48), _ptero.dados.ronda * 1.5)
 
 func _por_ptero() -> void:
 	_ptero.ativar(Vector3(trilha(-36) - 5.5, 0, -36.5))
@@ -368,6 +399,7 @@ func _dizer(chave: String, texto: String) -> void:
 		legenda.emit(texto, 4)
 
 func renascer() -> void:
+	_devolver()
 	bando.recolher()
 	_rex.recolher()
 	_rapt_ativo = null
@@ -407,6 +439,7 @@ func _physics_process(dt: float) -> void:
 	for z: float in [49.0, -14.0, -54.0]:
 		if p.z < z and _seguro > z and not bando.ativo and not (_rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]):
 			_seguro = z
+			guardar()
 	if not bando.ativo:
 		_espreitar(dt, p)
 		if not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):

@@ -30,6 +30,15 @@ func _ready() -> void:
 	if not foto:
 		ok("começa na floresta", j.cena is Campo)
 		var f: Davi = j.cena.davi
+		await _tecla(KEY_TAB)
+		await _seg(0.3)
+		ok("Tab abre o caderno e pausa", j.ui.pagina.visible and j.ui.pagina.size.x > 600 and get_tree().paused)
+		var antes: int = j.ui.pagina.i
+		await _tecla(KEY_D)
+		ok("D vira a página", j.ui.pagina.i != antes)
+		await _tecla(KEY_ESCAPE)
+		await _seg(0.3)
+		ok("Esc fecha o caderno sem pausar", not j.ui.pagina.visible and not get_tree().paused)
 		f.ferir(1, f.global_position + Vector3.RIGHT)
 		await _seg(2)
 		ok("um golpe fere e não mata", f.ferimentos == 1 and not f.morto and j.ui._dor.modulate.a > 0.2)

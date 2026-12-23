@@ -3,6 +3,8 @@ extends Node
 ## Tres Deinonychus: um se mostra, dois dao a volta. Atacam um de cada vez, sempre pelas costas.
 ## Contra quem corre, ataca o que estiver mais perto. Quem e encarado desiste do bote; a luz da lanterna afasta mais e por mais tempo.
 
+const FOGO := 9.0                # ninguem chega mais perto que isto de um sinalizador
+
 signal comecou
 signal acabou
 
@@ -19,15 +21,41 @@ var limite_z := 48.0             # para la disto comeca o campo do T. rex: eles 
 var _t := 0.0
 var _vez := 0.0
 var _giro := 0.0
+var _isca := Vector3.ZERO
+var _isca_t := 0.0
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.seed = 5
+	Ruido.distracao.connect(_distrair)
+	for r in membros:
+		r.atingido.connect(_atingido.bind(r))
+
+func _atingido(_tipo: String, r: Predador) -> void:
+	if ativo and r.get_meta("fase") != GOLPE:
+		repelidos += 1.5
+		r.falar("garra2", 3)
+		_recuar(r, davi.global_position, 17.0)
+
+func _distrair(pos: Vector3, _alcance: float, som: String) -> void:
+	if not ativo or som == "fogo":
+		return
+	if som == "rugido":                         # o rugido gravado basta para eles fugirem
+		terminar()
+	elif som == "pedra":
+		for r in membros:
+			if r.distancia(pos) < 3.5 and r.get_meta("fase") in [CERCAR, AVISAR]:
+				repelidos += 0.5
+				_recuar(r, pos, 8.0)
+	elif pos.distance_to(davi.global_position) < 45:
+		_isca = pos
+		_isca_t = 5.0
 
 func iniciar() -> void:
 	ativo = true
 	repelidos = 0
 	_t = 0
+	_isca_t = 0
 	_vez = 4.5
 	_giro = davi.cam.yaw
 	for i in membros.size():
@@ -93,12 +121,21 @@ func _physics_process(dt: float) -> void:
 	if repelidos >= 6 or _t > 75 or p.z < limite_z:
 		terminar()
 		return
+	_isca_t -= dt
+	if membros.all(func(r: Predador) -> bool: return r.distancia(p) > 38):
+		terminar()                              # voce ficou para tras
+		return
+	var fogo := davi.perto_do_fogo(FOGO - 2.0)
+	if fogo:
+		repelidos += dt * 0.25
 	_giro = lerp_angle(_giro, davi.cam.yaw, 1.0 - exp(-0.7 * dt))      # quem gira rapido pega um deles de frente
 	var raio := lerpf(14.0, 8.5, minf(1.0, _t / 25.0))
+	if fogo:
+		raio = 14.0
 	var correndo := davi.mov.correndo_de_fato()
 	_vez -= dt * (2.2 if correndo else 1.0)
 	var livre := membros.all(func(r: Predador) -> bool: return r.get_meta("fase") in [CERCAR, RECUAR])
-	if _vez < 0 and livre:
+	if _vez < 0 and livre and not fogo and _isca_t < 0:
 		_escolher(raio, correndo)
 	for i in membros.size():
 		_conduzir(membros[i], i, dt, p, raio)
@@ -126,6 +163,14 @@ func _conduzir(r: Predador, i: int, dt: float, p: Vector3, raio: float) -> void:
 	match r.get_meta("fase"):
 		CERCAR:
 			var a: float = _giro + LADO[i] + sin(_t * 0.5 + i * 2.0) * 0.35
+			if _isca_t > 0:                 # a fita: vao cercar o gravador
+				var q := _isca + Vector3(-sin(a), 0, -cos(a)) * 2.5
+				if r.distancia(q) > 1.5:
+					r.ir(q, 4.6)
+				else:
+					r.parar()
+					r.olhar_para(_isca, dt)
+				return
 			var alvo := p + Vector3(-sin(a), 0, -cos(a)) * raio
 			var falta := r.distancia(alvo)
 			if falta > (1.2 if r.destino != Vector3.INF else 3.0):
@@ -145,6 +190,11 @@ func _conduzir(r: Predador, i: int, dt: float, p: Vector3, raio: float) -> void:
 			r.ir(p, r.dados.ataque + (2.2 if davi.mov.correndo_de_fato() else 0.0))
 			var visto := encarado(r)
 			var luz := visto and davi.lanterna() and d < 17
+			if davi.perto_do_fogo(FOGO - 2.0) and d < FOGO:
+				repelidos += 1.0
+				r.falar("garra2", 2)
+				_recuar(r, p, 14.0)
+				return
 			var o: float = r.get_meta("olhado") + (dt if visto else -dt)
 			r.set_meta("olhado", maxf(0.0, o))
 			if d > 2.4 and o > (0.10 if luz else 0.35):

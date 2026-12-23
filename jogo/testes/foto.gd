@@ -106,6 +106,32 @@ func _foto(n: String) -> void:
 			campo.davi.cam.tremor = 0
 			_bicho(campo._raptores[0], 1.4, -2.4, "Parado", 0.5)
 			_bicho(campo._raptores[1], -2.2, -4.5, "Alerta", 0.8)
+		"mira":
+			_por(t.call(74), 74, 0.05, 0.12)
+			Mochila.por("pedra", 3)
+			Mochila.por("sinalizador", 2)
+			Mochila.por("curativo", 1)
+			Mochila.por("gravador", 1)
+			campo.davi.ferramentas.mirando = true
+			Input.action_press("usar")
+			_bicho(campo._raptores[0], 1.0, -11.0, "Parado", 0.8)
+		"fogo":
+			_por(t.call(74), 74, 0.05, 0.0)
+			Input.action_release("usar")
+			campo.davi.ferramentas.mirando = false
+			campo.davi.ferramentas.set_physics_process(true)
+			Arremesso.lancar(campo, "sinalizador", campo.davi.global_position + Vector3(0.9, 0.5, -3.2), Vector3.ZERO)
+			_bicho(campo._raptores[0], 2.0, -9.0, "Alerta", 0.8)
+			_bicho(campo._raptores[1], -4.2, -8.0, "Parado", 0.3)
+		"caixa":
+			_por(t.call(87) + 1.0, 88.4, -0.75, -0.42, true)
+			Mochila.por("pedra", 2)
+		"pagina":
+			var pg := get_child(1).pagina as Pagina
+			Caderno.visto["trex"] = 1.0
+			pg.i = 1
+			pg.visible = true
+			pg.queue_redraw()
 		"lanterna":
 			_por(t.call(66), 66, 0.0, -0.03)
 			campo.davi._facho.visible = true
@@ -119,10 +145,10 @@ func _vale(a: PackedStringArray) -> void:
 		await get_tree().physics_frame
 	for n in a[1].split(","):
 		v._amanhecer(0.0 if n == "v_antes" else 1.0)
-		var q: Array = {"v_antes": [-6, 84, 0.0, -0.10], "v_mirante": [-5, 83, -0.05, -0.12], "v_cachoeira": [-4, 84, 0.85, -0.14], "v_vista": [-3, 81.5, -0.12, -0.32], "v_descida": [72, 55, 1.1, -0.06], "v_filhote": [v.rio(-22) + 19, -22, -0.9, 0.05], "v_rio": [v.rio(20) + 17, 20, 0.35, 0.03]}[n]
+		var q: Array = {"v_antes": [-6, 84, 0.0, -0.10], "v_mirante": [-5, 83, -0.05, -0.12], "v_cachoeira": [-4, 84, 0.85, -0.14], "v_vista": [-3, 81.5, -0.12, -0.32], "v_binoculo": [-3, 81.5, -0.12, -0.32], "v_descida": [72, 55, 1.1, -0.06], "v_filhote": [v.rio(-22) + 19, -22, -0.9, 0.05], "v_rio": [v.rio(20) + 17, 20, 0.35, 0.03]}[n]
 		var d := v.davi
 		var y := v.altura(q[0], q[1])
-		d.global_position = Vector3(q[0], (Vale.TOPO + 0.2) if n in ["v_antes", "v_mirante", "v_cachoeira", "v_vista"] else y + 0.05, q[1])
+		d.global_position = Vector3(q[0], (Vale.TOPO + 0.2) if n in ["v_antes", "v_mirante", "v_cachoeira", "v_vista", "v_binoculo"] else y + 0.05, q[1])
 		d.rotation.y = q[2]
 		d.cam.yaw = q[2]
 		d.cam.pitch = q[3]
@@ -135,6 +161,18 @@ func _vale(a: PackedStringArray) -> void:
 			f.anim.seek(4.0, true)
 			f.anim.pause()
 			v.mae.colocar(d.global_position + Basis(Vector3.UP, q[2]) * Vector3(-7, 0, -17), d.global_position + Vector3(20, 0, 0))
+		if n == "v_binoculo":
+			var ui := Interface.new()
+			ui.cena = v
+			add_child(ui)
+			ui._preto.color.a = 0
+			var b := v.manada[1]
+			d.cam.yaw = atan2(d.global_position.x - b.global_position.x, d.global_position.z - b.global_position.z)
+			d.cam.pitch = atan2(b.global_position.y + 4.5 - 31.7, Vector2(d.global_position.x - b.global_position.x, d.global_position.z - b.global_position.z).length())
+			Input.action_press("binoculo")
+			d.cam._troca = 0
+			d.cam._perto = 1
+			Caderno.visto["brachiosaurus"] = 0.41
 		for i in 8:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])

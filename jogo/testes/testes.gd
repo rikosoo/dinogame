@@ -309,6 +309,145 @@ func predador() -> void:
 	await _seg(Davi.SARAR + 1)
 	ok("ferimento sara com o tempo", d.ferimentos == 0)
 
+## Cada ferramenta, e tres jeitos diferentes de escapar do bando sem encarar ninguem.
+func ferramentas() -> void:
+	_acelerar()
+	var salvo := Caderno.visto.duplicate()
+	var c := Campo.new()
+	add_child(c)
+	c.set_physics_process(false)
+	var d := c.davi
+	await _seg(0.5)
+	var f := d.ferramentas
+	var por := func(x: float, z: float) -> void: d.reviver(Vector3(x, c.altura(x, z) + 0.05, z), 0)
+	var ronda: Array[Vector3] = [Vector3(0, 0, 14), Vector3(60, 0, 6)]
+	# pegar
+	por.call(c.trilha(86.0) + 2.4, 85.2)
+	await _seg(0.3)
+	for i in 3:
+		Input.action_press("pegar")
+		await _seg(0.05)
+		Input.action_release("pegar")
+		await _seg(0.05)
+	ok("pega o que está na caixa", Mochila.tem("gravador") and Mochila.tem("sinalizador") and Mochila.tem("curativo"), str(Mochila.itens))
+	Mochila.por("pedra", 5)
+	c.guardar()
+	Mochila.por("sinalizador", 1)
+	Mochila.por("pedra", -4)
+	c._devolver()
+	ok("morrer devolve a mochila do ponto seguro", Mochila.itens.pedra == 5 and Mochila.itens.sinalizador == 1, str(Mochila.itens))
+	# pedra desvia o T. rex
+	por.call(-22.0, 32.0)
+	Input.action_press("agachar")
+	c._rex.entrar(Vector3(-22, 0, 10), ronda)
+	await _seg(0.3)
+	Mochila.escolher("pedra")
+	d.cam.yaw = -1.2
+	d.cam.pitch = 0.25
+	Input.action_press("usar")
+	await _seg(0.3)
+	var mirou := f.mirando
+	Input.action_release("usar")
+	await _seg(3)
+	var queda := c._rex.ultimo
+	ok("mira e arremessa", mirou and Mochila.itens.pedra == 4)
+	ok("T. rex vai ver onde a pedra caiu", c._rex.estado == Predador.CURIOSO and queda.distance_to(d.global_position) > 10, "caiu a %.0f m" % queda.distance_to(d.global_position))
+	await _seg(4)
+	ok("e não acha quem jogou", c._rex.atencao < 1.0 and c._rex.distancia(queda) < 10, "atenção %.2f, a %.0f m da pedra, %s" % [c._rex.atencao, c._rex.distancia(queda), Predador.NOMES[c._rex.estado]])
+	c._rex.recolher()
+	_soltar()
+	# sinalizador desvia o T. rex no meio da perseguicao
+	por.call(-10.0, 30.0)
+	c._rex.entrar(Vector3(-10, 0, 0), ronda)
+	c._rex.atencao = 1.0
+	c._rex.ultimo = d.global_position
+	c._rex.mudar(Predador.ATAQUE)
+	Arremesso.lancar(c, "sinalizador", d.global_position + Vector3(0, 1.6, 0), Vector3(12, 4, -3))
+	Input.action_press("frente")
+	d.cam.yaw = PI
+	await _seg(2.2)
+	ok("fogo tira o T. rex da perseguição", c._rex.estado == Predador.CURIOSO, Predador.NOMES[c._rex.estado])
+	_soltar()
+	c._rex.recolher()
+	for x in get_tree().get_nodes_in_group("fogo"):
+		x.queue_free()
+	# tres saidas para o bando, sem encarar: fogo, fita e pedrada
+	for modo in ["fogo", "fita", "rugido", "pedrada"]:
+		por.call(c.trilha(78.0), 78.0)
+		c.bando.acabado = false
+		c.bando.recolher()
+		for x in get_tree().get_nodes_in_group("pegaveis"):
+			if x is Gravador:
+				x.queue_free()
+		for x in get_tree().get_nodes_in_group("fogo"):
+			x.queue_free()
+		await _seg(2.1)
+		c.bando.iniciar()
+		await _seg(1.0)
+		match modo:
+			"fogo": Arremesso.lancar(c, "sinalizador", d.global_position + Vector3(0, 1, 0), Vector3(1, 1, -1))
+			"fita": Gravador.tocar(c, "radio_socorro", d.global_position + Vector3(6, 0, 8), 0)
+			"rugido": Gravador.tocar(c, "rugido", d.global_position, 0)
+		for i in 400:
+			await _seg(0.1)
+			if modo == "fita":                # vai embora andando enquanto eles cercam o gravador
+				Input.action_press("frente")
+				_virar(d, Vector3(c.trilha(d.global_position.z - 3), 0, d.global_position.z - 3))
+			elif modo == "pedrada" and i % 9 == 0:
+				for r in c._raptores:
+					if r.get_meta("fase") in [Bando.AVISAR, Bando.INVESTIR]:
+						var de := d.global_position + Vector3.UP * 1.6
+						var para := r.global_position + Vector3.UP * r.centro() - de
+						Arremesso.lancar(c, "pedra", de, para.normalized() * 16 + Vector3.UP * para.length() / 16 * 6)
+			if d.morto or c.bando.acabado:
+				break
+		_soltar()
+		ok("escapa do bando: " + modo, c.bando.acabado and d.ferimentos == 0, "%d ferimentos, repelido %.1f, z %.0f" % [d.ferimentos, c.bando.repelidos, d.global_position.z])
+	for x in get_tree().get_nodes_in_group("fogo"):
+		x.queue_free()
+	# curativo, manivela e gravacao
+	c.bando.recolher()
+	por.call(c.trilha(78.0), 78.0)
+	await _seg(2.1)
+	d.ferir(1, Vector3.ZERO)
+	Mochila.por("curativo", 1)
+	Mochila.escolher("curativo")
+	await _seg(1)
+	Input.action_press("usar")
+	await _seg(3.3)
+	Input.action_release("usar")
+	ok("curativo fecha o ferimento", d.ferimentos == 0)
+	Mochila.bateria = 0.01
+	d._facho.visible = true
+	await _seg(0.1)
+	var sem := d.lanterna()
+	Input.action_press("manivela")
+	await _seg(4)
+	Input.action_release("manivela")
+	ok("lanterna apaga sem carga e volta com a manivela", not sem and d.lanterna() and Mochila.bateria > 0.3, "%.2f" % Mochila.bateria)
+	d._facho.visible = false
+	Mochila.por("gravador", 1)
+	c._raptores[0].ativar(d.global_position + Vector3(0, 0, -14), d.global_position)
+	c._raptores[0].falar("assobio")
+	Input.action_press("gravar")
+	await _seg(0.1)
+	Input.action_release("gravar")
+	ok("grava a voz do animal", Mochila.fita == "assobio", Mochila.fita)
+	# caderno
+	Caderno.visto["deinonychus"] = 0.0
+	var alvo := Vector3(c.trilha(66.0), 0, 66)
+	por.call(c.trilha(72.0), 72.0)
+	c._raptores[0].colocar(alvo, d.global_position)
+	_virar(d, alvo)
+	d.cam.pitch = -0.08
+	Input.action_press("binoculo")
+	await _seg(5)
+	var bin: float = Caderno.visto["deinonychus"]
+	Input.action_release("binoculo")
+	ok("binóculo preenche o caderno", bin > 0.2 and bin < 0.5, "%.2f em 5 s" % bin)
+	Caderno.visto = salvo
+	Caderno.salvar()
+
 ## O T. rex vive sozinho por 10 minutos sem travar.
 func vida() -> void:
 	Engine.physics_ticks_per_second = 720

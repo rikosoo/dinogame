@@ -6,7 +6,7 @@ const EM_PE := 1.78
 const AGACHADO := 1.2
 const RAIO := 0.28
 const VIDAS := 3
-const SARAR := 16.0             # segundos sem apanhar para melhorar um ferimento
+const SARAR := 50.0             # segundos sem apanhar para melhorar sozinho; o curativo e na hora
 
 signal ferido
 signal morreu(regra: String)
@@ -29,6 +29,8 @@ var _anim: AnimationPlayer
 var _passos: Array[AudioStream] = []
 var _som: AudioStreamPlayer
 var _facho := SpotLight3D.new()
+var ferramentas: Ferramentas
+var _gesto := 0.0
 var _corpo: Array[MeshInstance3D] = []
 var _no_ar := 0.0
 var _atual := ""
@@ -58,7 +60,7 @@ func _ready() -> void:
 		_corpo.append(x)
 	_anim = m.find_children("*", "AnimationPlayer", true, false)[0]
 	for a in _anim.get_animation_list():
-		if a != "Cair":
+		if a not in ["Cair", "Arremessar"]:
 			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	_preparar_sangue()
 	_som = Kit.fonte(self)
@@ -76,6 +78,9 @@ func _ready() -> void:
 	_facho.top_level = true
 	_facho.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_facho)
+	ferramentas = Ferramentas.new()
+	ferramentas.davi = self
+	(func() -> void: add_child(ferramentas)).call_deferred()   # depois da camera
 
 func _altura(h: float) -> void:
 	_capsula.height = h
@@ -169,6 +174,9 @@ func _animar(dt: float, sentido: int) -> void:
 		return
 	_no_ar = 0.0 if mov.no_chao else _no_ar + dt
 	var v := mov.velocidade()
+	_gesto = maxf(0.0, _gesto - dt)
+	if _gesto > 0 and v < 0.6:
+		return
 	var n := "Parado"
 	if mov.pulou or _no_ar > 0.15 or (_atual == "Ar" and not mov.no_chao):
 		n = "Ar"
@@ -190,7 +198,27 @@ func _animar(dt: float, sentido: int) -> void:
 		_anim.speed_scale = 1.0
 
 func lanterna() -> bool:
-	return _facho.visible
+	return _facho.visible and Mochila.bateria > 0.02
+
+## Lanterna acesa ou fogo por perto: da para ver o jogador de longe.
+func iluminado() -> bool:
+	return lanterna() or perto_do_fogo(6.0)
+
+func perto_do_fogo(raio: float) -> bool:
+	return get_tree().get_nodes_in_group("fogo").any(func(f: Node3D) -> bool: return f.global_position.distance_to(global_position) < raio)
+
+## Movimento de corpo inteiro, so quando parado.
+func gesto(nome: String) -> void:
+	if mov.velocidade() < 0.6 and not mov.agachado:
+		rotation.y = cam.yaw
+		_gesto = _anim.get_animation(nome).length
+		_atual = nome
+		_anim.speed_scale = 1.0
+		_anim.play(nome, 0.08)
+
+func curar() -> void:
+	ferimentos = maxi(0, ferimentos - 1)
+	_sarando = SARAR
 
 func _preparar_sangue() -> void:
 	_coracao = Kit.fonte(self, "coracao", -8)

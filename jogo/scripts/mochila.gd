@@ -1,0 +1,59 @@
+extends Node
+## O que o jogador carrega. Pouca coisa, toda util. Volta ao ponto seguro junto com ele.
+
+signal mudou
+
+const ORDEM := ["pedra", "sinalizador", "gravador", "curativo"]
+const MAXIMO := {"pedra": 5, "sinalizador": 3, "gravador": 1, "curativo": 3}
+const NOMES := {"pedra": "pedra", "sinalizador": "sinalizador", "gravador": "gravador", "curativo": "curativo"}
+const FITAS := {"radio_socorro": "pedido de socorro", "assobio": "assobio do Deinonychus", "rugido": "rugido do T. rex", "matraca": "bico do Quetzalcoatlus", "canto_gigante": "canto do Brachiosaurus", "canto_filhote": "chamado do filhote"}
+
+var itens := {}
+var fita := ""
+var bateria := 1.0
+var atual := "pedra"
+var _salvo := {}
+
+func _ready() -> void:
+	zerar()
+
+func zerar() -> void:
+	itens = {"pedra": 0, "sinalizador": 0, "gravador": 0, "curativo": 0}
+	fita = "radio_socorro"         # a fita que ja estava dentro
+	bateria = 0.75
+	atual = "pedra"
+	guardar()
+	mudou.emit()
+
+func tem(q: String) -> bool:
+	return itens[q] > 0
+
+func cabe(q: String) -> bool:
+	return itens[q] < MAXIMO[q]
+
+func por(q: String, n := 1) -> void:
+	itens[q] = clampi(itens[q] + n, 0, MAXIMO[q])
+	if n > 0 and not tem(atual):
+		atual = q
+	mudou.emit()
+
+func escolher(q: String) -> void:
+	atual = q
+	mudou.emit()
+
+func girar(passo: int) -> void:
+	var i := ORDEM.find(atual)
+	for k in 4:
+		i = posmod(i + passo, 4)
+		if tem(ORDEM[i]):
+			break
+	escolher(ORDEM[i])
+
+func guardar() -> void:
+	_salvo = {"itens": itens.duplicate(), "fita": fita, "bateria": bateria}
+
+func restaurar() -> void:
+	itens = _salvo.itens.duplicate()
+	fita = _salvo.fita
+	bateria = maxf(_salvo.bateria, 0.4)
+	mudou.emit()

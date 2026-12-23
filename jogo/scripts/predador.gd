@@ -15,6 +15,7 @@ var ultimo := Vector3.INF       # onde acha que o jogador esta
 var vendo := false
 var ativo := false              # fora de cena quando falso
 var coberto := Callable()       # (posicao) -> bool: capim alto esconde quem se agacha
+var distraido := 0.0            # segundos em que presta atencao em outra coisa
 var _golpe := -1.0              # tempo desde o inicio do golpe
 
 func preparar(jogador: Davi) -> void:
@@ -23,6 +24,7 @@ func preparar(jogador: Davi) -> void:
 	giro = dados.giro
 	corpo = dados.corpo
 	Ruido.ouvido.connect(_escutar)
+	Ruido.distracao.connect(_distrair)
 
 func mudar(e: int) -> void:
 	estado = e
@@ -42,6 +44,7 @@ func recolher() -> void:
 	_acao += 1
 	_golpe = -1.0
 	atencao = 0.0
+	distraido = 0.0
 	ultimo = Vector3.INF
 	vendo = false
 	parar()
@@ -53,7 +56,7 @@ static func visibilidade(d: Davi, no_capim: bool) -> float:
 	var k := 0.45 if v < 0.3 else (1.35 if d.mov.correndo_de_fato() else 1.0)
 	if d.mov.agachado:
 		k *= 0.35 if no_capim else 0.55
-	if d.lanterna():
+	if d.iluminado():
 		k = maxf(k, 0.6) * 1.7
 	return k
 
@@ -66,8 +69,17 @@ func _escutar(pos: Vector3, alcance: float) -> void:
 		atencao = minf(1.0, atencao + lerpf(0.42, 0.10, d / a))
 		ultimo = pos
 
+## Pedra, fogo ou fita: desperta curiosidade, nunca certeza.
+func _distrair(pos: Vector3, alcance: float, som: String) -> void:
+	if not ativo or distancia(pos) > alcance * (1.0 if som == "fogo" else dados.audicao):
+		return
+	atencao = clampf(atencao, 0.6, 0.75)
+	distraido = 1.6 if som == "fogo" else 7.0
+	ultimo = pos
+
 func perceber(dt: float) -> void:
 	vendo = false
+	distraido = maxf(0.0, distraido - dt)
 	var p := davi.global_position
 	var d := distancia(p)
 	var ganho := 0.0
@@ -76,14 +88,15 @@ func perceber(dt: float) -> void:
 		var dir := ((p - global_position) * Vector3(1, 0, 1)).normalized()
 		if d < longe and frente().dot(dir) > cos(deg_to_rad(dados.angulo)) and _linha_livre(p):
 			vendo = true
-			ganho = lerpf(1.9, 0.25, d / longe)
-			ultimo = p
+			ganho = lerpf(1.9, 0.25, d / longe) * (0.3 if distraido > 0 and d > 9 else 1.0)
+			if distraido <= 0 or atencao >= 1.0:
+				ultimo = p
 		var nariz := dados.olfato * (1.0 + davi.ferimentos * 0.5)
 		if d < nariz:
 			ganho += 0.16 * (1.0 - d / nariz)
-			if atencao > 0.35:
+			if atencao > 0.35 and distraido <= 0:
 				ultimo = p
-	atencao = clampf(atencao + (ganho if ganho > 0 else -0.10) * dt, 0.0, 1.0)
+	atencao = clampf(atencao + (ganho if ganho > 0 else (0.0 if distraido > 0 else -0.10)) * dt, 0.0, 1.0)
 
 func frente() -> Vector3:
 	return Vector3(-sin(rotation.y), 0, -cos(rotation.y))

@@ -12,6 +12,20 @@ var _i := 0
 var _parada := 0.0
 var _cego := 0.0
 
+## Em plena perseguicao so o fogo e uma voz desviam o T. rex, e se o jogador nao estiver perto demais.
+func _distrair(pos: Vector3, alcance: float, som: String) -> void:
+	if estado == DESISTE or estado == ALERTA:
+		return
+	if estado == ATAQUE:
+		if ocupado or som == "pedra" or distancia(davi.global_position) < 9 or pos.distance_to(davi.global_position) < 7:
+			return
+		super(pos, alcance, som)
+		if distraido > 0:
+			parar()
+			mudar(CURIOSO)
+		return
+	super(pos, alcance, som)
+
 func entrar(p: Vector3, pontos: Array[Vector3]) -> void:
 	ronda = pontos
 	_i = 0

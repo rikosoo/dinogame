@@ -116,7 +116,12 @@ def ar(t):
 def cair(t):
     k=1-(1-min(1,t/.8))**2; j=sin(pi*min(1,t/.8)); rot("quadril",88*k,z=14*k); rot("coluna",10*j); rot("peito",8*j+4*k); rot("cabeca",-14*k,z=38*k); bracos(0,0,30+25*k,30+25*k,-10*k)
     for q,a in(("E",26),("D",8)): rot("coxa"+q,-60*j-a*.3*k); rot("canela"+q,80*j+a*.5*k); rot("pe"+q,55*k)
-for n,f,g,c in(("Cair",34,cair,1),("Parado",90,parado,1),("Andar",32,andar,1),("Correr",20,correr,1),("AgachadoParado",90,agachado,1),("AgachadoAndar",36,agachado_andar,1),("Ar",30,ar,0)): anim(n,f,g,c)
+def arremessar(t):
+    q=t/.4 if t<.4 else 1-(t-.4)/.18 if t<.58 else -(1-(t-.58)/.42); a=sin(pi/2*max(-1,min(1,q)))
+    k=sin(pi*t); rot("quadril",4*k,z=-14*a); rot("coluna",-4*a+4,z=-12*a); rot("peito",-6*a+6,z=-16*a); rot("cabeca",-4,z=30*a); bracos(0,0,20,16)
+    rot("bracoD",(-125-35*a)*min(1,k*2.2),y=-14); rot("anteD",-20-70*max(0,a)*1.0); rot("bracoE",-40*max(0,a)-10,y=20)
+    for q_,s_ in(("E",-1),("D",1)): rot("coxa"+q_,s_*16*k); rot("canela"+q_,14*k); rot("pe"+q_,-s_*8*k-6*k)
+for n,f,g,c in(("Cair",34,cair,1),("Arremessar",22,arremessar,1),("Parado",90,parado,1),("Andar",32,andar,1),("Correr",20,correr,1),("AgachadoParado",90,agachado,1),("AgachadoAndar",36,agachado_andar,1),("Ar",30,ar,0)): anim(n,f,g,c)
 arm.animation_data.action=bpy.data.actions["Parado"]; sc.frame_set(1); O.wm.save_as_mainfile(filepath=D+"/blend/davi.blend",compress=True)
 O.object.select_all(action="DESELECT"); ob.select_set(True); arm.select_set(True)
 bpy.ops.export_scene.gltf(filepath=D+"/../jogo/modelos/Davi.glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,export_animation_mode="ACTIONS",export_force_sampling=True)

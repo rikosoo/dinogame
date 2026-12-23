@@ -90,3 +90,10 @@ for i,(b,ac) in enumerate(AC):
 for q,n in MEL: nota(q,n,.24,.55)
 ir=rng.standard_normal((int(3.2*Rm),2))*np.exp(-tm(3.2)*1.7)[:,None]; n=len(MU)+len(ir); w=np.fft.irfft(np.fft.rfft(MU,n,axis=0)*np.fft.rfft(ir,n,axis=0),n,axis=0)[:len(MU)]; MU=MU+w/np.abs(w).max()*np.abs(MU).max()*.55; MU[-3*Rm:]*=np.linspace(1,0,3*Rm)[:,None]
 wavfile.write(OUT+"/musica_vale.wav",Rm,(MU/np.abs(MU).max()*.8*32767).astype("int16"))
+
+# ---- ferramentas ----
+x=t(6); save("sinalizador_loop",loop(bp(nz(6),1800,9000)*(.8+.5*lp(nz(6),9)*30)+bp(nz(6),200,900)*.5+(np.abs(nz(6))>3.2)*nz(6)*.25,1),.5,False)
+d=.5; save("sinalizador_acende",bp(nz(d),900,9000)*env(d,.03,5)+lp(nz(d),400)*env(d,.002,30)*4,.7)
+d=.35; save("pedra_bate",bp(nz(d),700,5000)*env(d,.001,38)+tone(t(d)*0+520)*env(d,.001,45)*.5+lp(nz(d),300)*env(d,.002,22)*3,.8)
+d=.9; save("curativo",bp(nz(d),900,5200)*(np.sin(2*np.pi*3.3*t(d))**2)*env(d,.05,1.5),.4)
+d=.6; save("pagina",bp(nz(d),1400,8000)*np.exp(-((t(d)-.2)/.09)**2)+bp(nz(d),2500,9000)*np.exp(-((t(d)-.38)/.05)**2)*.6,.35)

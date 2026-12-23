@@ -16,6 +16,11 @@ func abrir() -> void:
 	if cena:
 		cena.queue_free()
 		await cena.tree_exited
+	if qual_cena == 0:
+		Mochila.zerar()
+	elif qual_cena == 2:
+		for q in Mochila.MAXIMO:
+			Mochila.por(q, Mochila.MAXIMO[q])
 	cena = [Campo, Vale, AreaTeste][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
@@ -54,13 +59,28 @@ func _qualidade() -> void:
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][qual], true)
 	cena.qualidade(qual)
 
+func _caderno(abrir_: bool) -> void:
+	ui.pagina.visible = abrir_
+	ui.pagina.queue_redraw()
+	get_tree().paused = abrir_
+	ui.som("pagina")
+
 func _pausar(p: bool) -> void:
 	get_tree().paused = p
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if p else Input.MOUSE_MODE_CAPTURED
 	ui.pausar(p)
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed("pausa"):
+	if ui.pagina.visible:
+		if e.is_action_pressed("caderno") or e.is_action_pressed("pausa"):
+			_caderno(false)
+		elif e.is_action_pressed("esquerda") or e.is_action_pressed("direita"):
+			ui.pagina.virar(1 if e.is_action_pressed("direita") else -1)
+			ui.som("pagina")
+		return
+	if e.is_action_pressed("caderno") and not get_tree().paused and cena.davi.controle:
+		_caderno(true)
+	elif e.is_action_pressed("pausa"):
 		_pausar(not get_tree().paused)
 	elif get_tree().paused and e is InputEventMouseButton and e.pressed:
 		_pausar(false)

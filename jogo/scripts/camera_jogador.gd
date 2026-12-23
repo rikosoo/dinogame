@@ -11,6 +11,7 @@ const SUMIR := 0.75       # mais perto que isto, o corpo some e fica so a sombra
 
 var dono: Davi
 var primeira := false
+var zoom := false          # binoculo: olha pela 1a pessoa e aproxima
 var yaw := 0.0
 var pitch := 0.0
 var sensibilidade := 0.0022
@@ -25,6 +26,7 @@ var _passada := 0.0
 var _visivel := true
 var _esfera := SphereShape3D.new()
 var _t := 0.0
+var _perto := 0.0
 var _tombo := Vector3.ZERO  # sacudida de um golpe
 
 func _ready() -> void:
@@ -38,8 +40,9 @@ func _ready() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= e.relative.x * sensibilidade
-		pitch = clampf(pitch - e.relative.y * sensibilidade, -1.35, 1.3)
+		var s := sensibilidade * (0.22 if zoom else 1.0)
+		yaw -= e.relative.x * s
+		pitch = clampf(pitch - e.relative.y * s, -1.35, 1.3)
 	if e.is_action_pressed("camera"):
 		primeira = not primeira
 
@@ -51,7 +54,7 @@ func golpe(fora: Vector3) -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
-	_troca = move_toward(_troca, 0.0 if primeira else 1.0, dt / TROCA)
+	_troca = move_toward(_troca, 0.0 if primeira or zoom else 1.0, dt / TROCA)
 	var t := smoothstep(0.0, 1.0, _troca)
 	_olhos = lerpf(_olhos, 0.28 if dono.morto else (1.02 if dono.mov.agachado else 1.64), 1.0 - exp(-10.0 * dt))
 	_tombo = _tombo.lerp(Vector3(0.1, 0, 1.15) * (1.0 - t) if dono.morto else Vector3.ZERO, 1.0 - exp(-4.5 * dt))
@@ -70,7 +73,8 @@ func _process(dt: float) -> void:
 	tremor = maxf(0.0, tremor - dt * 1.6)
 	var s := tremor * tremor
 	global_transform = Transform3D(b * Basis.from_euler(_tombo) * Basis.from_euler(Vector3(sin(_t * 41.0) * 0.012, sin(_t * 33.0) * 0.007, sin(_t * 27.0) * 0.010) * s), pos + Vector3.UP * sin(_t * 47.0) * 0.012 * s)
-	fov = lerpf(72.0, 60.0, t) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0
+	_perto = move_toward(_perto, 1.0 if zoom and _troca < 0.05 else 0.0, dt * 5.0)
+	fov = lerpf(lerpf(72.0, 60.0, t), 12.0, _perto) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0 * (1.0 - _perto)
 	var v := distancia_real > (SUMIR if _visivel else SUMIR + 0.1)
 	if v != _visivel:
 		_visivel = v

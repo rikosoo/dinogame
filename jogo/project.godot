@@ -10,6 +10,8 @@ boot_splash/show_image=false
 [autoload]
 Entrada="*res://scripts/entrada.gd"
 Ruido="*res://scripts/ruido.gd"
+Mochila="*res://scripts/mochila.gd"
+Caderno="*res://scripts/caderno.gd"
 
 [display]
 window/size/viewport_width=1280

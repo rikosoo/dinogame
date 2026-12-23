@@ -71,7 +71,7 @@ trio: um aparece, dois flanqueiam, e recuam diante de altura, porta fechada ou h
 Brachiosaurus anda em manada com filhotes.
 Pronto quando: cada espécie é reconhecível só pela silhueta e só pelo som.
 ```
-**5. Ferramentas, ferimentos e caderno**
+**5. Ferramentas, ferimentos e caderno** (feita)
 ```text
 Crie pedra, sinalizador, binóculo, lanterna a manivela e gravador. Inventário pequeno.
 Sangramento que deixa rastro de cheiro e curativo que leva tempo. Caderno de campo que se
