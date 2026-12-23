@@ -4,7 +4,6 @@ extends Regiao
 ## O jogador caminha de z = +92 ate z = -92.
 
 const LIM := 104.0
-const LUA := Vector3(-0.22, 0.42, -1.0)
 
 const LAGO := Vector2(10, -27)    # centro do lago, no charco
 const POSTO := Vector2(38, 31)   # centro do posto cientifico, no campo
@@ -24,9 +23,9 @@ var _rapt_ativo: Predador
 var _rex: Rex
 var _ptero: Predador
 var _espino: Espino
+var _filhotes: Array[Vulto] = []
+var _pasto := 0.0
 var agua := NAN                  # altura da superficie do lago
-var _lago_mat: ShaderMaterial
-var _aneis: Array[Vector4] = []
 var _tensao: AudioStreamPlayer
 var _obst := {}                  # troncos e pedras em celulas de 4 m, para os animais desviarem
 var _seguro := 92.0              # z do ultimo ponto seguro
@@ -35,6 +34,7 @@ var _lampada: OmniLight3D
 var _troncos: Array[Vector2] = []
 var _n_itens := 0
 var _socorro := 6.0
+var _tregua := 3.0              # ao nascer e renascer, ninguem ataca por alguns segundos
 
 func trilha(z: float) -> float:
 	return sin(z * 0.045) * 9.0 + sin(z * 0.11 + 1.0) * 2.5
@@ -73,13 +73,6 @@ func _escavar(h: float, x: float, z: float) -> float:
 func molhado(p: Vector3) -> bool:
 	return p.y < agua and fundura(p.x, p.z) > 0.05
 
-## Abre um anel na agua.
-func onda(p: Vector3, forca: float) -> void:
-	_aneis.push_back(Vector4(p.x, p.z, Time.get_ticks_msec() / 1000.0, forca))
-	if _aneis.size() > 12:
-		_aneis.pop_front()
-	_lago_mat.set_shader_parameter("aneis", _aneis)
-
 func _encher_lago() -> void:
 	add_to_group("lago")
 	var st := SurfaceTool.new()
@@ -90,20 +83,7 @@ func _encher_lago() -> void:
 			if _lago(i + 0.5, j + 0.5).x < 1.2:
 				for q in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]:
 					st.add_vertex(Vector3(i + q[0], agua, j + q[1]))
-	_lago_mat = ShaderMaterial.new()
-	_lago_mat.shader = load("res://scripts/lago.gdshader")
-	var nt := NoiseTexture2D.new()
-	nt.seamless = true
-	nt.as_normal_map = true
-	nt.bump_strength = 6
-	nt.generate_mipmaps = true
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.014
-	nt.noise = fn
-	_lago_mat.set_shader_parameter("ondas", nt)
-	for i in 12:
-		_aneis.append(Vector4.ZERO)
-	_lago_mat.set_shader_parameter("aneis", _aneis)
+	_criar_agua()
 	st.set_material(_lago_mat)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
@@ -209,7 +189,7 @@ func _ready() -> void:
 		nivel = minf(nivel, altura(trilha(z), z))
 	agua = nivel + 0.12
 	_patamar = altura(POSTO.x, POSTO.y)
-	_luz()
+	_noite()
 	_terreno()
 	_montanhas([[330.0, 62.0, 8.0], [560.0, 125.0, 20.0], [900.0, 235.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
 	_encher_lago()
@@ -224,56 +204,6 @@ func _ready() -> void:
 	_tensao = Kit.fonte(self, "perseguicao_loop", -60)
 	_animais()
 	Ruido.ouvido.connect(_ouvir)
-
-func _luz() -> void:
-	var lua := DirectionalLight3D.new()
-	lua.light_color = Color(0.62, 0.84, 0.88)
-	lua.light_energy = 0.6
-	lua.light_volumetric_fog_energy = 0.75
-	lua.shadow_enabled = true
-	lua.directional_shadow_max_distance = 110
-	lua.shadow_blur = 1.6
-	lua.look_at_from_position(LUA.normalized() * 50, Vector3.ZERO)
-	add_child(lua)
-	var ceu := Sky.new()
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://scripts/ceu.gdshader")
-	sm.set_shader_parameter("lua_dir", LUA)
-	sm.set_shader_parameter("lua_tex", load("res://texturas/lua.png"))
-	sm.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
-	ceu.sky_material = sm
-	_amb.background_mode = Environment.BG_SKY
-	_amb.sky = ceu
-	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_amb.ambient_light_color = Color(0.30, 0.46, 0.50)
-	_amb.ambient_light_energy = 1.7
-	_amb.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_amb.tonemap_exposure = 1.3
-	_amb.fog_enabled = true
-	_amb.fog_light_color = Color(0.060, 0.125, 0.135)
-	_amb.fog_density = 0.0085
-	_amb.fog_sky_affect = 0.0
-	_amb.fog_sun_scatter = 0.15
-	_amb.volumetric_fog_enabled = true
-	_amb.volumetric_fog_density = 0.008
-	_amb.volumetric_fog_albedo = Color(0.50, 0.72, 0.74)
-	_amb.volumetric_fog_emission = Color(0.012, 0.026, 0.028)
-	_amb.volumetric_fog_emission_energy = 1.0
-	_amb.volumetric_fog_anisotropy = 0.55
-	_amb.volumetric_fog_length = 110
-	_amb.volumetric_fog_sky_affect = 0.15
-	_amb.ssao_radius = 1.2
-	_amb.ssao_intensity = 3.5
-	_amb.glow_enabled = true
-	_amb.glow_intensity = 0.55
-	_amb.adjustment_enabled = true
-	_amb.adjustment_saturation = 0.82
-	_amb.adjustment_contrast = 1.08
-	var we := WorldEnvironment.new()
-	we.environment = _amb
-	add_child(we)
-	_volume_nevoa(Vector3(230, 26, 230), Vector3(0, 9, 0), 0.058, 3.6, -0.5, Color(0.50, 0.80, 0.80))
 
 func qualidade(n: int) -> void:
 	_amb.volumetric_fog_enabled = n > 0
@@ -302,13 +232,7 @@ func _terreno() -> void:
 				st.add_index(k)
 	st.generate_normals()
 	st.generate_tangents()
-	var m := ShaderMaterial.new()
-	m.shader = load("res://scripts/chao_mata.gdshader")
-	for q: String in ["folhico", "mato"]:
-		m.set_shader_parameter({"folhico": "folhas", "mato": "terra"}[q], load("res://texturas/%s.png" % q))
-		m.set_shader_parameter({"folhico": "folhas_n", "mato": "terra_n"}[q], load("res://texturas/%s_n.png" % q))
-	m.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
-	st.set_material(m)
+	st.set_material(_chao())
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	add_child(mi)
@@ -559,6 +483,14 @@ func _animais() -> void:
 		predadores.append(v)
 	_ptero.atingido.connect(func(_t: String) -> void: _espantar_ptero())
 	_por_ptero()
+	# filhotes pastando perto do comeco: enquanto estao calmos, esta tudo bem
+	for q in [[-4.6, 85.5, 0.30], [5.6, 82.5, 0.36]]:
+		var f := _novo("brachiosaurus", Vector3(trilha(q[1]) + q[0], 0, q[1]), q[2])
+		f.desviar = desviar
+		f.forca = 0.0
+		f.rotation.y = _rng.randf() * TAU
+		_filhotes.append(f)
+	bando.comecou.connect(_debandar)
 	# manada que passa atras da torre, em fila
 	for i in 4:
 		var esc: float = [1.0, 0.92, 0.45, 1.05][i]
@@ -644,6 +576,7 @@ func renascer() -> void:
 	_rapt_prox = 7.0
 	_rapt_olhado = 0.0
 	_calado = 0.0
+	_tregua = 6.0 if _seguro < 60 else 3.0
 	eventos.erase("rex_saiu")
 	if _seguro > 60:
 		bando.acabado = false
@@ -674,17 +607,19 @@ func _process(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	var p := davi.global_position
 	davi.agua = maxf(0.0, agua - p.y) if fundura(p.x, p.z) > 0 else 0.0
+	_tregua -= dt
 	if davi.morto:
 		return
 	for z: float in [49.0, -14.0, -54.0]:
 		if p.z < z and _seguro > z and not bando.ativo and not (_rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]):
 			_seguro = z
 			guardar()
+	_pastar(dt)
 	if not bando.ativo:
 		_espreitar(dt, p)
-		if not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):
+		if _tregua < 0 and not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):
 			_cacada()
-	if p.z < 47 and not eventos.has("rex"):
+	if _tregua < 0 and p.z < 47 and not eventos.has("rex"):
 		eventos["rex"] = "espera"
 		_cena_rex()
 	if _ptero.ativo:
@@ -712,6 +647,27 @@ func _physics_process(dt: float) -> void:
 		eventos["torre"] = "ouviu"
 		_cena_torre()
 
+## Pastam sem pressa; quando o bando chega, somem na mata.
+func _pastar(dt: float) -> void:
+	_pasto -= dt
+	if _pasto > 0 or bando.ativo:
+		return
+	_pasto = _rng.randf_range(4, 8)
+	var f: Vulto = _filhotes.pick_random()
+	if f.visible and not f.ocupado and f.destino == Vector3.INF:
+		if _rng.randf() < 0.6:
+			f.agir("Baixar")
+		else:
+			var z := clampf(f.global_position.z + _rng.randf_range(-3, 3), 81, 88)
+			f.ir(Vector3(trilha(z) + signf(f.global_position.x - trilha(z)) * _rng.randf_range(4.4, 7.0), 0, z), 0.5)
+
+func _debandar() -> void:
+	for f in _filhotes:
+		f.ocupado = false
+		f._acao += 1
+		f.falar("canto_filhote", 2)
+		f.ir(f.global_position + Vector3(signf(f.global_position.x - trilha(f.global_position.z)) * 40, 0, 0), 2.4)
+
 # ---------- Deinonychus: aparecem entre as arvores e somem quando encarados ----------
 func _espreitar(dt: float, p: Vector3) -> void:
 	if _rapt_ativo:
@@ -728,7 +684,7 @@ func _espreitar(dt: float, p: Vector3) -> void:
 			_fugir_raptor(r, p, encarando)
 		return
 	_rapt_prox -= dt
-	if _rapt_prox > 0 or p.z < 50 or bando.acabado:
+	if _rapt_prox > 0 or p.z < 50 or p.z > 83 or bando.acabado:
 		return
 	# escolhe um lugar a frente, fora da trilha
 	var alvo := Vector3.ZERO
@@ -773,7 +729,7 @@ func _ouvir(pos: Vector3, alcance: float) -> void:
 	if molhado(pos):
 		onda(pos, clampf(alcance / 9.0, 0.35, 1.2))
 	# correr na mata chama o bando antes da hora
-	if alcance > 13 and pos.z > 58 and pos.z < 86 and not bando.ativo and not bando.acabado and is_physics_processing():
+	if alcance > 13 and pos.z > 58 and pos.z < 83 and _tregua < 0 and not bando.ativo and not bando.acabado and is_physics_processing():
 		_cacada()
 	# e correr no campo traz o T. rex de volta
 	if alcance > 13 and pos.z < 45 and pos.z > -6 and eventos.get("rex", "") == "espera":

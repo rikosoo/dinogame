@@ -20,6 +20,7 @@ var _cones := ImmediateMesh.new()
 var pagina := Pagina.new()
 var _lente := ColorRect.new()
 var _itens := Control.new()
+var _quadro := Control.new()   # a tarefa do treino
 var _aceso := 0.0             # segundos em que a mochila fica nitida
 var _voz: AudioStreamPlayer
 var _morte: Tween
@@ -64,6 +65,10 @@ func _ready() -> void:
 	_itens.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_itens.draw.connect(_desenhar_itens)
 	add_child(_itens)
+	_quadro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quadro.draw.connect(_desenhar_tarefa)
+	add_child(_quadro)
 	_voz = Kit.fonte(self, "", -6)
 	Mochila.mudou.connect(func() -> void: _aceso = 4.0)
 	Caderno.aprendeu.connect(avisar)
@@ -212,7 +217,7 @@ func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
 		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nF1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % Idioma.NOMES[Idioma.atual], 0, 0.05)
+		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nN refaz o treino    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % Idioma.NOMES[Idioma.atual], 0, 0.05)
 	else:
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)
@@ -235,6 +240,7 @@ func _process(dt: float) -> void:
 		_lente.visible = fe.binoculo and d.cam._perto > 0.3
 		_lente.material.set_shader_parameter("proporcao", tela.x / tela.y)
 	_itens.queue_redraw()
+	_quadro.queue_redraw()
 	_folego.visible = d.mov.folego < 0.995
 	_folego.size = Vector2(150 * d.mov.folego, 3)
 	_folego.position = Vector2(tela.x / 2 - 75, tela.y - 26)
@@ -246,6 +252,8 @@ func _process(dt: float) -> void:
 	for a in _aneis:
 		a[2] -= dt
 	_aneis = _aneis.filter(func(a: Array) -> bool: return a[2] > 0)
+	if depurar or cena is Treino:
+		_desenhar_aneis()
 	if not depurar:
 		return
 	_placas.queue_redraw()
@@ -253,13 +261,18 @@ func _process(dt: float) -> void:
 	_debug.text = "Câmera: %s\nEstado: %s, %.1f m/s\nPiso: %s\nÚltimo som: %.1f m\nFôlego: %d%%\n%d quadros/s" % ["1ª pessoa" if d.cam.primeira else "3ª pessoa", est, d.mov.velocidade(), d.piso, d.ultimo_som, d.mov.folego * 100, Engine.get_frames_per_second()]
 	if cena is Regiao:
 		_sentidos()
+
+## Ate onde cada barulho chegou.
+func _desenhar_aneis() -> void:
 	for a in _aneis:
+		var raio: float = a[1] * smoothstep(0.0, 0.35, 1.0 - a[2])       # o som se espalha
+		var largo := 0.20 if cena is Treino else 0.07
 		var c := Color(0.4, 0.95, 0.75).lerp(Color(1, 0.3, 0.1), clampf(a[1] / 14.0, 0, 1))
 		c.a = a[2]
 		_malha.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 		for i in 65:
 			var v := Vector3(cos(TAU * i / 64), 0, sin(TAU * i / 64))
-			for r in [a[1], a[1] + 0.07]:
+			for r in [raio, raio + largo]:
 				var q: Vector3 = a[0] + v * r
 				q.y = (cena.altura(q.x, q.z) if cena is Regiao else a[0].y) + 0.12
 				_malha.surface_set_color(c)
@@ -273,6 +286,32 @@ func _escreve(p: Vector2, t: String, tam: int, c: Color, larg := 400.0) -> void:
 	var f := ThemeDB.fallback_font
 	_itens.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, 5, Color(0, 0, 0, c.a * 0.8))
 	_itens.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, c)
+
+## Uma tarefa de cada vez, no alto a esquerda, com o quanto falta.
+func _desenhar_tarefa() -> void:
+	var t := cena as Treino if is_instance_valid(cena) else null
+	if t == null or not t.davi or not t.davi.controle or t.passo >= Treino.PASSOS.size() or t.aparece <= 0:
+		return
+	var f := ThemeDB.fallback_font
+	var osso := Color(0.92, 0.90, 0.82, t.aparece)
+	var ouro := Color(0.95, 0.72, 0.36, t.aparece)
+	var o := Vector2(34, 34)
+	var texto := Idioma.t(Treino.PASSOS[t.passo][1])
+	var alto := f.get_multiline_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, 400, 19).y
+	_quadro.draw_rect(Rect2(o, Vector2(440, alto + 98)), Color(0.01, 0.02, 0.02, 0.72 * t.aparece))
+	_quadro.draw_rect(Rect2(o, Vector2(4, alto + 98)), ouro)
+	_quadro.draw_string(f, o + Vector2(20, 24), Idioma.t("TREINO  %d de %d") % [t.passo + 1, Treino.PASSOS.size()], HORIZONTAL_ALIGNMENT_LEFT, 400, 13, ouro)
+	_quadro.draw_string(f, o + Vector2(20, 52), Idioma.t(Treino.PASSOS[t.passo][0]), HORIZONTAL_ALIGNMENT_LEFT, 400, 24, osso)
+	_quadro.draw_multiline_string(f, o + Vector2(20, 80), texto, HORIZONTAL_ALIGNMENT_LEFT, 400, 19, -1, osso)
+	_quadro.draw_rect(Rect2(o + Vector2(20, alto + 82), Vector2(400, 4)), Color(osso, 0.18 * t.aparece))
+	_quadro.draw_rect(Rect2(o + Vector2(20, alto + 82), Vector2(400 * t.quanto, 4)), ouro)
+	if t.quanto >= 1:
+		_quadro.draw_polyline(PackedVector2Array([o + Vector2(398, 42), o + Vector2(406, 51), o + Vector2(421, 31)]), ouro, 3.5, true)
+	var p := o + Vector2(0, alto + 120)
+	_quadro.draw_string_outline(f, p, Idioma.t("Segure N para pular o treino"), HORIZONTAL_ALIGNMENT_LEFT, 440, 13, 4, Color(0, 0, 0, 0.7))
+	_quadro.draw_string(f, p, Idioma.t("Segure N para pular o treino"), HORIZONTAL_ALIGNMENT_LEFT, 440, 13, Color(osso, 0.6))
+	if t.pular > 0:
+		_quadro.draw_rect(Rect2(p + Vector2(0, 6), Vector2(440 * t.pular, 3)), osso)
 
 ## Mochila no canto, bateria, o que da para pegar e o curativo em andamento.
 func _desenhar_itens() -> void:

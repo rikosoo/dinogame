@@ -26,10 +26,23 @@ func _ready() -> void:
 	if foto:                 # com imagem, so o vale: sem placa de video as duas cenas demoram demais
 		j.qual_cena = 1
 		j.qual = 0
+	Treino.marcar(false)
 	add_child(j)
 	await _seg(2)
 	if not foto:
-		ok("começa na floresta", j.cena is Campo)
+		ok("a primeira partida começa no treino", j.cena is Treino)
+		await _seg(4)
+		var e := InputEventKey.new()
+		e.physical_keycode = KEY_N
+		e.pressed = true
+		Input.parse_input_event(e)
+		await _seg(4)
+		e = e.duplicate()
+		e.pressed = false
+		Input.parse_input_event(e)
+		await _seg(4)
+		ok("o treino leva à floresta e fica marcado", j.cena is Campo and Treino.feito())
+		ok("os filhotes pastam no começo", j.cena._filhotes.size() == 2 and j.cena._filhotes[0].visible)
 		var f: Davi = j.cena.davi
 		await _tecla(KEY_TAB)
 		await _seg(0.3)
@@ -139,5 +152,9 @@ func _ready() -> void:
 	j.cena.terminou.emit()
 	await _seg(5)
 	ok("sair da sala mostra o fim", j.ui._titulo.text == "VOCÊ SAIU")
+	await _tecla(KEY_ESCAPE)
+	await _tecla(KEY_N)
+	await _seg(3)
+	ok("N na pausa refaz o treino", j.cena is Treino and not get_tree().paused)
 	print("fluxo: ", "TUDO OK" if falhas == 0 else "%d FALHAS" % falhas)
 	get_tree().quit(falhas)

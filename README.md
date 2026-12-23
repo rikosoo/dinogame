@@ -6,6 +6,8 @@ Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + 
 - [Prompts de desenvolvimento, por etapa](docs/PROMPTS.md)
 
 ## O que já dá para jogar
+**Acampamento Genesis** (treino, uns 5 min): a primeira partida começa aqui. São 18 tarefas curtas que ensinam cada controle e cada regra na prática, com uma manada pastando ao lado e um Deinonychus preso na jaula. Não dá para morrer. Segure N para pular; N na pausa refaz.
+
 **Noite na Floresta dos Sussurros** (3 a 5 min): siga a trilha até a torre de luz vermelha. Os predadores atacam, e você não pode matá-los:
 
 | Animal | Regra |
@@ -37,6 +39,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 | Botão direito | Binóculo |
 | G | Gravar a voz do animal que acabou de chamar |
 | Tab | Caderno de campo |
+| N | Segurar pula o treino; na pausa, refaz |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
 | F2 | Trocar entre a floresta, a sala do gerador, o Vale e a área de teste |
 | F3 | Qualidade: baixa, média, alta |
@@ -51,7 +54,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro com dois) e v
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash

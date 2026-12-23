@@ -2,6 +2,8 @@ class_name Regiao
 extends Node3D
 ## Base das regioes do mundo: jogador, plantas, montanhas e animais.
 
+const LUA := Vector3(-0.22, 0.42, -1.0)
+
 signal legenda(texto: String, segundos: float)
 signal cinema(ligado: bool)
 signal terminou
@@ -13,6 +15,8 @@ var eventos := {}               # o que ja aconteceu; usado tambem pelos testes
 var _rng := RandomNumberGenerator.new()
 var _amb := Environment.new()
 var _capim: Array[MultiMeshInstance3D] = []
+var _lago_mat: ShaderMaterial
+var _aneis: Array[Vector4] = []
 
 ## Volta ao ultimo ponto seguro depois de uma morte.
 func renascer() -> void:
@@ -181,3 +185,86 @@ func _volume_nevoa(tam: Vector3, centro: Vector3, densidade: float, alto: float,
 
 func _esperar(s: float) -> void:
 	await get_tree().create_timer(s, false, true).timeout
+
+## Lua, ceu e nevoa das cenas noturnas.
+func _noite() -> void:
+	var lua := DirectionalLight3D.new()
+	lua.light_color = Color(0.62, 0.84, 0.88)
+	lua.light_energy = 0.6
+	lua.light_volumetric_fog_energy = 0.75
+	lua.shadow_enabled = true
+	lua.directional_shadow_max_distance = 110
+	lua.shadow_blur = 1.6
+	lua.look_at_from_position(LUA.normalized() * 50, Vector3.ZERO)
+	add_child(lua)
+	var ceu := Sky.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://scripts/ceu.gdshader")
+	sm.set_shader_parameter("lua_dir", LUA)
+	sm.set_shader_parameter("lua_tex", load("res://texturas/lua.png"))
+	sm.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
+	ceu.sky_material = sm
+	_amb.background_mode = Environment.BG_SKY
+	_amb.sky = ceu
+	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_amb.ambient_light_color = Color(0.30, 0.46, 0.50)
+	_amb.ambient_light_energy = 1.7
+	_amb.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_amb.tonemap_exposure = 1.3
+	_amb.fog_enabled = true
+	_amb.fog_light_color = Color(0.060, 0.125, 0.135)
+	_amb.fog_density = 0.0085
+	_amb.fog_sky_affect = 0.0
+	_amb.fog_sun_scatter = 0.15
+	_amb.volumetric_fog_enabled = true
+	_amb.volumetric_fog_density = 0.008
+	_amb.volumetric_fog_albedo = Color(0.50, 0.72, 0.74)
+	_amb.volumetric_fog_emission = Color(0.012, 0.026, 0.028)
+	_amb.volumetric_fog_emission_energy = 1.0
+	_amb.volumetric_fog_anisotropy = 0.55
+	_amb.volumetric_fog_length = 110
+	_amb.volumetric_fog_sky_affect = 0.15
+	_amb.ssao_radius = 1.2
+	_amb.ssao_intensity = 3.5
+	_amb.glow_enabled = true
+	_amb.glow_intensity = 0.55
+	_amb.adjustment_enabled = true
+	_amb.adjustment_saturation = 0.82
+	_amb.adjustment_contrast = 1.08
+	var we := WorldEnvironment.new()
+	we.environment = _amb
+	add_child(we)
+	_volume_nevoa(Vector3(230, 26, 230), Vector3(0, 9, 0), 0.058, 3.6, -0.5, Color(0.50, 0.80, 0.80))
+
+func _chao() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/chao_mata.gdshader")
+	for q: String in ["folhico", "mato"]:
+		m.set_shader_parameter({"folhico": "folhas", "mato": "terra"}[q], load("res://texturas/%s.png" % q))
+		m.set_shader_parameter({"folhico": "folhas_n", "mato": "terra_n"}[q], load("res://texturas/%s_n.png" % q))
+	m.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
+	return m
+
+func _criar_agua() -> void:
+	_lago_mat = ShaderMaterial.new()
+	_lago_mat.shader = load("res://scripts/lago.gdshader")
+	var nt := NoiseTexture2D.new()
+	nt.seamless = true
+	nt.as_normal_map = true
+	nt.bump_strength = 6
+	nt.generate_mipmaps = true
+	var fn := FastNoiseLite.new()
+	fn.frequency = 0.014
+	nt.noise = fn
+	_lago_mat.set_shader_parameter("ondas", nt)
+	for i in 12:
+		_aneis.append(Vector4.ZERO)
+	_lago_mat.set_shader_parameter("aneis", _aneis)
+
+## Abre um anel na agua.
+func onda(p: Vector3, forca: float) -> void:
+	_aneis.push_back(Vector4(p.x, p.z, Time.get_ticks_msec() / 1000.0, forca))
+	if _aneis.size() > 12:
+		_aneis.pop_front()
+	_lago_mat.set_shader_parameter("aneis", _aneis)

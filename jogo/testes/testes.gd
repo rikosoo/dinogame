@@ -874,12 +874,15 @@ func idiomas() -> void:
 	for p in Caderno.PAGINAS.values():
 		for x: String in p:
 			usadas[x] = 1
+	for p: Array in Treino.PASSOS:
+		usadas[p[0]] = 1
+		usadas[p[1]] = 1
 	for d in [Mochila.NOMES, Mochila.FITAS]:
 		for x: String in d.values():
 			usadas[x] = 1
 	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus"]:
 		usadas[load("res://dados/%s.tres" % x).regra] = 1
-	var fala := RegEx.create_from_string("(?:legenda\\.emit|dica\\.emit|avisar|_dizer|_explicar|Ponto\\.criar|ui\\.abrir|encerrar|[ (]tr|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
+	var fala := RegEx.create_from_string("(?:legenda\\.emit|dica\\.emit|avisar|_dizer|_explicar|_voltar_para|Ponto\\.criar|ui\\.abrir|encerrar|[ (]tr|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
 	var aspas := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a == "area_teste.gd":
@@ -917,3 +920,169 @@ func idiomas() -> void:
 					glifo += c
 	ok("a letra tem todos os acentos", glifo == "", glifo)
 	Idioma.usar("pt", false)
+
+## Joga o treino com as teclas de verdade, erra de proposito onde da para errar e chega ao portao.
+func treino() -> void:
+	_acelerar()
+	var salvo := Caderno.visto.duplicate()
+	Mochila.zerar()
+	Mochila.bateria = 0.10
+	var c := Treino.new()
+	add_child(c)
+	var d := c.davi
+	var saiu := [false]
+	c.terminou.connect(func() -> void: saiu[0] = true)
+	var recados := []
+	c.legenda.connect(func(t: String, _s: float) -> void: recados.append(t))
+	var toque := func(a: String, s := 0.1) -> void:
+		Input.action_press(a)
+		await _seg(s)
+		Input.action_release(a)
+		await _seg(0.1)
+	var tecla := func(a: String) -> void:             # acoes que chegam por evento
+		var e := InputEventAction.new()
+		e.action = a
+		e.pressed = true
+		Input.parse_input_event(e)
+		await _seg(0.1)
+		e = InputEventAction.new()
+		e.action = a
+		Input.parse_input_event(e)
+		await _seg(0.1)
+	# anda ate um ponto, com as teclas que estiverem apertadas
+	var ate := func(x: float, z: float, s := 25.0) -> bool:
+		var t := 0.0
+		var antes := recados.size()
+		while t < s and recados.size() == antes and Vector2(d.global_position.x - x, d.global_position.z - z).length() > 0.45:
+			_virar(d, Vector3(x, 0, z))
+			Input.action_press("frente")
+			await _seg(0.05)
+			t += 0.05
+		Input.action_release("frente")
+		await _seg(0.2)
+		return t < s
+	var espera := func(n: int, s := 12.0) -> bool:
+		var t := 0.0
+		while c.passo < n and t < s:
+			await _seg(0.1)
+			t += 0.1
+		return c.passo == n and not c._feito
+	await _seg(3)
+	ok("começa parado no primeiro passo", c.passo == Treino.OLHAR and c.quanto == 0)
+	for i in 40:
+		d.cam.yaw += 0.1
+		await _seg(0.05)
+	ok("olhar", await espera.call(Treino.ANDAR))
+	await ate.call(1.2, -2.2)
+	ok("andar até a fogueira", await espera.call(Treino.BINOCULO))
+	Input.action_press("binoculo")
+	for i in 60:
+		var b := c.manada[0]
+		_virar(d, b.global_position)
+		d.cam.pitch = atan2(b.global_position.y + b.centro() - d.cam.global_position.y, b.distancia(d.global_position))
+		await _seg(0.1)
+	Input.action_release("binoculo")
+	d.cam.pitch = 0
+	ok("binóculo nos herbívoros", await espera.call(Treino.CADERNO) and Caderno.visto["brachiosaurus"] > salvo["brachiosaurus"] or salvo["brachiosaurus"] >= 1)
+	await ate.call(0.0, -10.0)
+	ok("o portão segura antes da hora", not await ate.call(0.0, -14.0, 4.0))
+	c.caderno(true)
+	c.caderno(false)
+	ok("caderno", await espera.call(Treino.LANTERNA))
+	await _seg(1.5)
+	ok("o portão abre", await ate.call(0.0, -15.0))
+	await tecla.call("lanterna")
+	ok("lanterna", d._facho.visible and await espera.call(Treino.CORDA))
+	await toque.call("manivela", 5.5)
+	ok("corda", await espera.call(Treino.PULAR))
+	await _seg(1.5)
+	ok("sai do contêiner", await ate.call(0.0, -23.5))
+	ok("sem pular não passa", not await ate.call(0.0, -27.0, 3.0))
+	d.pedir_pulo()
+	await ate.call(0.0, -27.5, 6.0)
+	ok("pular", await espera.call(Treino.AGACHAR))
+	await ate.call(0.0, -29.5)
+	ok("em pé não passa por baixo", not await ate.call(0.0, -33.0, 4.0))
+	Input.action_press("agachar")
+	await ate.call(0.0, -33.0, 8.0)
+	Input.action_release("agachar")
+	ok("agachar, e o arame fere", await espera.call(Treino.CURAR) and d.ferimentos == 1 and not d.morto)
+	await ate.call(2.6, -34.9, 8)
+	await toque.call("pegar")
+	ok("pega o curativo", Mochila.tem("curativo"))
+	await toque.call("usar", 3.6)
+	ok("curar", await espera.call(Treino.CORRER))
+	await _seg(1.5)
+	await ate.call(0.0, -42.0)
+	ok("andar não chama o bicho", c.passo == Treino.CORRER)
+	Input.action_press("correr")
+	await ate.call(0.0, -49.0)
+	Input.action_release("correr")
+	ok("correr chama", await espera.call(Treino.ENCARAR) and c.preso._penas > 0.1)
+	await _seg(3)
+	for i in 60:
+		if c.passo > Treino.ENCARAR:
+			break
+		_virar(d, c.preso.global_position)
+		await _seg(0.1)
+	ok("encarar", await espera.call(Treino.PEDRA))
+	await ate.call(-4.0, -44.3, 10)
+	await toque.call("pegar")
+	_virar(d, Vector3(9, 0, -60))
+	d.cam.pitch = 0.1
+	await toque.call("usar", 0.4)
+	ok("pedra", await espera.call(Treino.FOGO), "passo %d, mochila %s" % [c.passo, Mochila.itens])
+	await _seg(1)
+	for i in 3:
+		await toque.call("pegar")
+	await toque.call("item2")
+	_virar(d, c.preso.global_position)
+	d.cam.pitch = 0.0
+	await toque.call("usar", 0.4)
+	ok("sinalizador", await espera.call(Treino.GRAVAR), "passo %d, mochila %s" % [c.passo, Mochila.itens])
+	await _seg(1)
+	for i in 4:
+		await toque.call("pegar")
+	for i in 80:
+		if d.ferramentas.chamado == "assobio":
+			await toque.call("gravar")
+			break
+		await _seg(0.1)
+	ok("gravar", await espera.call(Treino.TOCAR), Mochila.fita)
+	await toque.call("item3")
+	await toque.call("usar")
+	ok("tocar a fita", await espera.call(Treino.FURTIVO))
+	await _seg(1.5)
+	ok("passa pelo portão", await ate.call(-2.0, -51.0))
+	await ate.call(-2.0, -60.0, 10)                     # em pe e com a luz acesa: tem de voltar
+	ok("andando em pé, ele nota", recados.size() == 1 and d.global_position.z > -60.0 and c.passo == Treino.FURTIVO, str(recados))
+	if d._facho.visible:
+		await tecla.call("lanterna")
+	Input.action_press("agachar")
+	ok("agachado no escuro, passa", await ate.call(-2.5, -73.0, 40) and await espera.call(Treino.AGUA) and recados.size() == 1, str(recados))
+	Input.action_release("agachar")
+	await ate.call(0.0, -90.0, 6)
+	ok("andando na água as latas batem", recados.size() == 2 and c.passo == Treino.AGUA, str(recados))
+	Input.action_press("agachar")
+	ok("agachado a água fica quieta", await ate.call(0.0, -91.0, 40) and await espera.call(Treino.PORTAO) and recados.size() == 2, str(recados))
+	Input.action_release("agachar")
+	await ate.call(0.0, -93.6, 6)
+	await toque.call("pegar", 3.0)
+	ok("portão abre e o treino termina", saiu[0] and not c.eventos.has("pulou"))
+	ok("ninguém morreu", not d.morto)
+	var l := c.preso.global_position
+	ok("ele nunca saiu da jaula", Treino.JAULA.has_point(Vector2(l.x, l.z)))
+	# pular o treino
+	c.queue_free()
+	await _seg(0.2)
+	c = Treino.new()
+	add_child(c)
+	saiu[0] = false
+	c.terminou.connect(func() -> void: saiu[0] = true)
+	await _seg(1)
+	await toque.call("treino", 0.5)
+	ok("um toque em N não pula", not saiu[0] and c.pular == 0)
+	await toque.call("treino", 1.5)
+	ok("segurar N pula", saiu[0] and c.eventos.has("pulou"))
+	Caderno.visto = salvo
+	Caderno.salvar()

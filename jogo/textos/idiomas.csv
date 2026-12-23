@@ -49,15 +49,15 @@ VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 PAUSADO,PAUSADO,PAUSED,PAUSE,EN PAUSA
 "Esc ou clique para voltar
 L idioma: %s
-F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
+N refaz o treino    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
 L idioma: %s
-F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
+N refaz o treino    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
 L language: %s
-F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
+N redo training    F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
 L langue : %s
-F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
+N refaire l'entraînement    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
 L idioma: %s
-F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
+N repetir el entrenamiento    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
 Idioma: %s,Idioma: %s,Language: %s,Langue : %s,Idioma: %s
 Qualidade: %s,Qualidade: %s,Quality: %s,Qualité : %s,Calidad: %s
 baixa,baixa,low,basse,baja
@@ -161,3 +161,70 @@ A trilha está alagada. Alguma coisa nada ali.,A trilha está alagada. Alguma co
 Mora no lago do charco. Nada com só a vela de fora e quase não enxerga em terra.,Mora no lago do charco. Nada com só a vela de fora e quase não enxerga em terra.,Lives in the marsh lake. It swims with only its sail showing and can barely see on land.,"Il vit dans le lac du marais. Il nage, seule la voile dépasse, et voit à peine sur terre.",Vive en el lago del pantano. Nada con solo la vela fuera y casi no ve en tierra.
 "Sente a água se mexer. Ergue-se e brame antes de atacar, mas não sai da água.","Sente a água se mexer. Ergue-se e brame antes de atacar, mas não sai da água.","It feels the water move. It rears up and bellows before attacking, but never leaves the water.","Il sent l'eau bouger. Il se dresse et mugit avant d'attaquer, mais ne quitte pas l'eau.","Siente cuando el agua se mueve. Se yergue y brama antes de atacar, pero no sale del agua."
 Quem anda agachado quase não faz onda. Uma pedra na água o leva para longe.,Quem anda agachado quase não faz onda. Uma pedra na água o leva para longe.,Walk crouched and you barely make a ripple. A stone in the water draws it away.,"Accroupi, on ne fait presque pas de vagues. Une pierre dans l'eau l'attire ailleurs.",Agachado casi no haces olas. Una piedra en el agua lo lleva lejos.
+Acampamento Genesis,Acampamento Genesis,Genesis Camp,Camp Genesis,Campamento Genesis
+TREINO  %d de %d,TREINO  %d de %d,TRAINING  %d of %d,ENTRAÎNEMENT  %d sur %d,ENTRENAMIENTO  %d de %d
+Segure N para pular o treino,Segure N para pular o treino,Hold N to skip training,Maintenez N pour passer l'entraînement,Mantén N para saltar el entrenamiento
+Segure para abrir o portão,Segure para abrir o portão,Hold to open the gate,Maintenez pour ouvrir le portail,Mantén para abrir el portón
+"Ele notou você. Lá fora, isso seria um ataque.","Ele notou você. Lá fora, isso seria um ataque.","It noticed you. Out there, that would be an attack.","Il vous a repéré. Dehors, ce serait une attaque.","Te ha notado. Ahí fuera, eso sería un ataque."
+"As latas bateram. No lago, alguma coisa teria sentido.","As latas bateram. No lago, alguma coisa teria sentido.","The cans rattled. In the lake, something would have felt it.","Les boîtes ont tinté. Dans le lac, quelque chose l'aurait senti.","Las latas sonaron. En el lago, algo lo habría sentido."
+Olhe em volta,Olhe em volta,Look around,Regardez autour de vous,Mira a tu alrededor
+"Mova o mouse para olhar.
+Você está seguro aqui.","Mova o mouse para olhar.
+Você está seguro aqui.","Move the mouse to look.
+You are safe here.","Bougez la souris pour regarder.
+Vous êtes en sécurité ici.","Mueve el ratón para mirar.
+Aquí estás a salvo."
+Ande até a fogueira,Ande até a fogueira,Walk to the campfire,Marchez jusqu'au feu,Camina hasta la hoguera
+"{W} {A} {S} {D} andam.
+V troca entre 1ª e 3ª pessoa.","{W} {A} {S} {D} andam.
+V troca entre 1ª e 3ª pessoa.","{W} {A} {S} {D} to walk.
+V switches between 1st and 3rd person.","{W} {A} {S} {D} pour marcher.
+V alterne entre 1re et 3e personne.","{W} {A} {S} {D} para caminar.
+V cambia entre 1ª y 3ª persona."
+Observe de longe,Observe de longe,Observe from afar,Observez de loin,Observa de lejos
+"Segure o botão direito para usar o binóculo e mire nos Brachiosaurus, à esquerda.","Segure o botão direito para usar o binóculo e mire nos Brachiosaurus, à esquerda.","Hold the right button to use the binoculars and aim at the Brachiosaurus, to the left.","Maintenez le clic droit pour utiliser les jumelles et visez les Brachiosaurus, à gauche.","Mantén el botón derecho para usar los prismáticos y apunta a los Brachiosaurus, a la izquierda."
+Abra o caderno,Abra o caderno,Open the notebook,Ouvrez le carnet,Abre el cuaderno
+"Aperte Tab. O que você observa vira anotação, e ela ajuda a sobreviver.
+Tab fecha.","Aperte Tab. O que você observa vira anotação, e ela ajuda a sobreviver.
+Tab fecha.","Press Tab. What you observe becomes notes, and they help you survive.
+Tab closes it.","Appuyez sur Tab. Ce que vous observez devient des notes, qui aident à survivre.
+Tab le ferme.","Pulsa Tab. Lo que observas se vuelve notas, y ayudan a sobrevivir.
+Tab lo cierra."
+Acenda a lanterna,Acenda a lanterna,Turn on the flashlight,Allumez la lampe,Enciende la linterna
+"Entre no contêiner e aperte F.
+No escuro ela ajuda, mas também mostra onde você está.","Entre no contêiner e aperte F.
+No escuro ela ajuda, mas também mostra onde você está.","Enter the container and press F.
+It helps in the dark, but it also shows where you are.","Entrez dans le conteneur et appuyez sur F.
+Elle aide dans le noir, mais montre aussi où vous êtes.","Entra en el contenedor y pulsa F.
+Ayuda en la oscuridad, pero también muestra dónde estás."
+Dê corda na lanterna,Dê corda na lanterna,Wind the flashlight,Remontez la lampe,Dale cuerda a la linterna
+"A bateria está acabando. Segure T até carregar.
+A manivela faz barulho.","A bateria está acabando. Segure T até carregar.
+A manivela faz barulho.","The battery is dying. Hold T until it charges.
+The crank makes noise.","La batterie s'épuise. Maintenez T pour la recharger.
+La manivelle fait du bruit.","La batería se acaba. Mantén T hasta cargarla.
+La manivela hace ruido."
+Pule a barreira,Pule a barreira,Jump the barrier,Sautez la barrière,Salta la barrera
+Ande para a frente e aperte Espaço.,Ande para a frente e aperte Espaço.,Walk forward and press Space.,Avancez et appuyez sur Espace.,Avanza y pulsa Espacio.
+Passe por baixo,Passe por baixo,Go under,Passez dessous,Pasa por debajo
+Segure Ctrl para agachar e atravesse sem soltar.,Segure Ctrl para agachar e atravesse sem soltar.,Hold Ctrl to crouch and go through without letting go.,Maintenez Ctrl pour vous accroupir et traversez sans relâcher.,Mantén Ctrl para agacharte y cruza sin soltarlo.
+Cuide do ferimento,Cuide do ferimento,Treat the wound,Soignez la blessure,Cura la herida
+O arame cortou você. Pegue o curativo com E. Depois fique parado e segure o botão esquerdo.,O arame cortou você. Pegue o curativo com E. Depois fique parado e segure o botão esquerdo.,The wire cut you. Pick up the bandage with E. Then stand still and hold the left button.,Le fil vous a coupé. Prenez le bandage avec E. Puis restez immobile et maintenez le clic gauche.,El alambre te cortó. Toma la venda con E. Luego quédate quieto y mantén el botón izquierdo.
+Correr faz barulho,Correr faz barulho,Running makes noise,Courir fait du bruit,Correr hace ruido
+Segure Shift e corra perto da jaula. O anel no chão mostra até onde o som chega.,Segure Shift e corra perto da jaula. O anel no chão mostra até onde o som chega.,Hold Shift and run near the cage. The ring on the ground shows how far the sound carries.,Maintenez Maj et courez près de la cage. L'anneau au sol montre jusqu'où porte le son.,Mantén Shift y corre cerca de la jaula. El anillo en el suelo muestra hasta dónde llega el sonido.
+Encare o Deinonychus,Encare o Deinonychus,Face the Deinonychus,Faites face au Deinonychus,Encara al Deinonychus
+"Ele ataca pelas costas. Pare, acenda a lanterna e olhe para ele até que recue.","Ele ataca pelas costas. Pare, acenda a lanterna e olhe para ele até que recue.","It attacks from behind. Stop, turn on the flashlight and stare at it until it backs off.","Il attaque dans le dos. Arrêtez-vous, allumez la lampe et fixez-le jusqu'à ce qu'il recule.","Ataca por la espalda. Detente, enciende la linterna y míralo hasta que retroceda."
+Jogue uma pedra,Jogue uma pedra,Throw a stone,Lancez une pierre,Lanza una piedra
+Pegue uma com E. Segure o botão esquerdo para mirar e solte. Jogue longe: ele vai atrás do som.,Pegue uma com E. Segure o botão esquerdo para mirar e solte. Jogue longe: ele vai atrás do som.,"Pick one up with E. Hold the left button to aim, then release. Throw it far: it goes after the sound.","Prenez-en une avec E. Maintenez le clic gauche pour viser, puis relâchez. Lancez loin : il suit le son.",Toma una con E. Mantén el botón izquierdo para apuntar y suelta. Lánzala lejos: va tras el sonido.
+Acenda um sinalizador,Acenda um sinalizador,Light a flare,Allumez une fusée,Enciende una bengala
+Pegue com E e escolha com 2 ou com a roda do mouse. Jogue perto da jaula: ele teme o fogo.,Pegue com E e escolha com 2 ou com a roda do mouse. Jogue perto da jaula: ele teme o fogo.,Pick it up with E and select it with 2 or the mouse wheel. Throw it near the cage: it fears fire.,Prenez-la avec E et choisissez-la avec 2 ou la molette. Lancez-la près de la cage : il craint le feu.,Tómala con E y elígela con 2 o con la rueda del ratón. Lánzala cerca de la jaula: teme al fuego.
+Grave a voz dele,Grave a voz dele,Record its voice,Enregistrez sa voix,Graba su voz
+"Pegue o gravador com E. Quando ele assobiar, aperte G.","Pegue o gravador com E. Quando ele assobiar, aperte G.","Pick up the recorder with E. When it whistles, press G.","Prenez l'enregistreur avec E. Quand il siffle, appuyez sur G.","Toma la grabadora con E. Cuando silbe, pulsa G."
+Toque a fita,Toque a fita,Play the tape,Passez la bande,Pon la cinta
+Escolha o gravador com 3 e aperte o botão esquerdo. Ele vai até a voz e deixa o caminho livre.,Escolha o gravador com 3 e aperte o botão esquerdo. Ele vai até a voz e deixa o caminho livre.,Select the recorder with 3 and press the left button. It goes to the voice and leaves the way clear.,Choisissez l'enregistreur avec 3 et cliquez à gauche. Il va vers la voix et libère le passage.,Elige la grabadora con 3 y pulsa el botón izquierdo. Va hacia la voz y deja el camino libre.
+Passe sem ser visto,Passe sem ser visto,Pass unseen,Passez sans être vu,Pasa sin ser visto
+"Apague a lanterna com F e siga agachado ao lado da jaula. Se ele notar, você volta.","Apague a lanterna com F e siga agachado ao lado da jaula. Se ele notar, você volta.","Turn off the flashlight with F and crouch past the cage. If it notices, you go back.","Éteignez la lampe avec F et longez la cage accroupi. S'il vous remarque, vous revenez en arrière.","Apaga la linterna con F y sigue agachado junto a la jaula. Si te nota, vuelves atrás."
+Atravesse a água,Atravesse a água,Cross the water,Traversez l'eau,Cruza el agua
+"Quem mora na água sente ela se mexer. Vá agachado, sem balançar as latas.","Quem mora na água sente ela se mexer. Vá agachado, sem balançar as latas.","What lives in water feels it move. Go crouched, without rattling the cans.","Ce qui vit dans l'eau la sent bouger. Avancez accroupi, sans faire tinter les boîtes.","Quien vive en el agua siente cómo se mueve. Ve agachado, sin hacer sonar las latas."
+Abra o portão,Abra o portão,Open the gate,Ouvrez le portail,Abre el portón
+Segure E no portão. Lá fora nenhum deles está preso.,Segure E no portão. Lá fora nenhum deles está preso.,"Hold E at the gate. Out there, none of them are caged.","Maintenez E devant le portail. Dehors, aucun d'eux n'est en cage.",Mantén E en el portón. Ahí fuera ninguno está enjaulado.

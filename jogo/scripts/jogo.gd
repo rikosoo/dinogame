@@ -3,15 +3,18 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := 0              # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador
-const PROXIMA := [3, 2, 0, 1]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino)
+const PROXIMA := [3, 2, 0, 1, 0]
 var qual := 1
 var viagem := {}                # estado da floresta enquanto ele esta dentro do posto
 var _voltando := false
+var _treinou := false           # acabou de sair do treino: nao repete a lista de teclas
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
+	if qual_cena < 0:               # quem ja treinou comeca direto na floresta
+		qual_cena = 0 if Treino.feito() else 4
 	abrir()
 
 func abrir() -> void:
@@ -31,7 +34,10 @@ func abrir() -> void:
 	elif qual_cena == 2:
 		for q in Mochila.MAXIMO:
 			Mochila.por(q, Mochila.MAXIMO[q])
-	cena = [Campo, Vale, AreaTeste, Sala][qual_cena].new()
+	elif qual_cena == 4:
+		Mochila.zerar()
+		Mochila.bateria = 0.10
+	cena = [Campo, Vale, AreaTeste, Sala, Treino][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	ui.cena = cena
@@ -50,10 +56,12 @@ func abrir() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	match qual_cena:
-		0: ui.abrir("THE SILENT AGE", "Floresta dos Sussurros", "Siga a trilha até a luz vermelha. Eles escutam.", true)
+		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Siga a trilha até a luz vermelha. Eles escutam.", not _treinou)
 		1: ui.abrir("", "Vale dos Gigantes", "", false)
 		2: ui.abrir("", "", "", true)
+		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
+	_treinou = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _entrar_no_posto() -> void:
@@ -68,7 +76,13 @@ func _entrar_no_posto() -> void:
 
 func _fim() -> void:
 	cena.davi.controle = false
-	if qual_cena == 0:
+	if qual_cena == 4:
+		Treino.marcar(true)
+		_treinou = not cena.eventos.has("pulou")
+		await ui.escurecer(1.5)
+		qual_cena = 0
+		abrir()
+	elif qual_cena == 0:
 		await ui.escurecer()
 		qual_cena = 1
 		abrir()
@@ -101,6 +115,8 @@ func _caderno(abrir_: bool) -> void:
 	ui.pagina.queue_redraw()
 	get_tree().paused = abrir_
 	ui.som("pagina")
+	if cena is Treino:
+		cena.caderno(abrir_)
 
 func _pausar(p: bool) -> void:
 	get_tree().paused = p
@@ -141,6 +157,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			ui.avisar(tr("Idioma: %s") % Idioma.NOMES[Idioma.atual])
 	elif e.is_action_pressed("reiniciar") and (get_tree().paused or not cena.davi.controle):
+		abrir()
+	elif e.is_action_pressed("treino") and get_tree().paused:
+		viagem = {}
+		qual_cena = 4
 		abrir()
 	elif e.is_action_pressed("sair") and (get_tree().paused or not cena.davi.controle):
 		get_tree().quit()

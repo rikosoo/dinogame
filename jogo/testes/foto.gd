@@ -12,6 +12,9 @@ func _ready() -> void:
 	if a[1].begins_with("s_"):
 		await _sala(a)
 		return
+	if a[1].begins_with("t_"):
+		await _treino(a)
+		return
 	campo = Campo.new()
 	add_child(campo)
 	campo.qualidade(0 if a[1].begins_with("i_") else 2)
@@ -83,6 +86,7 @@ func _foto(n: String) -> void:
 			campo._rex.recolher()
 			campo.posto.ligar()
 			_por(t.call(24), 22, -1.75, 0.05)
+		"p_inicio": _por(t.call(92), 92, atan2(t.call(92) - t.call(84), 8.0), 0.0, true)
 		"p_mata": _por(t.call(80), 80, 0.1, -0.05, true)
 		"p_chao": _por(t.call(62), 62, 0.5, -0.45, true)
 		"p_campo": _por(t.call(33), 33, 0.35, 0.03, true)
@@ -328,5 +332,52 @@ func _sala(a: PackedStringArray) -> void:
 				s._acender_tubo(s._tubos[i], true)
 		for i in 10:
 			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
+
+## t_<passo>: o acampamento de treino.
+func _treino(a: PackedStringArray) -> void:
+	var c := Treino.new()
+	Mochila.bateria = 1.0
+	add_child(c)
+	c.qualidade(2)
+	c.set_physics_process(false)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 4:
+		await get_tree().physics_frame
+	var d := c.davi
+	for n in a[1].split(","):
+		var q: Array = {"t_olhar": [0, 0.0, 6.0, 0.35, 0.0], "t_binoculo": [2, 0.0, -1.0, 1.35, 0.10], "t_lanterna": [4, 0.0, -9.0, 0.0, 0.0], "t_pular": [6, 0.0, -22.0, 0.0, -0.1], "t_agachar": [7, 0.0, -28.0, 0.0, -0.02],
+			"t_correr": [9, 0.5, -41.5, -0.45, -0.08], "t_encarar": [10, 0.0, -47.0, -0.95, -0.04], "t_furtivo": [15, -3.0, -54.0, -0.5, 0.0], "t_agua": [16, 0.0, -76.5, 0.0, -0.12], "t_portao": [17, 0.0, -90.0, 0.0, 0.05]}[n]
+		c.passo = q[0]
+		c._pausa = 0
+		c.aparece = 1.0
+		c.quanto = 0.35
+		d.global_position = Vector3(q[1], c.altura(q[1], q[2]) + 0.02, q[2])
+		d.reset_physics_interpolation()
+		d.cam.yaw = q[3]
+		d.cam.pitch = q[4]
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.ferramentas._olhar = Vector2(q[3], q[4])
+		d._facho.visible = q[0] in [4, 10]
+		d.ferramentas._ergue_e = 1.0 if d._facho.visible else 0.0
+		if q[0] in [9, 10]:
+			c.preso.set_physics_process(false)
+			c.preso.colocar(Vector3(5.3, 0, -49.5), d.global_position)
+			c.preso._por_penas(1.0)
+			c.preso.anim.play("Alerta")
+			c.preso.anim.seek(0.9, true)
+			c.preso.anim.pause()
+		if n == "t_correr":
+			ui._aneis.append([d.global_position + Vector3(0, 0, -2), 14.0, 1.0])
+		for i in 9:
+			await get_tree().process_frame
+			c.aparece = 1.0
+			for x in ui._aneis:
+				x[2] = 0.75
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()
