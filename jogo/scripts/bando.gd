@@ -98,6 +98,7 @@ func _sumir(r: Predador) -> void:
 
 func _fase(r: Predador, f: int) -> void:
 	r.set_meta("fase", f)
+	r.ericar({CERCAR: 0.25, RECUAR: 0.0}.get(f, 1.0))      # as penas avisam antes do bote
 	r.set_meta("t", 0.0)
 	r.set_meta("olhado", 0.0)
 

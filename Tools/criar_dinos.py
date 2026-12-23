@@ -1,6 +1,7 @@
 """Deinonychus, Brachiosaurus e Quetzalcoatlus (o T. rex vem de preparar_trex.py). Uso: python criar_dinos.py [deinonychus|brachiosaurus|quetzalcoatlus]"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from comum import *
+from plumas import plumar
 def pernas(P,t,amp,joelho,lados=(("E",0),("D",.5)),pre=("coxa","canela","meta","pe")):
     for s,f in lados:
         p=2*pi*(t+f); w=max(0,cos(p)); c=amp*sin(p); k=joelho*w
@@ -24,26 +25,11 @@ def teropode(nome,esc,g,cab,pesc,br,rabo,faces,feroz):
     L=[corpo,pescoco,cauda,mand,*cran,*dorso]
     for c in(arc,coxa,canela,meta,*dedos,braco,ante,*mao): L+=[c,espelhar(c)]
     o=fundir(nome,[S(c) for c in L],m,.0105*esc,faces,.004*esc,9/esc,1.2*esc/2)
-    if nome!="trex":      # penas: laminas finas no braco, na nuca e na ponta da cauda
-        vs=[];fs=[]
-        def pena(p,d,l,w,lado):
-            p,d,lado=V(p),V(d).normalized(),V(lado).normalized(); i=len(vs); vs.extend([p-lado*w*.3,p+lado*w*.3,p+d*l*.6+lado*w*.5,p+d*l,p+d*l*.6-lado*w*.5]); fs.append((i,i+1,i+2,i+3,i+4))
-        grupos=[]
-        def lote(osso_,f): a=len(vs); f(); grupos.append((osso_,range(a,len(vs))))
-        for s,k in(("E",1),("D",-1)):
-            lote("ante"+s,lambda:[pena((k*(ox+.05*br),oy+.07*br-.17*br*i/8,oz-.15*br-.09*br*i/8),(k*.35,1,-.35-.05*i),.20,.035,(0,.3,1)) for i in range(9)])
-        lote("rabo3",lambda:[pena((k*.01,1.25*rabo+.045*i,1.0+.004*i),(k*.8,1,.05),.20,.035,(1,-k,0)) for i in range(11) for k in(1,-1)])
-        lote("pescoco1",lambda:[pena((0,-.66-.02*i,1.20+.02*i),(((i%3)-1)*.35,1,.55),.11,.03,(1,0,0)) for i in range(9)])
-        lote("cabeca",lambda:[pena((0,hy+.03-.02*i,hz+.05),(((i%3)-1)*.3,1,.55),.10,.024,(1,0,0)) for i in range(6)])
-        p=malha("penas",[v*esc for v in vs],fs,mat("penas",(.05,.04,.035)))
-        for b,r in grupos: p.vertex_groups.new(name=b).add(list(r),1,"REPLACE")
-        penas=[p]
-    else: penas=[]
     B=[("quadril",(0,.10,1.0),(0,-.15,.99),None),("coluna",(0,-.15,.99),(0,-.42,1.02),"quadril"),("peito",(0,-.42,1.02),(0,-.64,1.08),"coluna"),("pescoco1",(0,-.64,1.08),(0,-.80,1.2+pesc*.05),"peito"),("pescoco2",(0,-.80,1.2+pesc*.05),(0,hy,hz),"pescoco1"),("cabeca",(0,hy,hz),(0,hy-.46*h,hz-.03*h),"pescoco2"),("mandibula",(0,hy-.02*h,hz-.06*h),(0,hy-.43*h,hz-.12*h),"cabeca"),("rabo1",(0,.10,1.0),(0,.5,1.0),"quadril"),("rabo2",(0,.5,1.0),(0,1.0*rabo,.98),"rabo1"),("rabo3",(0,1.0*rabo,.98),(0,1.75*rabo,1.04),"rabo2")]
     for s,k in(("E",1),("D",-1)):
         q=lambda c:(k*c[0],c[1],c[2])
         B+=[("coxa"+s,q((.10*g,.02,.96)),q(coxa[-1]),"quadril"),("canela"+s,q(coxa[-1]),q(canela[-1]),"coxa"+s),("meta"+s,q(canela[-1]),q(meta[-1]),"canela"+s),("pe"+s,q(meta[-1]),(k*.15*g,-.21,.022),"meta"+s),("braco"+s,q(braco[0]),q(braco[1]),"peito"),("ante"+s,q(ante[0]),q(ante[1]),"braco"+s)]
-    arm=esqueleto([(n,V(a)*esc,V(b)*esc,p) for n,a,b,p in B]); vestir(o,arm); ex=list(penas); C=lambda p,d,l,r,b,mt=osso: ex.append(cone(V(p)*esc,d,l*esc,r*esc,b,mt))
+    arm=esqueleto([(n,V(a)*esc,V(b)*esc,p) for n,a,b,p in B]); vestir(o,arm); ex=[] if nome=="trex" else [plumar(o,esc,mat("plumas",(.06,.04,.025)),dict(ox=ox,oy=oy,oz=oz,br=br,hy=hy,hz=hz,rabo=rabo))]; C=lambda p,d,l,r,b,mt=osso: ex.append(cone(V(p)*esc,d,l*esc,r*esc,b,mt))
     for k in(1,-1):
         s="E" if k>0 else "D"
         for i in range(9):
@@ -69,7 +55,9 @@ def teropode(nome,esc,g,cab,pesc,br,rabo,faces,feroz):
             return 0,.22*esc*b
     P.anim("Golpe",34 if lento else 22,golpe)
     for n,f,fn in(("Parado",120,parado),("Andar",54 if lento else 32,andar),("Correr",30 if lento else 17,correr),("Rugir" if lento else "Alerta",100 if lento else 60,rugir if lento else alerta)): P.anim(n,f,fn)
-    arm.animation_data.action=bpy.data.actions["Parado"]; salvar(nome); exportar(nome,[o,arm],True); print(nome,"ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
+    arm.animation_data.action=bpy.data.actions["Parado"]; 
+    if "Col" in (c:=o.data.color_attributes): c.render_color_index=c.active_color_index=c.find("Col")      # a juncao perde a cor de render, que e a exportada
+    salvar(nome); exportar(nome,[o,arm],True,export_vertex_color="ACTIVE"); print(nome,"ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
 def braquio():
     limpar(); m=mat("dino_brachiosaurus",(.14,.13,.11))
     L=[[(0,2.3,4.1,.85,1.0),(0,.7,4.45,1.15,1.3),(0,-1.0,5.0,1.0,1.2)],[(0,-1.0,5.0,.95,1.1),(0,-2.0,6.2,.55,.66),(0,-2.9,8.0,.38,.44),(0,-3.55,9.9,.30,.33),(0,-3.95,10.75,.28,.28)],[(0,-3.95,10.8,.28,.29),(0,-4.35,10.8,.24,.21),(0,-4.85,10.62,.19,.13)],[(0,-4.05,11.0,.13,.17),(0,-4.32,11.05,.10,.15)],[(0,2.3,4.1,.8,.95),(0,3.9,3.8,.46,.55),(0,5.8,3.1,.24,.28),(0,8.2,2.6,.07,.08)]]

@@ -63,6 +63,7 @@ func area() -> void:
 	var por := func(p: Vector3, yaw := 0.0) -> void:
 		_soltar()
 		d.global_position = p
+		d.reset_physics_interpolation()
 		d.mov.vel = Vector2.ZERO
 		d.cam.yaw = yaw
 	await _seg(0.5)
@@ -123,6 +124,7 @@ func area() -> void:
 			total += 1
 			if not d.get_world_3d().direct_space_state.intersect_point(olho, 1).is_empty():
 				dentro += 1
+				print("     camera na parede: ponto ", ponto, " i ", i, " primeira ", d.cam.primeira, " em ", d.cam.global_position)
 	ok("câmera nunca entra na parede", dentro == 0, "%d de %d posições" % [dentro, total])
 	por.call(Vector3(4, 0.02, 0))
 	d.cam.pitch = 0
@@ -332,6 +334,7 @@ func lago() -> void:
 				baixo = minf(baixo, c.altura(x, z) - c.agua)
 	ok("a margem segura a água", baixo > 0.0, "%.2f m acima" % baixo)
 	var seco := 9.0
+	var raso := 9.0
 	var res := {}
 	for modo in ["agachado", "andando", "correndo", "foge", "pedra", "contorno"]:
 		_soltar()
@@ -342,6 +345,7 @@ func lago() -> void:
 		var t := 0.0
 		var maior := 0.0
 		var bramiu := false
+		var salvo := 0.0
 		if modo == "pedra":
 			var a := Arremesso.lancar(c, "pedra", Vector3(20, c.agua + 3, -27), Vector3(0, 1, 0))
 			await _seg(1.6)
@@ -364,7 +368,10 @@ func lago() -> void:
 			d.agua = maxf(0.0, c.agua - p.y) if c.fundura(p.x, p.z) > 0 else 0.0
 			maior = maxf(maior, e.atencao)
 			seco = minf(seco, c.fundura(e.global_position.x, e.global_position.z))
-			if modo == "foge" and bramiu and p.x < c.trilha(-27) - 22:
+			if e.nadando:
+				raso = minf(raso, c.fundura(e.global_position.x, e.global_position.z))
+			salvo = salvo + 0.1 if bramiu and c.fundura(p.x, p.z) <= 0 else 0.0
+			if modo == "foge" and salvo > 8:
 				break
 		res[modo] = [bramiu, d.ferimentos, t, maior]
 		print("     ", modo, ": bramiu ", bramiu, ", ferimentos ", d.ferimentos, ", ", snappedf(t, 0.1), " s, atenção máxima ", snappedf(maior, 0.01), ", parou em ", d.global_position)
@@ -377,6 +384,7 @@ func lago() -> void:
 	ok("com a pedra dá para passar andando", not res.pedra[0] and res.pedra[1] == 0)
 	ok("contornar pelo seco é seguro", not res.contorno[0] and res.contorno[2] < 40)
 	ok("ele nunca sai da água", seco > 0.2, "%.2f m no lugar mais raso" % seco)
+	ok("mergulhado só nada no fundo", raso > 1.9, "%.2f m no lugar mais raso" % raso)
 	# depois do ataque volta para o fundo
 	d.reviver(Vector3(-40, c.altura(-40, -17) + 0.05, -17), 0)
 	await _seg(22)

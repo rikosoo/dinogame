@@ -150,6 +150,16 @@ func _foto(n: String) -> void:
 			e.anim.pause()
 			for i in 3:
 				campo.onda(e.global_position + e.frente() * (2.0 + i), 1.2)
+		"d_lado", "d_frente", "d_calmo", "d_bravo", "d_bote":
+			var q: Array = {"d_lado": [-0.3, -3.0, "Andar", 0.3, 1.45, 0.0], "d_frente": [-0.4, -2.8, "Parado", 0.6, 0.45, 0.0], "d_calmo": [-0.4, -2.6, "Alerta", 0.05, 1.0, 0.0],
+				"d_bravo": [-0.4, -2.6, "Alerta", 0.9, 1.0, 1.0], "d_bote": [0.1, -2.4, "Golpe", 0.38, 0.35, 1.0]}[n]
+			_por(t.call(30), 30, 0.1, -0.12, true)
+			campo.davi._facho.visible = true
+			campo.davi.ferramentas._ergue_e = 1
+			var r: Predador = campo._raptores[0]
+			_bicho(r, q[0], q[1], q[2], q[3])
+			r.rotation.y += q[4]
+			r._por_penas(q[5])
 		"rex":
 			_por(t.call(40), 40, 0.12, 0.05)
 			campo._rex.visible = true

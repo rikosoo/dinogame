@@ -10,7 +10,7 @@ const CORES := {
 	"pedra": [Color(0.42, 0.44, 0.42), 0.55, "concreto"], "concreto": [Color(1, 1, 1), 0.8, "concreto"], "azulejo": [Color(1, 1, 1), 0.45, "azulejo"], "metal": [Color(0.8, 0.8, 0.8), 0.55, "metal"],
 	"mato": [Color(1, 1, 1), 0.85, "mato"], "lama": [Color(0.5, 0.42, 0.35), 0.2, "mato"], "folhas": [Color(1.5, 0.95, 0.5), 0.95, "mato"],
 	"carne": [Color(1, 1, 1), 0.3, "carne"], "pele": [Color(1, 1, 1), 0.4, "pele"], "osso": [Color(0.55, 0.48, 0.36), 0.45, ""], "bico": [Color(0.30, 0.24, 0.16), 0.4, ""], "penas": [Color(0.09, 0.075, 0.065), 0.7, ""],
-	"dino_spino": [Color(0.20, 0.23, 0.19), 0.55, "pele"], "vela": [Color.WHITE, 0.5, "pele"],
+	"dino_spino": [Color(0.20, 0.23, 0.19), 0.55, "pele"], "plumas": [Color.WHITE, 0.6, "pele"], "vela": [Color.WHITE, 0.5, "pele"],
 	"dino_trex": [Color(0.43, 0.39, 0.34), 0.6, "pele"], "dino_trex_mao": [Color(0.21, 0.18, 0.145), 0.6, "pele"], "garra": [Color(0.09, 0.075, 0.06), 0.75, ""], "pupila": [Color(0.01, 0.01, 0.01), 0.1, ""], "gengiva": [Color(0.22, 0.05, 0.045), 0.25, ""], "dino_deinonychus": [Color(0.26, 0.24, 0.20), 0.55, "pele"], "dino_brachiosaurus": [Color(0.38, 0.36, 0.31), 0.7, "pele"], "dino_quetzalcoatlus": [Color(0.30, 0.31, 0.30), 0.5, "pele"],
 	"davi_jaqueta": [Color(0.27, 0.31, 0.23), 0.8, ""], "davi_calca": [Color(0.25, 0.23, 0.21), 0.9, ""], "davi_pele": [Color(0.66, 0.50, 0.41), 0.55, ""], "davi_cabelo": [Color(0.11, 0.09, 0.08), 0.8, ""],
 	"davi_couro": [Color(0.25, 0.17, 0.12), 0.6, ""], "davi_mochila": [Color(0.40, 0.33, 0.24), 0.85, ""], "davi_gorro": [Color(0.36, 0.17, 0.15), 0.95, ""], "davi_metal": [Color(0.45, 0.45, 0.45), 0.4, ""],
@@ -22,7 +22,7 @@ static func material(nome: String) -> Material:
 	nome = nome.get_slice(".", 0)
 	if _mats.has(nome):
 		return _mats[nome]
-	if nome in ["folhagem", "capim", "vela"] or nome.begins_with("dino_"):
+	if nome in ["folhagem", "capim", "vela", "plumas"] or nome.begins_with("dino_"):
 		_mats[nome] = _sombreado(nome)
 		return _mats[nome]
 	var m := StandardMaterial3D.new()
@@ -57,9 +57,11 @@ static func material(nome: String) -> Material:
 static func _sombreado(nome: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	var c: Array = CORES[nome]
-	if nome == "vela":
-		m.shader = load("res://scripts/vela.gdshader")
+	if nome in ["vela", "plumas"]:
+		m.shader = load("res://scripts/%s.gdshader" % nome)
 		m.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
+		if nome == "plumas":
+			return m
 		m.set_shader_parameter("relevo", load("res://texturas/escamas_n.png"))
 		return m
 	var planta := not nome.begins_with("dino_")

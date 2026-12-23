@@ -33,6 +33,8 @@ var desviar := Callable()       # (posicao, raio) -> posicao fora dos troncos
 var rodear := Callable()        # (de, ate) -> proximo ponto, para dar a volta em construcoes
 var _fase := 0.0
 var _acao := 0
+var _penas := 0.0
+var _tw: Tween
 var passo := ""                # animacao que substitui parado, andar e correr (nadar)
 
 func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
@@ -83,6 +85,21 @@ func colocar(p: Vector3, olhar := Vector3.INF) -> void:
 func ir(p: Vector3, velocidade: float) -> void:
 	destino = p
 	vel = velocidade
+
+## Levanta as penas (0 a 1), em um instante.
+func ericar(k: float) -> void:
+	if is_equal_approx(k, _penas):
+		return
+	var de := _penas
+	_penas = k
+	if _tw:
+		_tw.kill()
+	_tw = create_tween()
+	_tw.tween_method(_por_penas, de, k, 0.35 if k > de else 1.2)
+
+func _por_penas(k: float) -> void:
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		m.set_instance_shader_parameter("ericar", k)
 
 func parar() -> void:
 	destino = Vector3.INF

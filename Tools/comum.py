@@ -70,8 +70,8 @@ class Pose:
             for b in s.pb: b.keyframe_insert("rotation_quaternion",frame=i+1)
             s.pb["quadril"].keyframe_insert("location",frame=i+1)
         a.use_frame_range=True; a.frame_start=1; a.frame_end=frames+1
-def exportar(nome,objs,anim=False):
+def exportar(nome,objs,anim=False,**mais):
     ativo(objs[0]); [o.select_set(True) for o in objs]
     k=dict(export_animation_mode="ACTIONS",export_force_sampling=True) if anim else dict(export_animations=False)
-    O.export_scene.gltf(filepath=OUT+nome+".glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,**k)
+    O.export_scene.gltf(filepath=OUT+nome+".glb",export_format="GLB",use_selection=True,export_image_format="NONE",export_yup=True,**k,**mais)
 def salvar(n): O.wm.save_as_mainfile(filepath=D+f"/blend/{n}.blend",compress=True)

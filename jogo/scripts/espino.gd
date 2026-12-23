@@ -35,12 +35,26 @@ func ativar(p: Vector3, olhar := Vector3.INF) -> void:
 	_seco = 0.0
 
 func limitar(p: Vector3) -> Vector3:
+	return _ate(p, 0.30)
+
+## O ponto mais perto de p com essa fundura: anda para o centro do lago e depois volta ate a beira.
+func _ate(p: Vector3, minimo: float) -> Vector3:
 	p.y = 0
+	if fundura.call(p.x, p.z) > minimo:
+		return p
 	var c := Vector3(centro_lago.x, 0, centro_lago.y)
-	for i in 40:
-		if fundura.call(p.x, p.z) > 0.30:
-			break
+	var fora := p
+	for i in 60:
+		fora = p
 		p = p.move_toward(c, 0.75)
+		if fundura.call(p.x, p.z) > minimo:
+			break
+	for i in 5:
+		var m := (fora + p) / 2.0
+		if fundura.call(m.x, m.z) > minimo:
+			p = m
+		else:
+			fora = m
 	return p
 
 func na_agua() -> float:
@@ -111,6 +125,9 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if not ativo:
 		return
+	# limitar o destino nao basta: na curva o corpo passaria da margem, ou nadaria no raso
+	var fica := _ate(global_position, 2.0 if nadando else 0.30)
+	global_position = Vector3(fica.x, global_position.y, fica.z)
 	# o corpo sobe e desce na agua mesmo parado
 	global_position.y = lerpf(global_position.y, altura.call(global_position.x, global_position.z), 1.0 - exp(-2.2 * dt))
 	_onda -= dt
@@ -151,7 +168,7 @@ func _physics_process(dt: float) -> void:
 				olhar_para(ultimo, dt)
 		ALERTA:
 			olhar_para(davi.global_position, dt)
-			if t > 2.0:                        # nem termina o bramido
+			if t > 2.0 or (t > 1.2 and na_agua() > 0.0 and davi.mov.correndo_de_fato()):      # nem termina o bramido
 				_acao += 1
 				ocupado = false
 				_seco = 0.0
@@ -172,13 +189,7 @@ func _physics_process(dt: float) -> void:
 
 ## O ponto mais perto do alvo em que ele ainda cabe mergulhado.
 func _submerso(p: Vector3) -> Vector3:
-	p.y = 0
-	var c := Vector3(centro_lago.x, 0, centro_lago.y)
-	for i in 40:
-		if fundura.call(p.x, p.z) > 2.3:
-			break
-		p = p.move_toward(c, 0.75)
-	return p
+	return _ate(p, 2.3)
 
 func _alertar() -> void:
 	parar()
