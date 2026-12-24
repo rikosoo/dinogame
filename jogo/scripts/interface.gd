@@ -345,8 +345,8 @@ func _desenhar_bussola() -> void:
 	var s := Missoes.seguida
 	if not Missoes.achada(s) or Missoes.feita(s):
 		return
-	var alvo := Missoes.alvo(s)
-	if cena is Campo and alvo != Vector2.INF:
+	var alvo: Vector2 = cena.alvo(s) if cena is Vale else Missoes.alvo(s)
+	if alvo != Vector2.INF:
 		var p := d.global_position
 		var v := alvo - Vector2(p.x, p.z)
 		var a := wrapf(atan2(v.x, -v.y) + d.cam.yaw, -PI, PI)

@@ -9,6 +9,9 @@ func _ready() -> void:
 	if a[1].begins_with("v_"):
 		await _vale(a)
 		return
+	if a[1].begins_with("a_"):
+		await _aldeia(a)
+		return
 	if a[1].begins_with("s_"):
 		await _sala(a)
 		return
@@ -405,6 +408,53 @@ func _vale(a: PackedStringArray) -> void:
 			d.cam._perto = 1
 			Caderno.visto["brachiosaurus"] = 0.41
 		for i in 8:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
+
+func _aldeia(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Missoes.passo["ficaram"] = 0
+	var v := Aldeia.new()
+	add_child(v)
+	v.qualidade(2)
+	for i in 6:
+		await get_tree().physics_frame
+	v.set_physics_process(false)
+	for n in a[1].split(","):
+		var c := v.CENTRO
+		# x, z, yaw, pitch, noite, no alto
+		var q: Array = {"a_portao": [c.x + 1, c.y + 40, 0.03, 0.0, 0, 0], "a_centro": [c.x + 3, c.y + 16, 0.35, -0.02, 0, 0], "a_tome": [v.tome.global_position.x + 0.2, v.tome.global_position.z + 2.3, 0.10, -0.03, 0, 0],
+			"a_torre": [v.TORRE.x, v.TORRE.y, -PI / 2 + 0.35, -0.22, 0, 1], "a_noite": [v.TORRE.x, v.TORRE.y, -PI / 2 + 0.25, -0.18, 1, 1], "a_ela": [v.TORRE.x, v.TORRE.y, -0.15, -0.05, 1, 1], "a_enfermaria": [v.ENFERMARIA.x + 3.5, v.ENFERMARIA.y + 8, 0.35, 0.02, 1, 0],
+			"a_caio": [v._ninho().x - 3.4, v._ninho().y - 3.4, -2.45, -0.10, 0, 0], "a_mae": [v._pista(1).x, v._pista(1).y, -1.45, 0.0, 0, 0], "a_nilda": [v.nilda.global_position.x + 0.3, v.nilda.global_position.z + 2.2, 0.15, -0.03, 0, 0], "a_dentro": [v.ENFERMARIA.x, v.ENFERMARIA.y + 1.9, 0.15, -0.15, 0, 0]}[n]
+		v._noite_em(q[4])
+		v.no_alto = q[5] == 1
+		var d := v.davi
+		d.global_position = v._em(Vector2(q[0], q[1]), v.ALTO + 0.06 if q[5] else 0.05)
+		d.rotation.y = q[2]
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.reset_physics_interpolation()
+		v.caio.visible = n in ["a_caio", "a_mae"]
+		v._vulto_branco.visible = n in ["a_ela", "a_mae"]
+		if n == "a_ela":
+			v._acender(false)
+			v._vulto_branco.colocar(v._em(c + Vector2(3, -45)), v._em(c))
+		if n == "a_mae":
+			var l := Vector2(q[0] + 24, q[1] + 5)
+			v._vulto_branco.colocar(v._em(l), d.global_position)
+			v.caio.colocar(v._em(Vector2(q[0] + 5, q[1] + 0.5)), v._em(l))
+			v.caio.passo = ""
+		if n == "a_noite":
+			v._acender(true)
+			v.fogueiras["leste"].t = 99.0
+			v.fogueiras["leste"].luz.light_energy = 5.0
+			var x := v._novo("carnotaurus", v._em(c + Vector2(43, 0)))
+			x.colocar(v._em(c + Vector2(43, 2)), v._em(c))
+			for p in v.paras:
+				p.rotation.y = atan2(p.global_position.x - x.global_position.x, p.global_position.z - x.global_position.z)
+				p.agir("Alerta")
+		for i in 14:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()

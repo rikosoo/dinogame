@@ -15,6 +15,12 @@ const LISTA := {
 	"amanhecer": {"nome": "Amanhecer", "pista": Vector2.INF,
 		"historia": 4, "fim": "Há fumaça do outro lado do vale. Alguém vive ali.",
 		"passos": ["Desça ao Vale dos Gigantes e pare no mirante.", "Siga pelo vale, junto do rio."]},
+	"ficaram": {"nome": "Os Que Ficaram", "pista": Vector2.INF,
+		"historia": 5, "fim": "A aldeia tem luz de sobra, e Tomé não disse a verdade sobre ela.",
+		"passos": ["Fale com Tomé, na aldeia.", "Aprenda os chamados da manada com Nilda e suba na torre.", "Descanse junto do fogo até a noite.", "Fique de vigia: a manada olha para o perigo. Se tudo calar, apague a luz.", "Busque os curativos na enfermaria.", "Leve os curativos a Tomé."]},
+	"caio": {"nome": "O Ninho", "pista": Vector2.INF,
+		"historia": 6, "fim": "A mãe de Caio morreu há quatro anos. Mesmo assim, alguém o chamou.",
+		"passos": ["Siga as pegadas de Caio para o sul, até a campina.", "Tire Caio do meio dos três chifres. Sem correr.", "Leve Caio pela mão até a aldeia. Não corra e não responda.", "Fale com Tomé."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -151,7 +157,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "ficaram", "caio": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

@@ -12,6 +12,7 @@ const REGRA := "O Triceratops só defende o filhote.\nQuando ele balançar os ch
 var mapa: Node3D                # a Floresta ou o Vale
 var casa: Vector2
 var ataca := true
+var manso := 1.0                # multiplica a raiva contra quem anda agachado
 var macho: Vulto
 var femea: Vulto
 var filhote: Vulto
@@ -193,6 +194,8 @@ func _sentir(dt: float, d: float) -> void:
 			ganho = -0.16
 		elif davi.mov.velocidade() < 0.3 and d > 6.5:
 			ganho = 0.02 if raiva < 0.6 else -0.05
+	if ganho > 0 and davi.mov.agachado:
+		ganho *= manso
 	if ganho > 0 and _tregua > 0:
 		ganho = 0.0
 	raiva = clampf(raiva + ganho * dt, 0.0, 1.0)

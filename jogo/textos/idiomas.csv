@@ -25,19 +25,19 @@ FIM DA DEMONSTRAÇÃO,FIM DA DEMONSTRAÇÃO,END OF THE DEMO,FIN DE LA DÉMO,FIN 
 "Lia desapareceu há 22 anos. A voz não envelheceu.
 Jogo completado: %d%%
 
-[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
+[R] ficar na aldeia     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
 Jogo completado: %d%%
 
-[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
+[R] ficar na aldeia     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
 Game completed: %d%%
 
-[R] see the Valley again     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
+[R] stay in the village     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
 Jeu terminé à %d%%
 
-[R] revoir la Vallée     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
+[R] rester au village     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
 Juego completado: %d%%
 
-[R] volver a ver el Valle     [F2] volver al bosque     [{Q}] salir"
+[R] quedarse en la aldea     [F2] volver al bosque     [{Q}] salir"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 "A voz continua pedindo socorro lá dentro.
 
@@ -588,3 +588,83 @@ Dilophosaurus,Dilophosaurus,Dilophosaurus,Dilophosaurus,Dilophosaurus
 Parasaurolophus,Parasaurolophus,Parasaurolophus,Parasaurolophus,Parasaurolophus
 Stegosaurus,Stegosaurus,Stegosaurus,Stegosaurus,Stegosaurus
 Ankylosaurus,Ankylosaurus,Ankylosaurus,Ankylosaurus,Ankylosaurus
+Os Que Ficaram,Os Que Ficaram,Those Who Stayed,Ceux qui sont restés,Los que se quedaron
+"A aldeia tem luz de sobra, e Tomé não disse a verdade sobre ela.","A aldeia tem luz de sobra, e Tomé não disse a verdade sobre ela.","The village has power to spare, and Tomé did not tell the truth about it.","Le village a du courant à revendre, et Tomé n’a pas dit la vérité.","La aldea tiene luz de sobra, y Tomé no dijo la verdad sobre ella."
+"Fale com Tomé, na aldeia.","Fale com Tomé, na aldeia.",Talk to Tomé in the village.,"Parlez à Tomé, au village.","Habla con Tomé, en la aldea."
+Aprenda os chamados da manada com Nilda e suba na torre.,Aprenda os chamados da manada com Nilda e suba na torre.,Learn the herd’s calls from Nilda and climb the tower.,Apprenez les appels du troupeau avec Nilda et montez à la tour.,Aprende las llamadas de la manada con Nilda y sube a la torre.
+Descanse junto do fogo até a noite.,Descanse junto do fogo até a noite.,Rest by the fire until night.,Reposez-vous près du feu jusqu’à la nuit.,Descansa junto al fuego hasta la noche.
+"Fique de vigia: a manada olha para o perigo. Se tudo calar, apague a luz.","Fique de vigia: a manada olha para o perigo. Se tudo calar, apague a luz.","Keep watch: the herd looks at the danger. If all goes quiet, put out the light.","Montez la garde : le troupeau regarde le danger. Si tout se tait, éteignez.","Haz guardia: la manada mira hacia el peligro. Si todo calla, apaga la luz."
+Busque os curativos na enfermaria.,Busque os curativos na enfermaria.,Get the bandages from the infirmary.,Allez chercher les bandages à l’infirmerie.,Busca las vendas en la enfermería.
+Leve os curativos a Tomé.,Leve os curativos a Tomé.,Take the bandages to Tomé.,Apportez les bandages à Tomé.,Lleva las vendas a Tomé.
+O Ninho,O Ninho,The Nest,Le nid,El nido
+"A mãe de Caio morreu há quatro anos. Mesmo assim, alguém o chamou.","A mãe de Caio morreu há quatro anos. Mesmo assim, alguém o chamou.","Caio’s mother died four years ago. Even so, someone called him.","La mère de Caio est morte il y a quatre ans. Pourtant, quelqu’un l’a appelé.","La madre de Caio murió hace cuatro años. Aun así, alguien lo llamó."
+"Siga as pegadas de Caio para o sul, até a campina.","Siga as pegadas de Caio para o sul, até a campina.","Follow Caio’s tracks south, to the meadow.","Suivez les traces de Caio vers le sud, jusqu’à la prairie.","Sigue las huellas de Caio hacia el sur, hasta la pradera."
+Tire Caio do meio dos três chifres. Sem correr.,Tire Caio do meio dos três chifres. Sem correr.,Get Caio out from among the three-horns. No running.,Sortez Caio du milieu des trois-cornes. Sans courir.,Saca a Caio de entre los tres cuernos. Sin correr.
+Leve Caio pela mão até a aldeia. Não corra e não responda.,Leve Caio pela mão até a aldeia. Não corra e não responda.,"Lead Caio by the hand to the village. Don’t run, don’t answer.","Ramenez Caio par la main au village. Ne courez pas, ne répondez pas.",Lleva a Caio de la mano a la aldea. No corras ni respondas.
+Fale com Tomé.,Fale com Tomé.,Talk to Tomé.,Parlez à Tomé.,Habla con Tomé.
+Aldeia do Rio,Aldeia do Rio,River Village,Village du fleuve,Aldea del río
+Segure para voltar à floresta,Segure para voltar à floresta,Hold to go back to the forest,Maintenir pour revenir à la forêt,Mantén para volver al bosque
+Subir na torre,Subir na torre,Climb the tower,Monter à la tour,Subir a la torre
+Descer da torre,Descer da torre,Climb down,Descendre de la tour,Bajar de la torre
+Puxar a corda: fogueira do norte,Puxar a corda: fogueira do norte,Pull the rope: north bonfire,Tirer la corde : feu du nord,Tirar de la cuerda: hoguera norte
+Puxar a corda: fogueira do leste,Puxar a corda: fogueira do leste,Pull the rope: east bonfire,Tirer la corde : feu de l’est,Tirar de la cuerda: hoguera este
+Puxar a corda: fogueira do sul,Puxar a corda: fogueira do sul,Pull the rope: south bonfire,Tirer la corde : feu du sud,Tirar de la cuerda: hoguera sur
+Apagar a lamparina,Apagar a lamparina,Put out the lamp,Éteindre la lampe,Apagar la lámpara
+Acender a lamparina,Acender a lamparina,Light the lamp,Allumer la lampe,Encender la lámpara
+Segure para pegar os curativos,Segure para pegar os curativos,Hold to take the bandages,Maintenir pour prendre les bandages,Mantén para tomar las vendas
+Segure para descansar até a noite,Segure para descansar até a noite,Hold to rest until night,Maintenir pour dormir jusqu’à la nuit,Mantén para descansar hasta la noche
+Falar com Tomé,Falar com Tomé,Talk to Tomé,Parler à Tomé,Hablar con Tomé
+Falar com Nilda,Falar com Nilda,Talk to Nilda,Parler à Nilda,Hablar con Nilda
+Dar a mão a Caio,Dar a mão a Caio,Take Caio’s hand,Prendre la main de Caio,Darle la mano a Caio
+"Gente. Depois de tanto tempo, gente.","Gente. Depois de tanto tempo, gente.","People. After all this time, people.","Des gens. Après tout ce temps, des gens.","Gente. Después de tanto tiempo, gente."
+"TOMÉ — Devagar, moço. Aqui ninguém corre.","TOMÉ — Devagar, moço. Aqui ninguém corre.","TOMÉ — Slow down, son. Nobody runs here.","TOMÉ — Doucement, mon gars. Ici, personne ne court.","TOMÉ — Despacio, muchacho. Aquí nadie corre."
+TOMÉ — A Iara avisou que vinha alguém.,TOMÉ — A Iara avisou que vinha alguém.,TOMÉ — Iara told us someone was coming.,TOMÉ — Iara nous a dit que quelqu’un viendrait.,TOMÉ — Iara avisó que venía alguien.
+DAVI — Procuro a minha irmã. Lia Moura.,DAVI — Procuro a minha irmã. Lia Moura.,DAVI — I’m looking for my sister. Lia Moura.,DAVI — Je cherche ma sœur. Lia Moura.,DAVI — Busco a mi hermana. Lia Moura.
+TOMÉ — Aqui todo mundo perdeu alguém.,TOMÉ — Aqui todo mundo perdeu alguém.,TOMÉ — Everyone here has lost someone.,"TOMÉ — Ici, tout le monde a perdu quelqu’un.",TOMÉ — Aquí todos perdimos a alguien.
+"TOMÉ — Quem come aqui, trabalha aqui. Hoje a vigia é sua. Procure a Nilda, na torre.","TOMÉ — Quem come aqui, trabalha aqui. Hoje a vigia é sua. Procure a Nilda, na torre.","TOMÉ — If you eat here, you work here. Tonight the watch is yours. Find Nilda, by the tower.","TOMÉ — Qui mange ici travaille ici. Ce soir, la garde est à toi. Va voir Nilda, à la tour.","TOMÉ — Quien come aquí, trabaja aquí. Hoy la guardia es tuya. Busca a Nilda, en la torre."
+TOMÉ — A manada dormiu. Você fez direito.,TOMÉ — A manada dormiu. Você fez direito.,TOMÉ — The herd slept. You did it right.,TOMÉ — Le troupeau a dormi. Tu as bien fait.,TOMÉ — La manada durmió. Lo hiciste bien.
+DAVI — Uma voz me chamou pelo nome. Lá fora.,DAVI — Uma voz me chamou pelo nome. Lá fora.,DAVI — A voice called me by name. Out there.,DAVI — Une voix m’a appelé par mon nom. Dehors.,DAVI — Una voz me llamó por mi nombre. Allá afuera.
+TOMÉ — Aqui a gente não responde.,TOMÉ — Aqui a gente não responde.,"TOMÉ — Here, we don’t answer.","TOMÉ — Ici, on ne répond pas.",TOMÉ — Aquí no respondemos.
+DAVI — E a enfermaria? De onde vem tanta energia?,DAVI — E a enfermaria? De onde vem tanta energia?,DAVI — And the infirmary? Where does all that power come from?,DAVI — Et l’infirmerie ? D’où vient tout ce courant ?,DAVI — ¿Y la enfermería? ¿De dónde viene tanta energía?
+TOMÉ — ...Do rio.,TOMÉ — ...Do rio.,TOMÉ — ...From the river.,TOMÉ — ...Du fleuve.,TOMÉ — ...Del río.
+Não há roda nem turbina no rio. Ele sabe que você viu.,Não há roda nem turbina no rio. Ele sabe que você viu.,There is no wheel or turbine in the river. He knows you saw it.,Il n’y a ni roue ni turbine dans le fleuve. Il sait que vous avez vu.,No hay rueda ni turbina en el río. Él sabe que lo viste.
+NILDA — Caio! Alguém viu o Caio?,NILDA — Caio! Alguém viu o Caio?,NILDA — Caio! Has anyone seen Caio?,NILDA — Caio ! Quelqu’un a vu Caio ?,NILDA — ¡Caio! ¿Alguien vio a Caio?
+"NILDA — As pegadas vão para a campina, no sul. Lá é dos três chifres. Pelo amor de Deus, não corra.","NILDA — As pegadas vão para a campina, no sul. Lá é dos três chifres. Pelo amor de Deus, não corra.","NILDA — The tracks go south, to the meadow. That’s three-horn ground. For God’s sake, don’t run.","NILDA — Les traces vont au sud, vers la prairie. C’est chez les trois-cornes. Pour l’amour de Dieu, ne cours pas.","NILDA — Las huellas van a la pradera, al sur. Es tierra de los tres cuernos. Por el amor de Dios, no corras."
+"NILDA — Se a manada come, você pode respirar.","NILDA — Se a manada come, você pode respirar.","NILDA — While the herd eats, you can breathe.","NILDA — Si le troupeau mange, tu peux respirer.","NILDA — Si la manada come, puedes respirar."
+"NILDA — Se ela para e olha, o bicho está daquele lado. Puxe a corda de lá.","NILDA — Se ela para e olha, o bicho está daquele lado. Puxe a corda de lá.","NILDA — If it stops and stares, the beast is on that side. Pull that side’s rope.","NILDA — S’il s’arrête et regarde, la bête est de ce côté. Tire la corde de ce côté.","NILDA — Si se detiene y mira, la bestia está de ese lado. Tira de esa cuerda."
+NILDA — Agora você. Para que lado eles olham?,NILDA — Agora você. Para que lado eles olham?,NILDA — Your turn. Which way are they looking?,NILDA — À toi. Où regardent-ils ?,NILDA — Ahora tú. ¿Hacia dónde miran?
+"NILDA — Não. Olhe para eles, não para mim.","NILDA — Não. Olhe para eles, não para mim.","NILDA — No. Look at them, not at me.","NILDA — Non. Regarde-les, pas moi.","NILDA — No. Míralos a ellos, no a mí."
+NILDA — Isso. O fogo segura quase todos.,NILDA — Isso. O fogo segura quase todos.,NILDA — That’s it. Fire holds back nearly all of them.,NILDA — Voilà. Le feu les retient presque tous.,NILDA — Eso. El fuego detiene a casi todos.
+"NILDA — E se tudo ficar quieto, até os insetos, apague a luz e não responda.","NILDA — E se tudo ficar quieto, até os insetos, apague a luz e não responda.","NILDA — And if all goes quiet, even the insects, put out the light and don’t answer.","NILDA — Et si tout se tait, même les insectes, éteins la lumière et ne réponds pas.","NILDA — Y si todo calla, hasta los insectos, apaga la luz y no respondas."
+DAVI — Responder a quem?,DAVI — Responder a quem?,DAVI — Answer who?,DAVI — Répondre à qui ?,DAVI — ¿Responder a quién?
+NILDA — Não responda.,NILDA — Não responda.,NILDA — Don’t answer.,NILDA — Ne réponds pas.,NILDA — No respondas.
+Suba na torre.,Suba na torre.,Climb the tower.,Montez à la tour.,Sube a la torre.
+Fique na torre até amanhecer.,Fique na torre até amanhecer.,Stay on the tower until dawn.,Restez dans la tour jusqu’à l’aube.,Quédate en la torre hasta el amanecer.
+A corda ainda está voltando.,A corda ainda está voltando.,The rope is still winding back.,La corde revient encore.,La cuerda aún está volviendo.
+Fogo do lado errado. A manada se assustou.,Fogo do lado errado. A manada se assustou.,Fire on the wrong side. The herd is scared.,Feu du mauvais côté. Le troupeau a pris peur.,Fuego del lado equivocado. La manada se asustó.
+TOMÉ — Descanse junto do fogo. A noite é comprida.,TOMÉ — Descanse junto do fogo. A noite é comprida.,TOMÉ — Rest by the fire. The night is long.,TOMÉ — Repose-toi près du feu. La nuit est longue.,TOMÉ — Descansa junto al fuego. La noche es larga.
+Olhe a manada. Ela vê antes de você.,Olhe a manada. Ela vê antes de você.,Watch the herd. It sees before you do.,Regardez le troupeau. Il voit avant vous.,Mira a la manada. Ve antes que tú.
+Ele alcançou a cerca.,Ele alcançou a cerca.,It reached the fence.,Il a atteint la clôture.,Alcanzó la cerca.
+"TOMÉ — Calma. Respira, e começa de novo.","TOMÉ — Calma. Respira, e começa de novo.","TOMÉ — Easy. Breathe, and start again.","TOMÉ — Du calme. Respire, et recommence.",TOMÉ — Calma. Respira y empieza de nuevo.
+Tudo parou. Nem os insetos.,Tudo parou. Nem os insetos.,Everything stopped. Even the insects.,Tout s’est arrêté. Même les insectes.,Todo se detuvo. Hasta los insectos.
+— Davi. Eu estou aqui embaixo.,— Davi. Eu estou aqui embaixo.,— Davi. I’m down here.,"— Davi. Je suis ici, en bas.",— Davi. Estoy aquí abajo.
+NILDA — Apague! Apague!,NILDA — Apague! Apague!,NILDA — Put it out! Put it out!,NILDA — Éteins ! Éteins !,NILDA — ¡Apágala! ¡Apágala!
+Ela sabe onde você está. Apague tudo e não se mexa.,Ela sabe onde você está. Apague tudo e não se mexa.,She knows where you are. Put out every light and don’t move.,Elle sait où vous êtes. Éteignez tout et ne bougez plus.,Ella sabe dónde estás. Apaga todo y no te muevas.
+Os insetos voltaram. Ela foi embora.,Os insetos voltaram. Ela foi embora.,The insects are back. She is gone.,Les insectes sont revenus. Elle est partie.,Los insectos volvieron. Ella se fue.
+TOMÉ — Acabou? Então busque os curativos na enfermaria. Tem gente machucada.,TOMÉ — Acabou? Então busque os curativos na enfermaria. Tem gente machucada.,TOMÉ — All over? Then get the bandages from the infirmary. People are hurt.,TOMÉ — C’est fini ? Alors va chercher les bandages à l’infirmerie. Il y a des blessés.,TOMÉ — ¿Terminó? Entonces trae las vendas de la enfermería. Hay heridos.
+"O chão zumbe. Um cabo da grossura do braço desce para a terra, para o norte.","O chão zumbe. Um cabo da grossura do braço desce para a terra, para o norte.","The floor hums. A cable as thick as an arm goes into the ground, heading north.","Le sol bourdonne. Un câble gros comme le bras s’enfonce dans la terre, vers le nord.","El suelo zumba. Un cable grueso como un brazo entra en la tierra, hacia el norte."
+"Ele está sentado no meio deles, conversando com alguém que não está ali.","Ele está sentado no meio deles, conversando com alguém que não está ali.","He is sitting among them, talking to someone who isn’t there.",Il est assis au milieu d’eux et parle à quelqu’un qui n’est pas là.,"Está sentado entre ellos, hablando con alguien que no está ahí."
+"Agachado, eles se incomodam menos. Se um levantar a cabeça, pare.","Agachado, eles se incomodam menos. Se um levantar a cabeça, pare.","Crouched, you bother them less. If one raises its head, stop.","Accroupi, vous les dérangez moins. Si l’un lève la tête, arrêtez-vous.","Agachado los molestas menos. Si uno levanta la cabeza, detente."
+CAIO — Espera!,CAIO — Espera!,CAIO — Wait!,CAIO — Attends !,CAIO — ¡Espera!
+CAIO — Minha mãe está aqui. Ela me chamou.,CAIO — Minha mãe está aqui. Ela me chamou.,CAIO — My mom is here. She called me.,CAIO — Ma mère est ici. Elle m’a appelé.,CAIO — Mi mamá está aquí. Ella me llamó.
+DAVI — Vem comigo. Sem correr.,DAVI — Vem comigo. Sem correr.,DAVI — Come with me. No running.,DAVI — Viens avec moi. Sans courir.,DAVI — Ven conmigo. Sin correr.
+— Caio. Vem com a mãe.,— Caio. Vem com a mãe.,— Caio. Come to mommy.,— Caio. Viens avec maman.,— Caio. Ven con mamá.
+CAIO — É ela! Você ouviu?,CAIO — É ela! Você ouviu?,CAIO — It’s her! Did you hear?,CAIO — C’est elle ! Tu as entendu ?,CAIO — ¡Es ella! ¿La oíste?
+Alcance o menino e dê a mão a ele. Não corra.,Alcance o menino e dê a mão a ele. Não corra.,Reach the boy and take his hand. Don’t run.,Rejoignez le garçon et prenez-lui la main. Ne courez pas.,Alcanza al niño y dale la mano. No corras.
+CAIO — Viu? Ela sabe o seu nome também.,CAIO — Viu? Ela sabe o seu nome também.,CAIO — See? She knows your name too.,CAIO — Tu vois ? Elle connaît aussi ton nom.,CAIO — ¿Ves? Ella también sabe tu nombre.
+TOMÉ — Caio! Onde você estava?,TOMÉ — Caio! Onde você estava?,TOMÉ — Caio! Where were you?,TOMÉ — Caio ! Où étais-tu ?,TOMÉ — ¡Caio! ¿Dónde estabas?
+CAIO — A mamãe chamou. Ela estava no mato.,CAIO — A mamãe chamou. Ela estava no mato.,CAIO — Mommy called. She was in the woods.,CAIO — Maman a appelé. Elle était dans les bois.,CAIO — Mamá llamó. Estaba en el monte.
+TOMÉ — A mãe dele morreu há quatro anos.,TOMÉ — A mãe dele morreu há quatro anos.,TOMÉ — His mother died four years ago.,TOMÉ — Sa mère est morte il y a quatre ans.,TOMÉ — Su madre murió hace cuatro años.
+DAVI — Eu também ouvi.,DAVI — Eu também ouvi.,DAVI — I heard her too.,DAVI — Je l’ai entendue aussi.,DAVI — Yo también la oí.
+"TOMÉ — Desde que a luz voltou, ela chama. Cada noite mais perto.","TOMÉ — Desde que a luz voltou, ela chama. Cada noite mais perto.","TOMÉ — Ever since the power came back, she calls. Closer every night.","TOMÉ — Depuis que la lumière est revenue, elle appelle. Chaque nuit plus près.","TOMÉ — Desde que volvió la luz, ella llama. Cada noche más cerca."
+"TOMÉ — Na cidade tem uma central telefônica. Se alguém guardou aquela noite, foi lá.","TOMÉ — Na cidade tem uma central telefônica. Se alguém guardou aquela noite, foi lá.","TOMÉ — There’s a telephone exchange in the city. If anyone kept that night, it’s there.","TOMÉ — En ville, il y a un central téléphonique. Si quelqu’un a gardé cette nuit-là, c’est là-bas.","TOMÉ — En la ciudad hay una central telefónica. Si alguien guardó aquella noche, fue allí."

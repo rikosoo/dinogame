@@ -10,6 +10,7 @@ const TOPO := 30.0
 const AGUA := -0.6
 const MIRANTE := Vector3(-6, TOPO, 87)
 const FIM_Z := -140.0
+const FUMACA := Vector2(12, -211)       # a aldeia, vista de longe
 
 var sol_nasceu := 0.0           # 0..1
 var caminho: Array[Vector3] = []
@@ -18,6 +19,8 @@ var marcado: Vulto            # o gigante solto na floresta
 var filhote: Vulto
 var mae: Vulto
 var chifres: Chifres
+var norte := -168.0             # onde o vale acaba; a aldeia (Aldeia) vai mais longe
+var bravos := false             # se os Triceratops investem
 var _nx := 0
 var _nz := 0
 var _grade := PackedFloat32Array()
@@ -64,7 +67,10 @@ func _alt(x: float, z: float) -> float:
 		if d < melhor:
 			melhor = d
 			alto = lerpf(caminho[i].y, caminho[i + 1].y, t)
-	return lerpf(alto, h, smoothstep(2.6, 10.0, melhor))
+	return _aplainar(lerpf(alto, h, smoothstep(2.6, 10.0, melhor)), x, z)
+
+func _aplainar(h: float, _x: float, _z: float) -> float:
+	return h
 
 func altura(x: float, z: float) -> float:
 	var fx := clampf((x + X) / PASSO, 0, _nx - 1.001)
@@ -97,19 +103,89 @@ func _ready() -> void:
 	_r.frequency = 0.011
 	_rf.seed = 5
 	_rf.frequency = 0.09
-	for q in [[2, 132, 30.3], [-2, 112, 30], [-6, 95, 30], [14, 101, 30], [40, 99, 29.6], [60, 88, 25.5], [76, 66, 17], [68, 42, 8.5], [44, 24, 2.4]]:
-		caminho.append(Vector3(q[0], q[2], q[1]))
-	for z in range(8, -161, -14):
-		caminho.append(Vector3(rio(z) + 19.0, 0.8 + 0.2 * sin(z), z))
+	_tracar_caminho()
 	_terreno()
 	_luz()
 	_agua()
 	_plantas()
-	_criar_davi(Vector2(2, 130), 0.1)
+	_criar_davi(_onde_nasce(), 0.1)
 	_animais()
 	_sons()
+	_comecar()
+
+func _onde_nasce() -> Vector2:
+	return Vector2(2, 130)
+
+func _comecar() -> void:
 	_amanhecer(0.0)
+	fumaca(self, Vector3(FUMACA.x, 2, FUMACA.y), 5.0)
 	Missoes.achar("amanhecer")
+
+## Onde pode nascer planta. A campina dos Triceratops fica aberta.
+func _livre(p: Vector2) -> bool:
+	return p.distance_to(_campina()) >= 13
+
+func _com_capim(_p: Vector2) -> bool:
+	return true
+
+## Uma coluna que sobe torta e se desfaz. e: 1 uma fogueira, 5 a aldeia inteira vista do mirante.
+static func fumaca(pai: Node, p: Vector3, e: float) -> void:
+	var g := GPUParticles3D.new()
+	g.amount = 46
+	g.lifetime = 9.0 * sqrt(e)
+	g.preprocess = g.lifetime
+	var m := ParticleProcessMaterial.new()
+	m.direction = Vector3(0.10, 1, 0.05)
+	m.spread = 4.0
+	m.initial_velocity_min = 0.75 * sqrt(e)
+	m.initial_velocity_max = 1.0 * sqrt(e)
+	m.gravity = Vector3(0.045, 0, 0.02) * sqrt(e)
+	m.angle_min = -180
+	m.angle_max = 180
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0.25))
+	c.add_point(Vector2(1, 1))
+	var ct := CurveTexture.new()
+	ct.curve = c
+	m.scale_curve = ct
+	m.scale_min = 0.8
+	m.scale_max = 1.2
+	var cor := Gradient.new()
+	cor.offsets = PackedFloat32Array([0, 0.12, 0.6, 1])
+	cor.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.42 if e < 2 else 0.75), Color(1, 1, 1, 0.22 if e < 2 else 0.5), Color(1, 1, 1, 0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = cor
+	m.color_ramp = gt
+	g.process_material = m
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * 2.6 * e
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if e > 2 else BaseMaterial3D.SHADING_MODE_PER_PIXEL
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.billboard_keep_scale = true
+	sm.vertex_color_use_as_albedo = true
+	sm.disable_fog = e > 2
+	sm.albedo_color = Color(0.36, 0.31, 0.28) if e > 2 else Color(0.80, 0.74, 0.68)
+	var bola := GradientTexture2D.new()
+	bola.fill = GradientTexture2D.FILL_RADIAL
+	bola.fill_from = Vector2(0.5, 0.5)
+	bola.fill_to = Vector2(1.0, 0.5)
+	bola.gradient = Gradient.new()
+	bola.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	sm.albedo_texture = bola
+	q.material = sm
+	g.draw_pass_1 = q
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.position = p
+	g.visibility_aabb = AABB(Vector3(-12, -2, -12) * e, Vector3(24, 16, 24) * e)
+	pai.add_child(g)
+
+func _tracar_caminho() -> void:
+	for q in [[2, 132, 30.3], [-2, 112, 30], [-6, 95, 30], [14, 101, 30], [40, 99, 29.6], [60, 88, 25.5], [76, 66, 17], [68, 42, 8.5], [44, 24, 2.4]]:
+		caminho.append(Vector3(q[0], q[2], q[1]))
+	for z in range(8, -161, -14):
+		caminho.append(Vector3(rio(z) + 19.0, 0.8 + 0.2 * sin(z), z))
 
 func _luz() -> void:
 	_sol.light_color = Color(1, 0.70, 0.42)
@@ -220,9 +296,9 @@ func _terreno() -> void:
 	for s in [-1, 1]:
 		_parede(MIRANTE + Vector3(s * 4.3, 5, 0), Vector3(0.4, 14, 15))
 	_parede(Vector3(0, 20, 138), Vector3(340, 100, 1))
-	_parede(Vector3(0, 20, -168), Vector3(340, 100, 1))
+	_parede(Vector3(0, 20, norte), Vector3(340, 100, 1))
 	for s in [-1, 1]:
-		_parede(Vector3(s * 112, 20, -20), Vector3(1, 120, 330))
+		_parede(Vector3(s * 112, 20, (145.0 + norte - 17.0) / 2), Vector3(1, 120, 145.0 - norte + 17.0))
 	var laje := MeshInstance3D.new()
 	laje.mesh = Kit.malha("mirante")
 	var ml: ShaderMaterial = m.duplicate()
@@ -330,7 +406,7 @@ func _plantas() -> void:
 		var e := _rng.randf_range(0.75, 1.35)
 		var tipo: String = "arvore3" if _rng.randf() < 0.05 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var onde := _tr(x, z, e, 0.2, 0.04)
-		if p.distance_to(_campina()) < 13:            # o sorteio segue igual, so nao planta
+		if not _livre(p):                             # o sorteio segue igual, so nao planta
 			continue
 		arv[tipo].append(onde)
 		if ate_caminho(p) < 30:
@@ -341,13 +417,13 @@ func _plantas() -> void:
 	var sam := []
 	for i in 52000:
 		var x := _rng.randf_range(-75, 95)
-		var z := _rng.randf_range(-165, 138)
+		var z := _rng.randf_range(norte + 3, 138)
 		var p := Vector2(x, z)
 		var h := altura(x, z)
 		if h < -0.1 or absf(altura(x + 1, z) - h) > 0.8:
 			continue
 		var d := ate_caminho(p)
-		if d < 1.3 or d > 34 or _r.get_noise_2d(x * 4, z * 4) < -0.18 or p.distance_to(Vector2(MIRANTE.x, MIRANTE.z)) < 7.5:
+		if d < 1.3 or d > 34 or not _com_capim(p) or _r.get_noise_2d(x * 4, z * 4) < -0.18 or p.distance_to(Vector2(MIRANTE.x, MIRANTE.z)) < 7.5:
 			continue
 		if i % 9 == 0 and (h > 4 or _r.get_noise_2d(x * 6, z * 6) > 0.22):
 			sam.append(_tr(x, z, _rng.randf_range(0.7, 1.5), 0.04, 0.12))
@@ -363,7 +439,7 @@ func _plantas() -> void:
 			if ate_caminho(Vector2(x, z)) < 3.5:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.35, 1.5) * (2.4 if altura(x, z) > 6 else 1.0), 0.15, 0.4)
-			if Vector2(x, z).distance_to(_campina()) < 12:
+			if not _livre(Vector2(x, z)):
 				continue
 			l.append(t)
 			if ate_caminho(Vector2(x, z)) < 25:
@@ -393,7 +469,7 @@ func _animais() -> void:
 	manada.append(irmao)
 	chifres = Chifres.new()                  # outra familia, longe do caminho: aqui so avisam
 	add_child(chifres)
-	chifres.montar(self, _campina(), false)
+	chifres.montar(self, _campina(), bravos)
 	for b: Vulto in manada + [mae, filhote]:
 		b.forca = 0.3
 		b.rotation.y = _rng.randf() * TAU
@@ -460,6 +536,26 @@ func _physics_process(dt: float) -> void:
 		Missoes.avancar("amanhecer", 1)
 		create_tween().tween_property(_musica, "volume_db", -40.0, 4.0)
 		terminou.emit()
+
+## Para a bussola: o mirante, e depois a proxima curva do caminho.
+func alvo(id: String) -> Vector2:
+	if id != "amanhecer" or Missoes.passo[id] > 1:
+		return Vector2.INF
+	if Missoes.passo[id] < 1:
+		return Vector2(MIRANTE.x, MIRANTE.z)
+	var p := Vector2(davi.global_position.x, davi.global_position.z)
+	var melhor := 1e9
+	var i := 0
+	for k in caminho.size() - 1:
+		var a := Vector2(caminho[k].x, caminho[k].z)
+		var b := Vector2(caminho[k + 1].x, caminho[k + 1].z)
+		var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+		if d < melhor:
+			melhor = d
+			i = k + 1
+	while i < caminho.size() - 1 and p.distance_to(Vector2(caminho[i].x, caminho[i].z)) < 13:
+		i += 1
+	return Vector2(caminho[i].x, caminho[i].z)
 
 func _cena_mirante() -> void:
 	if davi._facho.visible:          # guarda a lanterna

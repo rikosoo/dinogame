@@ -148,3 +148,15 @@ d=1.9; x=t(d); o=sum(tone(np.interp(np.maximum(0,x-q),[0,.12,w],[330,392,350]))*
 d=1.6; x=t(d); o=bp(nz(d),700,5200)*env(d,.001,42)+np.roll(bp(nz(d),400,3000)*env(d,.001,20),int(.16*R))*.8+bp(nz(d),1600,8000)*np.interp(x,[0,.25,.6,1.6],[0,0,.25,0]); save("estalo_mata",rev(o,2.6,.6),.6)
 x=t(14); save("capim_loop",loop(bp(nz(14),1400,7000)*(1.1+.7*np.sin(2*np.pi*x/7)+.4*np.sin(2*np.pi*x/3.5+1))*.5+bp(nz(14),240,900)*(.6+.4*np.sin(2*np.pi*x/14))+sum(np.sin(2*np.pi*q*x)*np.maximum(0,np.sin(2*np.pi*r*x))**10*.10 for q,r in((3900,2),(4400,3))),1.5),.5,False)
 x=t(8); f=np.array([sum(np.sin(2*np.pi*(148+17*k)*x+3*np.sin(2*np.pi*(.5+.25*k)*x+k))*(.4+.6*np.maximum(0,np.sin(2*np.pi*(k+1)*x/8+k*2)))for k in range(5))])[0]; save("moscas_loop",loop(np.tanh(f)*.7+bp(nz(8),1200,3000)*.03,1),.5,False)
+
+# ---- aldeia ----
+rng=np.random.default_rng(171)
+ALDEIA=dict(tome=("pt-br+m3",22,122,5200,dict(devagar="Devagar, moço. Aqui ninguém corre.",iara="A Iara avisou que vinha alguém.",perdeu="Aqui todo mundo perdeu alguém.",trabalha="Quem come aqui, trabalha aqui. Hoje a vigia é sua. Procure a Nilda, na torre.",fogo="Descanse junto do fogo. A noite é comprida.",curativo="Acabou? Então busque os curativos na enfermaria. Tem gente machucada.",direito="A manada dormiu. Você fez direito.",resposta="Aqui a gente não responde.",rio="Do rio.",onde="Caio! Onde você estava?",morreu="A mãe dele morreu há quatro anos.",luz="Desde que a luz voltou, ela chama. Cada noite mais perto.",central="Na cidade tem uma central telefônica. Se alguém guardou aquela noite, foi lá.",calma="Calma. Respira, e começa de novo.")),
+ nilda=("pt-br+f4",44,136,5600,dict(come="Se a manada come, você pode respirar.",para="Se ela para e olha, o bicho está daquele lado. Puxe a corda de lá.",treino="Agora você. Para que lado eles olham?",isso="Isso. O fogo segura quase todos.",errado="Não. Olhe para eles, não para mim.",quieto="E se tudo ficar quieto, até os insetos, apague a luz e não responda.",quem="Não responda.",apaga="Apague! Apague!",caio="Caio! Alguém viu o Caio?",sul="As pegadas vão para a campina, no sul. Lá é dos três chifres. Pelo amor de Deus, não corra.")),
+ caio=("pt-br+f5",92,140,6500,dict(mae="Minha mãe está aqui. Ela me chamou.",espera="Espera!",ouviu="É ela! Você ouviu?",nome="Viu? Ela sabe o seu nome também.",mato="A mamãe chamou. Ela estava no mato.")))
+for q,(v,p,s,c,fs) in ALDEIA.items():
+    for n,f in fs.items(): save(f"{q}_{n}",rev(lp(fala(f,p,s,v),c),.6,.08),.78)
+for n,f in dict(voz_mae="Caio. Vem com a mãe.",voz_davi="Davi. Eu estou aqui embaixo.").items():      # certa demais, sem folego
+    a=fala(f,58,104,"pt-br+f3"); x=np.arange(len(a))/R; save(n,rev(lp(a*(1+.10*np.sin(2*np.pi*31*x)),3000)+.25*lp(resample(resample(a,int(len(a)*.94)),len(a)),1400),3.4,.65),.72)
+d=2.2; x=t(d); f=np.interp(x,[0,.2,1.6,2.2],[150,196,190,120]); save("berrante",rev(np.tanh(2.6*(tone(f)+.8*tone(f*2)+.6*tone(f*3)+.4*tone(f*4)))*np.interp(x,[0,.1,1.7,2.2],[0,1,.8,0]),2.6,.5),.8)
+d=1.4; x=t(d); save("fogueira",rev(bp(nz(d),200,2600)*np.interp(x,[0,.08,.4,1.4],[0,1,.5,0])*(.7+.3*np.sin(2*np.pi*9*x)),1.2,.3),.8)

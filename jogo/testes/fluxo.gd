@@ -149,9 +149,33 @@ func _ready() -> void:
 	if foto:
 		get_tree().quit(falhas)
 		return
+	ok("o vale leva à aldeia, com a mochila", j.cena is Aldeia and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 5 and j.ui._preto.color.a < 0.05)
+	Mochila.por("sinalizador", 1)
+	var leva: int = Mochila.itens.sinalizador
+	j.cena.abrigar(Aldeia.CENTRO + Vector2(0, 8))
+	await _tecla(KEY_ESCAPE)
 	await _tecla(KEY_R)
+	await _seg(3)
+	ok("R na aldeia volta ao último ponto", j.cena is Aldeia and absf(j.cena.davi.global_position.z - Aldeia.CENTRO.y - 8) < 1 and Mochila.itens.sinalizador == leva)
+	j.cena.salvar.emit()
+	await _seg(0.3)
+	ok("dá para salvar na aldeia", j.ui.escolha.visible and get_tree().paused)
+	await _tecla(KEY_ESCAPE)
+	await _seg(0.3)
+	j.cena.eventos["fim"] = true
+	j.cena.terminou.emit()
+	await _seg(3)
+	ok("depois do Ninho vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
+	await _tecla(KEY_R)
+	await _seg(3)
+	ok("R fica na aldeia", j.cena is Aldeia and j.cena.davi.controle)
+	j.cena.eventos["floresta"] = true
+	j.cena.terminou.emit()
+	await _seg(6)
+	ok("dá para voltar à floresta com a mochila", j.cena is Campo and Mochila.itens.sinalizador == leva)
+	j.qual_cena = 5
+	j.abrir()
 	await _seg(2)
-	ok("R recomeça o vale", j.cena is Vale and not j.cena.eventos.has("mirante"))
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à área de teste", j.cena is AreaTeste)
@@ -182,11 +206,12 @@ func _ready() -> void:
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
 	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
-	j.qual_cena = 1
+	j.qual_cena = 5
 	j.abrir()
 	await _seg(2)
+	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
-	await _seg(9)
+	await _seg(4)
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 na tela final volta à floresta", j.cena is Campo)

@@ -20,6 +20,10 @@ const ESPECIES := {
 	"carnotaurus": {"andar": 1.63, "correr": 5.06, "pisada": "pisada", "db": -4.0, "tremor": 0.35, "alcance": 60.0},
 	"dilophosaurus": {"andar": 1.24, "correr": 4.3, "pisada": "folhas", "db": -10.0, "tremor": 0.0, "alcance": 45.0},
 	"iara": {"modelo": "Iara", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
+	"tome": {"modelo": "Tome", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
+	"nilda": {"modelo": "Nilda", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
+	"bento": {"modelo": "Bento", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
+	"caio": {"modelo": "Caio", "andar": 0.98, "correr": 2.8, "nadar": 0.75, "pisada": "folhas", "db": -20.0, "tremor": 0.0, "alcance": 12.0},
 	"imitadora": {"modelo": "Criatura", "andar": 1.6, "correr": 4.2, "pisada": "garra1", "db": -7.0, "tremor": 0.0, "alcance": 26.0},
 }
 
@@ -159,7 +163,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "carnotaurus": 2.1, "dilophosaurus": 1.7, "iara": 0.9, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "carnotaurus": 2.1, "dilophosaurus": 1.7, "iara": 0.9, "tome": 0.9, "nilda": 0.9, "bento": 0.9, "caio": 0.7, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()

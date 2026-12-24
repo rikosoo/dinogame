@@ -3,12 +3,13 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino)
-const PROXIMA := [3, 2, 0, 1, 0]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia
+const PROXIMA := [3, 5, 0, 1, 0, 2]
 var qual := 1
 var viagem := {}                # estado da floresta enquanto ele esta dentro do posto
 var _voltando := false
 var _apagar := 0                # quando o primeiro Delete foi apertado
+var _leva := {}                 # mochila de quem volta da aldeia para a floresta
 var _treinou := false           # acabou de sair do treino: nao repete a lista de teclas
 
 func _ready() -> void:
@@ -31,6 +32,9 @@ func abrir() -> void:
 	if qual_cena == 0 and not _voltando:
 		viagem = {}
 		Mochila.zerar()
+		if not _leva.is_empty():
+			Mochila.carregar(_leva)
+			_leva = {}
 	elif qual_cena == 3 and not viagem.is_empty():
 		Mochila.restaurar()
 	elif qual_cena == 3:
@@ -43,7 +47,7 @@ func abrir() -> void:
 	elif qual_cena == 4:
 		Mochila.zerar()
 		Mochila.bateria = 0.10
-	cena = [Campo, Vale, AreaTeste, Sala, Treino][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	_acender()
@@ -59,8 +63,16 @@ func abrir() -> void:
 		cena.salvar.connect(_salvar_aqui)
 		if not _voltando and not Missoes.partida.is_empty() and Missoes.partida.cena == 0:
 			cena.continuar(Missoes.partida)
+	elif cena is Aldeia:
+		cena.salvar.connect(_salvar_aqui)
+		if Missoes.partida.get("cena", -1) == 5:
+			cena.continuar(Missoes.partida)
+		else:
+			cena.guardar()
 	elif cena is Vale:
-		Missoes.guardar_partida({"cena": 1})
+		if Missoes.partida.get("cena", -1) == 1 and Missoes.partida.has("mochila"):
+			Mochila.carregar(Missoes.partida.mochila)
+		Missoes.guardar_partida({"cena": 1, "mochila": Mochila.copia()})
 	ui._objetivo = 16.0
 	_qualidade()
 	if _voltando:
@@ -73,6 +85,7 @@ func abrir() -> void:
 	match qual_cena:
 		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Siga a marca dourada: ela mostra o caminho.\nAndar quase não faz barulho. Correr chama quem caça.", not _treinou)
 		1: ui.abrir("", "Vale dos Gigantes", "", false)
+		5: ui.abrir("", "Aldeia do Rio", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -122,10 +135,23 @@ func _fim() -> void:
 		abrir()
 	elif qual_cena == 3:
 		ui.encerrar("VOCÊ SAIU", "A voz continua pedindo socorro lá dentro.\n\n[R] de novo     [F2] próxima cena     [{Q}] sair")
+	elif qual_cena == 1:                      # do vale para a aldeia, com a mochila
+		Mochila.guardar()
+		await ui.escurecer()
+		Missoes.guardar_partida({})
+		qual_cena = 5
+		abrir()
+	elif qual_cena == 5 and cena.eventos.has("floresta"):
+		_para_floresta()
+		await ui.escurecer(1.5)
+		abrir()
 	else:
-		if qual_cena == 1:
-			Missoes.guardar_partida({})
-		ui.encerrar("FIM DA DEMONSTRAÇÃO", Idioma.t("Lia desapareceu há 22 anos. A voz não envelheceu.\nJogo completado: %d%%\n\n[R] rever o Vale     [F2] voltar à floresta     [{Q}] sair") % Missoes.porcento())
+		ui.encerrar("FIM DA DEMONSTRAÇÃO", Idioma.t("Lia desapareceu há 22 anos. A voz não envelheceu.\nJogo completado: %d%%\n\n[R] ficar na aldeia     [F2] voltar à floresta     [{Q}] sair") % Missoes.porcento())
+
+func _para_floresta() -> void:
+	_leva = Mochila.copia()
+	Missoes.guardar_partida({})
+	qual_cena = 0
 
 func _morte(regra: String) -> void:
 	var esta := cena
@@ -184,6 +210,8 @@ func _salvar_aqui() -> void:
 			ui.avisar("Não foi possível salvar."))
 
 func _lugar_perto() -> String:
+	if cena is Aldeia:
+		return "Aldeia do Rio"
 	var p := Vector2(cena.davi.global_position.x, cena.davi.global_position.z)
 	var melhor := "Trilha"
 	var menor := 40.0
@@ -289,9 +317,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("depurar"):
 		ui.depurar = not ui.depurar
 	elif e.is_action_pressed("trocar_cena"):
-		var no_fim: bool = qual_cena == 1 and not cena.davi.controle
+		var no_fim: bool = qual_cena == 5 and cena.eventos.has("fim")
 		viagem = {}
-		qual_cena = 0 if no_fim else PROXIMA[qual_cena]
+		if no_fim:
+			_para_floresta()
+		else:
+			qual_cena = PROXIMA[qual_cena]
 		abrir()
 	elif e.is_action_pressed("qualidade"):
 		qual = (qual + 1) % 3

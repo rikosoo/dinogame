@@ -1,12 +1,12 @@
-"""Cria Davi, o protagonista, ou Iara (malha, esqueleto, animacoes). Uso: python criar_davi.py [iara]"""
+"""Cria Davi, o protagonista, Iara ou a gente da aldeia (malha, esqueleto, animacoes). Uso: python criar_davi.py [iara|nilda|caio|tome|bento]"""
 import bpy, bmesh, os, sys, numpy as np
 from mathutils import Vector as V, Quaternion as Q, noise
 from math import sin, cos, pi, radians
-D=os.path.dirname(os.path.abspath(__file__)); O=bpy.ops; IARA="iara" in sys.argv; NOME="Iara" if IARA else "Davi"; ESC=.93 if IARA else 1
+D=os.path.dirname(os.path.abspath(__file__)); O=bpy.ops; QUEM=next((a for a in sys.argv[1:] if a in("iara","nilda","caio","tome","bento")),"davi"); IARA=QUEM in("iara","nilda","caio"); NOME=QUEM.capitalize(); ESC={"iara":.93,"nilda":.97,"caio":.69,"tome":.98}.get(QUEM,1)
 O.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; sc.render.fps=30
 def mat(n,c,r=.8):
     m=bpy.data.materials.new(n); m.use_nodes=True; b=next(x for x in m.node_tree.nodes if x.type=="BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value=(*c,1); b.inputs["Roughness"].default_value=r; return m
-M={n:mat(n,c,r) for n,c,r in(("davi_jaqueta",(.10,.12,.085),.8),("davi_calca",(.085,.075,.065),.9),("davi_pele",(.42,.25,.17),.55),("davi_cabelo",(.018,.013,.01),.8),("davi_couro",(.07,.04,.022),.55),("davi_mochila",(.17,.125,.07),.85),("davi_gorro",(.13,.045,.035),.95),("davi_metal",(.25,.25,.25),.4),("iara_pele",(.36,.20,.13),.55),("iara_cabelo",(.012,.010,.010),.5),("iara_manto",(.10,.085,.055),.95),("iara_camisa",(.15,.14,.10),.9),("iara_calca",(.06,.055,.045),.9),("iara_labio",(.28,.10,.08),.5),("iara_pano",(.30,.03,.025),.9),("osso",(.5,.45,.33),.5))}
+M={n:mat(n,c,r) for n,c,r in(("davi_jaqueta",(.10,.12,.085),.8),("davi_calca",(.085,.075,.065),.9),("davi_pele",(.42,.25,.17),.55),("davi_cabelo",(.018,.013,.01),.8),("davi_couro",(.07,.04,.022),.55),("davi_mochila",(.17,.125,.07),.85),("davi_gorro",(.13,.045,.035),.95),("davi_metal",(.25,.25,.25),.4),("iara_pele",(.36,.20,.13),.55),("iara_cabelo",(.012,.010,.010),.5),("iara_manto",(.10,.085,.055),.95),("iara_camisa",(.15,.14,.10),.9),("iara_calca",(.06,.055,.045),.9),("iara_labio",(.28,.10,.08),.5),("iara_pano",(.30,.03,.025),.9),("osso",(.5,.45,.33),.5),*((n,(.2,.2,.2),.85) for n in("tome_pele","tome_barba","tome_roupa","nilda_pele","nilda_lenco","nilda_manto","nilda_camisa","caio_pele","caio_camisa","caio_calca","bento_roupa","bento_gorro","bento_pele")))}
 bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=1); BV=np.array([v.co[:] for v in bm.verts]); BF=np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free()
 def esp(l): return [(-p[0],*p[1:]) for p in l]
 def peca(nome,cadeias,m,vox=.011,faces=3500,ruga=0,corte=None):
@@ -58,7 +58,7 @@ def iara():
     bo=[(.11,.012,.30,.053,.058,.03),(.11,.014,.12,.047,.052,.05),(.11,.03,.045,.042,.046,.040)]; bi=[(.11,0,.05,.044,.05,.045),(.114,-.13,.038,.044,.055,.032),(.116,-.165,.034,.036,.036,.028)]
     ab=[(.30,.014,1.13,.043,.045,.03),(.355,-.012,1.0,.039,.041,.04),(.385,-.03,.925,.035,.037,.02)]
     tr=[(0,.090,1.66,.034,.032,.035),(.012,.108,1.56,.030,.030,.035),(.030,.135,1.45,.027,.026,.035),(.045,.150,1.34,.025,.024,.035),(.052,.155,1.23,.021,.021,.035),(.055,.155,1.15,.012,.012,.03)]
-    l=[peca("camisa",[[(0,0,.80,.176,.134,.05),(0,0,.90,.162,.122,.06),(0,0,1.04,.122,.095,.11),(0,.004,1.24,.135,.102,.12),(0,.010,1.41,.128,.085,.07),(0,.012,1.49,.056,.058,.04)],[(-.12,.01,1.435,.055,.062,.05),(.12,.01,1.435,.055,.062,.05)],[(-.052,-.070,1.30,.052,.040,.05),(.052,-.070,1.30,.052,.040,.05)],br[:2],esp(br[:2])],"iara_camisa",.010,5200,.004),
+    l=[peca("camisa",[[(0,0,.80,.176,.134,.05),(0,0,.90,.162,.122,.06),(0,0,1.04,.122,.095,.11),(0,.004,1.24,.135,.102,.12),(0,.010,1.41,.128,.085,.07),(0,.012,1.49,.056,.058,.04)],[(-.12,.01,1.435,.055,.062,.05),(.12,.01,1.435,.055,.062,.05)],*([] if QUEM=="caio" else [[(-.052,-.070,1.30,.052,.040,.05),(.052,-.070,1.30,.052,.040,.05)]]),br[:2],esp(br[:2])],"iara_camisa",.010,5200,.004),
      peca("manto",[[(-.12,.02,1.46,.078,.088,.045),(0,.045,1.475,.09,.085,.045),(.12,.02,1.46,.078,.088,.045)],[(-.175,.03,1.40,.055,.085,.07),(-.205,.04,1.27,.040,.085,.07)],[(.175,.03,1.40,.055,.085,.07),(.205,.04,1.27,.040,.085,.07)],[(-.14,.115,1.38,.07,.030,.10),(-.13,.135,1.18,.075,.022,.12),(-.12,.140,1.00,.07,.016,.08)],[(.14,.115,1.38,.07,.030,.10),(.13,.135,1.18,.075,.022,.12),(.12,.140,1.04,.07,.016,.08)],[(0,.125,1.38,.09,.030,.10),(0,.145,1.18,.09,.022,.12),(0,.150,.97,.08,.016,.07)],[(-.06,-.085,1.455,.055,.026,.035),(.05,-.095,1.425,.06,.024,.045)],[(-.05,.09,1.53,.06,.05,.045),(.05,.09,1.53,.06,.05,.045)]],"iara_manto",.009,3600,.007),
      peca("calca",[pe,esp(pe),[(-.066,0,.93,.090,.102,.07),(.066,0,.93,.090,.102,.07)]],"iara_calca",.010,3200,.005),
      *[peca("bota",[e(bo),e(bi)],"davi_couro",.007,1100) for e in(list,esp)],
@@ -76,11 +76,30 @@ def iara():
     return l+[peca("olho",[[(k*.029,-.0735,1.671,.012,.008,.0065)]],"iara_cabelo",.003,150) for k in(1,-1)]
 def alca(k): return [(k*.10,.13,1.10,.016,.012,.016),(k*.125,-.02,1.09,.014,.012,.02),(k*.115,-.125,1.20,.017,.010,.018),(k*.105,-.118,1.34,.019,.010,.018),(k*.10,-.06,1.475,.019,.016,.012),(k*.09,.06,1.505,.019,.02,.012),(k*.08,.14,1.44,.018,.014,.016)]
 partes=iara() if IARA else davi()
+TROCA={"tome":dict(davi_jaqueta="tome_roupa",davi_pele="tome_pele",davi_cabelo="tome_barba"),"bento":dict(davi_jaqueta="bento_roupa",davi_gorro="bento_gorro",davi_pele="bento_pele"),"nilda":dict(iara_pele="nilda_pele",iara_manto="nilda_manto",iara_camisa="nilda_camisa",iara_pano="nilda_lenco"),"caio":dict(iara_pele="caio_pele",iara_manto="caio_pele",iara_camisa="caio_camisa",iara_calca="caio_calca")}.get(QUEM,{})
+FORA={"tome":("gorro","mochila","rolo","nuca","barba"),"bento":("mochila","rolo"),"nilda":("tranca","laco","testa","faca","bainha","cabelo"),"caio":("manto","tranca","laco","testa","bolsa","faca","bainha","fita","labio","cinto")}.get(QUEM,())
+fora=[p for p in partes if p.name.split(".")[0] in FORA]; partes=[p for p in partes if p not in fora]
+for p in fora: bpy.data.objects.remove(p)
+if QUEM=="tome":
+    partes+=[peca("barba",[[(-.064,-.010,1.640,.014,.026,.034),(-.048,-.056,1.590,.026,.032,.030),(0,-.082,1.560,.040,.030,.040),(.048,-.056,1.590,.026,.032,.030),(.064,-.010,1.640,.014,.026,.034)],[(0,-.088,1.550,.036,.028,.04),(0,-.092,1.455,.020,.018,.04)],[(-.026,-.090,1.622,.016,.011,.008),(.026,-.090,1.622,.016,.011,.008)]],"davi_cabelo",.005,1400,.003),
+             peca("cabelo",[[(-.055,.045,1.690,.034,.055,.065),(0,.085,1.690,.050,.030,.070),(.055,.045,1.690,.034,.055,.065)],[(-.050,.060,1.60,.030,.040,.05),(0,.085,1.59,.045,.028,.05),(.050,.060,1.60,.030,.040,.05)],[(-.03,-.093,1.700,.022,.009,.007)],[(.03,-.093,1.700,.022,.009,.007)]],"davi_cabelo",.006,1500,.003),
+             peca("manto",[[(-.15,.02,1.47,.085,.100,.05),(0,.050,1.49,.10,.095,.05),(.15,.02,1.47,.085,.100,.05)],[(0,.150,1.38,.14,.032,.10),(0,.165,1.10,.14,.024,.14),(0,.165,.84,.13,.018,.10)]],"iara_manto",.010,2600,.007)]
+if QUEM=="nilda": partes+=[peca("lenco",[[(0,.020,1.735,.086,.098,.064)],[(.084*cos(a),.016+.096*sin(a),1.712+.010*sin(a),.012,.012,.020) for a in[i*pi/8 for i in range(17)]],[(0,.105,1.66,.040,.030,.05),(.01,.125,1.56,.034,.018,.06)]],"iara_pano",.006,1500,.002)]
+if QUEM=="caio":                       # crianca: cabeca maior em relacao ao corpo
+    for p in partes:
+        if p.name.split(".")[0] in("cabeca","cabelo","olho"):
+            for v in p.data.vertices:
+                q=min(1,max(0,(v.co.z-1.50)/.08)); k=1+.24*q; v.co=V((v.co.x*k,(v.co.y-.01)*k+.01,1.50+(v.co.z-1.50)*k-.055*q))
 if not IARA:
-    partes+=[peca("alca",[alca(k)],"davi_couro",.006,700) for k in(1,-1)]+[peca("cinto",[[(.166*cos(a),.127*sin(a),.945,.010,.010,.02) for a in[i*pi/12 for i in range(25)]]],"davi_couro",.007,900)]
-    partes+=[peca("radio",[[(.09,.29,1.26,.028,.02,.05)],[(.105,.29,1.30,.004,.004,.02),(.105,.29,1.52,.004,.004,.01)]],"davi_metal",.004,500)]
-    for k in(1,-1): partes.append(peca("olho",[[(k*.031,-.079,1.668,.012,.010,.007)]],"davi_cabelo",.003,150))
-RIG=dict(labio="cabeca",cabelo="cabeca",tranca="cabeca",laco="cabeca",testa="cabeca",bolsa="quadril",faca="quadril",bainha="quadril",mochila="peito",rolo="peito",alca="peito",radio="peito",cabeca=None,barba="cabeca",nuca="cabeca",gorro="cabeca",olho="cabeca",cinto="quadril")
+    if QUEM=="davi":
+        partes+=[peca("alca",[alca(k)],"davi_couro",.006,700) for k in(1,-1)]+[peca("cinto",[[(.166*cos(a),.127*sin(a),.945,.010,.010,.02) for a in[i*pi/12 for i in range(25)]]],"davi_couro",.007,900)]
+        partes+=[peca("radio",[[(.09,.29,1.26,.028,.02,.05)],[(.105,.29,1.30,.004,.004,.02),(.105,.29,1.52,.004,.004,.01)]],"davi_metal",.004,500)]
+    else: partes+=[peca("cinto",[[(.166*cos(a),.127*sin(a),.945,.010,.010,.02) for a in[i*pi/12 for i in range(25)]]],"davi_couro",.007,900)]
+    for k in(1,-1): partes.append(peca("olho",[[(k*.031,-.079,1.668,.012,.010,.007)]],"davi_cabelo" if QUEM=="davi" else "iara_cabelo",.003,150))
+for p in partes:
+    for i,m in enumerate(p.data.materials):
+        if m.name in TROCA: p.data.materials[i]=M[TROCA[m.name]]
+RIG=dict(lenco="cabeca",labio="cabeca",cabelo="cabeca",tranca="cabeca",laco="cabeca",testa="cabeca",bolsa="quadril",faca="quadril",bainha="quadril",mochila="peito",rolo="peito",alca="peito",radio="peito",cabeca=None,barba="cabeca",nuca="cabeca",gorro="cabeca",manto_="peito",olho="cabeca",cinto="quadril")
 ad=bpy.data.armatures.new("Esqueleto"); arm=bpy.data.objects.new("Esqueleto",ad); sc.collection.objects.link(arm); O.object.select_all(action="DESELECT"); arm.select_set(True); bpy.context.view_layer.objects.active=arm; O.object.mode_set(mode="EDIT")
 def osso(n,a,b,p=None):
     e=ad.edit_bones.new(n); e.head=a; e.tail=b
@@ -154,7 +173,7 @@ def chamar(t):       # venha
 def sentada(t):
     s=sin(2*pi*t); rot("quadril",-10); rot("coluna",16); rot("peito",18+s); rot("cabeca",-16,z=8*sin(2*pi*t+1)); bracos(0,0,64+s,14,34)
     for q,k,a,j in(("E",1,108,112),("D",-1,98,124)): rot("coxa"+q,-a+10,y=-k*12); rot("canela"+q,j); rot("pe"+q,a-j)
-if IARA: anim("Pare",90,mao_erguida); anim("Chamar",50,chamar); anim("Sentada",120,sentada)
+if QUEM!="davi": anim("Pare",90,mao_erguida); anim("Chamar",50,chamar); anim("Sentada",120,sentada)
 for n,f,g,c in(("Cair",34,cair,1),("Arremessar",22,arremessar,1),("Parado",90,parado,1),("Andar",32,andar,1),("Correr",20,correr,1),("AgachadoParado",90,agachado,1),("AgachadoAndar",36,agachado_andar,1),("Ar",30,ar,0)): anim(n,f,g,c)
 arm.animation_data.action=bpy.data.actions["Parado"]; sc.frame_set(1); O.wm.save_as_mainfile(filepath=D+f"/blend/{NOME.lower()}.blend",compress=True)
 O.object.select_all(action="DESELECT"); ob.select_set(True); arm.select_set(True); arm.scale=(ESC,)*3

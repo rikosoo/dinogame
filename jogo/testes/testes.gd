@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a == "guia.gd":                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1002,7 +1002,7 @@ func idiomas() -> void:
 				var x := q.get_string(1).c_unescape()
 				if x.length() > 2 and (x.length() > 14 or " " in x):
 					usadas[x] = 1
-	var faltam := usadas.keys().filter(func(x: String) -> bool: return x != "" and not tab.has(x))
+	var faltam := usadas.keys().filter(func(x: String) -> bool: return x.strip_edges() != "" and not tab.has(x))
 	ok("nenhuma frase fora da planilha", faltam.is_empty(), "%d usadas, faltam %s" % [usadas.size(), faltam])
 	var fonte := ThemeDB.fallback_font
 	for q: String in Idioma.NOMES:
@@ -1427,7 +1427,7 @@ func mundo() -> void:
 	Missoes.salvar()
 	var antes := Missoes.passo.duplicate()
 	var pc := Missoes.porcento()
-	ok("a porcentagem subiu", pc >= 20 and pc < 100, "%d%%" % pc)
+	ok("a porcentagem subiu", pc >= 15 and pc < 100, "%d%%" % pc)
 	var pedras: int = Mochila.itens.pedra
 	Missoes.zerar()
 	Mochila.zerar()
@@ -1739,6 +1739,235 @@ func trice() -> void:
 
 
 ## Missao 3: o laco, a caminhada no escuro e o abrigo.
+## Missoes 5 e 6. Partes: (nada) chegada e aula, noite, erra, caio, corre, trice.
+func aldeia() -> void:
+	_acelerar()
+	var parte: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""
+	Missoes.zerar()
+	Mochila.zerar()
+	var caderno := Caderno.visto.duplicate()
+	Missoes.passo["ficaram"] = {"": 0, "noite": 2, "erra": 2}.get(parte, 6)
+	if Missoes.feita("ficaram"):
+		Missoes.passo["caio"] = 0
+	var v := Aldeia.new()
+	add_child(v)
+	var d := v.davi
+	var falas := []
+	var mortes := [0]
+	var fim := [false]
+	v.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	d.morreu.connect(func(_r: String) -> void: mortes[0] += 1)
+	v.terminou.connect(func() -> void: fim[0] = true)
+	var disse := func(x: String) -> bool: return falas.any(func(q: String) -> bool: return x in q)
+	var anda := func(q: Vector2, perto: float, s := 60.0) -> bool:
+		var t := 0.0
+		while Vector2(d.global_position.x, d.global_position.z).distance_to(q) > perto and t < s and not d.morto:
+			Input.action_press("frente")
+			_virar(d, Vector3(q.x, 0, q.y))
+			await _seg(0.1)
+			t += 0.1
+		Input.action_release("frente")
+		return t < s and not d.morto
+	var usa := func(p: Ponto, s := 0.25) -> void:
+		_virar(d, p.global_position)
+		await _seg(0.1)
+		Input.action_press("pegar")
+		await _seg(s)
+		Input.action_release("pegar")
+		await _seg(0.1)
+	var cala := func(s := 60.0) -> void:                  # espera a conversa acabar
+		var t := 0.0
+		while v.em_cena and t < s:
+			await _seg(0.2)
+			t += 0.2
+	await _seg(1)
+	match parte:
+		"":
+			ok("chega e a tarefa vira a da história", Missoes.seguida == "ficaram" and v.alvo("ficaram") != Vector2.INF)
+			ok("de dia, com sol", v._escuro == 0.0 and v._sol.light_energy > 2 and not v._lua.visible)
+			var livre := true
+			for q in [Vector2(6, -168), Vector2(16, -173), Vector2(14.5, -190)]:
+				livre = await anda.call(q, 1.0, 40.0) and livre
+			ok("o caminho leva para dentro da cerca", livre and Missoes.lugares.has("aldeia"), str(d.global_position))
+			livre = await anda.call(v.alvo("ficaram") + Vector2(-0.6, 1.6), 0.9, 40.0)
+			await usa.call(v.falar_tome)
+			ok("Tomé fala", livre and v.em_cena and disse.call("Aqui ninguém corre"), str(d.global_position))
+			await cala.call()
+			ok("e manda aprender com Nilda", Missoes.passo["ficaram"] == 1 and v.falar_nilda.ativo)
+			livre = await anda.call(v.TORRE + Vector2(1.0, 5.0), 0.7, 40.0)
+			await usa.call(v.falar_nilda)
+			await cala.call()
+			ok("Nilda ensina a regra", livre and disse.call("Se a manada come"), str(d.global_position))
+			await anda.call(v.TORRE + Vector2(0, 3.6), 0.5, 20.0)
+			await usa.call(v.subir)
+			ok("sobe na torre", v.no_alto and d.global_position.y > v.altura(v.TORRE.x, v.TORRE.y) + 4.5)
+			await _seg(4)
+			var erro := 0.0
+			for a in v.paras:
+				erro = maxf(erro, 1.0 - a.frente().dot(Vector3.RIGHT))
+			ok("a manada inteira olha para o leste", v.treinando and erro < 0.2, "%.2f" % erro)
+			await usa.call(v.cordas["sul"])
+			ok("a corda errada não vale", v.treinando and v.fogueiras["sul"].t > 0 and disse.call("Olhe para eles"))
+			await _seg(6)
+			await usa.call(v.cordas["leste"])
+			ok("a certa vale", not v.treinando and v.fogueiras["leste"].t > 0)
+			await cala.call()
+			await _seg(0.5)
+			ok("a aula acaba no chão, com o fogo pronto", not v.no_alto and Missoes.passo["ficaram"] == 2 and v.descanso.ativo and d.global_position.y < 2.5, "%.1f" % d.global_position.y)
+			livre = await anda.call(v.FOGO + Vector2(2.0, 2.6), 0.8, 30.0)
+			await usa.call(v.descanso, 1.6)
+			ok("segurar E faz anoitecer", livre and v.em_cena, str(d.global_position))
+			await _seg(9)
+			ok("noite, na torre, vigiando", v._escuro > 0.99 and v.no_alto and v.vigiando and d.controle and v._sol.visible == false)
+		"noite", "erra":
+			d.global_position = v._em(v.FOGO + Vector2(2.0, 2.6), 0.05)
+			v._anoitecer()
+			await _seg(9)
+			var t := 0.0
+			var certo := 0
+			var tempo := 0.0
+			if parte == "erra":
+				while v.erros < 1 and t < 120:                  # nao faz nada
+					await _seg(0.2)
+					t += 0.2
+				ok("quem não age deixa o bicho chegar", v.erros == 1 and disse.call("alcançou a cerca"), "%.0f s" % t)
+				ok("mas ele não mata ninguém", mortes[0] == 0)
+				for i in 2:
+					v.recarga = 0.0
+					v._puxar("norte" if v.vindo.is_empty() or v.vindo[0].lado != "norte" else "sul")
+				ok("três erros recomeçam a noite", v.erros == 0 and v.turno == 0 and v.vigiando and disse.call("começa de novo"))
+				v._limpar_onda()
+				v.turno = 4
+				v._t_onda = 99.0
+				await _seg(0.5)
+				ok("o silêncio começa", v.calou and v._vulto_branco.visible)
+				await _seg(12)
+				ok("com a luz acesa, ela vem", v._vulto_branco.distancia(v._em(v.CENTRO)) < 54 and v.exposto > 3, "%.0f m" % v._vulto_branco.distancia(v._em(v.CENTRO)))
+				await _seg(11)
+				ok("Nilda avisa e depois conta como erro", disse.call("Apague!") and v.erros == 1 and v.calou, "%d" % v.erros)
+			else:
+				while not v.calou and t < 400:                  # olha a manada e puxa a corda daquele lado
+					await _seg(0.2)
+					t += 0.2
+					if v._perigo().is_empty() or not v._perigo().v.visible:
+						tempo = 0.0
+						continue
+					tempo += 0.2
+					if tempo < 3.0 or v.recarga > 0:
+						continue
+					var olham := Vector3.ZERO
+					for a in v.paras:
+						olham += a.frente()
+					var lado := "leste"
+					for q: String in v.LADOS:
+						if olham.dot(Vector3(v.LADOS[q].x, 0, v.LADOS[q].y)) > olham.dot(Vector3(v.LADOS[lado].x, 0, v.LADOS[lado].y)):
+							lado = q
+					var antes := v.erros
+					await usa.call(v.cordas[lado])
+					certo += int(v.erros == antes and v.fogueiras[lado].t > 0)
+					tempo = 0.0
+				ok("ler a manada basta para acertar todas", v.calou and certo == 5 and v.erros == 0, "%d certas, %d erros, %.0f s" % [certo, v.erros, t])
+				await _seg(1.0)
+				await usa.call(v.lamparina)
+				ok("a lamparina apaga", not v.acesa)
+			if parte == "erra":
+				v._acender(false)
+			t = 0.0
+			while v.vigiando and t < 60:
+				await _seg(0.2)
+				t += 0.2
+			ok("no escuro e parado, ela vai embora", not v.vigiando and disse.call("Ela foi embora"), "%.0f s" % t)
+			await _seg(15)
+			ok("amanhece e a tarefa anda", v._escuro == 0.0 and not v.no_alto and Missoes.passo["ficaram"] == 4 and v.curativos.ativo)
+			if parte == "noite":
+				var livre: bool = await anda.call(Vector2(4, -219), 0.8, 50.0)
+				livre = await anda.call(Vector2(4, -224.8), 0.4, 20.0) and livre
+				livre = await anda.call(Vector2(2.9, -225.2), 0.5, 20.0) and livre
+				await usa.call(v.curativos, 1.1)
+				ok("os curativos estão na enfermaria", livre and Missoes.passo["ficaram"] == 5 and Mochila.itens.curativo >= 1, str(d.global_position))
+				await anda.call(Vector2(4, -224.8), 0.4, 20.0)
+				livre = await anda.call(Vector2(4, -219), 0.8, 20.0)
+				livre = await anda.call(v.alvo("ficaram") + Vector2(-1.4, 0.4), 0.9, 40.0) and livre
+				await usa.call(v.falar_tome)
+				await cala.call()
+				ok("Tomé desconversa sobre a luz", livre and Missoes.feita("ficaram") and disse.call("Do rio"))
+				await _seg(3)
+				await cala.call()
+				ok("e o menino sumiu: começa O Ninho", Missoes.passo["caio"] == 0 and Missoes.seguida == "caio" and disse.call("não corra"))
+		"caio", "corre":
+			v.abrigar(v.CENTRO + Vector2(0, v.RAIO - 5))
+			v.renascer()
+			await _seg(0.3)
+			var livre := true
+			for q in [Vector2(16, -173), Vector2(6, -168), v._pista(0), v._pista(1), v._pista(2), v._pista(3), v._pista(4)]:
+				livre = await anda.call(q, 1.2, 40.0) and livre
+			ok("as pegadas levam até perto", livre, str(d.global_position))
+			Input.action_press("agachar")
+			var pico := 0.0
+			var alvo := Vector2(v.caio.global_position.x, v.caio.global_position.z)
+			for k in 3:
+				await anda.call(alvo + Vector2(-3.0, -9.0) if k == 0 else alvo + Vector2(-0.4, -1.4), 0.7 if k else 1.5, 45.0)
+				pico = maxf(pico, v.chifres.raiva)
+			ok("agachado, chega ao menino sem irritar", d.ferimentos == 0 and v.caio.distancia(d.global_position) < 2.4 and Missoes.passo["caio"] == 1, "raiva %.2f  a %.1f m" % [pico, v.caio.distancia(d.global_position)])
+			await usa.call(v.mao_caio)
+			ok("ele dá a mão e conta", v.de_mao and Missoes.passo["caio"] == 2 and disse.call("Ela me chamou"))
+			livre = await anda.call(v._pista(3) + Vector2(4, 0), 1.5, 60.0)
+			ok("sai do meio deles de mão dada", livre and v.de_mao and d.ferimentos == 0, "a %.1f m, raiva %.2f" % [v.caio.distancia(d.global_position), v.chifres.raiva])
+			Input.action_release("agachar")
+			if parte == "corre":
+				Input.action_press("correr")
+				await anda.call(v._pista(1), 1.0, 3.0)
+				Input.action_release("correr")
+				ok("correr solta a mão", not v.de_mao and v.mao_caio.ativo and disse.call("Espera!"))
+				d.ferir(9, d.global_position + Vector3.RIGHT)
+				await _seg(1)
+				v.renascer()
+				await _seg(1)
+				ok("morrer devolve os dois ao lugar", not d.morto and Missoes.passo["caio"] == 1 and v.mao_caio.ativo and v.caio.distancia(v._em(v._ninho())) < 1 and Vector2(d.global_position.x, d.global_position.z).distance_to(v._campina()) > 18)
+			else:
+				for q in [v._pista(2), v._pista(1), v._pista(0)]:
+					await anda.call(q, 1.2, 30.0)
+					if v.chamado == 1:
+						break
+				ok("a voz da mãe o puxa para o mato", v.chamado == 1 and not v.de_mao and disse.call("Vem com a mãe"))
+				await _seg(7)
+				var t := 0.0
+				while v.caio.distancia(d.global_position) > 1.4 and t < 60:
+					var q := v.caio.global_position
+					await anda.call(Vector2(q.x, q.z), 1.3, 0.4)
+					t += 0.4
+				ok("andando dá para alcançá-lo", t < 55, "%.0f s" % t)
+				ok("não havia ninguém", not v._vulto_branco.visible or v._vulto_branco.distancia(d.global_position) > 9)
+				await usa.call(v.mao_caio)
+				ok("de mão dada outra vez", v.de_mao)
+				livre = true
+				for q in [v._pista(1), v._pista(0), Vector2(6, -168), Vector2(16, -173), Vector2(14.5, -190), v.alvo("caio") + Vector2(0, 1.6)]:
+					livre = await anda.call(q, 0.8, 40.0) and livre
+				ok("a voz chama Davi também", v.chamado == 2 and disse.call("o seu nome também"))
+				ok("entrega o menino", livre and Missoes.passo["caio"] == 3 and v.falar_tome.ativo, str(d.global_position))
+				await usa.call(v.falar_tome)
+				await cala.call()
+				await _seg(6)
+				ok("a mãe morreu há quatro anos, e a história fecha aqui", Missoes.feita("caio") and disse.call("há quatro anos") and disse.call("central telefônica") and fim[0], "%s  %s  Tomé a %.1f m" % [Missoes.passo["caio"], falas.slice(-3), v.tome.distancia(d.global_position)])
+				v.continuar({"seguro": v.seguro})
+				v.repor()
+				ok("quem volta encontra Caio na aldeia", v.caio.visible and v.caio.distancia(v.tome.global_position) < 3)
+		"trice":                                       # de pe e sem recuar: eles atacam
+			var q := v._campina()
+			d.reviver(v._em(q + Vector2(-13, -4), 0.05), 0.0)
+			var t := 0.0
+			while d.ferimentos == 0 and not d.morto and t < 60:
+				_virar(d, v.chifres.filhote.global_position)
+				if v.chifres.filhote.distancia(d.global_position) > 4:
+					Input.action_press("frente")
+				else:
+					_soltar()
+				await _seg(0.1)
+				t += 0.1
+			ok("aqui os três chifres investem", d.ferimentos > 0 or d.morto, "%.0f s" % t)
+	Caderno.visto = caderno
+	_soltar()
+
 func iara() -> void:
 	_acelerar()
 	Missoes.zerar()
