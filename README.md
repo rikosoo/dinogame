@@ -56,6 +56,10 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **A Estrada Reta** (história, missão 7): depois do Ninho, use a placa da cidade ao lado do portão da aldeia. O Carnotauro corre reto: buzine no caminhão da Gênesis, espere na frente da porta e saia de lado para ele bater nela.
 
+**Mesa Posta** (história, missão 8): no fim da planície começa a cidade. Ande devagar perto dos Compsognathus: correr os faz gritar, e o segundo grito chama o T. rex. Dentro de um prédio ele não alcança.
+
+**Tela inicial**: Continuar, Novo jogo, Abrir jogo salvo e Demo. Novo jogo e Demo perguntam a dificuldade, que muda a agressividade dos animais e a quantidade de recursos. A Demo começa direto na floresta e não grava nada. Durante o jogo, Esc e depois I voltam para lá.
+
 **Aldeia do Rio** (história, missões 5 e 6): fale com Tomé.
 - **Os Que Ficaram**: a manada de Parasaurolophus olha para o lado de onde vem o perigo. Da torre, puxe a corda daquele lado para acender a fogueira. Se tudo calar, até os insetos, apague a lamparina e não se mexa.
 - **O Ninho**: Caio está sentado entre os Triceratops. Vá agachado, dê a mão a ele e volte sem correr. Aqui eles investem.
@@ -89,7 +93,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `trice` (o aviso e a investida do Triceratops), `aldeia`, `aldeia noite`, `aldeia erra`, `aldeia caio`, `aldeia corre` e `aldeia trice` (missões 5 e 6, acertando e errando), `cerca`, `cerca tarde`, `cerca foge` e `cerca passeio` (missão 1), `planicie`, `planicie parado` e `planicie passeio` (missão 7), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `trice` (o aviso e a investida do Triceratops), `aldeia`, `aldeia noite`, `aldeia erra`, `aldeia caio`, `aldeia corre` e `aldeia trice` (missões 5 e 6, acertando e errando), `cerca`, `cerca tarde`, `cerca foge` e `cerca passeio` (missão 1), `planicie`, `planicie parado` e `planicie passeio` (missão 7), `cidade`, `cidade corre`, `cidade rua` e `cidade passeio` (missão 8), `inicio` (a tela inicial, a demo e os recursos por dificuldade), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash

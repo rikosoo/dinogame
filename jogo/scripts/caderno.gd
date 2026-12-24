@@ -6,7 +6,7 @@ signal aprendeu(texto: String)
 
 const ARQUIVO := "user://caderno.json"
 const NIVEIS := [0.25, 0.6, 1.0]
-const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus"]
+const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus", "compsognathus"]
 const PAGINAS := {
 	"deinonychus": ["Deinonychus", "Vivem em trio. Um se mostra enquanto os outros dão a volta.", "Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.", "A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado."],
 	"trex": ["Tyrannosaurus rex", "Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.", "Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.", ""],
@@ -19,6 +19,7 @@ const PAGINAS := {
 	"parasaurolophus": ["Parasaurolophus", "Pasta em manada, no campo e na charneca. A crista é oca e soa como um trombone.", "Quando a manada para de comer e olha para um lado, há um carnívoro ali. Ela foge para o lado seguro.", "Atende ao próprio chamado gravado. Foge de quem corre, mas deixa chegar perto quem anda."],
 	"stegosaurus": ["Stegosaurus", "Lento, quase sempre em dupla. As placas mudam de cor quando ele se irrita.", "Não ataca, mas a cauda tem quatro espinhos. Se ele a balançar, afaste-se.", "Os carnívoros pensam duas vezes antes de chegar perto dele."],
 	"ankylosaurus": ["Ankylosaurus", "Um tanque baixo, coberto de osso. Come o que alcança do chão.", "A clava na ponta da cauda quebra ossos. Ele avisa uma vez.", "Enxerga mal e ouve mal: dá para passar a poucos passos, se você não parar atrás dele."],
+	"compsognathus": ["Compsognathus", "Do tamanho de uma galinha, sempre em bando. Mora nas casas vazias da cidade.", "Não morde, mas grita quando alguém corre perto. O grito chama o T. rex.", "Rouba tudo o que brilha e larga na hora por comida. Ande devagar: ele só dá licença."],
 }
 
 ## Come, tamanho, peso, perigo (0 a 3). Medidas aproximadas dos animais reais.
@@ -34,9 +35,11 @@ const FICHA := {
 	"parasaurolophus": ["Herbívoro: folhas, galhos e capim", "9,5 m de comprimento", "2,5 toneladas", 0],
 	"stegosaurus": ["Herbívoro: samambaias e musgos", "9 m de comprimento", "5 toneladas", 1],
 	"ankylosaurus": ["Herbívoro: plantas rasteiras", "7 m de comprimento", "6 toneladas", 1],
+	"compsognathus": ["Carnívoro: insetos, lagartos e restos", "1 m de comprimento", "3 kg", 0],
 }
 
 var visto := {}
+var gravar := true               # a demo nao mexe no caderno de ninguem
 
 func _ready() -> void:
 	var f := FileAccess.open(ARQUIVO, FileAccess.READ)
@@ -66,6 +69,8 @@ func texto(e: String, n: int) -> String:
 	return tr(PAGINAS[e][n])
 
 func salvar() -> void:
+	if not gravar:
+		return
 	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(visto))

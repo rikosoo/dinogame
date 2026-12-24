@@ -795,6 +795,22 @@ func _suprimentos() -> void:
 		if p is Pegavel:
 			p.set_meta("id", _n_itens)
 			_n_itens += 1
+	_fartura()
+
+## A dificuldade muda quanto ha para achar. Os numeros dos itens de sempre nao mudam, para a partida guardada valer.
+func _fartura() -> void:
+	var k := 0
+	for p in get_children():
+		if not p is Pegavel or not p.tipo in ["curativo", "sinalizador"]:
+			continue
+		k += 1
+		if Nivel.fartura() == 0 and k % 2 == 0:
+			p.remove_from_group("pegaveis")
+			p.queue_free()
+		elif Nivel.fartura() == 2:
+			var outro := Pegavel.criar(self, p.tipo, p.position + Vector3(0.16, 0.01, 0.13), p.rotation + Vector3(0, 0.7, 0))
+			outro.set_meta("id", _n_itens)
+			_n_itens += 1
 
 func _espantar_ptero() -> void:
 	if _ptero.ativo and eventos.get("ptero", "") != "saiu":

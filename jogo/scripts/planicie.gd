@@ -370,6 +370,7 @@ func _physics_process(dt: float) -> void:
 	elif s >= 5 and p.z < FIM_Z and not eventos.has("fim"):
 		eventos["fim"] = true
 		Missoes.avancar(missao, 5)
+		Missoes.achar("mesa")
 		guardar()
 		terminou.emit()
 

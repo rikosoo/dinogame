@@ -340,7 +340,7 @@ func visto_agora() -> String:
 
 func _lanterna(dt: float) -> void:
 	if davi._facho.visible:
-		Mochila.bateria = maxf(0.0, Mochila.bateria - GASTO * dt)
+		Mochila.bateria = maxf(0.0, Mochila.bateria - GASTO * Nivel.gasto() * dt)
 	girando = davi.controle and Input.is_action_pressed("manivela") and not davi.mov.correndo and Mochila.bateria < 1.0
 	if girando:
 		Mochila.bateria = minf(1.0, Mochila.bateria + CORDA * dt)

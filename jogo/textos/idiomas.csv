@@ -25,19 +25,19 @@ FIM DA DEMONSTRAÇÃO,FIM DA DEMONSTRAÇÃO,END OF THE DEMO,FIN DE LA DÉMO,FIN 
 "Lia desapareceu há 22 anos. A voz não envelheceu.
 Jogo completado: %d%%
 
-[R] voltar à aldeia     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
+[R] voltar à aldeia     [F2] voltar à floresta     [I] tela inicial     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
 Jogo completado: %d%%
 
-[R] voltar à aldeia     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
+[R] voltar à aldeia     [F2] voltar à floresta     [I] tela inicial     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
 Game completed: %d%%
 
-[R] back to the village     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
+[R] back to the village     [F2] back to the forest     [I] main menu     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
 Jeu terminé à %d%%
 
-[R] retour au village     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
+[R] retour au village     [F2] retour à la forêt     [I] menu principal     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
 Juego completado: %d%%
 
-[R] volver a la aldea     [F2] volver al bosque     [{Q}] salir"
+[R] volver a la aldea     [F2] volver al bosque     [I] menú principal     [{Q}] salir"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 "A voz continua pedindo socorro lá dentro.
 
@@ -54,19 +54,19 @@ PAUSADO,PAUSADO,PAUSED,PAUSE,EN PAUSA
 "Esc ou clique para voltar
 L idioma: %s
 J dificuldade: %s    B jogos salvos
-N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
+N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair","Esc ou clique para voltar
 L idioma: %s
 J dificuldade: %s    B jogos salvos
-N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
+N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair","Esc or click to resume
 L language: %s
 J difficulty: %s    B saved games
-N redo training    Delete erases progress    F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
+N redo training    Delete erases progress    F1 debug    F2 change scene    F3 quality    R restart    I main menu    {Q} quit","Échap ou clic pour reprendre
 L langue : %s
 J difficulté : %s    B sauvegardes
-N refaire l'entraînement    Suppr efface la progression    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
+N refaire l'entraînement    Suppr efface la progression    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    I menu principal    {Q} quitter","Esc o clic para continuar
 L idioma: %s
 J dificultad: %s    B partidas guardadas
-N repetir el entrenamiento    Supr borra el progreso    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
+N repetir el entrenamiento    Supr borra el progreso    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    I menú principal    {Q} salir"
 Idioma: %s,Idioma: %s,Language: %s,Langue : %s,Idioma: %s
 Qualidade: %s,Qualidade: %s,Quality: %s,Qualité : %s,Calidad: %s
 baixa,baixa,low,basse,baja
@@ -499,10 +499,10 @@ Passeio,Passeio,Stroll,Balade,Paseo
 Explorador,Explorador,Explorer,Explorateur,Explorador
 Sobrevivente,Sobrevivente,Survivor,Survivant,Superviviente
 Selvagem,Selvagem,Savage,Sauvage,Salvaje
-"Nenhum animal ataca. Para andar, ver os dinossauros e seguir a história.","Nenhum animal ataca. Para andar, ver os dinossauros e seguir a história.","No animal attacks. For walking, watching the dinosaurs and following the story.","Aucun animal n’attaque. Pour marcher, voir les dinosaures et suivre l’histoire.","Ningún animal ataca. Para caminar, ver a los dinosaurios y seguir la historia."
-"Eles atacam, mas avisam e percebem menos. Uma mordida nunca mata de primeira.","Eles atacam, mas avisam e percebem menos. Uma mordida nunca mata de primeira.","They attack, but they warn you and notice less. One bite never kills outright.","Ils attaquent, mais préviennent et remarquent moins. Une morsure ne tue jamais d’un coup.","Atacan, pero avisan y perciben menos. Una mordida nunca mata a la primera."
-O jogo como foi pensado. O T. rex mata com uma mordida.,O jogo como foi pensado. O T. rex mata com uma mordida.,The game as intended. The T. rex kills with one bite.,Le jeu tel qu’il a été pensé. Le T. rex tue d’une seule morsure.,El juego como fue pensado. El T. rex mata de una mordida.
-"Animais mais atentos e rápidos. Nenhuma dica, nenhuma marca: só os seus olhos e ouvidos.","Animais mais atentos e rápidos. Nenhuma dica, nenhuma marca: só os seus olhos e ouvidos.","Sharper, faster animals. No hints, no markers: only your eyes and ears.",Animaux plus attentifs et rapides. Ni conseils ni repères : vos yeux et vos oreilles.,Animales más atentos y rápidos. Sin consejos ni marcas: solo tus ojos y oídos.
+"Nenhum animal ataca. Muitos recursos. Para andar, ver os dinossauros e seguir a história.","Nenhum animal ataca. Muitos recursos. Para andar, ver os dinossauros e seguir a história.","No animal attacks. Plenty of supplies. To walk, watch the dinosaurs and follow the story.","Aucun animal n'attaque. Beaucoup de ressources. Pour voir les dinosaures et suivre l'histoire.","Ningún animal ataca. Muchos recursos. Para caminar, ver los dinosaurios y seguir la historia."
+"Eles atacam, mas avisam e percebem menos. Mais curativos, sinalizadores e bateria.","Eles atacam, mas avisam e percebem menos. Mais curativos, sinalizadores e bateria.","They attack, but warn you and notice less. More bandages, flares and battery.","Ils attaquent, mais préviennent et perçoivent moins. Plus de bandages, de fusées et de batterie.","Atacan, pero avisan y perciben menos. Más vendajes, bengalas y batería."
+O jogo como foi pensado. O T. rex mata com uma mordida. Recursos na medida.,O jogo como foi pensado. O T. rex mata com uma mordida. Recursos na medida.,The game as intended. The T. rex kills with one bite. Just enough supplies.,Le jeu tel qu'il a été pensé. Le T. rex tue d'une morsure. Juste assez de ressources.,El juego como fue pensado. El T. rex mata de un mordisco. Recursos justos.
+Animais mais atentos e rápidos. Metade dos recursos e nenhuma dica na tela.,Animais mais atentos e rápidos. Metade dos recursos e nenhuma dica na tela.,"Sharper, faster animals. Half the supplies and no hints on screen.",Animaux plus attentifs et plus rapides. Moitié moins de ressources et aucun indice à l'écran.,Animales más atentos y rápidos. La mitad de los recursos y ninguna pista en pantalla.
 Carnotauro: ele corre reto e quase não faz curva. Saia de lado.,Carnotauro: ele corre reto e quase não faz curva. Saia de lado.,Carnotaurus: it runs straight and barely turns. Step aside.,Carnotaurus : il court droit et ne tourne presque pas. Écartez-vous.,Carnotaurus: corre recto y casi no gira. Hazte a un lado.
 Dilofossauro: ele tem medo de luz. Encare-o com a lanterna.,Dilofossauro: ele tem medo de luz. Encare-o com a lanterna.,Dilophosaurus: it fears light. Face it with the flashlight.,Dilophosaurus : il craint la lumière. Faites-lui face avec la lampe.,Dilophosaurus: teme la luz. Encáralo con la linterna.
 Ele balança a cauda: é um aviso. Afaste-se.,Ele balança a cauda: é um aviso. Afaste-se.,It swings its tail: that is a warning. Back away.,Il balance la queue : c’est un avertissement. Éloignez-vous.,Balancea la cola: es un aviso. Aléjate.
@@ -727,3 +727,75 @@ A porta cedeu.,A porta cedeu.,The door gave way.,La porte a cédé.,La puerta ce
 Andar quase não faz barulho. Correr chama quem caça.,Andar quase não faz barulho. Correr chama quem caça.,Walking is almost silent. Running draws hunters.,Marcher ne fait presque aucun bruit. Courir attire les chasseurs.,Caminar casi no hace ruido. Correr atrae a quien caza.
 Segure para buzinar,Segure para buzinar,Hold to honk,Maintenez pour klaxonner,Mantén para tocar el claxon
 Ele ouviu. Fique na frente da porta e só saia de lado quando ele estiver perto.,Ele ouviu. Fique na frente da porta e só saia de lado quando ele estiver perto.,He heard it. Stand in front of the door and only step aside when he is close.,Il a entendu. Restez devant la porte et ne vous écartez que quand il est tout près.,Te oyó. Quédate delante de la puerta y apártate solo cuando esté cerca.
+Cidade Abandonada,Cidade Abandonada,Abandoned City,Ville abandonnée,Ciudad abandonada
+Mesa Posta,Mesa Posta,The Set Table,La table mise,La mesa puesta
+As casas foram trancadas com calma. Ninguém fugiu correndo.,As casas foram trancadas com calma. Ninguém fugiu correndo.,The houses were locked up calmly. No one ran from here.,Les maisons ont été fermées calmement. Personne n'a fui en courant.,Las casas se cerraron con calma. Nadie huyó corriendo.
+Entre na cidade.,Entre na cidade.,Enter the city.,Entrez dans la ville.,Entra en la ciudad.
+Uma casa tem a porta aberta. Entre nela.,Uma casa tem a porta aberta. Entre nela.,One house has its door open. Go inside.,Une maison a la porte ouverte. Entrez-y.,Una casa tiene la puerta abierta. Entra en ella.
+"Pegue a chave do correio, em cima da mesa.","Pegue a chave do correio, em cima da mesa.",Take the post office key from the table.,"Prenez la clé de la poste, sur la table.","Toma la llave del correo, sobre la mesa."
+Os pequenos levaram a chave. Pegue comida na despensa.,Os pequenos levaram a chave. Pegue comida na despensa.,The little ones took the key. Get food from the pantry.,Les petits ont pris la clé. Prenez à manger dans le garde-manger.,Los pequeños se llevaron la llave. Toma comida de la despensa.
+"Leve a lata até a praça, sem correr, e deixe no chão.","Leve a lata até a praça, sem correr, e deixe no chão.","Carry the can to the square, without running, and leave it on the ground.","Portez la boîte jusqu'à la place, sans courir, et posez-la au sol.","Lleva la lata a la plaza, sin correr, y déjala en el suelo."
+Pegue a chave no ninho enquanto eles comem.,Pegue a chave no ninho enquanto eles comem.,Take the key from the nest while they eat.,Prenez la clé dans le nid pendant qu'ils mangent.,Toma la llave del nido mientras comen.
+"Abra o correio, do outro lado da avenida.","Abra o correio, do outro lado da avenida.","Open the post office, across the avenue.","Ouvrez la poste, de l'autre côté de l'avenue.","Abre el correo, al otro lado de la avenida."
+Pegue o mapa na parede do fundo do correio.,Pegue o mapa na parede do fundo do correio.,Take the map from the back wall of the post office.,Prenez le plan sur le mur du fond de la poste.,Toma el mapa de la pared del fondo del correo.
+Siga a avenida para o norte.,Siga a avenida para o norte.,Follow the avenue north.,Suivez l'avenue vers le nord.,Sigue la avenida hacia el norte.
+"Os pequenos gritam, e o T. rex vem ver.
+Ande devagar perto deles e entre em um prédio quando ele chegar.","Os pequenos gritam, e o T. rex vem ver.
+Ande devagar perto deles e entre em um prédio quando ele chegar.","The little ones shriek, and the T. rex comes to look.
+Walk slowly near them and get inside a building when it arrives.","Les petits crient, et le T. rex vient voir.
+Marchez lentement près d'eux et entrez dans un bâtiment quand il arrive.","Los pequeños gritan, y el T. rex viene a ver.
+Camina despacio cerca de ellos y entra en un edificio cuando llegue."
+Pegar a chave do correio,Pegar a chave do correio,Take the post office key,Prendre la clé de la poste,Tomar la llave del correo
+Pegar uma lata de comida,Pegar uma lata de comida,Take a can of food,Prendre une boîte de conserve,Tomar una lata de comida
+CORREIO,CORREIO,POST OFFICE,POSTE,CORREO
+ALDEIA,ALDEIA,VILLAGE,VILLAGE,ALDEA
+Segure para abrir com a chave,Segure para abrir com a chave,Hold to open with the key,Maintenir pour ouvrir avec la clé,Mantén para abrir con la llave
+Segure para pegar o mapa,Segure para pegar o mapa,Hold to take the map,Maintenir pour prendre le plan,Mantén para tomar el mapa
+Pegar a chave,Pegar a chave,Take the key,Prendre la clé,Tomar la llave
+Segure para abrir a lata e deixar no chão,Segure para abrir a lata e deixar no chão,Hold to open the can and set it down,Maintenir pour ouvrir et poser la boîte,Mantén para abrir la lata y dejarla
+Segure para voltar à aldeia,Segure para voltar à aldeia,Hold to return to the village,Maintenir pour retourner au village,Mantén para volver a la aldea
+Ele levou a chave! Os pequenos trocam o que brilha por comida.,Ele levou a chave! Os pequenos trocam o que brilha por comida.,It took the key! The little ones trade shiny things for food.,Il a pris la clé ! Les petits échangent ce qui brille contre à manger.,¡Se llevó la llave! Los pequeños cambian lo que brilla por comida.
+Ainda está cheia. Saíram com calma: nem a despensa levaram.,Ainda está cheia. Saíram com calma: nem a despensa levaram.,Still full. They left calmly: they didn't even empty the pantry.,Encore pleine. Ils sont partis calmement : ils ont laissé le garde-manger.,Aún está llena. Salieron con calma: ni la despensa se llevaron.
+Ele largou a chave junto do ninho. Sem correr.,Ele largou a chave junto do ninho. Sem correr.,It dropped the key by the nest. No running.,Il a lâché la clé près du nid. Sans courir.,Soltó la llave junto al nido. Sin correr.
+"As cartas estão em ordem, e os sacos, fechados. Ninguém fugiu correndo daqui.","As cartas estão em ordem, e os sacos, fechados. Ninguém fugiu correndo daqui.",The letters are sorted and the sacks are tied. No one ran from here.,"Les lettres sont triées et les sacs, fermés. Personne n'a fui d'ici en courant.","Las cartas están en orden y los sacos, cerrados. Nadie huyó corriendo de aquí."
+"A central telefônica fica no fim da avenida, ao norte. É a janela acesa.","A central telefônica fica no fim da avenida, ao norte. É a janela acesa.",The telephone exchange is at the north end of the avenue. It's the lit window.,"Le central téléphonique est au bout de l'avenue, au nord. C'est la fenêtre éclairée.","La central telefónica está al final de la avenida, al norte. Es la ventana encendida."
+A mesa está posta para quatro. A comida virou pó nos pratos.,A mesa está posta para quatro. A comida virou pó nos pratos.,The table is set for four. The food turned to dust on the plates.,La table est mise pour quatre. Le repas est tombé en poussière dans les assiettes.,La mesa está puesta para cuatro. La comida se hizo polvo en los platos.
+DAVI — O caminho é por ali. E ele também.,DAVI — O caminho é por ali. E ele também.,DAVI — That's the way. And that's where it is.,DAVI — Le chemin est par là. Et lui aussi.,DAVI — El camino es por ahí. Y él también.
+Correr assusta os pequenos. Ande devagar.,Correr assusta os pequenos. Ande devagar.,Running scares the little ones. Walk slowly.,Courir effraie les petits. Marchez lentement.,Correr asusta a los pequeños. Camina despacio.
+Os pequenos gritaram. O dono da avenida escuta. Não corra perto deles.,Os pequenos gritaram. O dono da avenida escuta. Não corra perto deles.,The little ones shrieked. The owner of the avenue listens. Don't run near them.,Les petits ont crié. Le maître de l'avenue écoute. Ne courez pas près d'eux.,Los pequeños gritaron. El dueño de la avenida escucha. No corras cerca de ellos.
+"Ele ouviu. Entre em um prédio, ou se abaixe longe da rua.","Ele ouviu. Entre em um prédio, ou se abaixe longe da rua.","It heard. Get inside a building, or crouch away from the street.","Il a entendu. Entrez dans un bâtiment, ou baissez-vous loin de la rue.","Lo ha oído. Entra en un edificio, o agáchate lejos de la calle."
+Ele foi embora. Por enquanto.,Ele foi embora. Por enquanto.,It left. For now.,Il est parti. Pour l'instant.,Se ha ido. Por ahora.
+Compsognathus,Compsognathus,Compsognathus,Compsognathus,Compsognathus
+"Do tamanho de uma galinha, sempre em bando. Mora nas casas vazias da cidade.","Do tamanho de uma galinha, sempre em bando. Mora nas casas vazias da cidade.","The size of a chicken, always in a flock. Lives in the city's empty houses.","De la taille d'une poule, toujours en bande. Vit dans les maisons vides de la ville.","Del tamaño de una gallina, siempre en grupo. Vive en las casas vacías de la ciudad."
+"Não morde, mas grita quando alguém corre perto. O grito chama o T. rex.","Não morde, mas grita quando alguém corre perto. O grito chama o T. rex.","It doesn't bite, but shrieks when someone runs nearby. The shriek calls the T. rex.","Il ne mord pas, mais crie quand on court près de lui. Le cri appelle le T. rex.","No muerde, pero grita cuando alguien corre cerca. El grito llama al T. rex."
+Rouba tudo o que brilha e larga na hora por comida. Ande devagar: ele só dá licença.,Rouba tudo o que brilha e larga na hora por comida. Ande devagar: ele só dá licença.,It steals anything shiny and drops it at once for food. Walk slowly: it just steps aside.,Il vole tout ce qui brille et le lâche aussitôt pour manger. Marchez lentement : il s'écarte.,Roba todo lo que brilla y lo suelta al momento por comida. Camina despacio: solo se aparta.
+"Carnívoro: insetos, lagartos e restos","Carnívoro: insetos, lagartos e restos","Carnivore: insects, lizards and scraps","Carnivore : insectes, lézards et restes","Carnívoro: insectos, lagartos y restos"
+1 m de comprimento,1 m de comprimento,1 m long,1 m de long,1 m de largo
+3 kg,3 kg,3 kg,3 kg,3 kg
+grito do Compsognathus,grito do Compsognathus,Compsognathus shriek,cri du Compsognathus,grito del Compsognathus
+Continuar,Continuar,Continue,Continuer,Continuar
+Novo jogo,Novo jogo,New game,Nouvelle partie,Nueva partida
+"Do começo, com o treino. Os jogos salvos ficam guardados.","Do começo, com o treino. Os jogos salvos ficam guardados.","From the start, with training. Saved games are kept.","Depuis le début, avec l'entraînement. Les sauvegardes sont conservées.","Desde el principio. Las partidas guardadas se conservan."
+Escolha um dos três jogos salvos.,Escolha um dos três jogos salvos.,Choose one of the three saved games.,Choisissez une des trois sauvegardes.,Elige una de las tres partidas guardadas.
+Demo,Demo,Demo,Démo,Demo
+"Direto para a floresta, com a mochila cheia. Não grava nada.","Direto para a floresta, com a mochila cheia. Não grava nada.","Straight to the forest with a full backpack. Nothing is saved.","Direct en forêt, avec le sac plein. Rien n'est sauvegardé.","Directo al bosque, con la mochila llena. No guarda nada."
+Sair do jogo,Sair do jogo,Quit game,Quitter le jeu,Salir del juego
+FIM DA DEMO,FIM DA DEMO,END OF THE DEMO,FIN DE LA DÉMO,FIN DE LA DEMO
+"A luz da torre estava acesa. Alguém está lá em cima.
+A história continua no jogo completo.
+
+[I] tela inicial     [{Q}] sair","A luz da torre estava acesa. Alguém está lá em cima.
+A história continua no jogo completo.
+
+[I] tela inicial     [{Q}] sair","The tower light was on. Someone is up there.
+The story continues in the full game.
+
+[I] main menu     [{Q}] quit","La lumière de la tour était allumée. Quelqu'un est là-haut.
+L'histoire continue dans le jeu complet.
+
+[I] menu principal     [{Q}] quitter","La luz de la torre estaba encendida. Hay alguien ahí arriba.
+La historia continúa en el juego completo.
+
+[I] menú principal     [{Q}] salir"
+HOSPITAL,HOSPITAL,HOSPITAL,HÔPITAL,HOSPITAL
+ESCOLA,ESCOLA,SCHOOL,ÉCOLE,ESCUELA

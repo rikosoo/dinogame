@@ -5,6 +5,7 @@ extends Control
 var titulo := ""
 var opcoes: Array = []          # [nome, descricao], ja traduzidos
 var i := 0
+var capa: Texture2D              # na tela inicial, a imagem do jogo ao fundo
 var fecha := true               # Esc desiste
 var _feito := Callable()
 
@@ -33,6 +34,8 @@ func confirmar() -> void:
 func _caixa(k: int) -> Rect2:
 	var alto := 84.0
 	var y := size.y / 2 - opcoes.size() * alto / 2 + 30
+	if capa:                       # a esquerda, com a imagem livre a direita
+		return Rect2(70, y + k * (alto - 8) + 40, minf(760, size.x - 140) if fecha else 600.0, alto - 18)
 	return Rect2(size.x / 2 - 380, y + k * alto, 760, alto - 10)
 
 func rato(p: Vector2, clicou: bool) -> void:
@@ -47,13 +50,24 @@ func rato(p: Vector2, clicou: bool) -> void:
 
 func _draw() -> void:
 	var f := ThemeDB.fallback_font
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.03, 0.88))
+	if capa:
+		var esc := maxf(size.x / capa.get_width(), size.y / capa.get_height())
+		var t := capa.get_size() * esc
+		draw_texture_rect(capa, Rect2(size - t, t), false)
+		var escuro := Color(0.01, 0.015, 0.015, 0.94)
+		var ate := size.x * (1.0 if fecha else 0.8)
+		draw_polygon([Vector2.ZERO, Vector2(ate, 0), Vector2(ate, size.y), Vector2(0, size.y)], [escuro, Color(escuro, 0.0 if not fecha else 0.6), Color(escuro, 0.0 if not fecha else 0.6), escuro])
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.03, 0.88))
 	var topo := _caixa(0).position.y
-	draw_string(f, Vector2(0, topo - 34), titulo, HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.92, 0.90, 0.82))
+	if capa:
+		draw_string(f, Vector2(70, topo - 34), titulo, HORIZONTAL_ALIGNMENT_LEFT, size.x, 54 if not fecha else 32, Color(0.92, 0.90, 0.82))
+	else:
+		draw_string(f, Vector2(0, topo - 34), titulo, HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.92, 0.90, 0.82))
 	for k in opcoes.size():
 		var r := _caixa(k)
 		draw_rect(r, Color(0.55, 0.14, 0.09, 0.55) if k == i else Color(0.10, 0.12, 0.12, 0.8))
 		draw_rect(r, Color(0.95, 0.72, 0.36, 0.9 if k == i else 0.2), false, 1.5)
 		draw_string(f, r.position + Vector2(20, 31), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 22, Color(0.95, 0.93, 0.86))
 		draw_string(f, r.position + Vector2(20, 57), opcoes[k][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 15, Color(0.95, 0.93, 0.86, 0.7))
-	draw_string(f, Vector2(0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    Enter confirma    Esc volta") if fecha else Idioma.t("{W} / {S} escolhe    Enter confirma"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))
+	draw_string(f, Vector2(70 if capa else 0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    Enter confirma    Esc volta") if fecha else Idioma.t("{W} / {S} escolhe    Enter confirma"), HORIZONTAL_ALIGNMENT_LEFT if capa else HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))

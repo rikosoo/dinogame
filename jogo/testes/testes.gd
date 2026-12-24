@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1021,6 +1021,12 @@ func idiomas() -> void:
 		for x in ["Observe de longe com o binóculo para completar a página.", "%d de %d      {A} / {D} vira a página      Tab fecha"]:
 			if fonte.get_string_size(Idioma.t(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 480:
 				cheio.append(Idioma.t(x))
+		for x in ["Do começo, com o treino. Os jogos salvos ficam guardados.", "Direto para a floresta, com a mochila cheia. Não grava nada.", "Escolha um dos três jogos salvos."]:
+			if fonte.get_string_size(tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 560:
+				cheio.append(tr(x))
+		for x: String in Nivel.DESCRICAO:
+			if fonte.get_string_size(tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 720:
+				cheio.append(tr(x))
 		ok("%s cabe na tela" % q, cheio.is_empty(), str(cheio))
 	var glifo := ""
 	for x: String in tab:
@@ -2632,3 +2638,224 @@ func planicie() -> void:
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## Missao 8. "" devagar e com cuidado; "corre" assusta os pequenos e se esconde na casa; "rua" fica na rua; "passeio".
+func cidade() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var c := Cidade.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	await _seg(1)
+	ok("chega à cidade", Missoes.seguida == "mesa" and Missoes.passo["mesa"] == 1)
+	var porta := Cidade.CASA + Vector2(5.6, -1.2)
+	var na_casa := Cidade.CASA + Vector2(1.4, -1.2)
+	if como in ["corre", "rua", "passeio"]:
+		var perto := func() -> Vulto:
+			var m: Vulto = c.pequenos[0]
+			for v in c.pequenos:
+				if v.distancia(d.global_position) < m.distancia(d.global_position):
+					m = v
+			return m
+		var t := 0.0
+		Input.action_press("frente")
+		Input.action_press("correr")
+		while t < 60 and c.gritos < 3 and not c.dono.ativo:      # corre atras deles
+			var v: Vulto = perto.call()
+			var q: Vector3 = v.global_position - d.global_position
+			d.cam.yaw = atan2(-q.x, -q.z)
+			await get_tree().physics_frame
+			t += 1.0 / 60
+		_soltar()
+		ok("correr perto deles os faz gritar", c.gritos >= 2, "%d gritos em %.0f s" % [c.gritos, t])
+		if como == "passeio":
+			ok("no passeio ele não vem", not c.dono.ativo and d.ferimentos == 0)
+		elif como == "corre":
+			ok("o T. rex vem", c.dono.ativo)
+			var chegou := await _ate_ponto(c, porta, true, 40)
+			chegou = await _ate_ponto(c, na_casa, false, 20) and chegou
+			t = 0.0
+			var perto_ := 99.0
+			while c.dono.ativo and t < 110 and not d.morto:
+				await _seg(0.5)
+				t += 0.5
+				perto_ = minf(perto_, c.dono.distancia(d.global_position))
+			ok("dentro da casa ele não alcança, e vai embora", chegou and not d.morto and d.ferimentos == 0 and not c.dono.ativo, "%.0f s, passou a %.1f m, %s" % [t, perto_, c.dono.global_position])
+		else:
+			t = 0.0
+			while t < 60 and not d.morto and c.dono.ativo:
+				await _seg(0.5)
+				t += 0.5
+			ok("quem fica na rua morre", d.morto, "%.0f s, a %.1f m" % [t, c.dono.distancia(d.global_position)])
+			await _seg(1)
+			c.renascer()
+			await _seg(3)
+			ok("renasce em paz", not d.morto and not c.dono.ativo and d.global_position.z > 60)
+		if como != "passeio":
+			c.queue_free()
+			Missoes.zerar()
+			Nivel.usar(2, false)
+			return
+	await _ate_ponto(c, Vector2(0, 58), false, 60)
+	await _ate_ponto(c, porta, false, 60)
+	await _ate_ponto(c, na_casa, false, 20)
+	ok("entra na casa", Missoes.passo["mesa"] == 2 and c.dentro(d.global_position))
+	await _ate_ponto(c, Vector2(c.mesa.global_position.x + 0.9, c.mesa.global_position.z - 1.0), false, 10)
+	ok("a chave some da mesa", await _segurar(c, c.mesa) and Missoes.passo["mesa"] == 3 and c._brilho.visible, "%s" % (d.global_position - c.mesa.global_position))
+	await _seg(0.5)
+	ok("o ladrão corre", c.com_chave.distancia(d.global_position) < 12)
+	await _seg(0.5)
+	await _ate_ponto(c, na_casa, false, 10)
+	await _ate_ponto(c, Cidade.CASA + Vector2(-2.0, -1.8), false, 10)
+	ok("pega a lata", await _segurar(c, c.lata) and Missoes.passo["mesa"] == 4, "%s" % (d.global_position - c.lata.global_position))
+	await _ate_ponto(c, na_casa, false, 10)
+	await _ate_ponto(c, porta, false, 10)
+	await _ate_ponto(c, Vector2(-1, 38), false, 40)
+	await _ate_ponto(c, Vector2(4, 28), false, 40)
+	var atras := 0
+	for v in c.pequenos:
+		atras += int(v.distancia(d.global_position) < 12)
+	ok("eles vêm atrás da comida", atras >= 2, "%d perto" % atras)
+	ok("o ladrão chegou ao ninho", c.com_chave.distancia(c._em(Cidade.NINHO)) < 7, "%s" % c.com_chave.global_position)
+	await _ate_ponto(c, Vector2(12, 20), false, 40)
+	await _ate_ponto(c, Cidade.LATA + Vector2(-1.4, 0.6), false, 40)
+	ok("deixa a lata", await _segurar(c, c.oferta) and Missoes.passo["mesa"] == 5)
+	await _seg(9)
+	atras = 0
+	for v in c.pequenos:
+		atras += int(v.distancia(c._em(Cidade.LATA)) < 2.2)
+	ok("todos comem em volta dela", atras >= 6, "%d" % atras)
+	await _ate_ponto(c, Vector2(25, 15), false, 30)
+	await _ate_ponto(c, Vector2(29, 9), false, 30)
+	await _ate_ponto(c, Cidade.NINHO + Vector2(0, 0.6), false, 30)
+	ok("pega a chave", await _segurar(c, c.chave) and Missoes.passo["mesa"] == 6, "%s" % (d.global_position - c.chave.global_position))
+	await _ate_ponto(c, Vector2(24, 1), false, 30)
+	await _ate_ponto(c, Vector2(2, -7), false, 60)
+	await _ate_ponto(c, Cidade.CORREIO + Vector2(7.4, -1.2), false, 30)
+	d.cam.yaw = PI / 2
+	Input.action_press("frente")
+	await _seg(2)
+	_soltar()
+	ok("trancado, não entra", not c.dentro(d.global_position), "%s" % d.global_position)
+	ok("abre o correio", await _segurar(c, c.porta) and Missoes.passo["mesa"] == 7)
+	await _seg(1.5)
+	await _ate_ponto(c, Cidade.CORREIO + Vector2(4, -1.2), false, 10)
+	ok("está dentro do correio", c.dentro(d.global_position), "%s" % d.global_position)
+	await _ate_ponto(c, Cidade.CORREIO + Vector2(3.4, -3.0), false, 10)
+	await _ate_ponto(c, Cidade.CORREIO + Vector2(-0.5, -3.0), false, 10)
+	await _ate_ponto(c, Cidade.CORREIO + Vector2(-4.2, -0.6), false, 10)
+	ok("pega o mapa", await _segurar(c, c.planta) and Missoes.passo["mesa"] == 8, "%s" % d.global_position)
+	c.renascer()
+	await _seg(1)
+	ok("renasce no correio, de porta aberta", c.dentro(d.global_position) and c._tranca.collision_layer == 0)
+	await _ate_ponto(c, Cidade.CORREIO + Vector2(7.4, -1.2), false, 20)
+	await _ate_ponto(c, Vector2(0, -20), false, 60)
+	await _ate_ponto(c, Vector2(0.6, Cidade.NORTE + 4), false, 90)
+	await _seg(1)
+	ok("ele atravessa a avenida ao longe", c._ao_longe.visible)
+	await _seg(9)
+	ok("termina a missão ileso, e ninguém gritou", fim[0] and Missoes.feita("mesa") and d.ferimentos == 0 and (como == "passeio" or c.gritos == 0), "%d gritos" % c.gritos)
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## A tela inicial, com as teclas de verdade.
+func inicio() -> void:
+	var tecla := func(t: Key) -> void:
+		for p in [true, false]:
+			var e := InputEventKey.new()
+			e.physical_keycode = t
+			e.pressed = p
+			Input.parse_input_event(e)
+			await get_tree().process_frame
+	var salvo := Caderno.visto.duplicate()
+	Missoes.arquivo = "user://teste_inicio.dat"
+	Partidas.pasta = "user://teste_i_"
+	for n in 3:
+		DirAccess.remove_absolute(Partidas._arquivo(n))
+	Missoes.zerar()
+	Treino.marcar(false)
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	add_child(j)
+	await get_tree().process_frame
+	var nomes := func() -> Array: return j.ui.escolha.opcoes.map(func(o: Array) -> String: return o[0])
+	ok("na primeira vez: novo jogo, demo, idioma e sair", nomes.call().size() == 4 and nomes.call()[0] == "Novo jogo" and j.cena == null, str(nomes.call()))
+	await tecla.call(KEY_ESCAPE)
+	ok("Esc não fecha a tela inicial", j.ui.escolha.visible)
+	await tecla.call(KEY_L)
+	ok("L troca o idioma", nomes.call()[0] == "New game", str(nomes.call()))
+	Idioma.usar("pt", false)
+	j._mostrar_inicio(0)
+	await tecla.call(KEY_ENTER)
+	ok("novo jogo pergunta a dificuldade", nomes.call().size() == 4 and nomes.call()[3] == "Selvagem")
+	await tecla.call(KEY_ESCAPE)
+	ok("Esc volta ao início", nomes.call()[0] == "Novo jogo" and j.ui.escolha.visible)
+	# demo no nivel selvagem
+	await tecla.call(KEY_S)
+	await tecla.call(KEY_ENTER)
+	await tecla.call(KEY_W)
+	j.ui.escolha.i = 3
+	await tecla.call(KEY_ENTER)
+	await _seg(3)
+	var conta := func() -> int:
+		return get_tree().get_nodes_in_group("pegaveis").filter(func(p: Pegavel) -> bool: return p.tipo in ["curativo", "sinalizador"] and not p.is_queued_for_deletion()).size()
+	var poucos: int = conta.call()
+	ok("a demo começa na floresta com a mochila cheia", j.cena is Campo and Nivel.atual == 3 and Mochila.itens.sinalizador == 2 and Mochila.itens.curativo == 2 and not Missoes.gravar and not get_tree().paused)
+	Caderno.visto["trex"] = 1.0
+	Missoes.passo["principal"] = 2
+	j.cena.terminou.emit()
+	await _seg(4)
+	ok("a demo tem fim próprio", j.ui._titulo.text == "FIM DA DEMO" and j.cena is Campo)
+	await tecla.call(KEY_I)
+	await _seg(1)
+	ok("I volta ao início e nada da demo ficou", j.cena == null and Missoes.gravar and Missoes.passo["principal"] == 0 and Missoes.partida.is_empty() and Caderno.visto["trex"] == salvo["trex"] and nomes.call()[0] == "Novo jogo", str(nomes.call()))
+	# novo jogo de verdade
+	await tecla.call(KEY_ENTER)
+	j.ui.escolha.i = 1
+	await tecla.call(KEY_ENTER)
+	await _seg(2)
+	ok("novo jogo começa no treino, no nível escolhido", j.cena is Treino and Nivel.atual == 1)
+	Treino.marcar(true)
+	j.qual_cena = 0
+	await j.abrir()
+	await _seg(3)
+	var muitos: int = conta.call()
+	ok("quanto mais fácil, mais recursos", muitos >= poucos * 3, "%d contra %d" % [muitos, poucos])
+	j.cena.abrigar(Lugares.ABRIGOS.vila)
+	j.cena.guardar()
+	Partidas.gravar(1, "Trilha")
+	await tecla.call(KEY_ESCAPE)
+	await tecla.call(KEY_I)
+	await _seg(1)
+	ok("com partida: continuar e abrir jogo salvo", nomes.call().size() == 6 and nomes.call()[0] == "Continuar" and nomes.call()[2] == "Abrir jogo salvo", str(nomes.call()))
+	await tecla.call(KEY_ENTER)
+	await _seg(3)
+	var o: Vector3 = j.cena.davi.global_position if j.cena else Vector3.ZERO
+	ok("continuar volta ao último ponto", j.cena is Campo and Vector2(o.x, o.z).distance_to(Lugares.ABRIGOS.vila) < 2 and not get_tree().paused, str(o))
+	await tecla.call(KEY_ESCAPE)
+	await tecla.call(KEY_I)
+	await _seg(1)
+	j.ui.escolha.i = 2
+	await tecla.call(KEY_ENTER)
+	await tecla.call(KEY_ENTER)
+	ok("jogo vazio não abre nada", j.cena == null and j.ui.escolha.visible)
+	j.ui.escolha.i = 1
+	await tecla.call(KEY_ENTER)
+	await _seg(3)
+	ok("abre o jogo salvo", j.cena is Campo and not get_tree().paused)
+	j.queue_free()
+	await _seg(0.5)
+	Missoes.gravar = false
+	Caderno.visto = salvo
+	Caderno.salvar()
+	Missoes.zerar()
+	DirAccess.remove_absolute(Partidas._arquivo(1))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Missoes.arquivo))
+	Nivel.usar(2, false)

@@ -25,6 +25,7 @@ func _ready() -> void:
 	var foto := OS.get_cmdline_user_args().size() > 0
 	Engine.time_scale = 10 if foto else 4
 	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
 	if foto:                 # com imagem, so o vale: sem placa de video as duas cenas demoram demais
 		j.qual_cena = 1
 		j.qual = 0
@@ -187,8 +188,20 @@ func _ready() -> void:
 	await _seg(6)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
-	await _seg(3)
-	ok("depois da estrada vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
+	await _seg(7)
+	ok("a estrada leva à cidade, com a mochila", j.cena is Cidade and j.cena.davi.controle and Mochila.itens.sinalizador == leva and Missoes.partida.get("cena", -1) == 8)
+	j.cena.eventos["aldeia"] = true
+	j.cena.terminou.emit()
+	await _seg(6)
+	ok("a placa da cidade volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
+	j.qual_cena = 8
+	Missoes.guardar_partida({})
+	j.abrir()
+	await _seg(6)
+	j.cena.eventos["fim"] = true
+	j.cena.terminou.emit()
+	await _seg(4)
+	ok("depois da cidade vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
 	await _tecla(KEY_R)
 	await _seg(3)
 	ok("R volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
@@ -202,6 +215,9 @@ func _ready() -> void:
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à planície", j.cena is Planicie)
+	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva à cidade", j.cena is Cidade)
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à área de teste", j.cena is AreaTeste)
@@ -232,9 +248,9 @@ func _ready() -> void:
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
 	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
-	j.qual_cena = 7
+	j.qual_cena = 8
 	j.abrir()
-	await _seg(2)
+	await _seg(3)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(4)
@@ -284,6 +300,7 @@ func _ready() -> void:
 	Missoes.ler()
 	Treino.marcar(true)
 	j = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
 	add_child(j)
 	await _seg(9)
 	var onde: Vector3 = j.cena.davi.global_position

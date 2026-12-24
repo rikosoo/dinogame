@@ -18,7 +18,30 @@ func _ready() -> void:
 	if a[1].begins_with("t_"):
 		await _treino(a)
 		return
-	if a[1].begins_with("cerca_") or a[1].begins_with("plan_"):
+	if a[1].begins_with("abertura"):            # a tela inicial, com uma partida no meio
+		Missoes.arquivo = "user://teste_foto.dat"
+		Missoes.zerar()
+		for id in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada"]:
+			Missoes.passo[id] = Missoes.total(id)
+		Missoes.partida = {"cena": 8}
+		Partidas.pasta = "user://teste_f_"
+		Partidas.gravar(0, "Aldeia do Rio")
+		var treinou := Treino.feito()
+		Treino.marcar(true)
+		var j: Node = load("res://cenas/jogo.tscn").instantiate()
+		add_child(j)
+		for n in a[1].split(","):
+			if n == "abertura_nivel":
+				j._dificuldade(true, j._novo_jogo)
+			for i in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+		Missoes.gravar = false
+		Treino.marcar(treinou)
+		DirAccess.remove_absolute(Partidas._arquivo(0))
+		get_tree().quit()
+		return
+	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_"):
 		await _passagem(a)
 		return
 	campo = Campo.new()
@@ -562,7 +585,7 @@ func _treino(a: PackedStringArray) -> void:
 func _passagem(a: PackedStringArray) -> void:
 	Missoes.zerar()
 	Mochila.zerar()
-	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else Planicie.new()
+	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else (Cidade.new() if a[1].begins_with("cidade_") else Planicie.new())
 	add_child(c)
 	c.qualidade(2)
 	var ui := Interface.new()
@@ -576,7 +599,8 @@ func _passagem(a: PackedStringArray) -> void:
 	for n in a[1].split(","):
 		# x, z, yaw, pitch, lanterna
 		var q: Array = {"cerca_inicio": [0, 26, 0.3, 0.0, 0], "cerca_portao": [1.5, -30, 0.05, 0.08, 0], "cerca_caixa": [7.0, -34.0, -0.6, -0.05, 0], "cerca_rombo": [35.0, -34.0, -0.35, 0.0, 0], "cerca_roubo": [30, -58, 0.6, -0.08, 1], "cerca_encara": [28, -60, 0.6, -0.05, 1],
-			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0]}[n]
+			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0],
+			"cidade_inicio": [0.5, 72, 0.03, 0.03, 0], "cidade_casa": [-10.6, 47.6, 0.75, -0.18, 0], "cidade_porta": [-4.5, 50, 0.9, 0.03, 0], "cidade_praca": [12.4, 20.4, -0.95, -0.22, 0], "cidade_ninho": [27.0, 8.6, -0.35, -0.42, 0], "cidade_rex": [-2.0, 26, 0.02, 0.06, 0], "cidade_correio": [-11.5, -5.6, 1.45, -0.02, 0], "cidade_norte": [0.4, -62, 0.0, 0.06, 0], "cidade_fachada": [1, 6, 0.75, 0.10, 0], "cidade_hospital": [-40, -20, 1.57, 0.10, 0], "cidade_escola": [40, -20, -1.57, 0.10, 0], "cidade_capa": [-1.2, 29, 0.10, 0.13, 0], "cidade_fuga": [-9.4, 44.9, -1.75, 0.05, 0]}[n]
 		d.global_position = c._em(Vector2(q[0], q[1]), 0.05)
 		d.rotation.y = q[2]
 		d.cam.yaw = q[2]
@@ -587,9 +611,33 @@ func _passagem(a: PackedStringArray) -> void:
 		d._facho.visible = q[4] == 1
 		d.ferramentas._ergue_e = 1.0 if d._facho.visible else 0.0
 		d.reset_physics_interpolation()
-		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4}.get(n, 0 if c is Cerca else 1)
+		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4, "cidade_casa": 2, "cidade_praca": 4, "cidade_ninho": 5, "cidade_rex": 6, "cidade_correio": 7, "cidade_norte": 8}.get(n, 0 if c is Cerca else 1)
 		var f := Vector2(-sin(q[2]), -cos(q[2]))
 		var p := Vector2(q[0], q[1])
+		if c is Cidade:
+			c.repor()
+			if n == "cidade_fuga":
+				c.dono.ativar(c._em(Vector2(0.5, 40)), c._em(Vector2(-8, 47)))
+				c.dono.set_physics_process(false)
+			if n in ["cidade_rex", "cidade_capa"]:
+				c.dono.ativar(c._em(Vector2(0.8, 12) if n == "cidade_rex" else Vector2(1.9, 17.5)), d.global_position)
+				c.dono.set_physics_process(false)
+				c.dono.anim.play("Rugir")
+				c.dono.anim.seek(1.2, true)
+				if n == "cidade_capa":
+					c.dono.rotation.y += 0.75
+					c.dono.anim.play("Andar")
+					c.dono.anim.seek(0.9, true)
+				c.dono.anim.pause()
+			if n in ["cidade_praca", "cidade_ninho"]:
+				for i in 9:
+					var v: Vulto = c.pequenos[i]
+					var q2: Vector2 = Vector2(14.4, 17.6) + Vector2(0.55 * (i % 3), 0.6 * (i / 3)) if n == "cidade_praca" else Cidade.NINHO + Vector2(-1.2 + 0.5 * (i % 4), -0.7 - 0.6 * (i / 3))
+					v.colocar(c._em(q2), d.global_position if i % 2 else c._em(q2 + Vector2(3, i - 4)))
+					v.anim.play(["Parado", "Baixar", "Alerta"][i % 3])
+					v.anim.seek(0.5 + 0.1 * i, true)
+					v.set_physics_process(false)
+			c.set_physics_process(false)
 		if c is Cerca:
 			for v: Vulto in c.bichos:
 				v.visible = false
@@ -606,7 +654,7 @@ func _passagem(a: PackedStringArray) -> void:
 				v.anim.play("Correr" if n == "cerca_roubo" else "Alerta")
 				v.anim.seek(0.4, true)
 				v.anim.pause()
-		else:
+		elif c is Planicie:
 			var b: Cacador = c.bicho
 			b.recolher()
 			c._lona.rotation.z = 1.75 if n in ["plan_alicate", "plan_bate"] else 0.0
@@ -616,6 +664,8 @@ func _passagem(a: PackedStringArray) -> void:
 				b.anim.play("Correr" if n == "plan_carga" else "Alerta")
 				b.anim.seek(0.35, true)
 				b.anim.pause()
+		if n == "cidade_capa":              # a imagem da tela inicial, sem nada escrito
+			ui.visible = false
 		for i in 14:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])

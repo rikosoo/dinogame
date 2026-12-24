@@ -30,7 +30,7 @@ var _morte: Tween
 var _faixas: Array[ColorRect] = []
 var _aneis: Array = []
 var _ecos: Array = []         # vozes de animais: [de onde, o que, segundos]
-const VOZES := ["assobio", "rosnado", "rugido", "matraca", "bramido", "bufo", "urro", "chiado", "alarme"]
+const VOZES := ["assobio", "rosnado", "rugido", "matraca", "bramido", "bufo", "urro", "chiado", "alarme", "pio_grito"]
 var _malha := ImmediateMesh.new()
 var _anel := MeshInstance3D.new()
 
@@ -230,11 +230,22 @@ func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "") -> void:
 	_mostrar(_titulo, titulo, 0, 1.0)
 	_mostrar(_sub, texto, 0, 2.0)
 
+## Tela vazia e preta, antes de haver uma cena.
+func limpar() -> void:
+	for x: Label in [_legenda, _ajuda, _titulo, _sub, _aviso]:
+		if x.has_meta("tw") and x.get_meta("tw").is_valid():
+			x.get_meta("tw").kill()
+		x.modulate.a = 0
+	if _morte:
+		_morte.kill()
+	_dor.modulate.a = 0
+	_preto.color = Color.BLACK
+
 func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
 		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nJ dificuldade: %s    B jogos salvos\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % [Idioma.NOMES[Idioma.atual], tr(Nivel.NOMES[Nivel.atual])], 0, 0.05)
+		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nJ dificuldade: %s    B jogos salvos\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair") % [Idioma.NOMES[Idioma.atual], tr(Nivel.NOMES[Nivel.atual])], 0, 0.05)
 	else:
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)

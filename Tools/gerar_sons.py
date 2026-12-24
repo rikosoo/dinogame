@@ -171,3 +171,14 @@ save("choque",rev(bp(nz(d)*e,900,9000)+.5*np.tanh(4*tone(np.full(len(x),100.)))*
 d=.45; x=t(d); save("corrente",sum(np.roll(tone(np.full(len(x),f))*np.exp(-x*w),int(q*R)) for f,w,q in [(2300,30,0),(3170,38,.06),(1840,26,.13),(4100,45,.19)])+.4*bp(nz(d),1500,6000)*np.exp(-x*18),.7)
 d=2.0; x=t(d); save("batida",rev(np.tanh(3*(tone(np.interp(x,[0,.3,2],[95,48,40]))*np.exp(-x*4)+.7*sum(tone(np.full(len(x),f))*np.exp(-x*w) for f,w in [(211,5),(347,6),(533,8),(871,11)])+1.1*bp(nz(d),150,4500)*np.exp(-x*13))),1.8,.35),.95)
 d=1.1; x=t(d); save("buzina",rev(np.tanh(3*sum(tone(np.full(len(x),f))+.5*tone(np.full(len(x),2*f))+.3*tone(np.full(len(x),3*f)) for f in (311.,370.)))*np.interp(x,[0,.03,.85,1.1],[0,1,.9,0]),1.6,.3),.85)
+
+# ---- cidade ----
+rng=np.random.default_rng(211)
+d=.55; x=t(d); o=np.zeros(len(x))
+for q,f0,w in((0,1500,.09),(.13,1750,.08),(.27,1350,.13)):
+    y=np.maximum(0,x-q); f=np.interp(y,[0,w*.4,w],[f0,f0*1.5,f0*.9]); o+=(tone(f)+.4*tone(f*2.02))*np.interp(y,[0,.01,w*.7,w],[0,1,.6,0])*(x>=q)
+save("pio",rev(o+.05*bp(nz(d),2000,7000)*(np.abs(o)>.05),1.0,.22),.45)
+d=1.5; x=t(d); o=np.zeros(len(x))
+for q,w in((0,.34),(.38,.30),(.72,.52)):
+    y=np.maximum(0,x-q); f=np.interp(y,[0,w*.25,w],[1300,2700,1700])*(1+.06*np.sin(2*np.pi*58*x)); o+=np.tanh(2.6*(tone(f)+.6*tone(f*1.51)+.35*bp(nz(d),2200,8000)))*np.interp(y,[0,.015,w*.8,w],[0,1,.75,0])*(x>=q)
+save("pio_grito",rev(o,2.2,.4),.85)

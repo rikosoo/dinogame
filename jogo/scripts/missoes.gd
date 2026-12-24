@@ -27,6 +27,9 @@ const LISTA := {
 	"estrada": {"nome": "A Estrada Reta", "pista": Vector2.INF,
 		"historia": 7, "fim": "As marcas de pneu são de hoje. Os caminhões têm o símbolo da Gênesis.",
 		"passos": ["Saia da aldeia pela placa da cidade, ao lado do portão.", "Siga a estrada para o norte.", "A porta do caminhão emperrou. Buzine, espere o Carnotauro na frente dela e saia de lado.", "Pegue o alicate de corte no baú do caminhão.", "Corte a corrente do portão, mais ao norte.", "Siga a estrada até a cidade."]},
+	"mesa": {"nome": "Mesa Posta", "pista": Vector2.INF,
+		"historia": 8, "fim": "As casas foram trancadas com calma. Ninguém fugiu correndo.",
+		"passos": ["Entre na cidade.", "Uma casa tem a porta aberta. Entre nela.", "Pegue a chave do correio, em cima da mesa.", "Os pequenos levaram a chave. Pegue comida na despensa.", "Leve a lata até a praça, sem correr, e deixe no chão.", "Pegue a chave no ninho enquanto eles comem.", "Abra o correio, do outro lado da avenida.", "Pegue o mapa na parede do fundo do correio.", "Siga a avenida para o norte."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -165,7 +168,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "ficaram", "caio", "estrada": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "ficaram", "caio", "estrada", "mesa": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

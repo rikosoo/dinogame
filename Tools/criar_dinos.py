@@ -1,4 +1,4 @@
-"""Deinonychus, Brachiosaurus e Quetzalcoatlus (o T. rex vem de preparar_trex.py). Uso: python criar_dinos.py [deinonychus|brachiosaurus|quetzalcoatlus]"""
+"""Deinonychus, Brachiosaurus e Quetzalcoatlus (o T. rex vem de preparar_trex.py). Uso: python criar_dinos.py [deinonychus|brachiosaurus|quetzalcoatlus|compsognathus]"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from comum import *
 from plumas import plumar
@@ -29,7 +29,7 @@ def teropode(nome,esc,g,cab,pesc,br,rabo,faces,feroz):
     for s,k in(("E",1),("D",-1)):
         q=lambda c:(k*c[0],c[1],c[2])
         B+=[("coxa"+s,q((.10*g,.02,.96)),q(coxa[-1]),"quadril"),("canela"+s,q(coxa[-1]),q(canela[-1]),"coxa"+s),("meta"+s,q(canela[-1]),q(meta[-1]),"canela"+s),("pe"+s,q(meta[-1]),(k*.15*g,-.21,.022),"meta"+s),("braco"+s,q(braco[0]),q(braco[1]),"peito"),("ante"+s,q(ante[0]),q(ante[1]),"braco"+s)]
-    arm=esqueleto([(n,V(a)*esc,V(b)*esc,p) for n,a,b,p in B]); vestir(o,arm); ex=[] if nome=="trex" else [plumar(o,esc,mat("plumas",(.06,.04,.025)),dict(ox=ox,oy=oy,oz=oz,br=br,hy=hy,hz=hz,rabo=rabo))]; C=lambda p,d,l,r,b,mt=osso: ex.append(cone(V(p)*esc,d,l*esc,r*esc,b,mt))
+    arm=esqueleto([(n,V(a)*esc,V(b)*esc,p) for n,a,b,p in B]); vestir(o,arm); ex=[] if nome in("trex","compsognathus") else [plumar(o,esc,mat("plumas",(.06,.04,.025)),dict(ox=ox,oy=oy,oz=oz,br=br,hy=hy,hz=hz,rabo=rabo))]; C=lambda p,d,l,r,b,mt=osso: ex.append(cone(V(p)*esc,d,l*esc,r*esc,b,mt))
     for k in(1,-1):
         s="E" if k>0 else "D"
         for i in range(9):
@@ -55,6 +55,10 @@ def teropode(nome,esc,g,cab,pesc,br,rabo,faces,feroz):
             return 0,.22*esc*b
     P.anim("Golpe",34 if lento else 22,golpe)
     for n,f,fn in(("Parado",120,parado),("Andar",54 if lento else 32,andar),("Correr",30 if lento else 17,correr),("Rugir" if lento else "Alerta",100 if lento else 60,rugir if lento else alerta)): P.anim(n,f,fn)
+    if nome=="compsognathus":
+        def baixar(t):     # cisca o chao: tres bicadas rapidas e uma olhada
+            a=min(1,sin(pi*t)*2.2); b=max(0,sin(6*pi*t)); r("peito",20*a); r("coluna",12*a); r("pescoco1",34*a+9*b*a); r("pescoco2",18*a); r("cabeca",-16*a+14*b*a); r("mandibula",4+18*b*a); rabo_(t,7,-10*a)
+        P.anim("Baixar",46,baixar)
     arm.animation_data.action=bpy.data.actions["Parado"]; 
     if "Col" in (c:=o.data.color_attributes): c.render_color_index=c.active_color_index=c.find("Col")      # a juncao perde a cor de render, que e a exportada
     salvar(nome); exportar(nome,[o,arm],True,export_vertex_color="ACTIVE"); print(nome,"ok",len(o.data.polygons),[round(x,1) for x in o.dimensions])
@@ -107,3 +111,4 @@ if q=="trex_antigo": teropode("trex",3.4,1.28,1.55,0,.42,1.0,16000,1.15)
 if q in("deinonychus","tudo"): teropode("deinonychus",.95,.78,.82,1.0,1.25,1.05,11000,.8)
 if q in("brachiosaurus","tudo"): braquio()
 if q in("quetzalcoatlus","tudo"): pterossauro()
+if q in("compsognathus","tudo"): teropode("compsognathus",.36,.92,.86,1.15,.9,1.2,5000,.5)

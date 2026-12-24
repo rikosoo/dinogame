@@ -22,7 +22,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 ## Capítulo 3: Cidade Abandonada
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 8 | Mesa Posta | Entra na cidade e procura um mapa da central telefônica. Os pequenos roubam comida e denunciam quem os assusta | Compsognathus | As casas foram trancadas com calma. Ninguém fugiu correndo | Nova |
+| 8 | Mesa Posta | Entra na cidade e procura um mapa da central telefônica. Os pequenos roubam comida e denunciam quem os assusta | Compsognathus | As casas foram trancadas com calma. Ninguém fugiu correndo | Feita |
 | 9 | O Dono da Avenida | Atravessa o centro por dentro dos prédios enquanto ele ronda a rua | T. rex | O caminho mais curto nunca é o mais seguro | Nova |
 | 10 | Quem Avisou | Religa a central e ouve as ligações daquela noite, na ordem certa | T. rex, do lado de fora | A cidade foi evacuada dois dias antes. Quem ligou para todos foi Lia | Nova |
 | 11 | A Sirene | A central dispara a sirene da cidade. Ele precisa calá-la e sair antes que tudo o que caça chegue | T. rex e Deinonychus | A sirene foi ligada de longe. Alguém sabe que ele está ali | Nova |
@@ -56,12 +56,25 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **Frequência 17** (três torres, ainda não feita) e a história de Iara liberam o terceiro final.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
+## As seis regiões
+| Região | Como é | Estado |
+|---|---|---|
+| Floresta dos Sussurros | Vegetação densa, neblina constante, torres de observação e predadores escondidos | Pronta |
+| Vale dos Gigantes | Grandes campos, manadas de herbívoros e tranquilidade | Pronta |
+| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | Entrada pronta. O centro está de pé atrás do ônibus, para as missões 9 a 11. O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
+| Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | A fazer |
+| Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | A fazer |
+| Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | A fazer |
+
+A cerca, a aldeia e a planície ligam uma região à outra.
+
 ## Ordem sugerida de produção
 1. **Missão 3.** Feita.
 2. **Missões 5 e 6.** Feitas, na aldeia do fim do Vale.
    **Missões 1 e 7.** Feitas: a cerca vem logo depois do treino, e a planície começa na placa da cidade, ao lado do portão da aldeia.
 3. **Missão 1**, a travessia da cerca.
 4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
-5. Cidade, pântano, montanhas e Complexo, um capítulo por vez.
+   **Missão 8.** Feita: a cidade começa no fim da planície.
+5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).
