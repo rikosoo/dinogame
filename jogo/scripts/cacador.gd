@@ -11,6 +11,7 @@ var rota: Array = []            # [x, z] ou [x, z, "come"]
 var i := 0
 var perto_de := Vector3.INF     # manada que resolveu seguir
 var longe_de: Array = []        # [centro, raio]: abrigos e o comeco do jogo
+var trava := 0.0                # a menos disto do alvo a investida nao corrige mais o rumo
 var sossego := false            # em trechos guiados ninguem se mete
 var _parada := 0.0
 var _cego := 0.0
@@ -184,7 +185,7 @@ func _cacar(dt: float) -> void:
 	elif _acerta() and _linha_livre(p):
 		golpear("rosnado")
 	elif especie == "carnotaurus":            # investida: passa direto por quem sai de lado
-		if destino == Vector3.INF or t < 0.4 or frente().dot(((alvo - global_position) * Vector3(1, 0, 1)).normalized()) > 0.80:
+		if destino == Vector3.INF or d > trava and (t < 0.4 or frente().dot(((alvo - global_position) * Vector3(1, 0, 1)).normalized()) > 0.80):
 			ir(limitar(alvo + ((alvo - global_position) * Vector3(1, 0, 1)).normalized() * 7.0), dados.ataque * Nivel.rapidez())
 	else:
 		ir(alvo, dados.ataque * Nivel.rapidez())

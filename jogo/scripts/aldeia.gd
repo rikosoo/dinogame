@@ -12,6 +12,7 @@ const PASTO := Vector2(25, -204)                # onde a manada passa a noite
 const FOGO := Vector2(12, -211)
 const ENFERMARIA := Vector2(4, -226)
 const CHEGADA := Vector2(8.0, -146)
+const PLACA := CENTRO + Vector2(5.2, RAIO + 4)     # a placa da cidade, do lado de fora do portao
 const CASAS := [[-2.85, 23.0, 5.0, 4.4], [2.75, 23.0, 4.6, 4.4], [0.75, 23.5, 5.0, 4.6], [2.05, 24.0, 4.4, 4.0], [-0.75, 23.5, 5.2, 4.4]]      # angulo, distancia, largura, fundo
 const LADOS := {"norte": Vector2(0, -1), "leste": Vector2(1, 0), "sul": Vector2(0, 1)}
 const CORES := {"norte": Color(0.35, 0.55, 0.85), "leste": Color(0.9, 0.75, 0.25), "sul": Color(0.85, 0.25, 0.2)}
@@ -39,6 +40,7 @@ var curativos: Ponto
 var lamparina: Ponto
 var mao_caio: Ponto
 var volta: Ponto
+var saida: Ponto
 var cordas := {}                                # lado -> Ponto
 var fogueiras := {}                             # lado -> {luz, chama, t}
 var no_alto := false
@@ -137,11 +139,24 @@ func _comecar() -> void:
 			return
 		eventos["floresta"] = true
 		terminou.emit())
+	var placa := l._grupo(PLACA)
+	l._bloco(placa, Vector3(0, 1.0, 0), Vector3(0.14, 2.2, 0.14), Sala.velho("madeira"))
+	l._bloco(placa, Vector3(0, 1.85, 0.08), Vector3(1.5, 0.42, 0.06), Sala.velho("madeira"), false)
+	l._placa(placa, tr("CIDADE"), Vector3(0, 1.85, 0.12), 0.0034, Color(0.88, 0.84, 0.70))
+	saida = l._ponto(placa, Vector3(0, 1.2, 0.2), "Segure para ir à cidade", 1.2, 2.2)
+	saida.usado.connect(func() -> void:
+		if em_cena or vigiando or de_mao:
+			saida.progresso = 0
+			return
+		eventos["cidade"] = true
+		terminou.emit())
 	if not Missoes.achada("ficaram"):
 		Missoes.achar("ficaram")
 	elif Missoes.feita("ficaram") and not Missoes.feita("caio"):
 		Missoes.achar("caio")
-	Missoes.seguida = "caio" if Missoes.achada("caio") else "ficaram"
+	elif Missoes.feita("caio"):
+		Missoes.achar("estrada")
+	Missoes.seguida = "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
 	repor()
 
 func _obstaculo(x: float, z: float, r: float) -> void:
@@ -465,6 +480,7 @@ func repor() -> void:
 			chamado = 0
 	caio.visible = c >= 0
 	mao_caio.ativo = Missoes.passo["caio"] == 1
+	saida.ativo = Missoes.feita("caio")
 	chifres.repor()
 	_noite_em(0.0)
 
@@ -477,6 +493,8 @@ func alvo(id: String) -> Vector2:
 		return [pt, TORRE + Vector2(0, 2.4) if not no_alto else Vector2.INF, FOGO + Vector2(1.2, 1.6), Vector2.INF, ENFERMARIA, pt][p]
 	if id == "caio" and p >= 0 and p < 4:
 		return [_pista(4), Vector2(caio.global_position.x, caio.global_position.z), pt if de_mao else Vector2(caio.global_position.x, caio.global_position.z), pt][p]
+	if id == "estrada":
+		return PLACA
 	return Vector2.INF
 
 func abrigar(p: Vector2) -> void:
@@ -1153,4 +1171,6 @@ func _final() -> void:
 	await _esperar(5.0)
 	if is_inside_tree():
 		eventos["fim"] = true
-		terminou.emit()
+		saida.ativo = true
+		Missoes.achar("estrada")
+		Missoes.seguida = "estrada"

@@ -25,19 +25,19 @@ FIM DA DEMONSTRAÇÃO,FIM DA DEMONSTRAÇÃO,END OF THE DEMO,FIN DE LA DÉMO,FIN 
 "Lia desapareceu há 22 anos. A voz não envelheceu.
 Jogo completado: %d%%
 
-[R] ficar na aldeia     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
+[R] voltar à aldeia     [F2] voltar à floresta     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
 Jogo completado: %d%%
 
-[R] ficar na aldeia     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
+[R] voltar à aldeia     [F2] voltar à floresta     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
 Game completed: %d%%
 
-[R] stay in the village     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
+[R] back to the village     [F2] back to the forest     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
 Jeu terminé à %d%%
 
-[R] rester au village     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
+[R] retour au village     [F2] retour à la forêt     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
 Juego completado: %d%%
 
-[R] quedarse en la aldea     [F2] volver al bosque     [{Q}] salir"
+[R] volver a la aldea     [F2] volver al bosque     [{Q}] salir"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 "A voz continua pedindo socorro lá dentro.
 
@@ -668,3 +668,62 @@ TOMÉ — A mãe dele morreu há quatro anos.,TOMÉ — A mãe dele morreu há q
 DAVI — Eu também ouvi.,DAVI — Eu também ouvi.,DAVI — I heard her too.,DAVI — Je l’ai entendue aussi.,DAVI — Yo también la oí.
 "TOMÉ — Desde que a luz voltou, ela chama. Cada noite mais perto.","TOMÉ — Desde que a luz voltou, ela chama. Cada noite mais perto.","TOMÉ — Ever since the power came back, she calls. Closer every night.","TOMÉ — Depuis que la lumière est revenue, elle appelle. Chaque nuit plus près.","TOMÉ — Desde que volvió la luz, ella llama. Cada noche más cerca."
 "TOMÉ — Na cidade tem uma central telefônica. Se alguém guardou aquela noite, foi lá.","TOMÉ — Na cidade tem uma central telefônica. Se alguém guardou aquela noite, foi lá.","TOMÉ — There’s a telephone exchange in the city. If anyone kept that night, it’s there.","TOMÉ — En ville, il y a un central téléphonique. Si quelqu’un a gardé cette nuit-là, c’est là-bas.","TOMÉ — En la ciudad hay una central telefónica. Si alguien guardó aquella noche, fue allí."
+A Cerca,A Cerca,The Fence,La clôture,La cerca
+A cerca tem energia. Alguém ainda cuida dela.,A cerca tem energia. Alguém ainda cuida dela.,The fence has power. Someone still looks after it.,La clôture est sous tension. Quelqu’un s’en occupe encore.,La cerca tiene energía. Alguien todavía la cuida.
+Siga a trilha até a cerca.,Siga a trilha até a cerca.,Follow the trail to the fence.,Suivez le sentier jusqu’à la clôture.,Sigue el sendero hasta la cerca.
+Siga o cabo amarelo até a caixa de força e desligue a cerca.,Siga o cabo amarelo até a caixa de força e desligue a cerca.,Follow the yellow cable to the power box and switch off the fence.,Suivez le câble jaune jusqu’au boîtier et coupez la clôture.,Sigue el cable amarillo hasta la caja eléctrica y apaga la cerca.
+"Atravesse pelo rombo, a leste, antes que a energia volte.","Atravesse pelo rombo, a leste, antes que a energia volte.",Cross through the gap to the east before the power returns.,"Passez par la brèche, à l’est, avant que le courant revienne.","Cruza por el hueco, al este, antes de que vuelva la energía."
+Siga a trilha pela mata.,Siga a trilha pela mata.,Follow the trail through the woods.,Suivez le sentier à travers les bois.,Sigue el sendero por el bosque.
+"Pare, acenda a lanterna e encare quem vier.","Pare, acenda a lanterna e encare quem vier.","Stop, turn on the flashlight and face whatever comes.","Arrêtez-vous, allumez la lampe et faites face à ce qui vient.","Detente, enciende la linterna y encara a quien venga."
+Siga a trilha até a floresta.,Siga a trilha até a floresta.,Follow the trail to the forest.,Suivez le sentier jusqu’à la forêt.,Sigue el sendero hasta el bosque.
+A Estrada Reta,A Estrada Reta,The Straight Road,La route droite,La carretera recta
+As marcas de pneu são de hoje. Os caminhões têm o símbolo da Gênesis.,As marcas de pneu são de hoje. Os caminhões têm o símbolo da Gênesis.,The tyre tracks are from today. The trucks carry the Genesis symbol.,Les traces de pneus datent d’aujourd’hui. Les camions portent le symbole de Genesis.,Las marcas de neumáticos son de hoy. Los camiones llevan el símbolo de Génesis.
+"Saia da aldeia pela placa da cidade, ao lado do portão.","Saia da aldeia pela placa da cidade, ao lado do portão.","Leave the village by the city sign, next to the gate.","Quittez le village par le panneau de la ville, près du portail.","Sal de la aldea por el letrero de la ciudad, junto al portón."
+Siga a estrada para o norte.,Siga a estrada para o norte.,Follow the road north.,Suivez la route vers le nord.,Sigue la carretera hacia el norte.
+"A porta do caminhão emperrou. Buzine, espere o Carnotauro na frente dela e saia de lado.","A porta do caminhão emperrou. Buzine, espere o Carnotauro na frente dela e saia de lado.","The truck door is jammed. Honk, wait for the Carnotaurus in front of it and step aside.","La porte du camion est coincée. Klaxonnez, attendez le Carnotaurus devant et écartez-vous.","La puerta del camión está atascada. Toca el claxon, espera al Carnotauro delante y apártate."
+Pegue o alicate de corte no baú do caminhão.,Pegue o alicate de corte no baú do caminhão.,Take the bolt cutters from the back of the truck.,Prenez le coupe-boulons à l’arrière du camion.,Toma la cizalla de la caja del camión.
+"Corte a corrente do portão, mais ao norte.","Corte a corrente do portão, mais ao norte.","Cut the chain on the gate, further north.","Coupez la chaîne du portail, plus au nord.","Corta la cadena del portón, más al norte."
+Siga a estrada até a cidade.,Siga a estrada até a cidade.,Follow the road to the city.,Suivez la route jusqu’à la ville.,Sigue la carretera hasta la ciudad.
+"A cerca está ligada.
+Desligue na caixa e passe antes que ela volte.","A cerca está ligada.
+Desligue na caixa e passe antes que ela volte.","The fence is live.
+Switch it off at the box and cross before it returns.","La clôture est sous tension.
+Coupez-la au boîtier et passez avant qu’elle revienne.","La cerca está encendida.
+Apágala en la caja y pasa antes de que vuelva."
+"O Deinonychus ataca quem foge ou lhe dá as costas.
+Pare, acenda a lanterna e olhe para ele.","O Deinonychus ataca quem foge ou lhe dá as costas.
+Pare, acenda a lanterna e olhe para ele.","Deinonychus attacks those who flee or turn their back.
+Stop, turn on the flashlight and look at it.","Le Deinonychus attaque ceux qui fuient ou lui tournent le dos.
+Arrêtez-vous, allumez la lampe et regardez-le.","El Deinonychus ataca a quien huye o le da la espalda.
+Detente, enciende la linterna y míralo."
+PERIGO,PERIGO,DANGER,DANGER,PELIGRO
+FLORESTA,FLORESTA,FOREST,FORÊT,BOSQUE
+CIDADE,CIDADE,CITY,VILLE,CIUDAD
+CIDADE  2 km,CIDADE  2 km,CITY  2 km,VILLE  2 km,CIUDAD  2 km
+Segure para desligar a cerca,Segure para desligar a cerca,Hold to switch off the fence,Maintenez pour couper la clôture,Mantén para apagar la cerca
+A graxa da alavanca está fresca. Alguém cuida desta cerca.,A graxa da alavanca está fresca. Alguém cuida desta cerca.,The grease on the lever is fresh. Someone looks after this fence.,La graisse du levier est fraîche. Quelqu’un entretient cette clôture.,La grasa de la palanca está fresca. Alguien cuida esta cerca.
+"A cerca volta sozinha. Vá até o rombo, a leste.","A cerca volta sozinha. Vá até o rombo, a leste.","The fence comes back on its own. Get to the gap, to the east.","La clôture se rallume seule. Allez à la brèche, à l’est.","La cerca vuelve sola. Ve hasta el hueco, al este."
+A cerca voltou. Desligue de novo.,A cerca voltou. Desligue de novo.,The fence is back on. Switch it off again.,La clôture s’est rallumée. Coupez-la encore.,La cerca volvió. Apágala otra vez.
+Dez mil volts. Não encoste nos fios.,Dez mil volts. Não encoste nos fios.,Ten thousand volts. Don’t touch the wires.,Dix mille volts. Ne touchez pas les fils.,Diez mil voltios. No toques los cables.
+Os fios estalam. Ela vai voltar.,Os fios estalam. Ela vai voltar.,The wires crackle. It’s coming back on.,Les fils crépitent. Elle va se rallumer.,Los cables chispean. Va a volver.
+Acorrentado. E os fios zumbem: ainda há energia aqui.,Acorrentado. E os fios zumbem: ainda há energia aqui.,Chained shut. And the wires hum: there is still power here.,Enchaîné. Et les fils bourdonnent : il y a encore du courant ici.,Encadenado. Y los cables zumban: todavía hay energía aquí.
+Ela se ligou sozinha. Ou alguém ligou.,Ela se ligou sozinha. Ou alguém ligou.,It switched itself on. Or someone did.,Elle s’est rallumée seule. Ou quelqu’un l’a fait.,Se encendió sola. O alguien la encendió.
+DAVI — A mochila!,DAVI — A mochila!,DAVI — My backpack!,DAVI — Mon sac !,DAVI — ¡La mochila!
+"Eles são três. Pare, acenda a lanterna e olhe para quem vier.","Eles são três. Pare, acenda a lanterna e olhe para quem vier.","There are three. Stop, turn on the flashlight and look at whichever comes.","Ils sont trois. Arrêtez-vous, allumez la lampe et regardez celui qui vient.","Son tres. Detente, enciende la linterna y mira al que venga."
+O assobio veio de trás. Vire-se.,O assobio veio de trás. Vire-se.,The whistle came from behind. Turn around.,Le sifflement vient de derrière. Retournez-vous.,El silbido vino de atrás. Date la vuelta.
+Eles desistiram. Mas levaram tudo.,Eles desistiram. Mas levaram tudo.,They gave up. But they took everything.,Ils ont abandonné. Mais ils ont tout pris.,Se rindieron. Pero se llevaron todo.
+GÊNESIS,GÊNESIS,GENESIS,GENESIS,GÉNESIS
+Segure para pegar o alicate,Segure para pegar o alicate,Hold to take the bolt cutters,Maintenez pour prendre le coupe-boulons,Mantén para tomar la cizalla
+Segure para forçar a porta,Segure para forçar a porta,Hold to force the door,Maintenez pour forcer la porte,Mantén para forzar la puerta
+Segure para cortar a corrente,Segure para cortar a corrente,Hold to cut the chain,Maintenez pour couper la chaîne,Mantén para cortar la cadena
+Segure para ir à cidade,Segure para ir à cidade,Hold to go to the city,Maintenez pour aller en ville,Mantén para ir a la ciudad
+Marcas de pneu. São de hoje.,Marcas de pneu. São de hoje.,Tyre tracks. From today.,Des traces de pneus. D’aujourd’hui.,Marcas de neumáticos. Son de hoy.
+Um caminhão com o motor ainda morno. A porta está emperrada.,Um caminhão com o motor ainda morno. A porta está emperrada.,"A truck, its engine still warm. The door is jammed.","Un camion, le moteur encore tiède. La porte est coincée.",Un camión con el motor aún tibio. La puerta está atascada.
+Ele bateu. Aproveite enquanto está tonto.,Ele bateu. Aproveite enquanto está tonto.,It crashed. Move while it’s dazed.,Il s’est cogné. Profitez-en tant qu’il est sonné.,Chocó. Aprovecha mientras está aturdido.
+A porta cedeu.,A porta cedeu.,The door gave way.,La porte a cédé.,La puerta cedió.
+"Alicate de corte. No baú, jaulas vazias com o símbolo da Gênesis.","Alicate de corte. No baú, jaulas vazias com o símbolo da Gênesis.","Bolt cutters. Inside, empty cages with the Genesis symbol.","Un coupe-boulons. À l’arrière, des cages vides au symbole de Genesis.","Una cizalla. En la caja, jaulas vacías con el símbolo de Génesis."
+"A cidade. Nenhuma janela acesa, a não ser uma.","A cidade. Nenhuma janela acesa, a não ser uma.","The city. No lit windows, except one.","La ville. Aucune fenêtre allumée, sauf une.","La ciudad. Ninguna ventana encendida, excepto una."
+10.000 V,10.000 V,"10,000 V",10 000 V,10.000 V
+Andar quase não faz barulho. Correr chama quem caça.,Andar quase não faz barulho. Correr chama quem caça.,Walking is almost silent. Running draws hunters.,Marcher ne fait presque aucun bruit. Courir attire les chasseurs.,Caminar casi no hace ruido. Correr atrae a quien caza.
+Segure para buzinar,Segure para buzinar,Hold to honk,Maintenez pour klaxonner,Mantén para tocar el claxon
+Ele ouviu. Fique na frente da porta e só saia de lado quando ele estiver perto.,Ele ouviu. Fique na frente da porta e só saia de lado quando ele estiver perto.,He heard it. Stand in front of the door and only step aside when he is close.,Il a entendu. Restez devant la porte et ne vous écartez que quand il est tout près.,Te oyó. Quédate delante de la puerta y apártate solo cuando esté cerca.

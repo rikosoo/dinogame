@@ -319,7 +319,7 @@ func _tarefa_mudou(id: String, aviso: String) -> void:
 
 ## Bussola no alto: o rumo, e onde fica a tarefa escolhida.
 func _desenhar_bussola() -> void:
-	if not is_instance_valid(cena) or not (cena is Campo or cena is Vale) or not cena.davi or not cena.davi.controle or cena.davi.morto or pagina.visible or mapa.visible:
+	if not is_instance_valid(cena) or not (cena is Campo or cena.has_method("alvo")) or not cena.davi or not cena.davi.controle or cena.davi.morto or pagina.visible or mapa.visible:
 		return
 	var d: Davi = cena.davi
 	if d.ferramentas and d.ferramentas.binoculo or _faixas[0].offset_bottom > 5 or _preto.color.a > 0.3:
@@ -345,7 +345,7 @@ func _desenhar_bussola() -> void:
 	var s := Missoes.seguida
 	if not Missoes.achada(s) or Missoes.feita(s):
 		return
-	var alvo: Vector2 = cena.alvo(s) if cena is Vale else Missoes.alvo(s)
+	var alvo: Vector2 = cena.alvo(s) if cena.has_method("alvo") else Missoes.alvo(s)
 	if alvo != Vector2.INF:
 		var p := d.global_position
 		var v := alvo - Vector2(p.x, p.z)

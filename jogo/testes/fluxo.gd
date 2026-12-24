@@ -46,7 +46,19 @@ func _ready() -> void:
 		e.pressed = false
 		Input.parse_input_event(e)
 		await _seg(4)
-		ok("o treino leva à floresta e fica marcado", j.cena is Campo and Treino.feito())
+		ok("o treino leva à cerca e fica marcado", j.cena is Cerca and Treino.feito() and Missoes.partida.get("cena", -1) == 6)
+		j.cena.abrigar(Cerca.ROMBO + Vector2(0, -5))
+		Missoes.passo["cerca"] = 3
+		await _tecla(KEY_ESCAPE)
+		await _tecla(KEY_R)
+		await _seg(4)
+		ok("R na cerca volta ao último ponto", j.cena is Cerca and j.cena.davi.global_position.z < Cerca.LINHA and Missoes.passo["cerca"] == 3)
+		Missoes.passo["cerca"] = 6
+		Missoes.seguida = "principal"
+		Mochila.zerar()
+		j.cena.terminou.emit()
+		await _seg(9)
+		ok("a cerca leva à floresta, sem mochila", j.cena is Campo and Mochila.itens.pedra == 0 and Missoes.partida.get("cena", 0) == 0 and j.cena.davi.controle)
 		ok("os filhotes pastam no começo", j.cena._filhotes.size() == 2 and j.cena._filhotes[0].visible)
 		var f: Davi = j.cena.davi
 		await _tecla(KEY_TAB)
@@ -162,13 +174,24 @@ func _ready() -> void:
 	ok("dá para salvar na aldeia", j.ui.escolha.visible and get_tree().paused)
 	await _tecla(KEY_ESCAPE)
 	await _seg(0.3)
+	Missoes.passo["ficaram"] = 6
+	Missoes.passo["caio"] = 4
+	j.cena.eventos["cidade"] = true
+	j.cena.terminou.emit()
+	await _seg(6)
+	ok("a placa leva à planície, com a mochila", j.cena is Planicie and j.cena.davi.controle and Mochila.itens.sinalizador == leva and Missoes.partida.get("cena", -1) == 7)
+	await _tecla(KEY_M)
+	await _seg(0.3)
+	ok("o mapa abre na planície", j.ui.mapa.visible)
+	await _tecla(KEY_M)
+	await _seg(6)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(3)
-	ok("depois do Ninho vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
+	ok("depois da estrada vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
 	await _tecla(KEY_R)
 	await _seg(3)
-	ok("R fica na aldeia", j.cena is Aldeia and j.cena.davi.controle)
+	ok("R volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
 	j.cena.eventos["floresta"] = true
 	j.cena.terminou.emit()
 	await _seg(6)
@@ -176,6 +199,9 @@ func _ready() -> void:
 	j.qual_cena = 5
 	j.abrir()
 	await _seg(2)
+	await _tecla(KEY_F2)
+	await _seg(2)
+	ok("F2 leva à planície", j.cena is Planicie)
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à área de teste", j.cena is AreaTeste)
@@ -206,7 +232,7 @@ func _ready() -> void:
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
 	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
-	j.qual_cena = 5
+	j.qual_cena = 7
 	j.abrir()
 	await _seg(2)
 	j.cena.eventos["fim"] = true
@@ -231,6 +257,18 @@ func _ready() -> void:
 	await _tecla(KEY_N)
 	await _seg(3)
 	ok("N na pausa refaz o treino", j.cena is Treino and not get_tree().paused)
+	# missao 1 no meio de uma partida que ja esta na aldeia
+	Missoes.guardar_partida({"cena": 5, "seguro": Aldeia.CENTRO + Vector2(0, 8), "mochila": Mochila.copia()})
+	j.qual_cena = 6
+	j.abrir()
+	await _seg(3)
+	var na_cerca: bool = j.cena is Cerca and Missoes.passo["cerca"] == 0
+	j.cena.abrigar(Cerca.ROMBO)
+	Missoes.passo["cerca"] = 6
+	j.cena.terminou.emit()
+	await _seg(9)
+	ok("refazer a missão 1 devolve à aldeia", na_cerca and j.cena is Aldeia and absf(j.cena.davi.global_position.z - Aldeia.CENTRO.y - 8) < 1)
+	Missoes.guardar_partida({})
 	# fechar e abrir de novo: continua no ultimo ponto seguro
 	j.qual_cena = 0
 	await j.abrir()
@@ -260,7 +298,7 @@ func _ready() -> void:
 	ok("um Delete só avisa", Missoes.achada("foto") and get_tree().paused)
 	await _tecla(KEY_DELETE)
 	await _seg(9)
-	ok("dois apagam tudo", not Missoes.achada("foto") and Missoes.lugares.is_empty() and Missoes.porcento() == 0 and j.cena is Campo and not get_tree().paused, "%s %d %s" % [Missoes.lugares, Missoes.porcento(), Missoes.passo])
+	ok("dois apagam tudo", not Missoes.achada("foto") and Missoes.lugares.is_empty() and Missoes.porcento() == 0 and j.cena is Cerca and not get_tree().paused, "%s %d %s" % [Missoes.lugares, Missoes.porcento(), Missoes.passo])
 	Caderno.visto = caderno
 	Caderno.salvar()
 	Missoes.gravar = false

@@ -18,6 +18,9 @@ func _ready() -> void:
 	if a[1].begins_with("t_"):
 		await _treino(a)
 		return
+	if a[1].begins_with("cerca_") or a[1].begins_with("plan_"):
+		await _passagem(a)
+		return
 	campo = Campo.new()
 	add_child(campo)
 	campo.qualidade(0 if a[1].begins_with("i_") else 2)
@@ -145,7 +148,7 @@ func _foto(n: String) -> void:
 		"p_refugio":
 			Missoes.passo["iara"] = 4
 			_por(-57, -76.5, 0.9, -0.03, true)
-		"p_inicio": _por(t.call(92), 92, atan2(t.call(92) - t.call(84), 8.0), 0.0, true)
+		"plan_inicio": _por(t.call(92), 92, atan2(t.call(92) - t.call(84), 8.0), 0.0, true)
 		"c_acampamento": _por(-106.5, 28.5, 0.75, -0.06, true)
 		"c_ovo":
 			Missoes.passo["ovo"] = 2
@@ -552,5 +555,68 @@ func _treino(a: PackedStringArray) -> void:
 			c.aparece = 1.0
 			for x in ui._aneis:
 				x[2] = 0.75
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
+
+## cerca_* e plan_*: a planicie.
+func _passagem(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else Planicie.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	for n in a[1].split(","):
+		# x, z, yaw, pitch, lanterna
+		var q: Array = {"cerca_inicio": [0, 26, 0.3, 0.0, 0], "cerca_portao": [1.5, -30, 0.05, 0.08, 0], "cerca_caixa": [7.0, -34.0, -0.6, -0.05, 0], "cerca_rombo": [35.0, -34.0, -0.35, 0.0, 0], "cerca_roubo": [30, -58, 0.6, -0.08, 1], "cerca_encara": [28, -60, 0.6, -0.05, 1],
+			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0]}[n]
+		d.global_position = c._em(Vector2(q[0], q[1]), 0.05)
+		d.rotation.y = q[2]
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.ferramentas._olhar = Vector2(q[2], q[3])
+		d._facho.visible = q[4] == 1
+		d.ferramentas._ergue_e = 1.0 if d._facho.visible else 0.0
+		d.reset_physics_interpolation()
+		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4}.get(n, 0 if c is Cerca else 1)
+		var f := Vector2(-sin(q[2]), -cos(q[2]))
+		var p := Vector2(q[0], q[1])
+		if c is Cerca:
+			for v: Vulto in c.bichos:
+				v.visible = false
+			if n in ["cerca_roubo", "cerca_encara"]:
+				var v: Vulto = c.bichos[0]
+				v.visible = true
+				var longe := 3.6 if n == "cerca_roubo" else 5.5
+				v.colocar(c._em(p + f * longe), c._em(p + f * 9 + Vector2(-9, 3)) if n == "cerca_roubo" else d.global_position)
+				if n == "cerca_roubo":
+					c._por_saco(v)
+				v.ericar(0.8)
+				v._por_penas(0.8)
+				v.set_physics_process(false)
+				v.anim.play("Correr" if n == "cerca_roubo" else "Alerta")
+				v.anim.seek(0.4, true)
+				v.anim.pause()
+		else:
+			var b: Cacador = c.bicho
+			b.recolher()
+			c._lona.rotation.z = 1.75 if n in ["plan_alicate", "plan_bate"] else 0.0
+			if n in ["plan_carga", "plan_bate"]:
+				b.ativar(c._em(p + f * 9.0) if n == "plan_carga" else c._em(Planicie.CAMINHAO + Vector2(-3.4, 0.5)), d.global_position if n == "plan_carga" else c._em(Planicie.CAMINHAO))
+				b.set_physics_process(false)
+				b.anim.play("Correr" if n == "plan_carga" else "Alerta")
+				b.anim.seek(0.35, true)
+				b.anim.pause()
+		for i in 14:
+			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()

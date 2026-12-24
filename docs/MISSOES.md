@@ -7,7 +7,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 ## Prólogo e capítulo 1: Floresta dos Sussurros
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 1 | A Cerca | Aprende o básico no acampamento e atravessa a cerca à noite. O primeiro ataque leva o equipamento dele | Deinonychus | A cerca tem energia. Alguém ainda cuida dela | Parcial (o treino existe; falta a travessia) |
+| 1 | A Cerca | Aprende o básico no acampamento e atravessa a cerca à noite. O primeiro ataque leva o equipamento dele | Deinonychus | A cerca tem energia. Alguém ainda cuida dela | Feita |
 | 2 | A Voz na Frequência 17 | Atravessa a mata, o campo e o charco até a torre da luz vermelha | Deinonychus, T. rex, Espinossauro, Quetzalcoatlus | A frase da irmã é sempre igual, até na respiração | Feita |
 | 3 | A Moça da Mata | Segue sinais deixados nas árvores, cai numa armadilha e conhece Iara. Ela o guia sem lanterna, só pelos sons | Deinonychus | Há gente viva aqui. Iara reconhece o nome Lia e muda de assunto | Feita |
 | 4 | Amanhecer | Desce ao Vale e atravessa a manada junto do rio | Brachiosaurus | O lugar também é belo. Há fumaça de casas ao longe | Feita |
@@ -17,7 +17,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 |---|---|---|---|---|---|
 | 5 | Os Que Ficaram | Chega à comunidade de Tomé e precisa ganhar confiança: aprende os chamados de alarme e fica de vigia uma noite | Parasaurolophus | Ninguém fala do Complexo. A enfermaria tem energia demais para um lugar tão pobre | Feita |
 | 6 | O Ninho | Tira um menino do meio da manada. A missão inteira sem correr | Triceratops | O menino foi até lá porque "a mãe chamou". A mãe dele morreu há anos | Feita |
-| 7 | A Estrada Reta | Cruza a planície até a cidade, fazendo o caçador errar as curvas. Ganha o alicate de corte | Carnotauro | Marcas de caminhões recentes, com o símbolo da Gênesis | Nova |
+| 7 | A Estrada Reta | Cruza a planície até a cidade, fazendo o caçador errar as curvas. Ganha o alicate de corte | Carnotauro | Marcas de caminhões recentes, com o símbolo da Gênesis | Feita |
 
 ## Capítulo 3: Cidade Abandonada
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
@@ -59,6 +59,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 ## Ordem sugerida de produção
 1. **Missão 3.** Feita.
 2. **Missões 5 e 6.** Feitas, na aldeia do fim do Vale.
+   **Missões 1 e 7.** Feitas: a cerca vem logo depois do treino, e a planície começa na placa da cidade, ao lado do portão da aldeia.
 3. **Missão 1**, a travessia da cerca.
 4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
 5. Cidade, pântano, montanhas e Complexo, um capítulo por vez.

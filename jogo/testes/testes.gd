@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1427,7 +1427,7 @@ func mundo() -> void:
 	Missoes.salvar()
 	var antes := Missoes.passo.duplicate()
 	var pc := Missoes.porcento()
-	ok("a porcentagem subiu", pc >= 15 and pc < 100, "%d%%" % pc)
+	ok("a porcentagem subiu", pc >= 12 and pc < 100, "%d%%" % pc)
 	var pedras: int = Mochila.itens.pedra
 	Missoes.zerar()
 	Mochila.zerar()
@@ -1948,7 +1948,11 @@ func aldeia() -> void:
 				await usa.call(v.falar_tome)
 				await cala.call()
 				await _seg(6)
-				ok("a mãe morreu há quatro anos, e a história fecha aqui", Missoes.feita("caio") and disse.call("há quatro anos") and disse.call("central telefônica") and fim[0], "%s  %s  Tomé a %.1f m" % [Missoes.passo["caio"], falas.slice(-3), v.tome.distancia(d.global_position)])
+				ok("a mãe morreu há quatro anos, e a história fecha aqui", Missoes.feita("caio") and disse.call("há quatro anos") and disse.call("central telefônica") and not fim[0] and Missoes.seguida == "estrada", "%s  %s  Tomé a %.1f m" % [Missoes.passo["caio"], falas.slice(-3), v.tome.distancia(d.global_position)])
+				for q in [Vector2(14.5, -190), Vector2(16, -173), v.alvo("estrada") + Vector2(0, 1.4)]:
+					await anda.call(q, 0.8, 40.0)
+				await usa.call(v.saida, 1.6)
+				ok("a placa ao lado do portão leva à cidade", fim[0] and v.eventos.has("cidade"), str(d.global_position))
 				v.continuar({"seguro": v.seguro})
 				v.repor()
 				ok("quem volta encontra Caio na aldeia", v.caio.visible and v.caio.distancia(v.tome.global_position) < 3)
@@ -2403,3 +2407,228 @@ func _fauna_caca(c: Campo, d: Davi, f: Fauna, por: Callable) -> void:
 	por.call(-40, 6)
 	await _seg(0.5)
 	ok("e solta quando ele renasce", not e.na_boca and d.is_physics_processing())
+
+# ---------- missao 1: a cerca ----------
+
+func _ate_ponto(c: Node3D, q: Vector2, correr := false, limite := 60.0) -> bool:
+	var d: Davi = c.davi
+	Input.action_press("frente")
+	if correr:
+		Input.action_press("correr")
+	for i in int(limite * 60):
+		var p := Vector2(d.global_position.x, d.global_position.z)
+		if p.distance_to(q) < 1.2 or d.morto:
+			break
+		var v := q - p
+		d.cam.yaw = atan2(-v.x, -v.y)
+		await get_tree().physics_frame
+	_soltar()
+	await get_tree().physics_frame
+	return Vector2(d.global_position.x, d.global_position.z).distance_to(q) < 1.6
+
+## Vira para o ponto e segura E ate ele completar.
+func _segurar(c: Node3D, n: Ponto) -> bool:
+	var feito := [false]
+	n.usado.connect(func() -> void: feito[0] = true, CONNECT_ONE_SHOT)
+	var v: Vector3 = n.global_position - c.davi.global_position
+	c.davi.cam.yaw = atan2(-v.x, -v.z)
+	Input.action_press("pegar")
+	for i in int(60 * (n.segurar + 2)):
+		await get_tree().physics_frame
+		if feito[0]:
+			break
+	Input.action_release("pegar")
+	return feito[0]
+
+func _mirar_em(c: Node3D, p: Vector3, dt: float) -> void:
+	var v: Vector3 = p - c.davi.global_position
+	c.davi.cam.yaw = rotate_toward(c.davi.cam.yaw, atan2(-v.x, -v.z), dt * 3.0)
+	c.davi.cam.pitch = 0.0
+
+## variante: "" tudo certo, "tarde" perde o tempo da cerca, "foge" corre dos bichos, "passeio".
+func cerca() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	if como == "passeio":
+		Nivel.usar(0, false)
+	var c := Cerca.new()
+	add_child(c)
+	var falas := []
+	c.legenda.connect(func(t: String, _s: float) -> void: falas.append(t))
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	await _seg(1)
+	ok("começa com a missão 1 e a mochila cheia", Missoes.seguida == "cerca" and Missoes.passo["cerca"] == 0 and Mochila.itens.pedra == 3 and Mochila.itens.gravador == 1)
+	for i in range(1, 3):
+		await _ate_ponto(c, c.caminho[i])
+	await _ate_ponto(c, Cerca.PORTAO + Vector2(0, 1.0))
+	ok("chega ao portão acorrentado", Missoes.passo["cerca"] == 1)
+	d.cam.yaw = 0.0
+	Input.action_press("frente")
+	await _seg(3)
+	_soltar()
+	ok("o portão não abre", d.global_position.z > Cerca.LINHA, "%.2f" % d.global_position.z)
+	await _ate_ponto(c, Vector2(20, -37))
+	d.cam.yaw = 0.0
+	Input.action_press("frente")
+	await _seg(2.5)
+	_soltar()
+	ok("encostar no fio dá choque" if como != "passeio" else "no passeio o fio não fere", (d.ferimentos == 0 if como == "passeio" else d.ferimentos in [1, 2]) and d.global_position.z > Cerca.LINHA, "%d z %.2f" % [d.ferimentos, d.global_position.z])
+	d.cam.yaw = 0.0
+	await _ate_ponto(c, Cerca.ROMBO + Vector2(0, 3.5))
+	d.cam.yaw = 0.0
+	Input.action_press("frente")
+	await _seg(2.5)
+	_soltar()
+	ok("o rombo com energia não deixa passar", d.global_position.z > Cerca.LINHA and not d.morto, "%.2f" % d.global_position.z)
+	d.ferimentos = 0
+	await _ate_ponto(c, Cerca.CAIXA + Vector2(0, 1.8))
+	ok("segura a alavanca e desliga", await _segurar(c, c.alavanca) and not c.ligada and Missoes.passo["cerca"] == 2)
+	if como == "tarde":
+		await _seg(Cerca.DESLIGADA[Nivel.atual] + 1.0)
+		ok("a energia volta sozinha", c.ligada and c.alavanca.ativo and Missoes.passo["cerca"] == 2)
+		await _ate_ponto(c, Cerca.CAIXA + Vector2(0, 1.8))
+		ok("dá para desligar de novo", await _segurar(c, c.alavanca) and not c.ligada)
+	await _ate_ponto(c, Cerca.ROMBO + Vector2(0, 3))
+	ok("andando, sobra tempo", c.volta > 2.0, "%.1f s" % c.volta)
+	await _ate_ponto(c, Cerca.ROMBO + Vector2(0, -4))
+	ok("atravessa", Missoes.passo["cerca"] == 3 and d.global_position.z < Cerca.LINHA)
+	await _seg(8)
+	ok("a cerca volta atrás dele", c.ligada and falas.has("Ela se ligou sozinha. Ou alguém ligou."))
+	await _ate_ponto(c, c.caminho[7] + Vector2(0, -2))
+	var t := 0.0
+	while Missoes.passo["cerca"] == 3 and t < 20:
+		t += 1.0 / 60
+		await get_tree().physics_frame
+	ok("o primeiro ataque leva a mochila", Missoes.passo["cerca"] == 4 and Mochila.itens.values().max() == 0 and d.ferimentos == 1 and not d.morto, "%s %d" % [Mochila.itens, d.ferimentos])
+	if como == "foge":
+		t = 0.0
+		Input.action_press("frente")
+		Input.action_press("correr")
+		while not d.morto and t < 60:
+			t += 1.0 / 60
+			var ang := t * 0.25
+			d.cam.yaw = ang
+			await get_tree().physics_frame
+		_soltar()
+		ok("quem só foge acaba mordido", d.morto, "%.0f s" % t)
+		c.renascer()
+		await _seg(1)
+		ok("renasce do lado de lá, com a mochila, antes do ataque", not d.morto and Missoes.passo["cerca"] == 3 and Mochila.itens.pedra == 3 and d.global_position.z < Cerca.LINHA and not c.eventos.has("roubo"))
+		await _ate_ponto(c, c.caminho[7] + Vector2(0, -2))
+		t = 0.0
+		while Missoes.passo["cerca"] == 3 and t < 20:
+			t += 1.0 / 60
+			await get_tree().physics_frame
+	d._facho.visible = true
+	t = 0.0
+	while Missoes.passo["cerca"] == 4 and t < 60 and not d.morto:
+		t += 1.0 / 60
+		if c.atacando >= 0:
+			_mirar_em(c, c.bichos[c.atacando].global_position, 1.0 / 60)
+		await get_tree().physics_frame
+	ok("parado, com luz e olhando, eles desistem", Missoes.passo["cerca"] == 5 and d.ferimentos <= 1 and c.espantados == 2, "%.0f s, %d feridas" % [t, d.ferimentos])
+	for i in range(8, c.caminho.size() - 1):
+		await _ate_ponto(c, c.caminho[i])
+	await _ate_ponto(c, Cerca.SAIDA + Vector2(0, 1))
+	await _seg(0.5)
+	ok("a trilha leva à floresta", fim[0] and Missoes.feita("cerca") and Missoes.seguida == "principal")
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+# ---------- missao 7: a estrada reta ----------
+
+## variante: "" tudo certo, "parado" nao sai da frente, "passeio".
+func planicie() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	if como == "passeio":
+		Nivel.usar(0, false)
+	var c := Planicie.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	await _seg(1)
+	ok("chega à estrada", Missoes.seguida == "estrada" and Missoes.passo["estrada"] == 1)
+	await _seg(20)
+	ok("ninguém ataca quem fica no começo", d.ferimentos == 0 and not c.bicho.cacando())
+	await _ate_ponto(c, Vector2(-0.5, Planicie.CAMINHAO.y + 23), false, 90)
+	ok("vê o caminhão", Missoes.passo["estrada"] == 2 and not c.alicate.ativo and not d.morto)
+	var frente := Vector2(Planicie.CAMINHAO.x - 2.6, Planicie.CAMINHAO.y + 0.5)
+	if como == "passeio":
+		await _ate_ponto(c, frente)
+		ok("no passeio a porta se força com as mãos", c.porta.ativo and await _segurar(c, c.porta) and Missoes.passo["estrada"] == 3)
+	else:
+		var mortes := 0
+		var ferido := 0
+		var t := 0.0
+		var buzinou := false
+		while Missoes.passo["estrada"] == 2 and t < 240 and not (como == "parado" and ferido >= 2):
+			if d.morto:
+				mortes += 1
+				await _seg(1)
+				c.renascer()
+				await _seg(1)
+			var b := c.bicho
+			if c.buzina.ativo:
+				Input.action_release("correr")
+				await _ate_ponto(c, Planicie.CAMINHAO + Vector2(-2.6, -2.85), false, 30)
+				if c.buzina.ativo:
+					buzinou = await _segurar(c, c.buzina) or buzinou
+			t += 1.0 / 60
+			var p := Vector2(d.global_position.x, d.global_position.z)
+			var q := frente
+			if como == "" and b.estado == Predador.ATAQUE and b.distancia(d.global_position) < 10:
+				q = frente + Vector2(-0.4, 7.0)       # sai de lado, ao longo do caminhao
+			if p.distance_to(q) > 0.7:
+				var v := q - p
+				d.cam.yaw = atan2(-v.x, -v.y)
+				Input.action_press("frente")
+				Input.action_press("correr")
+			else:
+				_soltar()
+			await get_tree().physics_frame
+			ferido = maxi(ferido, d.ferimentos)
+		_soltar()
+		if como == "parado":
+			ok("quem não sai da frente apanha", ferido >= 2 or d.morto, "feridas %d" % ferido)
+			d.ferir(3, c.bicho.global_position, "x") if not d.morto else null
+			await _seg(1)
+			c.renascer()
+			await _seg(1)
+			ok("renasce na estrada", not d.morto and d.global_position.z > 40)
+			c.queue_free()
+			Missoes.zerar()
+			return
+		ok("ele bate no caminhão e a porta cede", Missoes.passo["estrada"] == 3, "%.0f s, %d mortes, %d batidas" % [t, mortes, c.batidas])
+		ok("a buzina chama, e quem sai de lado não se fere", buzinou and mortes == 0 and ferido == 0, "feridas %d" % ferido)
+		ok("fica tonto", c.tonto > 2.0)
+	d.ferimentos = 0
+	await _ate_ponto(c, frente + Vector2(0.3, 0.5))
+	ok("pega o alicate", await _segurar(c, c.alicate) and Missoes.passo["estrada"] == 4 and c.corrente.ativo)
+	for q: Vector2 in [Vector2(0, 5), Vector2(0.5, -60), Planicie.PORTAO + Vector2(0, 1.6)]:
+		if not await _ate_ponto(c, q, false, 80) and d.morto:
+			await _seg(1)
+			c.renascer()
+			await _seg(1)
+			c.bicho.recolher()
+	d.cam.yaw = 0.0
+	await _ate_ponto(c, Planicie.PORTAO + Vector2(0, 1.6), false, 120)
+	ok("o portão acorrentado barra", c._barra.collision_layer == 8 and d.global_position.z > Planicie.PORTAO.y)
+	ok("corta a corrente", await _segurar(c, c.corrente) and Missoes.passo["estrada"] == 5, "%.1f" % d.global_position.z)
+	await _seg(2)
+	await _ate_ponto(c, Vector2(0, Planicie.FIM_Z - 1.5))
+	await _seg(0.5)
+	ok("chega à cidade", fim[0] and Missoes.feita("estrada"))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()

@@ -52,6 +52,10 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **Amanhecer no Vale dos Gigantes**: chega-se a ele pelo fim da floresta, ou com F2. Não há objetivo nem perigo. Pare no mirante, desça até o rio e fique imóvel perto do filhote. No fim do caminho está a aldeia.
 
+**A Cerca** (história, missão 1): começa assim que o treino acaba. A cerca é elétrica: siga o cabo amarelo, segure a alavanca e passe pelo rombo antes que a energia volte. Depois vem o primeiro ataque, que leva a mochila. Quem já tem partida pode jogá-la refazendo o treino (Esc, depois N) sem perder o que fez; segurar N pula o treino.
+
+**A Estrada Reta** (história, missão 7): depois do Ninho, use a placa da cidade ao lado do portão da aldeia. O Carnotauro corre reto: buzine no caminhão da Gênesis, espere na frente da porta e saia de lado para ele bater nela.
+
 **Aldeia do Rio** (história, missões 5 e 6): fale com Tomé.
 - **Os Que Ficaram**: a manada de Parasaurolophus olha para o lado de onde vem o perigo. Da torre, puxe a corda daquele lado para acender a fogueira. Se tudo calar, até os insetos, apague a lamparina e não se mexa.
 - **O Ninho**: Caio está sentado entre os Triceratops. Vá agachado, dê a mão a ele e volte sem correr. Aqui eles investem.
@@ -72,7 +76,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | M | Mapa e tarefas (W e S escolhem a que a bússola segue) |
 | N | Segurar pula o treino; na pausa, refaz |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
-| F2 | Trocar entre a floresta, a sala do gerador, o Vale, a aldeia e a área de teste |
+| F2 | Trocar entre a floresta, a sala do gerador, o Vale, a aldeia, a planície e a área de teste |
 | F3 | Qualidade: baixa, média, alta |
 | Esc | Pausa (J dificuldade, B jogos salvos, R recomeça a trilha, Delete duas vezes apaga o progresso, Q sai) |
 
@@ -85,7 +89,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 ```bash
 godot --headless --path jogo res://testes/testes.tscn -- regras
 ```
-Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `trice` (o aviso e a investida do Triceratops), `aldeia`, `aldeia noite`, `aldeia erra`, `aldeia caio`, `aldeia corre` e `aldeia trice` (missões 5 e 6, acertando e errando), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
+Troque `regras` por `idiomas` (tradução completa e cabendo na tela), `treino` (o acampamento inteiro, errando e acertando), `mundo` e `mundo leste` (as duas estradas, as missões e a gravação), `crias` e `crias filhote` (o ovo e o bebedouro), `trice` (o aviso e a investida do Triceratops), `aldeia`, `aldeia noite`, `aldeia erra`, `aldeia caio`, `aldeia corre` e `aldeia trice` (missões 5 e 6, acertando e errando), `cerca`, `cerca tarde`, `cerca foge` e `cerca passeio` (missão 1), `planicie`, `planicie parado` e `planicie passeio` (missão 7), `area` (movimento e câmera na física real), `campo` (jogador cuidadoso), `campo correndo` (imprudente), `predador` (a regra de cada animal), `lago` (cada jeito de atravessar a água), `ferramentas` (cada ferramenta e cinco saídas para o bando), `posto` (o prédio no campo), `sala` e `sala_vida` (a Imitadora e a sala do gerador), `vida` (T. rex sozinho por 10 min), `vale` (filhote se aproxima) ou `vale mexendo` (a mãe intervém). O fluxo do jogo inteiro, com pausa e final, está em `res://testes/fluxo.tscn`.
 
 ## Gerar o executável
 ```bash

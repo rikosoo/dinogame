@@ -160,3 +160,14 @@ for n,f in dict(voz_mae="Caio. Vem com a mãe.",voz_davi="Davi. Eu estou aqui em
     a=fala(f,58,104,"pt-br+f3"); x=np.arange(len(a))/R; save(n,rev(lp(a*(1+.10*np.sin(2*np.pi*31*x)),3000)+.25*lp(resample(resample(a,int(len(a)*.94)),len(a)),1400),3.4,.65),.72)
 d=2.2; x=t(d); f=np.interp(x,[0,.2,1.6,2.2],[150,196,190,120]); save("berrante",rev(np.tanh(2.6*(tone(f)+.8*tone(f*2)+.6*tone(f*3)+.4*tone(f*4)))*np.interp(x,[0,.1,1.7,2.2],[0,1,.8,0]),2.6,.5),.8)
 d=1.4; x=t(d); save("fogueira",rev(bp(nz(d),200,2600)*np.interp(x,[0,.08,.4,1.4],[0,1,.5,0])*(.7+.3*np.sin(2*np.pi*9*x)),1.2,.3),.8)
+
+# ---- cerca e planicie ----
+rng=np.random.default_rng(191)
+d=4.0; x=t(d+1); save("cerca_loop",loop(np.tanh(2*(tone(np.full(len(x),60.))+.6*tone(np.full(len(x),120.))+.35*tone(np.full(len(x),180.))+.2*tone(np.full(len(x),420.))))*(.8+.2*np.sin(2*np.pi*3*x))+.10*bp(nz(d+1),2500,7000)*(rng.random(len(x))>.4)),.55,False)
+d=.9; x=t(d); e=np.zeros(len(x))
+for k in range(14):
+    i=int(rng.random()**2*.7*R); n=int(R*rng.uniform(.008,.03)); e[i:i+n]+=rng.uniform(.4,1)
+save("choque",rev(bp(nz(d)*e,900,9000)+.5*np.tanh(4*tone(np.full(len(x),100.)))*np.exp(-x*7),.8,.2),.85)
+d=.45; x=t(d); save("corrente",sum(np.roll(tone(np.full(len(x),f))*np.exp(-x*w),int(q*R)) for f,w,q in [(2300,30,0),(3170,38,.06),(1840,26,.13),(4100,45,.19)])+.4*bp(nz(d),1500,6000)*np.exp(-x*18),.7)
+d=2.0; x=t(d); save("batida",rev(np.tanh(3*(tone(np.interp(x,[0,.3,2],[95,48,40]))*np.exp(-x*4)+.7*sum(tone(np.full(len(x),f))*np.exp(-x*w) for f,w in [(211,5),(347,6),(533,8),(871,11)])+1.1*bp(nz(d),150,4500)*np.exp(-x*13))),1.8,.35),.95)
+d=1.1; x=t(d); save("buzina",rev(np.tanh(3*sum(tone(np.full(len(x),f))+.5*tone(np.full(len(x),2*f))+.3*tone(np.full(len(x),3*f)) for f in (311.,370.)))*np.interp(x,[0,.03,.85,1.1],[0,1,.9,0]),1.6,.3),.85)

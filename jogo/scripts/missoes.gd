@@ -6,6 +6,9 @@ signal mudou(id: String, aviso: String)
 
 ## pista: onde fica o "?" do mapa antes de ser descoberta.
 const LISTA := {
+	"cerca": {"nome": "A Cerca", "pista": Vector2.INF,
+		"historia": 1, "fim": "A cerca tem energia. Alguém ainda cuida dela.",
+		"passos": ["Siga a trilha até a cerca.", "Siga o cabo amarelo até a caixa de força e desligue a cerca.", "Atravesse pelo rombo, a leste, antes que a energia volte.", "Siga a trilha pela mata.", "Pare, acenda a lanterna e encare quem vier.", "Siga a trilha até a floresta."]},
 	"principal": {"nome": "A voz na frequência 17", "pista": Vector2.ZERO,
 		"historia": 2, "fim": "Lia desapareceu há 22 anos. A voz não envelheceu.",
 		"passos": ["Siga a trilha e atravesse a mata.", "Atravesse o campo aberto sem ser visto.", "Passe pelo charco alagado.", "Suba até a torre da luz vermelha."]},
@@ -21,6 +24,9 @@ const LISTA := {
 	"caio": {"nome": "O Ninho", "pista": Vector2.INF,
 		"historia": 6, "fim": "A mãe de Caio morreu há quatro anos. Mesmo assim, alguém o chamou.",
 		"passos": ["Siga as pegadas de Caio para o sul, até a campina.", "Tire Caio do meio dos três chifres. Sem correr.", "Leve Caio pela mão até a aldeia. Não corra e não responda.", "Fale com Tomé."]},
+	"estrada": {"nome": "A Estrada Reta", "pista": Vector2.INF,
+		"historia": 7, "fim": "As marcas de pneu são de hoje. Os caminhões têm o símbolo da Gênesis.",
+		"passos": ["Saia da aldeia pela placa da cidade, ao lado do portão.", "Siga a estrada para o norte.", "A porta do caminhão emperrou. Buzine, espere o Carnotauro na frente dela e saia de lado.", "Pegue o alicate de corte no baú do caminhão.", "Corte a corrente do portão, mais ao norte.", "Siga a estrada até a cidade."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -81,6 +87,8 @@ func aplicar(v: Dictionary) -> void:
 			continue
 		passo[id] = clampi(int(v.get("passo", {}).get(id, passo[id])), -1, total(id))
 	seguida = v.get("seguida", seguida) if v.get("seguida", "") in LISTA else "principal"
+	if v.get("v", 1) < 3 and (int(v.get("passo", {}).get("principal", 0)) > 0 or not v.get("partida", {}).is_empty()):
+		passo["cerca"] = total("cerca")                    # quem ja estava na floresta nao volta para a cerca
 	if v.get("v", 1) < 2 and not feita("principal"):       # antes, uma secundaria tomava o lugar da historia
 		seguida = "principal"
 	lugares = v.get("lugares", {})
@@ -94,7 +102,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "v": 2}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -157,7 +165,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "ficaram", "caio": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "ficaram", "caio", "estrada": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

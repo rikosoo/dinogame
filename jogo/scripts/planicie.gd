@@ -1,0 +1,461 @@
+class_name Planicie
+extends Passagem
+## Missao 7, A Estrada Reta. Uma planicie aberta e um Carnotauro que nao sabe fazer curva: quem sai de lado
+## na hora certa faz ele bater. E assim que se abre o caminhao da Genesis, onde esta o alicate de corte.
+
+const COMECO := Vector2(0, 146)
+const CAMINHAO := Vector2(6.5, 18)              # atravessado no acostamento
+const TAM_CAMINHAO := Vector2(2.7, 7.6)         # largura e comprimento
+const PORTAO := Vector2(0, -118)
+const FIM_Z := -150.0
+
+var bicho: Cacador
+var batentes: Array[Rect2] = []                 # onde ele pode bater
+var porta: Ponto                                # so no Passeio: ali ele nao investe
+var alicate: Ponto
+var buzina: Ponto                               # chama o bicho quando o jogador esta pronto
+var corrente: Ponto
+var tonto := 0.0
+var batidas := 0
+var _lona: Node3D
+var _folhas: Array[Node3D] = []
+var _barra: StaticBody3D
+var _nevoa: ShaderMaterial
+var _r := FastNoiseLite.new()
+var _coracao: AudioStreamPlayer
+var _bate := 0.0
+
+func _alt(x: float, z: float) -> float:
+	var h := _r.get_noise_2d(x, z) * 2.2 * smoothstep(5.0, 24.0, absf(x))
+	return h + pow(maxf(0.0, absf(x) - 82.0) / 14.0, 2.0) * 6.0
+
+func piso(p: Vector3) -> Array:
+	return ["Concreto", 1.0] if absf(p.x) < 3.4 else ["Capim", 0.9]
+
+func no_capim(p: Vector3) -> bool:
+	return absf(p.x) > 6.0
+
+func _ready() -> void:
+	numero = 7
+	missao = "estrada"
+	meia = 110.0
+	z_sul = 176.0
+	z_norte = -230.0
+	seguro = COMECO
+	_rng.seed = 31
+	_r.seed = 14
+	_r.frequency = 0.02
+	_tarde()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/chao_vale.gdshader")
+	m.set_shader_parameter("grama", load("res://texturas/mato.png"))
+	m.set_shader_parameter("rocha", load("res://texturas/concreto.png"))
+	_malha_do_chao(m, func(x: float, z: float) -> Color: return Color(3.3, 2.5, 1.35, 1).lerp(Color(2.9, 2.1, 1.4, 0), 1.0 - smoothstep(3.6, 6.5, absf(x) + _r.get_noise_2d(x * 8, z * 8) * 2.0)))
+	_fechar(24.0)
+	_montar_pecas()
+	_estrada()
+	_caminhao()
+	_portao()
+	_cidade()
+	_mato()
+	_criar_davi(seguro, 0)
+	bicho = _novo("carnotaurus", _em(Vector2(-20, 20)), 1.0, Cacador.new())
+	bicho.desviar = desviar
+	bicho.coberto = no_capim
+	bicho.longe_de = [[COMECO, 46.0]]
+	bicho.preparar(davi)
+	bicho.trava = 10.0
+	bicho.dados = bicho.dados.duplicate()
+	bicho.dados.folego = 10.0                       # aqui nao ha arvores: ele corre mais tempo
+	bicho.recolher()
+	bicho.comecar([[-24, 44], [-14, 30], [-30, -4], [-8, -26], [-36, 6]], 2)
+	bicho.avisou.connect(func(_e: String) -> void: _dizer("carno", "Carnotauro: ele corre reto e quase não faz curva. Saia de lado."))
+	predadores.append(bicho)
+	_coracao = Kit.fonte(self, "coracao", -20)
+	Kit.fonte(self, "vento_loop", -9).play()
+	Kit.fonte(self, "capim_loop", -14).play()
+	Missoes.achar(missao)
+	Missoes.avancar(missao, 0)
+	Missoes.seguida = missao
+	repor()
+
+## Fim de tarde seco: sol baixo a oeste e poeira no ar.
+func _tarde() -> void:
+	var dir := Vector3(-1.0, 0.30, -0.35).normalized()
+	var sol := DirectionalLight3D.new()
+	sol.light_color = Color(1, 0.72, 0.46)
+	sol.light_energy = 2.3
+	sol.light_volumetric_fog_energy = 0.7
+	sol.shadow_enabled = true
+	sol.directional_shadow_max_distance = 150
+	sol.look_at_from_position(dir * 50, Vector3.ZERO)
+	add_child(sol)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://scripts/ceu_dia.gdshader")
+	sm.set_shader_parameter("dia", 0.88)
+	sm.set_shader_parameter("sol_dir", dir)
+	var c := Sky.new()
+	c.sky_material = sm
+	_amb.background_mode = Environment.BG_SKY
+	_amb.sky = c
+	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_amb.ambient_light_color = Color(0.58, 0.56, 0.60)
+	_amb.ambient_light_energy = 0.85
+	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_amb.tonemap_white = 1.6
+	_amb.fog_enabled = true
+	_amb.fog_sky_affect = 0.0
+	_amb.fog_light_color = Color(0.66, 0.50, 0.36)
+	_amb.fog_density = 0.0036
+	_amb.volumetric_fog_enabled = true
+	_amb.volumetric_fog_albedo = Color(0.95, 0.80, 0.62)
+	_amb.volumetric_fog_density = 0.003
+	_amb.volumetric_fog_length = 160
+	_amb.volumetric_fog_sky_affect = 0.0
+	_amb.glow_enabled = true
+	_amb.glow_intensity = 0.5
+	_amb.ssao_radius = 1.4
+	_amb.ssao_intensity = 2.5
+	var we := WorldEnvironment.new()
+	we.environment = _amb
+	add_child(we)
+	_montanhas([[620.0, 90.0, 20.0], [950.0, 190.0, 45.0]], Color(0.70, 0.52, 0.38), Color(0.40, 0.32, 0.30), 37)
+	_nevoa = _volume_nevoa(Vector3(240, 22, 420), Vector3(0, 8, -27), 0.022, 3.0, -0.5, Color(1.0, 0.84, 0.64))
+
+func _estrada() -> void:
+	var asfalto := StandardMaterial3D.new()
+	asfalto.albedo_texture = load("res://texturas/concreto.png")
+	asfalto.albedo_color = Color(0.36, 0.34, 0.33)
+	asfalto.uv1_scale = Vector3(4, 120, 1)
+	asfalto.roughness = 0.95
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(6.6, 400)
+	l._malha(l, pl, Vector3(0, 0.03, -27), asfalto)
+	var faixa := l._cor(Color(0.72, 0.62, 0.34), 0.0, 0.95)
+	var z := 160.0
+	while z > -215:
+		if _rng.randf() < 0.75:
+			l._bloco(l, Vector3(0, 0.04, z), Vector3(0.14, 0.012, 2.6), faixa, false)
+		z -= 6.5
+	# postes de luz sem fio nenhum aceso
+	var mad := Sala.velho("madeira")
+	for k in 12:
+		var g := l._grupo(Vector2(-7.5, 150 - k * 30))
+		var torto := _rng.randf_range(-0.07, 0.07) if k != 5 else 0.5
+		g.rotation.z = torto
+		l._bloco(g, Vector3(0, 3.9, 0), Vector3(0.24, 8.2, 0.24), mad)
+		l._bloco(g, Vector3(0, 7.3, 0), Vector3(2.0, 0.16, 0.16), mad, false)
+		_obstaculo(-7.5, 150 - k * 30, 0.3)
+	for q: Array in [[2.4, 96, 0.4, Color(0.42, 0.16, 0.12)], [-3.4, 62, -0.7, Color(0.24, 0.30, 0.34)], [-2.6, -22, 1.4, Color(0.45, 0.42, 0.36)], [3.6, -58, 0.2, Color(0.20, 0.27, 0.22)], [-12, -84, 2.2, Color(0.42, 0.33, 0.18)]]:
+		_carro(Vector2(q[0], q[1]), q[2], q[3])
+	# marcas de pneu frescas, que saem da estrada e vao ate o caminhao
+	var terra := l._cor(Color(0.10, 0.075, 0.055), 0.0, 1.0)
+	for s: float in [-0.95, 0.95]:
+		for k in 46:
+			var zz := 112.0 - k * 2.0
+			var x := 1.6 + s + smoothstep(50.0, 26.0, zz) * 4.9
+			l._bloco(l, Vector3(x, altura(x, zz) + 0.055, zz), Vector3(0.30, 0.012, 1.7), terra, false)
+
+func _carro(p: Vector2, giro: float, cor: Color) -> void:
+	var g := l._grupo(p, giro)
+	var lata := Sala.velho("metal").duplicate() as ShaderMaterial
+	lata.set_shader_parameter("cor", cor * 1.6)
+	var vidro := l._cor(Color(0.04, 0.05, 0.05), 0.0, 0.25)
+	l._bloco(g, Vector3(0, 0.62, 0), Vector3(1.75, 0.55, 4.2), lata)
+	l._bloco(g, Vector3(0, 1.12, 0.25), Vector3(1.5, 0.55, 2.0), vidro)
+	l._bloco(g, Vector3(0, 1.42, 0.25), Vector3(1.55, 0.08, 1.9), lata, false)
+	for x: float in [-0.82, 0.82]:
+		for z: float in [-1.35, 1.35]:
+			l._roda(g, Vector3(x, 0.27, z), 0.32, 0.22, l._cor(Color(0.05, 0.05, 0.05))).rotation.z = PI / 2
+	batentes.append(Rect2(p - Vector2(1.7, 1.7), Vector2(3.4, 3.4)))
+	_obstaculo(p.x, p.y, 1.7)
+
+## O caminhao da Genesis: cabine a norte, bau atras, a porta do bau virada para a estrada.
+func _caminhao() -> void:
+	var g := l._grupo(CAMINHAO)
+	var verde := Sala.velho("metal").duplicate() as ShaderMaterial
+	verde.set_shader_parameter("cor", Color(0.42, 0.50, 0.40))
+	verde.set_shader_parameter("musgo", 0.0)
+	var escuro := Sala.velho("escuro")
+	l._bloco(g, Vector3(0, 0.75, 0), Vector3(2.3, 0.3, 7.4), escuro)
+	l._bloco(g, Vector3(0, 1.75, -2.85), Vector3(2.4, 1.8, 1.7), verde)                       # cabine
+	l._bloco(g, Vector3(0, 2.15, -3.72), Vector3(2.1, 0.75, 0.05), l._cor(Color(0.05, 0.06, 0.07), 0.0, 0.2), false)
+	l._bloco(g, Vector3(0, 3.35, 1.0), Vector3(2.5, 0.1, 5.4), verde)                         # teto do bau
+	l._bloco(g, Vector3(0, 1.0, 1.0), Vector3(2.5, 0.2, 5.4), verde)
+	l._bloco(g, Vector3(1.2, 2.2, 1.0), Vector3(0.1, 2.4, 5.4), verde)
+	for z: float in [-1.65, 3.65]:
+		l._bloco(g, Vector3(0, 2.2, z), Vector3(2.5, 2.4, 0.1), verde)
+	for z: Array in [[-0.95, 1.4], [2.95, 1.4]]:
+		l._bloco(g, Vector3(-1.2, 2.2, z[0]), Vector3(0.1, 2.4, z[1]), verde)
+	_lona = Node3D.new()                                # a porta lateral, que cai com a pancada
+	_lona.position = Vector3(-1.24, 1.05, 1.0)
+	g.add_child(_lona)
+	l._bloco(_lona, Vector3(0, 1.15, 0), Vector3(0.09, 2.3, 2.5), verde, false)
+	l._placa(_lona, "GÊNESIS", Vector3(-0.06, 1.55, 0), 0.0050, Color(0.92, 0.90, 0.80), Vector3(0, -PI / 2, 0))
+	for k in 3:                                         # o simbolo: tres aneis abertos
+		var a := TorusMesh.new()
+		a.inner_radius = 0.13 + k * 0.09
+		a.outer_radius = 0.16 + k * 0.09
+		l._malha(_lona, a, Vector3(-0.06, 0.85, 0), l._cor(Color(0.92, 0.90, 0.80)), Vector3(0, 0, PI / 2)).scale = Vector3(1, 0.2, 1)
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-2.7, 1.6, 2.8]:
+			l._roda(g, Vector3(x, 0.45, z), 0.48, 0.34, l._cor(Color(0.05, 0.05, 0.05))).rotation.z = PI / 2
+	var pisca := l._luz(g, Vector3(-1.1, 2.9, -3.0), Color(1, 0.55, 0.12), 1.6, 7.0)
+	pisca.set_meta("pisca", true)
+	_folhas.append(pisca)
+	l._modelo(g, "Caixote", Vector3(0.6, 1.1, 2.6), Vector3(0, 0.4, 0))
+	l._modelo(g, "Barril", Vector3(0.6, 1.1, -0.9))
+	batentes.append(Rect2(CAMINHAO - TAM_CAMINHAO / 2, TAM_CAMINHAO))
+	for z: float in [-3.0, -1.0, 1.0, 3.0]:
+		_obstaculo(CAMINHAO.x, CAMINHAO.y + z, 1.35)
+	alicate = l._ponto(g, Vector3(-0.7, 1.45, 1.0), "Segure para pegar o alicate", 0.8, 2.6)
+	l._bloco(alicate, Vector3(0.2, -0.2, 0), Vector3(0.05, 0.05, 0.75), l._cor(Color(0.70, 0.10, 0.06)), false, Vector3(0, 0.2, 0))
+	l._bloco(alicate, Vector3(0.3, -0.2, 0), Vector3(0.05, 0.05, 0.75), l._cor(Color(0.70, 0.10, 0.06)), false, Vector3(0, -0.1, 0))
+	l._bloco(alicate, Vector3(0.25, -0.2, -0.42), Vector3(0.12, 0.05, 0.2), Kit.material("metal"), false)
+	l._luz(alicate, Vector3(-0.2, 0.7, 0), Color(1, 0.85, 0.6), 0.9, 3.5)
+	alicate.usado.connect(_pegar)
+	buzina = l._ponto(g, Vector3(-1.45, 1.5, -2.85), "Segure para buzinar", 0.7, 2.4)
+	buzina.usado.connect(_buzinar)
+	porta = l._ponto(g, Vector3(-1.5, 1.3, 1.0), "Segure para forçar a porta", 3.0, 2.4)
+	porta.girou.connect(func() -> void: davi._tocar(Kit.som("manivela"), -8, 0.7))
+	porta.usado.connect(_abrir_porta)
+
+func _portao() -> void:
+	var l_ := []
+	var x := -88.0
+	while x < 88:
+		if absf(x) > 3.2:
+			l_.append(Transform3D(Basis().scaled(Vector3(1.02, 1.25, 1)), Vector3(x, altura(x, PORTAO.y) - 0.05, PORTAO.y)))
+		x += 2.0
+	_espalhar("Grade", l_)
+	for s in [-1, 1]:
+		_parede(Vector3(s * 47, 3, PORTAO.y), Vector3(88, 12, 0.4))
+	var g := l._grupo(PORTAO)
+	for s: float in [-1.0, 1.0]:
+		l._bloco(g, Vector3(s * 3.3, 2.0, 0), Vector3(0.6, 4.4, 0.6), Sala.velho("concreto"))
+		var f := Node3D.new()
+		f.position = Vector3(s * 3.0, 0, 0)
+		g.add_child(f)
+		for k in 7:
+			l._bloco(f, Vector3(-s * (0.2 + k * 0.42), 1.5, 0), Vector3(0.05, 2.8, 0.05), Kit.material("metal"), false)
+		for y: float in [0.3, 1.5, 2.8]:
+			l._bloco(f, Vector3(-s * 1.45, y, 0), Vector3(2.9, 0.07, 0.07), Kit.material("metal"), false)
+		f.set_meta("lado", s)
+		_folhas.append(f)
+	_parede(Vector3(0, 3, PORTAO.y), Vector3(6.2, 12, 0.3))
+	_barra = get_child(get_child_count() - 1)
+	_barra.collision_layer = 8
+	l._bloco(g, Vector3(0, 4.6, 0), Vector3(7.4, 0.9, 0.14), l._cor(Color(0.16, 0.26, 0.20)), false)
+	l._placa(g, tr("CIDADE  2 km"), Vector3(0, 4.6, 0.10), 0.0075, Color(0.88, 0.86, 0.76))
+	corrente = l._ponto(g, Vector3(0, 1.4, 0.3), "Segure para cortar a corrente", 5.0, 3.0)
+	for k in 6:
+		l._bloco(corrente, Vector3(-0.3 + k * 0.12, 0.05 * sin(k * 1.8), -0.2), Vector3(0.13, 0.05, 0.05), Kit.material("latao"), false, Vector3(k * 1.5, 0, 0.3))
+	corrente.girou.connect(func() -> void:                          # o ferro range, e ele escuta
+		davi._tocar(Kit.som("corrente"), -4, randf_range(0.9, 1.1))
+		Ruido.emitir(davi.global_position, 24.0))
+	corrente.usado.connect(_cortar)
+
+## So a silhueta: predios de janelas escuras, longe, na poeira.
+func _cidade() -> void:
+	var m := l._cor(Color(0.30, 0.25, 0.23), 0.0, 1.0)
+	for k in 34:
+		var p := Vector2(_rng.randf_range(-150, 150), _rng.randf_range(-430, -330))
+		if absf(p.x) < 9:
+			continue
+		var h := _rng.randf_range(14, 52) * (1.0 - absf(p.x) / 260.0)
+		var mi := l._bloco(l, Vector3(p.x, h / 2 - 3, p.y), Vector3(_rng.randf_range(12, 24), h, 16), m, false)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var chao := PlaneMesh.new()
+	chao.size = Vector2(900, 900)
+	var mato: StandardMaterial3D = Kit.material("mato").duplicate()
+	mato.albedo_color = Color(0.62, 0.48, 0.30)
+	mato.roughness = 1.0
+	mato.metallic_specular = 0.1
+	l._malha(l, chao, Vector3(0, -2.6, -230), mato).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _mato() -> void:
+	var cap := []
+	for i in 26000:
+		var x := _rng.randf_range(-62, 62)
+		var z := _rng.randf_range(-210, 165)
+		if absf(x) < 4.4 + _rng.randf() * 3.0 or Vector2(x, z).distance_to(CAMINHAO) < 5.5:
+			continue
+		cap.append(_tr(x, z, _rng.randf_range(0.7, 1.4)))
+	_espalhar("capim", cap, 52.0, false, Color(3.4, 2.3, 0.9))
+	var corpo := StaticBody3D.new()
+	add_child(corpo)
+	for nome in ["pedra1", "pedra2"]:
+		var li := []
+		for i in 34:
+			var p := Vector2((1 if _rng.randf() < 0.5 else -1) * _rng.randf_range(10, 80), _rng.randf_range(-200, 150))
+			if p.distance_to(CAMINHAO) < 20 or absf(p.y - PORTAO.y) < 5:
+				continue
+			var e := _rng.randf_range(0.8, 2.2)
+			var t := _tr(p.x, p.y, e, 0.2, 0.3)
+			li.append(t)
+			var f := CollisionShape3D.new()
+			f.shape = Kit.casco(nome)
+			f.transform = t
+			corpo.add_child(f)
+			_obstaculo(p.x, p.y, e * 0.8)
+		_espalhar(nome, li, 0.0, true, Color(1.25, 1.05, 0.85))
+	var arv := []
+	for i in 60:
+		var p := Vector2((1 if _rng.randf() < 0.5 else -1) * _rng.randf_range(16, 100), _rng.randf_range(-215, 160))
+		if p.distance_to(CAMINHAO) < 24 or absf(p.y - PORTAO.y) < 5:
+			continue
+		var e := _rng.randf_range(0.6, 1.0)
+		arv.append(_tr(p.x, p.y, e, 0.2, 0.05))
+		_tronco_fisico(corpo, p.x, p.y, e)
+	_espalhar("arvore3", arv, 0.0, true, Color(1.3, 1.1, 0.8))
+
+# ---------- estado ----------
+
+func repor() -> void:
+	super()
+	tonto = 0.0
+	var s: int = Missoes.passo[missao]
+	alicate.ativo = s == 3
+	alicate.visible = s <= 3
+	porta.ativo = false
+	corrente.ativo = s == 4
+	corrente.visible = s <= 4
+	_lona.rotation.z = 1.75 if s >= 3 else 0.0
+	_abrir_portao(s >= 5)
+	if bicho.ativo:
+		bicho.dormir()
+	bicho.comecar(bicho.rota, 2 if davi.global_position.z > 40 else 0)
+
+func _abrir_portao(sim: bool) -> void:
+	_barra.collision_layer = 0 if sim else 8
+	for f in _folhas:
+		if f.has_meta("lado"):
+			f.rotation.y = -float(f.get_meta("lado")) * 1.7 if sim else 0.0
+
+func alvo(id: String) -> Vector2:
+	if id != missao:
+		return Vector2.INF
+	match Missoes.passo[id]:
+		1: return Vector2(0, CAMINHAO.y + 24)
+		2, 3: return CAMINHAO + Vector2(-2.6, 1)
+		4: return PORTAO
+		5: return Vector2(0, FIM_Z)
+	return Vector2.INF
+
+func em_perigo() -> bool:
+	return bicho.cacando()
+
+## Ele nao passa do portao nem sobe as encostas.
+func desviar(p: Vector3, raio: float) -> Vector3:
+	p = super(p, raio)
+	return Vector3(clampf(p.x, -80, 80), p.y, clampf(p.z, PORTAO.y + 3.0, 128))
+
+func _physics_process(dt: float) -> void:
+	_t += dt
+	var p := davi.global_position
+	var s: int = Missoes.passo[missao]
+	for f in _folhas:
+		if f.has_meta("pisca"):
+			f.visible = fmod(_t, 1.4) < 0.7
+	_vigiar(dt, p)
+	porta.ativo = s == 2 and Nivel.paz()
+	buzina.ativo = s == 2 and not Nivel.paz() and tonto <= 0 and not bicho.cacando()
+	if s == 1:
+		if p.z < 108:
+			_dizer("pneu", "Marcas de pneu. São de hoje.", 4.0)
+		if p.z < CAMINHAO.y + 26:
+			Missoes.avancar(missao, 1)
+			abrigar(Vector2(0, CAMINHAO.y + 32))
+			legenda.emit("Um caminhão com o motor ainda morno. A porta está emperrada.", 5.0)
+	elif s >= 5 and p.z < FIM_Z and not eventos.has("fim"):
+		eventos["fim"] = true
+		Missoes.avancar(missao, 5)
+		guardar()
+		terminou.emit()
+
+func _vigiar(dt: float, p: Vector3) -> void:
+	bicho.sossego = Missoes.passo[missao] < 2 or Missoes.passo[missao] >= 5 and p.z < PORTAO.y      # antes do caminhao, so se ve ao longe
+	if not bicho.ativo:
+		bicho.ao_longe(dt)
+		if bicho._onde.distance_to(Vector2(p.x, p.z)) < 85 and bicho._onde.distance_to(Vector2(p.x, p.z)) > 28:
+			bicho.acordar(p)
+		return
+	var d := bicho.distancia(p)
+	_bate -= dt
+	if d < 36 and _bate < 0 and not davi.morto:
+		var k := 1.0 - d / 36.0
+		_bate = lerpf(1.35, 0.62, k)
+		_coracao.volume_db = lerpf(-22, -5, k)
+		_coracao.play()
+	if tonto > 0:
+		tonto -= dt
+		if tonto <= 0:
+			bicho.ocupado = false
+			bicho._largar(p)
+		return
+	if bicho.estado != Predador.ATAQUE or bicho.ocupado or bicho.destino == Vector3.INF or bicho.vel < 5.0 or bicho.t < 0.5:
+		return
+	var nariz := bicho.global_position + bicho.frente() * 1.6
+	for q in batentes:
+		if q.grow(0.5).has_point(Vector2(nariz.x, nariz.z)):
+			_bater(q)
+			return
+
+func _buzinar() -> void:
+	buzina.progresso = 0
+	davi._tocar(Kit.som("buzina"), 2, 1.0)
+	if not bicho.ativo:
+		bicho.acordar(davi.global_position)
+	bicho.atencao = 1.0
+	bicho.ultimo = davi.global_position
+	bicho.ocupado = false
+	bicho._alertar()
+	_dizer("buzina", "Ele ouviu. Fique na frente da porta e só saia de lado quando ele estiver perto.", 5.0)
+
+## A cabeca encontra a lata: ele fica tonto alguns segundos e desiste.
+func _bater(q: Rect2) -> void:
+	batidas += 1
+	tonto = 4.0
+	bicho.parar()
+	bicho.ocupado = true
+	bicho._acao += 1
+	bicho.anim.speed_scale = 0.7
+	bicho.anim.play("Alerta", 0.1)
+	bicho.falar("batida", 12)
+	davi.cam.tremor = maxf(davi.cam.tremor, 1.1)
+	if q.has_point(CAMINHAO) and Missoes.passo[missao] == 2:
+		_abrir_porta()
+	else:
+		_dizer("tonto", "Ele bateu. Aproveite enquanto está tonto.", 4.0)
+
+func _abrir_porta() -> void:
+	if not Missoes.avancar(missao, 2):
+		return
+	create_tween().tween_property(_lona, "rotation:z", 1.75, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	alicate.ativo = true
+	abrigar(Vector2(0, CAMINHAO.y + 32))
+	legenda.emit("A porta cedeu.", 3.0)
+
+func _pegar() -> void:
+	if Missoes.passo[missao] != 3:
+		return
+	alicate.ativo = false
+	alicate.visible = false
+	davi._tocar(Kit.som("item"), -6, 1)
+	Missoes.avancar(missao, 3)
+	corrente.ativo = true
+	guardar()
+	legenda.emit("Alicate de corte. No baú, jaulas vazias com o símbolo da Gênesis.", 5.5)
+
+func _cortar() -> void:
+	if not Missoes.avancar(missao, 4):
+		return
+	corrente.ativo = false
+	corrente.visible = false
+	davi._tocar(Kit.som("porta"), 0, 0.9)
+	_barra.collision_layer = 0
+	for f in _folhas:
+		if f.has_meta("lado"):
+			create_tween().tween_property(f, "rotation:y", -float(f.get_meta("lado")) * 1.7, 1.6).set_trans(Tween.TRANS_SINE)
+	abrigar(PORTAO + Vector2(0, -4))
+	legenda.emit("A cidade. Nenhuma janela acesa, a não ser uma.", 5.0)
