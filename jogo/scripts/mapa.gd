@@ -165,6 +165,10 @@ func _marcas() -> void:
 		draw_arc(q + Vector2(0, 3), 6, PI, TAU, 14, c, 2, true)
 		for x in [-5, 0, 5]:
 			draw_line(q + Vector2(x * 0.7, -1), q + Vector2(x * 1.3, -9 if x else -6), c, 1.8, true)
+	if Missoes.lugares.has("refugio"):
+		var q := _em(Mundo.REFUGIO)
+		draw_polyline(PackedVector2Array([q + Vector2(-8, 4), q + Vector2(5, -7), q + Vector2(5, 4)]), c, 1.8, true)
+		draw_circle(q + Vector2(-1, 2), 2.0, SANGUE)
 	var t := _em(Mundo.torre())
 	draw_line(t + Vector2(-4, 4), t + Vector2(0, -13), c, 1.6, true)
 	draw_line(t + Vector2(4, 4), t + Vector2(0, -13), c, 1.6, true)
@@ -180,6 +184,8 @@ func _marcas() -> void:
 	# o que ainda nao foi descoberto
 	for id: String in Missoes.LISTA:
 		if not Missoes.achada(id):
+			if Missoes.LISTA[id].pista == Vector2.INF:      # a historia nao se acha pelo mapa
+				continue
 			var q := _em(Missoes.LISTA[id].pista)
 			draw_circle(q, 11, Color(0.80, 0.74, 0.60, 0.92))
 			draw_arc(q, 11, 0, TAU, 28, Color(TINTA, 0.75), 1.4, true)
@@ -192,7 +198,12 @@ func _marcas() -> void:
 		q.y = maxf(q.y, QUADRO.position.y + 9)
 		if id == Missoes.seguida:
 			if quem != Vector2.INF:
-				draw_dashed_line(_em(quem), q, Color(SANGUE, 0.55), 1.6, 6, true, true)
+				if id == "principal":                          # por onde ir, e nao em linha reta
+					var l := Mundo.caminho(quem, a)
+					for i in range(1, l.size()):
+						draw_line(_em(l[i - 1]), _em(l[i]), Color(SANGUE, 0.8), 3.5, true)
+				else:
+					draw_dashed_line(_em(quem), q, Color(SANGUE, 0.55), 1.6, 6, true, true)
 			draw_arc(q, 13, 0, TAU, 32, SANGUE, 3, true)
 			for s in [-1, 1]:
 				draw_line(q + Vector2(-5 * s, -5), q + Vector2(5 * s, 5), SANGUE, 3, true)
@@ -207,6 +218,7 @@ func _marcas() -> void:
 		draw_colored_polygon(pts, Color(0.08, 0.20, 0.34))
 		pts.append(pts[0])
 		draw_polyline(pts, Color(0.95, 0.92, 0.82), 1.6, true)
+		_escrito(q + Vector2(14, 16), tr("Você"), 14, Color(0.08, 0.20, 0.34))
 
 func _textos() -> void:
 	var f := ThemeDB.fallback_font
@@ -231,7 +243,7 @@ func _textos() -> void:
 			draw_polyline(PackedVector2Array([Vector2(x + larg - 24, y - 6), Vector2(x + larg - 17, y + 1), Vector2(x + larg - 4, y - 14)]), Color(0.20, 0.36, 0.16), 3, true)
 		else:
 			draw_string(f, Vector2(x, y - 1), "%d/%d" % [Missoes.passo[id], Missoes.total(id)], HORIZONTAL_ALIGNMENT_RIGHT, larg, 16, cor)
-		draw_string(f, Vector2(x + 6, y + 15), tr("concluída") if feita else (tr("principal") if id == "principal" else tr("secundária")), HORIZONTAL_ALIGNMENT_LEFT, larg - 44, 12, Color(cor, 0.65))
+		draw_string(f, Vector2(x + 6, y + 15), tr("concluída") if feita else (tr("história: siga esta") if Missoes.LISTA[id].has("historia") else tr("secundária, opcional")), HORIZONTAL_ALIGNMENT_LEFT, larg - 44, 12, Color(cor, 0.65))
 		y += 47
 	var faltam := Missoes.LISTA.keys().filter(func(id: String) -> bool: return not Missoes.achada(id)).size()
 	if faltam:

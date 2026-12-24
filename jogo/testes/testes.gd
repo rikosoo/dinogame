@@ -72,7 +72,7 @@ func area() -> void:
 	Input.action_press("frente")
 	await _seg(5)
 	ok("anda 5 s", absf(10 - d.global_position.z - 9.4) < 0.5, "%.2f m" % (10 - d.global_position.z))
-	ok("barulho andando na terra", ouvidos.max() == 6.0)
+	ok("barulho andando na terra", ouvidos.max() == 4.0, "%.1f m" % ouvidos.max())
 	ok("corpo olha para onde anda", absf(d.rotation.y) < 0.05)
 	por.call(Vector3(6, 0.02, 10))
 	d.pedir_pulo()
@@ -86,7 +86,7 @@ func area() -> void:
 	ouvidos.clear()
 	Input.action_press("frente")
 	await _seg(2)
-	ok("metal amplifica", is_equal_approx(ouvidos.max(), 10.8) and d.piso == "Metal", "%.1f m" % ouvidos.max())
+	ok("metal amplifica", is_equal_approx(ouvidos.max(), 7.2) and d.piso == "Metal", "%.1f m" % ouvidos.max())
 	por.call(Vector3(-9, 0.02, -15.5))
 	Input.action_press("frente")
 	await _seg(4.2)
@@ -148,6 +148,7 @@ func _virar(d: Davi, alvo: Vector3) -> void:
 func campo() -> void:
 	_acelerar()
 	var imprudente := OS.get_cmdline_user_args().size() > 1
+	Missoes.zerar()
 	var c := Campo.new()
 	add_child(c)
 	var falas := []
@@ -169,10 +170,16 @@ func campo() -> void:
 	var parado := 0.0
 	var antes := d.global_position
 	var menor_rex := 99.0
-	while not c.eventos.has("fim") and t < 420:
+	var primeiro := 999.0
+	while not Missoes.achada("iara") and t < 420:
 		var p := d.global_position
-		var bobo: bool = imprudente and not regras.any(func(r: String) -> bool: return r.begins_with("Ele percebe"))
+		var bobo: bool = imprudente and (p.z < -48 or not regras.any(func(r: String) -> bool: return r.begins_with("Ele percebe")))
 		var alvo := Vector3(c.trilha(p.z - 3), 0, p.z - 3) if p.z > -80 else c.torre + Vector3(0, 0, 3)
+		if p.x < c.trilha(p.z) - 6 and p.z > 60:       # a estrada, ate a placa
+			for q: Vector2 in Mundo.caminho(Vector2(p.x, p.z), Mundo.na_trilha(49)):
+				if q.distance_to(Vector2(p.x, p.z)) > 2.5:
+					alvo = Vector3(q.x, 0, q.y)
+					break
 		_soltar()
 		var luz := false
 		if c.eventos.has("torre") or d.morto:
@@ -200,6 +207,8 @@ func campo() -> void:
 			if andar:
 				Input.action_press("frente")
 		d._facho.visible = luz and not d.morto
+		if primeiro > 998 and (c._rex.ativo or c.bando.ativo or c._rapt_ativo):
+			primeiro = t
 		if c._rex.ativo:
 			menor_rex = minf(menor_rex, c._rex.distancia(p))
 		_virar(d, alvo)
@@ -211,18 +220,20 @@ func campo() -> void:
 				break
 		antes = d.global_position
 	print("     ", c.eventos, " ", int(t), " s  golpes ", golpes[0], "  bando repelido ", c.bando.repelidos, "  rex a ", snappedf(menor_rex, 0.1), " m  renasceu em ", renascidos)
-	ok("percorre a trilha até a torre", c.eventos.has("fim"), "parou em %s" % d.global_position)
-	ok("Deinonychus cercaram", c.eventos.has("caca"))
+	ok("percorre a trilha até a torre", c.eventos.has("torre") and Missoes.feita("principal"), "parou em %s" % d.global_position)
+	ok("Deinonychus cercam quem corre e ignoram quem anda", (c.eventos.has("caca") or c.eventos.has("bando")) == imprudente)
+	ok("andando, o primeiro carnívoro só depois de 1 minuto", imprudente or primeiro > 58, "%.0f s" % primeiro)
 	if imprudente:
-		ok("quem só corre apanha do bando", golpes[0] >= 3, "%d golpes" % golpes[0])
+		ok("quem só corre apanha do bando", golpes[0] >= 1, "%d golpes" % golpes[0])
 		ok("quem só corre morre para o T. rex", regras.any(func(r: String) -> bool: return r.begins_with("Ele percebe")), str(regras))
-		ok("renasce no último ponto seguro", renascidos.size() > 0 and renascidos.all(func(z: float) -> bool: return absf(z - 92) < 1 or absf(z - 49) < 1))
+		ok("renasce no último ponto seguro", renascidos.size() > 0 and renascidos.all(func(z: float) -> bool: return absf(z - Mundo.INICIO.y) < 1 or absf(z - 49) < 1 or absf(z + 14) < 1 or absf(z + 54) < 1))
 	else:
 		ok("cuidadoso sobrevive", regras.is_empty(), "%d golpes" % golpes[0])
 		ok("T. rex não percebe quem se esconde", c.eventos.get("rex", "") == "silencio", c.eventos.get("rex", ""))
 	ok("atravessa o lago", c.eventos.get("espino", "") != "" if imprudente else c.eventos.get("espino", "") == "passou", c.eventos.get("espino", ""))
 	ok("pterossauro e manada", c.eventos.get("ptero", "") == "saiu" and c.eventos.has("manada"))
-	ok("a voz se repete igual", falas.size() >= 2 and falas[-1] == falas[-2])
+	ok("a voz se repete igual", falas.size() >= 3 and falas[-2] == falas[-3])
+	ok("depois da torre, os panos de Iara", falas[-1].begins_with("Um pano vermelho") and Missoes.seguida == "iara" and not c.eventos.has("fim"), falas[-1])
 
 ## Regras de cada predador, uma por vez.
 func predador() -> void:
@@ -292,6 +303,7 @@ func predador() -> void:
 		c.bando.acabado = false
 		await _seg(2.1)
 		c.bando.iniciar()
+		c.bando.limite_sul = 999
 		d._facho.visible = modo == "encara"
 		for i in 300:
 			if modo == "encara":
@@ -464,7 +476,7 @@ func ferramentas() -> void:
 	for x in get_tree().get_nodes_in_group("fogo"):
 		x.queue_free()
 	# tres saidas para o bando, sem encarar: fogo, fita e pedrada
-	for modo in ["fogo", "fita", "rugido", "pedrada"]:
+	for modo in ["fogo", "fita", "rugido", "pedrada", "esconder"]:
 		por.call(c.trilha(78.0), 78.0)
 		c.bando.acabado = false
 		c.bando.recolher()
@@ -475,6 +487,9 @@ func ferramentas() -> void:
 			x.queue_free()
 		await _seg(2.1)
 		c.bando.iniciar()
+		c.bando.limite_sul = 999
+		if modo == "esconder":
+			d.baixo = true
 		await _seg(1.0)
 		match modo:
 			"fogo": Arremesso.lancar(c, "sinalizador", d.global_position + Vector3(0, 1, 0), Vector3(1, 1, -1))
@@ -494,6 +509,7 @@ func ferramentas() -> void:
 			if d.morto or c.bando.acabado:
 				break
 		_soltar()
+		d.baixo = false
 		ok("escapa do bando: " + modo, c.bando.acabado and d.ferimentos == 0, "%d ferimentos, repelido %.1f, z %.0f" % [d.ferimentos, c.bando.repelidos, d.global_position.z])
 	for x in get_tree().get_nodes_in_group("fogo"):
 		x.queue_free()
@@ -509,6 +525,47 @@ func ferramentas() -> void:
 	await _seg(3.3)
 	Input.action_release("usar")
 	ok("curativo fecha o ferimento", d.ferimentos == 0)
+	# agachado, com teclas de verdade e o Ctrl preso
+	var tecla := func(k: Key, aperta: bool) -> void:
+		var e := InputEventKey.new()
+		e.physical_keycode = k
+		e.pressed = aperta
+		e.ctrl_pressed = true
+		Input.parse_input_event(e)
+		await _seg(0.1)
+	var botao := func(aperta: bool) -> void:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = aperta
+		e.ctrl_pressed = true
+		Input.parse_input_event(e)
+		await _seg(0.1)
+	await tecla.call(KEY_CTRL, true)
+	d.ferir(1, Vector3.ZERO)
+	Mochila.por("curativo", 1)
+	Mochila.por("pedra", 1)
+	var tinha: int = Mochila.itens.pedra
+	await tecla.call(KEY_1, true)
+	await tecla.call(KEY_1, false)
+	await botao.call(true)
+	await _seg(0.3)
+	await botao.call(false)
+	ok("agachado, joga pedra", d.mov.agachado and Mochila.itens.pedra == tinha - 1, str(Mochila.atual))
+	Mochila.escolher("curativo")
+	await _seg(1)
+	await botao.call(true)
+	await _seg(3.3)
+	await botao.call(false)
+	ok("agachado, usa o curativo", d.mov.agachado and d.ferimentos == 0)
+	await tecla.call(KEY_CTRL, false)
+	await tecla.call(KEY_C, true)
+	await tecla.call(KEY_C, false)
+	await _seg(0.3)
+	var ficou := d.mov.agachado
+	await tecla.call(KEY_C, true)
+	await tecla.call(KEY_C, false)
+	await _seg(0.3)
+	ok("C agacha e fica, e C levanta", ficou and not d.mov.agachado)
 	Mochila.bateria = 0.01
 	d._facho.visible = true
 	await _seg(0.1)
@@ -760,6 +817,36 @@ func sala_vida() -> void:
 const PORTAO := 5.4
 
 ## O T. rex vive sozinho por 10 minutos sem travar.
+## Ninguem fica preso: nem no barranco atras da torre, nem em encosta nenhuma.
+func preso() -> void:
+	_acelerar()
+	var c := Campo.new()
+	add_child(c)
+	c._tregua = 9999
+	var d := c.davi
+	await _seg(0.5)
+	var ruins := 0
+	for x in range(-240, 241, 3):
+		for z in range(-90, 96, 3):
+			var g := Vector2(c.altura(x + 0.5, z) - c.altura(x - 0.5, z), c.altura(x, z + 0.5) - c.altura(x, z - 0.5)).length()
+			ruins += int(g > tan(deg_to_rad(47)))
+	ok("fora do barranco quase nada é íngreme demais", ruins <= 4, "%d pontos" % ruins)
+	for x: float in [-200.0, -92.0, -40.0, 0.0, 60.0, 200.0]:
+		d.reviver(Vector3(x, c.altura(x, -86) + 0.1, -86), 0)
+		await _seg(2.5)
+		Input.action_press("frente")
+		var fundo := 0.0
+		for i in 60:
+			await _seg(0.1)
+			fundo = minf(fundo, d.global_position.z)
+		_soltar()
+		await _seg(1.5)
+		ok("sai do barranco em x %d" % int(x), d.global_position.z > -91.5 and d.is_on_floor(), "foi a %.1f, ficou em %s" % [fundo, d.global_position])
+	d.reviver(Vector3(-92, c.altura(-92, -97) + 0.1, -97), 0)
+	c._firme = [Vector3.INF, Vector3.INF]
+	await _seg(3)
+	ok("quem já estava no fundo também sai", d.global_position.z > -91.5, str(d.global_position))
+
 func vida() -> void:
 	Engine.physics_ticks_per_second = 720
 	Engine.max_physics_steps_per_frame = 128
@@ -878,10 +965,13 @@ func idiomas() -> void:
 		usadas[p[0]] = 1
 		usadas[p[1]] = 1
 	for m: Dictionary in Missoes.LISTA.values():
-		for x: String in [m.nome, m.fim, "Tarefas", "principal", "secundária", "concluída", "N L S O"] + m.passos:
+		for x: String in [m.nome, m.fim, "Tarefas", "história: siga esta", "secundária, opcional", "concluída", "N L S O"] + m.passos:
 			usadas[x] = 1
 	for l: Array in Mundo.LUGARES.values():
 		usadas[l[0]] = 1
+	for fi: Array in Caderno.FICHA.values():
+		for x in fi.slice(0, 3) + ["Come", "Tamanho", "Peso", "Perigo", "Você"]:
+			usadas[x] = 1
 	for d in [Mochila.NOMES, Mochila.FITAS]:
 		for x: String in d.values():
 			usadas[x] = 1
@@ -892,6 +982,10 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a == "area_teste.gd":
 			continue
+		if a == "guia.gd":                      # la as falas vem em listas: vale toda frase com espaco
+			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
+				if " " in q.get_string(1):
+					usadas[q.get_string(1).c_unescape()] = 1
 		for m in fala.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 			for q in aspas.search_all(m.get_string(1)):
 				var x := q.get_string(1).c_unescape()
@@ -1166,6 +1260,7 @@ func mundo() -> void:
 		await _seg(0.2)
 	await _seg(0.5)
 	ok("começa com uma tarefa e quase 0%", Missoes.ativas() == ["principal"] and Missoes.porcento() == 0)
+	d.reviver(Vector3(Mundo.trilha(92), c.altura(Mundo.trilha(92), 92) + 0.05, 92), 0)
 	for z: float in [88, 85, 82]:             # pela trilha: ha uma estaca na beirada da curva
 		await ate.call(Mundo.trilha(z), z, 0.5)
 	await ate.call(-3.6, 80.6, 0.8)
@@ -1173,7 +1268,7 @@ func mundo() -> void:
 	await ate.call(f.global_position.x - 0.9, f.global_position.z, 0.4, 8)
 	await mira.call(f)
 	await segurar.call(0.2)
-	ok("a primeira fotografia abre a missão", Missoes.passo["foto"] == 0 and Missoes.seguida == "foto", str(Missoes.passo))
+	ok("a primeira fotografia abre a missão sem tomar o lugar da história", Missoes.passo["foto"] == 0 and Missoes.seguida == "principal", str(Missoes.passo))
 	if leste:
 		var chegou_todos := true
 		for i in range(1, 7):
@@ -1290,7 +1385,7 @@ func mundo() -> void:
 					_virar(d, r.global_position)
 			await _seg(0.1)
 			t2 += 0.1
-		ok("a caçada da trilha continua por vir", not c.bando.acabado and c.bando.limite_z == 48.0)
+		ok("a caçada da trilha continua por vir", not c.bando.acabado and c.bando.limite_z == -80.0)
 		await _seg(16)
 		ok("ele se levanta e vai embora", c.lugares.ferido.global_position.distance_to(Vector3(Mundo.GIGANTE.x, c.lugares.ferido.global_position.y, Mundo.GIGANTE.y)) > 2)
 		await ate.call(Mundo.OESTE[9].x, Mundo.OESTE[9].y, 2.0)
@@ -1629,3 +1724,175 @@ func trice() -> void:
 	await _seg(0.5)
 	ok("renascer os devolve ao lugar", k.estado == Chifres.CALMO and k.macho.distancia(casa) < 5)
 	Missoes.zerar()
+
+
+## Missao 3: o laco, a caminhada no escuro e o abrigo.
+func iara() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	var caderno := Caderno.visto.duplicate()
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	var g := c.lugares.guia
+	var falas := []
+	var mortes := [0]
+	var foi := [false]
+	c.legenda.connect(func(t: String, _s: float) -> void: falas.append(t))
+	d.morreu.connect(func(_r: String) -> void: mortes[0] += 1)
+	c.terminou.connect(func() -> void: foi[0] = true)
+	await _seg(0.5)
+	ok("antes da torre não há isca nem Iara", not g.isca.ativo and not g.iara.visible and not Missoes.achada("iara"))
+	for id in 4:
+		Missoes.avancar("principal", id)
+	d.reviver(Vector3(c.torre.x - 2, c.altura(c.torre.x - 2, c.torre.z + 4) + 0.05, c.torre.z + 4), 1.5)
+	g.comecar()
+	ok("a missão começa e vira a tarefa seguida", Missoes.seguida == "iara" and g.isca.ativo)
+	var anda := func(q: Vector2, perto: float, s := 60.0) -> bool:
+		var t := 0.0
+		Input.action_press("frente")
+		while Vector2(d.global_position.x, d.global_position.z).distance_to(q) > perto and t < s and not d.morto:
+			_virar(d, Vector3(q.x, 0, q.y))
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		return t < s
+	var chegou := true
+	for q: Vector2 in Guia.PANOS:
+		chegou = await anda.call(q + Vector2(-0.4, 1.5), 0.8) and chegou
+	ok("os panos levam até perto do laço", chegou, str(d.global_position))
+	chegou = await anda.call(Mundo.LACO, 1.2)
+	ok("a tarefa passa para a mochila", chegou and Missoes.passo["iara"] == 1)
+	_virar(d, g.isca.global_position)
+	d.cam.pitch = -0.75
+	Input.action_press("pegar")
+	await _seg(1.4)
+	Input.action_release("pegar")
+	ok("abrir a mochila prende", g.em_cena and not d.controle and g._pendurado != null and g._pendurado.current)
+	await _seg(3)
+	var cabeca := g._pendurado.global_basis.y.y
+	ok("fica de cabeça para baixo, acima do chão", cabeca < -0.8 and g._pendurado.global_position.y > c.altura(-38, -79) + 0.9, "%.2f" % cabeca)
+	await _seg(12)
+	ok("ela chega e aparece na cena", g.iara.visible and g.iara.distancia(g._pe) < 3.5 and falas.any(func(f: String) -> bool: return "Quem é você" in f), "%.1f m" % g.iara.distancia(g._pe))
+	var tela := g._pendurado.unproject_position(g.iara.global_position + Vector3.UP * 1.3)
+	ok("o rosto dela está no quadro", not g._pendurado.is_position_behind(g.iara.global_position + Vector3.UP * 1.3) and Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size).has_point(tela), str(tela))
+	await _seg(20)
+	ok("solto, com a câmera de volta", d.controle and d.cam.current and g.guiando() and not g.em_cena and d.ferimentos == 0)
+	ok("ela nega conhecer Lia", falas.any(func(f: String) -> bool: return "Não conheço esse nome" in f))
+	# segue como ela pede
+	var segue := func(ate: Callable, cuidado: bool, s := 220.0) -> bool:
+		var t := 0.0
+		while not ate.call() and t < s and not d.morto:
+			_soltar()
+			var longe := g.iara.distancia(d.global_position)
+			_virar(d, g.iara.global_position)
+			if longe > 2.6 and not (cuidado and g.estado == Guia.PARE):
+				Input.action_press("frente")
+			if cuidado and g.estado == Guia.SONO:
+				Input.action_press("agachar")
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		return ate.call()
+	var pior := [0.0]
+	ok("ela manda parar", await segue.call(func() -> bool: return g.estado == Guia.PARE, true))
+	d.global_position = d.global_position
+	await _seg(4.5)
+	var perto := g.passante.distancia(d.global_position)
+	ok("um Deinonychus cruza o caminho", g.passante.visible and perto < 16, "a %.1f m" % perto)
+	ok("quem fica parado não é visto", await segue.call(func() -> bool: return g.estado != Guia.PARE, true) and g.alarmes == 0 and g.suspeita < 0.05)
+	ok("chega ao ninho", await segue.call(func() -> bool: return g.estado == Guia.SONO, true) and g.salvo == Guia.P_SONO and c.abrigo == Guia.ROTA[Guia.P_SONO])
+	var menor := [99.0]
+	ok("passa agachado sem acordar ninguém", await segue.call(func() -> bool:
+		pior[0] = maxf(pior[0], g.suspeita)
+		for s in g.dorminhocos:
+			menor[0] = minf(menor[0], s.distancia(d.global_position))
+		return g.salvo == Guia.P_FIM, true) and g.alarmes == 0, "suspeita %.2f, o mais perto a %.1f m" % [pior[0], menor[0]])
+	ok("chega ao abrigo", await segue.call(func() -> bool: return Missoes.passo["iara"] == 3, true) and mortes[0] == 0 and Missoes.lugares.has("refugio"), str(d.global_position))
+	# erra de proposito: volta ao ninho e acende a luz
+	var fim := Missoes.passo["iara"] as int
+	var volta := func() -> void:
+		Missoes.passo["iara"] = 2
+		g.repor(Guia.P_SONO)
+		c.abrigar(Guia.ROTA[Guia.P_SONO])
+		c.renascer()
+		await _seg(3)
+	await volta.call()
+	ok("renasce ao lado dela, no ninho", g.iara.distancia(d.global_position) < 6 and g.dorminhocos[0].visible and not d.morto, "%.1f m" % g.iara.distancia(d.global_position))
+	await segue.call(func() -> bool: return g.i >= 5, true, 40)
+	d._facho.visible = true
+	Mochila.bateria = 1.0
+	await _seg(1.0)
+	ok("ela avisa da luz antes", falas[-1].begins_with("MOÇA — A luz") and g.alarmes == 0, falas[-1])
+	var t := 0.0
+	while g.alarmes == 0 and t < 6:
+		await _seg(0.1)
+		t += 0.1
+	ok("luz acesa acorda o bando", g.alarmes == 1 and c.bando.ativo and not g.dorminhocos[0].visible, "em %.1f s" % t)
+	t = 0.0
+	while c.bando.ativo and t < 80 and not d.morto:        # encara quem avisa ou investe
+		Mochila.bateria = 1.0
+		for r in c._raptores:
+			if r.get_meta("fase") in [Bando.AVISAR, Bando.INVESTIR]:
+				_virar(d, r.global_position)
+		await _seg(0.1)
+		t += 0.1
+	ok("encarar com a luz faz o bando desistir", not c.bando.ativo and not d.morto, "%d s, ferimentos %d" % [int(t), d.ferimentos])
+	d._facho.visible = false
+	ok("ela volta e o caminho continua", await segue.call(func() -> bool: return Missoes.passo["iara"] == 3, true), str(d.global_position))
+	# quem corre ao lado do ninho
+	await volta.call()
+	var antes := g.alarmes
+	await segue.call(func() -> bool: return g.i >= 5, true, 40)
+	Input.action_press("frente")
+	Input.action_press("correr")
+	await _seg(2.5)
+	_soltar()
+	ok("correr acorda o bando", g.alarmes == antes + 1)
+	d.ferir(3, d.global_position + Vector3.RIGHT, "x")
+	await _seg(1)
+	c.renascer()
+	await _seg(2)
+	ok("morrer recomeça no ninho, com eles dormindo", not d.morto and g.estado != Guia.CACADA and g.dorminhocos[0].visible and not c.bando.ativo and Vector2(d.global_position.x, d.global_position.z).distance_to(Guia.ROTA[Guia.P_SONO]) < 1.5, str(d.global_position))
+	ok("e dá para terminar", await segue.call(func() -> bool: return Missoes.passo["iara"] == 3, true) and fim == 3)
+	# o abrigo
+	await _seg(2)
+	ok("Iara está sentada junto do fogo", g.iara.distancia(g._chao(g._lugar_dela())) < 0.6 and g.iara.anim.current_animation == "Sentada", g.iara.anim.current_animation)
+	ok("a descida ainda não abre", not g.descida.ativo)
+	var usa := func(n: Ponto, s: float) -> void:
+		await anda.call(Vector2(n.global_position.x, n.global_position.z) , maxf(1.0, n.alcance - 0.5), 15)
+		_virar(d, n.global_position)
+		var o := d.cam.global_position
+		d.cam.pitch = atan2(n.global_position.y - o.y, Vector2(n.global_position.x - o.x, n.global_position.z - o.z).length())
+		await _seg(0.4)
+		Input.action_press("pegar")
+		await _seg(s)
+		Input.action_release("pegar")
+		await _seg(0.2)
+	await usa.call(g.desenho, 0.2)
+	ok("o desenho diz de quem ela é", falas[-1].begins_with("Uma menina e uma mulher"), falas[-1])
+	await _seg(7)
+	ok("e ela se incomoda", falas[-1].begins_with("MOÇA — Larga"), falas[-1])
+	var sin: int = Mochila.itens.sinalizador
+	await usa.call(g.conversa, 0.2)
+	ok("a conversa começa", g.em_cena and d.controle)
+	await _seg(38)
+	ok("ela diz o nome e dá os itens", Missoes.passo["iara"] == 4 and Mochila.itens.sinalizador == sin + 1 and falas.any(func(f: String) -> bool: return "Meu nome é Iara" in f), str(Missoes.passo["iara"]))
+	# gravar e continuar daqui
+	var e := c.estado()
+	e["mochila"] = Mochila.copia()
+	var c2 := Campo.new()
+	add_child(c2)
+	await _seg(0.3)
+	c2.continuar(e)
+	await _seg(0.5)
+	var h := c2.lugares.guia
+	ok("continuar recomeça no abrigo com ela sentada", h.iara.visible and h.iara.passo == "Sentada" and h.descida.ativo and not h.isca.visible and Vector2(c2.davi.global_position.x, c2.davi.global_position.z).distance_to(Mundo.REFUGIO) < 5, str(c2.davi.global_position))
+	c2.queue_free()
+	d.cam.make_current()
+	await _seg(0.3)
+	await anda.call(Mundo.REFUGIO + Vector2(4.4, 0.5), 0.8, 15)      # da a volta na cobertura
+	await usa.call(g.descida, 1.7)
+	ok("a descida leva ao vale", foi[0] and Missoes.feita("iara"))
+	Caderno.visto = caderno

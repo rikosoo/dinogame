@@ -38,6 +38,7 @@ var _corpo: Array[MeshInstance3D] = []
 var _no_ar := 0.0
 var _atual := ""
 var _pular := false
+var baixo := false              # C agacha e fica; Ctrl so enquanto segura
 var _sem_dano := 0.0
 var _sarando := 0.0
 var _gota := 0.0
@@ -91,8 +92,11 @@ func _altura(h: float) -> void:
 	_forma.position.y = h / 2.0
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("abaixar") and controle:
+		baixo = not baixo
 	if e.is_action_pressed("saltar"):
-		_pular = true
+		_pular = not baixo
+		baixo = false
 	if e.is_action_pressed("lanterna") and controle:
 		_facho.visible = not _facho.visible
 		_tocar(Kit.som("clique"), -8, 1)
@@ -115,7 +119,9 @@ func _physics_process(dt: float) -> void:
 	var frente := Vector2(-sin(rotation.y), -cos(rotation.y))
 	var sentido := -1 if frente.dot(mov.vel) < -0.2 else 1
 
-	var y := mov.atualizar(dt, d, controle and not carregando and Input.is_action_pressed("correr"), controle and Input.is_action_pressed("agachar"), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
+	if Input.is_action_just_pressed("correr"):
+		baixo = false
+	var y := mov.atualizar(dt, d, controle and not carregando and Input.is_action_pressed("correr"), controle and (baixo or Input.is_action_pressed("agachar")), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
 	_pular = false
 	_altura(AGACHADO if mov.agachado else EM_PE)
 	_ferimentos(dt)
@@ -285,6 +291,7 @@ func ferir(n: int, de: Vector3, regra := "") -> void:
 func reviver(p: Vector3, yaw: float) -> void:
 	morto = false
 	controle = true
+	baixo = false
 	ferimentos = 0
 	_sem_dano = 2.0
 	mov.vel = Vector2.ZERO

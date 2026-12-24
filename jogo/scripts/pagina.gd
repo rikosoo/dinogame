@@ -35,12 +35,21 @@ func _draw() -> void:
 	var nome: String = Caderno.PAGINAS[e][0] if n > 0 else "?"
 	draw_string(f, Vector2(-510, -236), nome, HORIZONTAL_ALIGNMENT_LEFT, 480, 32, TINTA)
 	if n > 0:
-		draw_texture_rect(_esbocos[e], Rect2(-530, -200, 512, 352), false)
+		draw_texture_rect(_esbocos[e], Rect2(-486, -214, 422, 290), false)
+		var fi: Array = Caderno.FICHA[e]
+		for k in 3:
+			draw_string(f, Vector2(-510, 98 + k * 25), tr(["Come", "Tamanho", "Peso"][k]), HORIZONTAL_ALIGNMENT_LEFT, 100, 16, Color(TINTA, 0.6))
+			draw_string(f, Vector2(-408, 98 + k * 25), tr(fi[k]), HORIZONTAL_ALIGNMENT_LEFT, 380, 17, TINTA)
+		draw_string(f, Vector2(-510, 173), tr("Perigo"), HORIZONTAL_ALIGNMENT_LEFT, 100, 16, Color(TINTA, 0.6))
+		for k in 3:
+			draw_circle(Vector2(-401 + k * 20, 168), 6, Color(0.45, 0.10, 0.07) if k < fi[3] else Color(TINTA, 0.16))
 	else:
 		draw_string(f, Vector2(-510, -20), tr("Ainda não observei este animal."), HORIZONTAL_ALIGNMENT_CENTER, 480, 20, Color(TINTA, 0.55))
 	draw_rect(Rect2(-510, 196, 470, 6), Color(TINTA, 0.18))
 	draw_rect(Rect2(-510, 196, 470 * Caderno.visto[e], 6), Color(0.45, 0.10, 0.07))
 	draw_string(f, Vector2(-510, 228), tr("Observação: %d%%") % (Caderno.visto[e] * 100), HORIZONTAL_ALIGNMENT_LEFT, 470, 16, Color(TINTA, 0.8))
+	var vistos := Caderno.ORDEM.filter(func(q: String) -> bool: return Caderno.nivel(q) > 0).size()
+	draw_string(f, Vector2(44, -244), tr("Animais observados: %d de %d") % [vistos, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 17, Color(TINTA, 0.75))
 	var y := -196.0
 	for k in 3:
 		var t: String = Caderno.texto(e, k + 1) if n > k else ". . . . . . . . . ."

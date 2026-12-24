@@ -115,3 +115,16 @@ save("telefone_lia",radio(fala("Aqui é Lia Moura, da Gênesis. Saiam agora. Nã
 rng=np.random.default_rng(117)
 d=1.5; x=t(d); ar=bp(nz(d),160,1500)*(env(d,.02,7)+.8*np.interp(x,[0,.55,.60,.8,1.1,1.5],[0,0,1,.55,.1,0])); pul=.5+.5*np.maximum(0,np.sin(2*np.pi*31*x)); save("bufo",rev(np.tanh(2*ar/np.abs(ar).max())*pul+.5*tone(np.interp(x,[0,d],[74,48]))*np.abs(lp(np.abs(ar),20))/np.abs(ar).max()*2,1.0,.3),.8)
 d=2.2; x=t(d); f=np.interp(x,[0,.2,.9,1.6,2.2],[72,128,118,92,64])*(1+.04*lp(nz(d),22)*18); save("brado",rev(np.tanh(2.6*(tone(f)+.8*tone(f*2.02)+.55*tone(f*3.01)+.35*tone(f*5.03)+bp(nz(d),200,1400)*.9))*np.interp(x,[0,.1,1.5,2.2],[0,1,.7,0]),2.0,.5),.9)
+
+# ---- iara ----
+rng=np.random.default_rng(131)
+def sussurro(txt,vel=128):   # a mesma fala sem as cordas vocais, com um fio de voz por baixo
+    a=fala(txt,66,vel,"pt-br+f2"); a=a/np.abs(a).max(); b=fala(txt,66,vel,"pt-br+whisperf"); b=b/np.abs(b).max(); n=max(len(a),len(b)); o=np.zeros(n); o[:len(b)]+=b; o[:len(a)]+=.55*lp(a,3400); return rev(o,.7,.10)
+for n,f in dict(grita="Não grita. Eles estão perto.",quem="Quem é você?",solto="Vou soltar você. Sem luz. Faz o que eu fizer.",regra="Um estalo: pare. Dois: ande. Sem correr.",dormem="Estão dormindo. Abaixa, e não corre.",luz="A luz! Apaga.",quieto="Não se mexe.",abaixa="Abaixa. Devagar.",costas="Não dê as costas para eles!",volta="Vem. Antes que voltem.",bom="Você aprende rápido.").items(): save("iara_"+n,sussurro(f),.8)
+for n,f in dict(nome="Não conheço esse nome.",senta="Aqui eles não sobem. Senta.",iara="Meu nome é Iara. Nasci aqui. Tem mais gente, do outro lado do vale.",radio="Você veio pela voz do rádio, não foi? Todos vêm.",voltou="Quem vai atrás dela não volta.",rio="De manhã, siga o rio. Procure o Tomé. E não fale dessa voz para ninguém.",leva="Leva isto. E lembra: eles respeitam quem encara.",larga="Larga isso. Não é seu.").items(): save("iara_"+n,rev(lp(fala(f,66,132,"pt-br+f2"),6000),.6,.08),.75)
+lingua=lambda:(tone(np.interp(t(.09),[0,.09],[1900,900]))+.6*bp(nz(.09),900,3800))*env(.09,.0008,55)
+for n in(1,2):
+    o=np.zeros(int(.7*R))
+    for k in range(n): q=lingua(); o[int(k*.24*R):][:len(q)]+=q
+    save(f"estalo{n}",rev(o,1.2,.22),.85)
+d=1.0; x=t(d); save("corda",rev(bp(nz(d),500,4200)*np.interp(x,[0,.05,.35,1],[0,1,.25,0])+tone(np.interp(x,[0,.3,1],[90,210,160]))*(np.maximum(0,np.sin(2*np.pi*23*x))**6)*np.interp(x,[0,.3,.5,1],[0,0,.8,0]),.9,.2),.85)

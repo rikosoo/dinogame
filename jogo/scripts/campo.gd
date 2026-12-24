@@ -45,7 +45,15 @@ var _bando_antes := false
 var _t_leste := 7.0
 var _n_itens := 0
 var _socorro := 6.0
-var _tregua := 3.0              # ao nascer e renascer, ninguem ataca por alguns segundos
+var _firme := [Vector3.INF, Vector3.INF]  # ultimos lugares onde deu para ficar de pe
+var _t_firme := 0.0
+var _t_preso := 0.0
+var _onde_preso := Vector3.INF
+var _atraiu := 0.0               # o quanto a correria ja chamou o bando
+var _tregua := 20.0              # ao nascer e renascer, ninguem ataca por alguns segundos
+
+const BARRANCO := -91.5                         # dali para baixo nao se sobe mais
+const RUMO := -1.79                             # olhando pela estrada, para a placa
 
 func trilha(z: float) -> float:
 	return Mundo.trilha(z)
@@ -64,7 +72,7 @@ func altura(x: float, z: float) -> float:
 	h -= 14.0 * smoothstep(-89.0, -101.0, z)                                            # atras da torre, o barranco para o vale
 	if not is_nan(_patamar):
 		h = lerpf(_patamar, h, smoothstep(1.5, 8.0, _do_posto(x, z)))
-	if absf(x) > 70:
+	if absf(x) > 42:
 		for i in _niveis.size():
 			var pl: Array = Mundo.PLANOS[i]
 			var d2 := Vector2(x, z).distance_to(pl[0])
@@ -222,7 +230,7 @@ func _ready() -> void:
 	add_child(lugares)
 	_erguer_posto()
 	_torre_radio()
-	_criar_davi(Vector2(trilha(92), 92), atan2(trilha(92) - trilha(82), 10.0))
+	_criar_davi(Mundo.INICIO, RUMO)
 	_insetos = Kit.fonte(self, "insetos_loop", -17)
 	_insetos.play()
 	Kit.fonte(self, "vento_loop", -13).play()
@@ -375,7 +383,7 @@ func _mata() -> void:
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		var onde := _tr(x, z, e, 0.1, 0.05)
-		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Mundo.CAMPINA) < 14.5 or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
+		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Mundo.CAMPINA) < 14.5 or Guia.limpo(Vector2(x, z)) or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
 			continue                    # o sorteio segue igual, so nao planta
 		_obstaculo(x, z, 0.3)
 		arv[tipo].append(onde)
@@ -414,7 +422,7 @@ func _mata() -> void:
 			if absf(x - trilha(z)) < 3.4 or Vector2(x - torre_x(), z + 84).length() < 6:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
-			if _do_posto(x, z) < 7 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1:
+			if _do_posto(x, z) < 7 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1 or Guia.limpo(Vector2(x, z)):
 				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
@@ -514,7 +522,7 @@ func _mata_nova() -> void:
 			if not vaga.call(x, z, 4.6) or Vector2(x, z).distance_to(Mundo.GIGANTE) < 9:
 				continue
 			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
-			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14:
+			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)):
 				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
@@ -553,7 +561,7 @@ func estado() -> Dictionary:
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
 			levados.erase(p.get_meta("id"))
-	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado, "filhote": lugares.crias.onde_filhote()}
+	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado, "filhote": lugares.crias.onde_filhote(), "guia": lugares.guia.salvo}
 
 ## Sai pela porta dos fundos do posto, com o mundo como estava.
 func voltar(e: Dictionary) -> void:
@@ -583,6 +591,7 @@ func _repor_mundo(e: Dictionary) -> void:
 			p.remove_from_group("pegaveis")
 			p.queue_free()
 	lugares.crias.repor(e.get("filhote", Vector2.INF))
+	lugares.guia.repor(e.get("guia", 0))
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
 func continuar(e: Dictionary) -> void:
@@ -646,12 +655,15 @@ func _animais() -> void:
 		if _na_vila:
 			return
 		eventos["caca"] = "cercado"
-		_dizer("bando", "Eles estão em volta. Não dê as costas."))
+		if not _dica.has("bando"):
+			_dica["bando"] = true
+			legenda.emit("Eles cercaram você. Encare-os com a lanterna, jogue uma pedra longe,\nou agache no escuro e fique parado até que desistam.", 9.0))
+	bando.perderam.connect(func() -> void: legenda.emit("Eles perderam você de vista.", 4.0))
 	bando.acabou.connect(func() -> void:
 		if _na_vila:                       # essa cacada nao conta para a da trilha
 			_na_vila = false
 			bando.acabado = _bando_antes
-			bando.limite_z = 48.0
+			_limites()
 		else:
 			eventos["caca"] = "escapou")
 	_rex = _novo("trex", Vector3(-66, 0, 4), 1.0, Rex.new())
@@ -724,11 +736,19 @@ func _suprimentos() -> void:
 			var deitado := Vector3(PI / 2, 0.8, 0) if t == "sinalizador" else Vector3(0, PI + 0.4 * i, 0)
 			Pegavel.criar(self, t, Vector3(x - 0.28 + i * 0.28, y + (0.52 if t == "sinalizador" else 0.56), q[0] + 0.02 * i), deitado)
 	lugares.suprir()
+	var perto_do_inicio := []
+	for q: Array in [["curativo", -67.5, 80.2], ["sinalizador", -66.9, 80.4], ["pedra", -60.0, 79.6], ["pedra", -44.0, 83.2], ["pedra", -25.0, 84.4]]:
+		perto_do_inicio.append(q)
+	for x: float in [-61.0, -48.0, -24.0, -13.0]:           # estacas acesas da partida ate a placa
+		var za := 78.0 + (x + 66.0) * 7.0 / 32.0 if x < -34 else 85.0 - (x + 34.0) * 5.0 / 27.0
+		_estaca(x, za + (2.3 if int(x) % 2 == 0 else -2.3))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -17.5, -19, -46]:
 		var x := trilha(z) + rng.randf_range(0.5, 1.2) * (1 if rng.randf() < 0.5 else -1)
 		Pegavel.criar(self, "pedra", Vector3(x, altura(x, z) + 0.03, z), Vector3(0, rng.randf() * TAU, 0))
+	for q: Array in perto_do_inicio:
+		Pegavel.criar(self, q[0], Vector3(q[1], altura(q[1], q[2]) + 0.05, q[2]), Vector3(PI / 2, 0.8, 0) if q[0] == "sinalizador" else Vector3.ZERO)
 	for p in get_children():
 		if p is Pegavel:
 			p.set_meta("id", _n_itens)
@@ -782,23 +802,26 @@ func renascer() -> void:
 	bando.recolher()
 	if _na_vila:
 		_na_vila = false
-		bando.limite_z = 48.0
+		_limites()
 		bando.acabado = _bando_antes
 	_t_leste = 12.0
 	lugares.crias.repor(lugares.crias.onde_filhote())
 	lugares.chifres.repor()
+	lugares.guia.repor()
 	_rex.recolher()
 	_espino.recolher()
 	_rapt_ativo = null
 	_rapt_prox = 7.0
 	_rapt_olhado = 0.0
 	_calado = 0.0
-	_tregua = 6.0 if _seguro < 60 else 3.0
+	_tregua = 25.0
+	_atraiu = 0.0
+	if eventos.get("caca", "") == "cercado":          # morreu para eles: tentam mais uma vez, e so
+		eventos["bando"] = eventos.get("bando", 0) + 1
 	eventos.erase("rex_saiu")
-	if _seguro > 60:
-		bando.acabado = false
-		eventos.erase("caca")
-		eventos["raptor"] = 0
+	eventos.erase("caca")
+	eventos["raptor"] = 0
+	bando.acabado = bando.acabado or eventos.get("bando", 0) >= 2
 	if _seguro > -10:
 		eventos.erase("rex")
 	if _seguro > -50:
@@ -808,6 +831,9 @@ func renascer() -> void:
 	eventos["mortes"] = eventos.get("mortes", 0) + 1
 	if abrigo != Vector2.INF:
 		davi.reviver(Vector3(abrigo.x, altura(abrigo.x, abrigo.y) + 0.05, abrigo.y), davi.cam.yaw)
+		return
+	if _seguro > 60:
+		davi.reviver(Vector3(Mundo.INICIO.x, altura(Mundo.INICIO.x, Mundo.INICIO.y) + 0.05, Mundo.INICIO.y), RUMO)
 		return
 	var x := trilha(_seguro)
 	davi.reviver(Vector3(x, altura(x, _seguro) + 0.05, _seguro), atan2(x - trilha(_seguro - 8), 8.0))
@@ -830,6 +856,7 @@ func _physics_process(dt: float) -> void:
 	_tregua -= dt
 	if davi.morto:
 		return
+	_resgatar(dt, p)
 	var perto := na_trilha(p)
 	if perto:
 		for i in 3:
@@ -849,7 +876,8 @@ func _physics_process(dt: float) -> void:
 	_pastar(dt)
 	if not bando.ativo:
 		_espreitar(dt, p)
-		if perto and _tregua < 0 and not bando.acabado and p.z > 52 and (p.z < 71 or p.z < 78 and eventos.get("raptor", 0) > 0 and _rapt_ativo == null):
+		_atraiu = maxf(0.0, _atraiu - dt * 0.07)
+		if _atraiu >= 1.0 and perto and _tregua < 0 and not bando.acabado and p.z < -50 and p.z > -76:
 			_cacada()
 	if na_trilha(p, 60) and _tregua < 0 and p.z < 47 and p.z > -10 and not eventos.has("rex"):
 		eventos["rex"] = "espera"
@@ -922,12 +950,12 @@ func _espreitar(dt: float, p: Vector3) -> void:
 			_fugir_raptor(r, p, encarando)
 		return
 	_rapt_prox -= dt
-	if _rapt_prox > 0 or p.z < 50 or p.z > 83 or bando.acabado or not na_trilha(p):
+	if _rapt_prox > 0 or _tregua > 0 or p.z < -74 or p.z > -50 or bando.acabado or not na_trilha(p):
 		return
 	# escolhe um lugar a frente, fora da trilha
 	var alvo := Vector3.ZERO
 	for i in 14:
-		var z := maxf(38.0, p.z - _rng.randf_range(12, 19))
+		var z := maxf(-81.0, p.z - _rng.randf_range(12, 19))
 		alvo = Vector3(trilha(z) + (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(0.2, 2.4), 0, z)
 		if _a_vista(alvo):
 			break
@@ -968,6 +996,7 @@ func cacada_fora(chave: String, texto: String) -> void:
 	_na_vila = true
 	_bando_antes = bando.acabado
 	bando.limite_z = -999.0
+	bando.limite_sul = 999.0
 	bando.iniciar()
 	_dizer(chave, texto)
 
@@ -1013,7 +1042,39 @@ func _por_rex(no_leste: bool, p: Vector3, ronda: Array[Vector3]) -> void:
 	_rex.campo = Mundo.CHARNECA.grow(-6) if no_leste else Rect2(-52, -3, 104, 41)
 	_rex.entrar(p, ronda)
 
+## Quem cai no barranco, ou fica escorregando sem sair do lugar, volta para o ultimo chao firme.
+func _resgatar(dt: float, p: Vector3) -> void:
+	var caiu := p.z < BARRANCO
+	if davi.is_on_floor() and not caiu:
+		_t_firme += dt
+		if _t_firme > 1.0:
+			_t_firme = 0.0
+			_firme = [_firme[1], p]
+	var tenta := davi.controle and Input.get_vector("esquerda", "direita", "frente", "tras").length() > 0.1
+	if caiu:
+		_t_preso += dt
+	elif davi.is_on_floor() or _onde_preso.distance_to(p) > 0.8:
+		_t_preso = 0.0
+		_onde_preso = p
+	elif tenta:
+		_t_preso += dt
+	if _t_preso < (0.8 if caiu else 2.0):
+		return
+	_t_preso = 0.0
+	var volta: Vector3 = _firme[0] if _firme[0] != Vector3.INF else _firme[1]
+	if volta == Vector3.INF:
+		volta = Vector3(p.x, altura(p.x, BARRANCO + 6) + 0.05, BARRANCO + 6)
+	davi.global_position = volta + Vector3.UP * 0.05
+	davi.mov.vel = Vector2.ZERO
+	davi.reset_physics_interpolation()
+	legenda.emit("Você escorregou e subiu de volta.", 4.0)
+
+func _limites() -> void:
+	bando.limite_z = -80.0
+	bando.limite_sul = -46.0
+
 func _cacada() -> void:
+	_atraiu = 0.0
 	_rapt_ativo = null
 	bando.iniciar()
 
@@ -1027,10 +1088,16 @@ func _ouvir(pos: Vector3, alcance: float) -> void:
 		_t_leste = minf(_t_leste, 1.5)
 	if not na_trilha(pos, 62):
 		return
-	if alcance > 13 and na_trilha(pos) and pos.z > 58 and pos.z < 83 and _tregua < 0 and not bando.ativo and not bando.acabado and is_physics_processing():
-		_cacada()
+	if alcance > 13 and na_trilha(pos) and pos.z > -76 and pos.z < -50 and _tregua < 0 and not bando.ativo and not bando.acabado:
+		_atraiu += 0.17
+		if _atraiu > 0.3 and not eventos.has("avisou_bando"):
+			eventos["avisou_bando"] = true
+			_atraiu = 0.3
+			_raptores[1].colocar(Vector3(trilha(pos.z) + 26, 0, pos.z - 10))
+			_raptores[1].falar("assobio", 13)
+			legenda.emit("Um assobio na mata. Eles ouvem quem corre. Ande.", 6.0)
 	# e correr no campo traz o T. rex de volta
-	if alcance > 13 and pos.z < 45 and pos.z > -6 and eventos.get("rex", "") == "espera":
+	if alcance > 13 and pos.z < 45 and pos.z > -6 and _tregua < 0 and eventos.get("rex", "") == "espera":
 		eventos["rex"] = "correu"       # nem espera: vem cortar o caminho
 		_calado = 120
 		_por_rex(false, Vector3(trilha(pos.z) - 32, 0, clampf(pos.z - 25, 0, 30)), [Vector3(trilha(12), 0, 12), Vector3(20, 0, 24), Vector3(-10, 0, 6), Vector3(60, 0, 8)])
@@ -1108,5 +1175,8 @@ func _cena_torre() -> void:
 	r.play()                         # identica, ate a respiracao
 	legenda.emit("[rádio] — Davi. Eu estou aqui embaixo. Vem me buscar.", 6)
 	await _esperar(7)
-	eventos["fim"] = true
-	terminou.emit()
+	if Missoes.feita("iara"):         # quem ja a conhece sabe o caminho
+		eventos["fim"] = true
+		terminou.emit()
+	else:
+		lugares.guia.comecar()

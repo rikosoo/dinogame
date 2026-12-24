@@ -4,21 +4,20 @@ Floresta dos Sussurros,Floresta dos Sussurros,Whispering Forest,Forêt des Murmu
 Vale dos Gigantes,Vale dos Gigantes,Valley of the Giants,Vallée des Géants,Valle de los Gigantes
 "Posto científico, sala do gerador","Posto científico, sala do gerador","Research outpost, generator room","Poste scientifique, salle du générateur","Puesto científico, sala del generador"
 GÊNESIS   POSTO 3,GÊNESIS   POSTO 3,GENESIS   OUTPOST 3,GENÈSE   POSTE 3,GÉNESIS   PUESTO 3
-Siga a trilha até a luz vermelha. Eles escutam.,Siga a trilha até a luz vermelha. Eles escutam.,Follow the trail to the red light. They are listening.,Suivez le sentier jusqu'à la lumière rouge. Ils écoutent.,Sigue el sendero hasta la luz roja. Ellos escuchan.
 Ela não enxerga. Ela escuta.,Ela não enxerga. Ela escuta.,It cannot see. It listens.,Elle ne voit pas. Elle écoute.,Ella no ve. Ella escucha.
-"{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular
+"{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
 E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa
-Esc pausa    L idioma","{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular
+Esc pausa    L idioma","{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
 E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa
-Esc pausa    L idioma","{W}{A}{S}{D} walk    Shift run    Ctrl crouch    Space jump
+Esc pausa    L idioma","{W}{A}{S}{D} walk    Shift run    Ctrl or C crouch    Space jump
 V switch camera    F flashlight    T wind it up
 E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook    M map
-Esc pause    L language","{W}{A}{S}{D} marcher    Maj courir    Ctrl s'accroupir    Espace sauter
+Esc pause    L language","{W}{A}{S}{D} marcher    Maj courir    Ctrl ou C s'accroupir    Espace sauter
 V changer de vue    F lampe    T la remonter
 E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet    M carte
-Échap pause    L langue","{W}{A}{S}{D} caminar    Shift correr    Ctrl agacharse    Espacio saltar
+Échap pause    L langue","{W}{A}{S}{D} caminar    Shift correr    Ctrl o C agacharse    Espacio saltar
 V cambiar cámara    F linterna    T darle cuerda
 E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno    M mapa
 Esc pausa    L idioma"
@@ -90,7 +89,6 @@ Fogo afasta os Deinonychus. O T. rex vai até ele.,Fogo afasta os Deinonychus. O
 Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.,Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.,Plays a tape on the ground and lures whatever hears it. [G] records an animal's voice.,Joue une cassette au sol et attire ceux qui l'entendent. [G] enregistre la voix d'un animal.,Reproduce una cinta en el suelo y atrae a quien la oiga. [G] graba la voz de un animal.
 "Ferido, fique parado e segure o botão esquerdo.","Ferido, fique parado e segure o botão esquerdo.","When hurt, stand still and hold the left button.","Blessé, restez immobile et maintenez le clic gauche.","Si te hieren, quédate quieto y mantén el botón izquierdo."
 A luz do posto voltou. Dá para ver de longe.,A luz do posto voltou. Dá para ver de longe.,The outpost lights are back. You can see them from afar.,La lumière du poste est revenue. On la voit de loin.,La luz del puesto ha vuelto. Se ve desde lejos.
-Eles estão em volta. Não dê as costas.,Eles estão em volta. Não dê as costas.,They are all around. Don't turn your back.,Ils vous encerclent. Ne leur tournez pas le dos.,Están alrededor. No les des la espalda.
 Corra para as árvores.,Corra para as árvores.,Run for the trees.,Courez vers les arbres.,Corre hacia los árboles.
 Agache no capim e apague a luz.,Agache no capim e apague a luz.,Crouch in the grass and turn off the light.,Accroupissez-vous dans l'herbe et éteignez la lampe.,Agáchate en la hierba y apaga la luz.
 — Socorro. Tem alguém aí? Eu estou aqui embaixo.,— Socorro. Tem alguém aí? Eu estou aqui embaixo.,— Help. Is anyone there? I'm down here.,— À l'aide. Il y a quelqu'un ? Je suis en bas.,—Socorro. ¿Hay alguien ahí? Estoy aquí abajo.
@@ -196,12 +194,12 @@ Tab closes it.","Appuyez sur Tab. Ce que vous observez devient des notes, qui ai
 Tab le ferme.","Pulsa Tab. Lo que observas se vuelve notas, y ayudan a sobrevivir.
 Tab lo cierra."
 Acenda a lanterna,Acenda a lanterna,Turn on the flashlight,Allumez la lampe,Enciende la linterna
-"Entre no contêiner e aperte F.
-No escuro ela ajuda, mas também mostra onde você está.","Entre no contêiner e aperte F.
-No escuro ela ajuda, mas também mostra onde você está.","Enter the container and press F.
-It helps in the dark, but it also shows where you are.","Entrez dans le conteneur et appuyez sur F.
-Elle aide dans le noir, mais montre aussi où vous êtes.","Entra en el contenedor y pulsa F.
-Ayuda en la oscuridad, pero también muestra dónde estás."
+"Passe pela porta e entre na caixa de metal com a placa ENTRADA. Lá dentro, aperte F.
+No escuro ela ajuda, mas também mostra onde você está.","Passe pela porta e entre na caixa de metal com a placa ENTRADA. Lá dentro, aperte F.
+No escuro ela ajuda, mas também mostra onde você está.","Go through the gate and walk into the big metal box marked ENTRANCE. Once inside, press F.
+It helps in the dark, but it also shows where you are.","Passez la porte et entrez dans la grande caisse en métal marquée ENTRÉE. À l’intérieur, appuyez sur F.
+Elle aide dans le noir, mais montre aussi où vous êtes.","Cruza la puerta y entra en la caja de metal con el cartel ENTRADA. Dentro, pulsa F.
+En la oscuridad ayuda, pero también muestra dónde estás."
 Dê corda na lanterna,Dê corda na lanterna,Wind the flashlight,Remontez la lampe,Dale cuerda a la linterna
 "A bateria está acabando. Segure T até carregar.
 A manivela faz barulho.","A bateria está acabando. Segure T até carregar.
@@ -212,7 +210,6 @@ La manivela hace ruido."
 Pule a barreira,Pule a barreira,Jump the barrier,Sautez la barrière,Salta la barrera
 Ande para a frente e aperte Espaço.,Ande para a frente e aperte Espaço.,Walk forward and press Space.,Avancez et appuyez sur Espace.,Avanza y pulsa Espacio.
 Passe por baixo,Passe por baixo,Go under,Passez dessous,Pasa por debajo
-Segure Ctrl para agachar e atravesse sem soltar.,Segure Ctrl para agachar e atravesse sem soltar.,Hold Ctrl to crouch and go through without letting go.,Maintenez Ctrl pour vous accroupir et traversez sans relâcher.,Mantén Ctrl para agacharte y cruza sin soltarlo.
 Cuide do ferimento,Cuide do ferimento,Treat the wound,Soignez la blessure,Cura la herida
 O arame cortou você. Pegue o curativo com E. Depois fique parado e segure o botão esquerdo.,O arame cortou você. Pegue o curativo com E. Depois fique parado e segure o botão esquerdo.,The wire cut you. Pick up the bandage with E. Then stand still and hold the left button.,Le fil vous a coupé. Prenez le bandage avec E. Puis restez immobile et maintenez le clic gauche.,El alambre te cortó. Toma la venda con E. Luego quédate quieto y mantén el botón izquierdo.
 Correr faz barulho,Correr faz barulho,Running makes noise,Courir fait du bruit,Correr hace ruido
@@ -243,8 +240,6 @@ M lo cierra."
 A voz na frequência 17,A voz na frequência 17,The Voice on Frequency 17,La voix sur la fréquence 17,La voz en la frecuencia 17
 Lia desapareceu há 22 anos. A voz não envelheceu.,Lia desapareceu há 22 anos. A voz não envelheceu.,Lia vanished 22 years ago. The voice has not aged.,Lia a disparu il y a 22 ans. La voix n’a pas vieilli.,Lia desapareció hace 22 años. La voz no ha envejecido.
 Tarefas,Tarefas,Tasks,Tâches,Tareas
-principal,principal,main,principale,principal
-secundária,secundária,side,secondaire,secundaria
 concluída,concluída,done,terminée,completada
 N L S O,N L S O,N E S W,N E S O,N E S O
 Siga a trilha e atravesse a mata.,Siga a trilha e atravesse a mata.,Follow the trail through the woods.,Suivez le sentier à travers les bois.,Sigue el sendero y atraviesa el bosque.
@@ -405,3 +400,93 @@ Campina dos Chifres,Campina dos Chifres,Horn Meadow,Pré des Cornes,Prado de los
 Balança os chifres e se põe na frente do filhote. É um aviso: recue devagar. Quem corre ou insiste leva a investida.,Balança os chifres e se põe na frente do filhote. É um aviso: recue devagar. Quem corre ou insiste leva a investida.,It shakes its horns and stands in front of its calf. That is a warning: back away slowly. Run or push on and it will charge.,"Il secoue ses cornes et se place devant son petit. C’est un avertissement : reculez lentement. Si vous courez ou insistez, il charge.","Sacude los cuernos y se pone delante de su cría. Es un aviso: retrocede despacio. Si corres o insistes, embiste."
 "É pesado e quase não faz curva: saia de lado, ou ponha uma árvore no meio. O fogo o faz recuar.","É pesado e quase não faz curva: saia de lado, ou ponha uma árvore no meio. O fogo o faz recuar.","It is heavy and can barely turn: sidestep it, or put a tree in between. Fire makes it back off.","Il est lourd et tourne à peine : écartez-vous sur le côté, ou mettez un arbre entre vous. Le feu le fait reculer.","Es pesado y casi no gira: apártate a un lado, o pon un árbol en medio. El fuego lo hace retroceder."
 Triceratops,Triceratops,Triceratops,Tricératops,Triceratops
+ENTRADA,ENTRADA,ENTRANCE,ENTRÉE,ENTRADA
+A Moça da Mata,A Moça da Mata,The Girl of the Woods,La Fille des bois,La Chica del Bosque
+"Iara nasceu aqui. Ela conhece o nome de Lia, e não quis dizer de onde.","Iara nasceu aqui. Ela conhece o nome de Lia, e não quis dizer de onde.","Iara was born here. She knows the name Lia, and would not say from where.",Iara est née ici. Elle connaît le nom de Lia et n’a pas voulu dire d’où.,Iara nació aquí. Conoce el nombre de Lia y no quiso decir de dónde.
+Há um pano vermelho perto da torre. Siga os panos para oeste.,Há um pano vermelho perto da torre. Siga os panos para oeste.,There is a red cloth near the tower. Follow the cloths west.,Il y a un tissu rouge près de la tour. Suivez les tissus vers l’ouest.,Hay un trapo rojo cerca de la torre. Sigue los trapos hacia el oeste.
+Há uma mochila no chão. Veja o que tem nela.,Há uma mochila no chão. Veja o que tem nela.,There is a backpack on the ground. See what is in it.,Il y a un sac à dos par terre. Regardez ce qu’il contient.,Hay una mochila en el suelo. Mira qué tiene dentro.
+"Siga a moça. Sem luz e sem correr. Se ela parar, pare.","Siga a moça. Sem luz e sem correr. Se ela parar, pare.","Follow the girl. No light and no running. If she stops, stop.","Suivez la fille. Sans lumière et sans courir. Si elle s’arrête, arrêtez-vous.","Sigue a la chica. Sin luz y sin correr. Si ella se para, párate."
+Fale com ela.,Fale com ela.,Talk to her.,Parlez-lui.,Habla con ella.
+Desça ao vale pelo caminho ao lado do abrigo.,Desça ao vale pelo caminho ao lado do abrigo.,Go down to the valley by the path beside the shelter.,Descendez dans la vallée par le chemin près de l’abri.,Baja al valle por el camino junto al refugio.
+Amanhecer,Amanhecer,Daybreak,Aube,Amanecer
+Há fumaça do outro lado do vale. Alguém vive ali.,Há fumaça do outro lado do vale. Alguém vive ali.,There is smoke across the valley. Someone lives there.,Il y a de la fumée de l’autre côté de la vallée. Quelqu’un vit là-bas.,Hay humo al otro lado del valle. Alguien vive allí.
+Abrigo de Iara,Abrigo de Iara,Iara’s Shelter,Abri d’Iara,Refugio de Iara
+Segure para abrir a mochila,Segure para abrir a mochila,Hold to open the backpack,Maintenez pour ouvrir le sac,Mantén para abrir la mochila
+Olhar o desenho,Olhar o desenho,Look at the drawing,Regarder le dessin,Mirar el dibujo
+Segure para descer ao vale,Segure para descer ao vale,Hold to go down to the valley,Maintenez pour descendre,Mantén para bajar al valle
+Falar com a moça,Falar com a moça,Talk to the girl,Parler à la fille,Hablar con la chica
+"Um pano vermelho, amarrado há pouco tempo. Alguém passou aqui.","Um pano vermelho, amarrado há pouco tempo. Alguém passou aqui.","A red cloth, tied not long ago. Someone came through here.","Un tissu rouge, noué il y a peu. Quelqu’un est passé ici.","Un trapo rojo, atado hace poco. Alguien pasó por aquí."
+Um laço. A mochila era a isca.,Um laço. A mochila era a isca.,A snare. The backpack was the bait.,Un collet. Le sac était l’appât.,Un lazo. La mochila era el cebo.
+MOÇA — Não grita. Eles estão perto.,MOÇA — Não grita. Eles estão perto.,GIRL — Don’t shout. They’re close.,FILLE — Ne crie pas. Ils sont tout près.,CHICA — No grites. Están cerca.
+MOÇA — Quem é você?,MOÇA — Quem é você?,GIRL — Who are you?,FILLE — Qui es-tu ?,CHICA — ¿Quién eres?
+DAVI — Davi. Davi Moura. Estou procurando a minha irmã. Lia.,DAVI — Davi. Davi Moura. Estou procurando a minha irmã. Lia.,DAVI — Davi. Davi Moura. I’m looking for my sister. Lia.,DAVI — Davi. Davi Moura. Je cherche ma sœur. Lia.,DAVI — Davi. Davi Moura. Busco a mi hermana. Lia.
+MOÇA — ...Não conheço esse nome.,MOÇA — ...Não conheço esse nome.,GIRL — ...I don’t know that name.,FILLE — ...Je ne connais pas ce nom.,CHICA — ...No conozco ese nombre.
+MOÇA — Vou soltar você. Sem luz. Faz o que eu fizer.,MOÇA — Vou soltar você. Sem luz. Faz o que eu fizer.,GIRL — I’ll cut you down. No light. Do what I do.,FILLE — Je vais te libérer. Pas de lumière. Fais comme moi.,CHICA — Voy a soltarte. Sin luz. Haz lo que yo haga.
+MOÇA — Um estalo: pare. Dois: ande. Sem correr.,MOÇA — Um estalo: pare. Dois: ande. Sem correr.,GIRL — One click: stop. Two: walk. No running.,FILLE — Un claquement : arrête. Deux : marche. Sans courir.,CHICA — Un chasquido: para. Dos: anda. Sin correr.
+"Um estalo. Fique parado, sem luz.","Um estalo. Fique parado, sem luz.","One click. Stay still, no light.","Un claquement. Ne bougez pas, sans lumière.","Un chasquido. Quédate quieto, sin luz."
+Dois estalos. Ande.,Dois estalos. Ande.,Two clicks. Walk.,Deux claquements. Marchez.,Dos chasquidos. Anda.
+"MOÇA — Estão dormindo. Abaixa, e não corre.","MOÇA — Estão dormindo. Abaixa, e não corre.","GIRL — They’re asleep. Get low, and don’t run.","FILLE — Ils dorment. Baisse-toi, et ne cours pas.","CHICA — Están dormidos. Agáchate, y no corras."
+MOÇA — Você aprende rápido.,MOÇA — Você aprende rápido.,GIRL — You learn fast.,FILLE — Tu apprends vite.,CHICA — Aprendes rápido.
+MOÇA — A luz! Apaga.,MOÇA — A luz! Apaga.,GIRL — The light! Turn it off.,FILLE — La lumière ! Éteins.,CHICA — ¡La luz! Apágala.
+MOÇA — Não se mexe.,MOÇA — Não se mexe.,GIRL — Don’t move.,FILLE — Ne bouge pas.,CHICA — No te muevas.
+MOÇA — Abaixa. Devagar.,MOÇA — Abaixa. Devagar.,GIRL — Get down. Slowly.,FILLE — Baisse-toi. Doucement.,CHICA — Agáchate. Despacio.
+MOÇA — Não dê as costas para eles!,MOÇA — Não dê as costas para eles!,GIRL — Don’t turn your back on them!,FILLE — Ne leur tourne pas le dos !,CHICA — ¡No les des la espalda!
+Eles acordaram. Encare-os com a luz até que desistam.,Eles acordaram. Encare-os com a luz até que desistam.,They are awake. Face them with the light until they give up.,Ils sont réveillés. Faites-leur face avec la lumière jusqu’à ce qu’ils renoncent.,Se han despertado. Encáralos con la luz hasta que desistan.
+MOÇA — Vem. Antes que voltem.,MOÇA — Vem. Antes que voltem.,GIRL — Come on. Before they’re back.,FILLE — Viens. Avant qu’ils reviennent.,CHICA — Ven. Antes de que vuelvan.
+MOÇA — Aqui eles não sobem. Senta.,MOÇA — Aqui eles não sobem. Senta.,GIRL — They don’t climb up here. Sit.,FILLE — Ils ne montent pas ici. Assieds-toi.,CHICA — Aquí no suben. Siéntate.
+"Uma menina e uma mulher de cabelo grisalho, de mãos dadas.
+Embaixo, a lápis: “Para Iara. L.”","Uma menina e uma mulher de cabelo grisalho, de mãos dadas.
+Embaixo, a lápis: “Para Iara. L.”","A little girl and a grey-haired woman, holding hands.
+Below, in pencil: “For Iara. L.”","Une fillette et une femme aux cheveux gris, main dans la main.
+En dessous, au crayon : « Pour Iara. L. »","Una niña y una mujer de pelo canoso, tomadas de la mano.
+Debajo, a lápiz: «Para Iara. L.»"
+MOÇA — Larga isso. Não é seu.,MOÇA — Larga isso. Não é seu.,GIRL — Put that down. It’s not yours.,FILLE — Lâche ça. Ce n’est pas à toi.,CHICA — Suelta eso. No es tuyo.
+"IARA — Meu nome é Iara. Nasci aqui. Tem mais gente, do outro lado do vale.","IARA — Meu nome é Iara. Nasci aqui. Tem mais gente, do outro lado do vale.","IARA — My name is Iara. I was born here. There are more of us, across the valley.","IARA — Je m’appelle Iara. Je suis née ici. Il y a d’autres gens, de l’autre côté de la vallée.","IARA — Me llamo Iara. Nací aquí. Hay más gente, al otro lado del valle."
+DAVI — Aqui? Disseram que ninguém tinha sobrevivido.,DAVI — Aqui? Disseram que ninguém tinha sobrevivido.,DAVI — Here? They said no one had survived.,DAVI — Ici ? On a dit que personne n’avait survécu.,DAVI — ¿Aquí? Dijeron que nadie había sobrevivido.
+"IARA — Você veio pela voz do rádio, não foi? Todos vêm.","IARA — Você veio pela voz do rádio, não foi? Todos vêm.","IARA — You came for the voice on the radio, didn’t you? They all do.","IARA — Tu es venu pour la voix de la radio, non ? Ils viennent tous pour ça.","IARA — Viniste por la voz de la radio, ¿no? Todos vienen por eso."
+IARA — Quem vai atrás dela não volta.,IARA — Quem vai atrás dela não volta.,IARA — Whoever goes after it doesn’t come back.,IARA — Ceux qui la suivent ne reviennent pas.,IARA — Quien va tras ella no vuelve.
+DAVI — É a minha irmã. Você ficou diferente quando eu disse o nome dela.,DAVI — É a minha irmã. Você ficou diferente quando eu disse o nome dela.,DAVI — She’s my sister. You changed when I said her name.,DAVI — C’est ma sœur. Tu as changé quand j’ai dit son nom.,DAVI — Es mi hermana. Cambiaste cuando dije su nombre.
+"IARA — De manhã, siga o rio. Procure o Tomé. E não fale dessa voz para ninguém.","IARA — De manhã, siga o rio. Procure o Tomé. E não fale dessa voz para ninguém.","IARA — In the morning, follow the river. Look for Tomé. And tell no one about that voice.","IARA — Au matin, suis la rivière. Cherche Tomé. Et ne parle de cette voix à personne.","IARA — Por la mañana, sigue el río. Busca a Tomé. Y no hables de esa voz con nadie."
+IARA — Leva isto. E lembra: eles respeitam quem encara.,IARA — Leva isto. E lembra: eles respeitam quem encara.,IARA — Take this. And remember: they respect whoever faces them.,IARA — Prends ça. Et souviens-toi : ils respectent qui leur fait face.,IARA — Llévate esto. Y recuerda: respetan a quien los encara.
+"Eles cercaram você. Encare-os com a lanterna, jogue uma pedra longe,
+ou agache no escuro e fique parado até que desistam.","Eles cercaram você. Encare-os com a lanterna, jogue uma pedra longe,
+ou agache no escuro e fique parado até que desistam.","They have surrounded you. Face them with the flashlight, throw a stone far away,
+or crouch in the dark and stay still until they give up.","Ils vous ont encerclé. Faites-leur face avec la lampe, jetez une pierre au loin,
+ou accroupissez-vous dans le noir sans bouger jusqu’à ce qu’ils renoncent.","Te han rodeado. Encáralos con la linterna, tira una piedra lejos,
+o agáchate en la oscuridad y quédate quieto hasta que desistan."
+Eles perderam você de vista.,Eles perderam você de vista.,They lost sight of you.,Ils vous ont perdu de vue.,Te han perdido de vista.
+Um assobio na mata. Eles ouvem quem corre. Ande.,Um assobio na mata. Eles ouvem quem corre. Ande.,A whistle in the woods. They hear anyone who runs. Walk.,Un sifflement dans les bois. Ils entendent ceux qui courent. Marchez.,Un silbido en el bosque. Oyen a quien corre. Camina.
+^  TORRE,^  TORRE,^  TOWER,^  TOUR,^  TORRE
+"Siga a marca dourada: ela mostra o caminho.
+Andar quase não faz barulho. Correr chama quem caça.","Siga a marca dourada: ela mostra o caminho.
+Andar quase não faz barulho. Correr chama quem caça.","Follow the golden marker: it shows the way.
+Walking makes almost no noise. Running draws the hunters.","Suivez le repère doré : il montre le chemin.
+Marcher ne fait presque pas de bruit. Courir attire les chasseurs.","Sigue la marca dorada: muestra el camino.
+Caminar casi no hace ruido. Correr atrae a los que cazan."
+história: siga esta,história: siga esta,story: follow this one,histoire : suivez celle-ci,historia: sigue esta
+"secundária, opcional","secundária, opcional","side, optional","secondaire, facultative","secundaria, opcional"
+Você,Você,You,Vous,Tú
+Come,Come,Eats,Mange,Come
+Tamanho,Tamanho,Size,Taille,Tamaño
+Peso,Peso,Weight,Poids,Peso
+Perigo,Perigo,Danger,Danger,Peligro
+Animais observados: %d de %d,Animais observados: %d de %d,Animals observed: %d of %d,Animaux observés : %d sur %d,Animales observados: %d de %d
+Carnívoro: caça em grupo,Carnívoro: caça em grupo,Carnivore: hunts in packs,Carnivore : chasse en meute,Carnívoro: caza en grupo
+Carnívoro: grandes herbívoros,Carnívoro: grandes herbívoros,Carnivore: large herbivores,Carnivore : grands herbivores,Carnívoro: grandes herbívoros
+Carnívoro: peixes e o que cair na água,Carnívoro: peixes e o que cair na água,"Carnivore: fish, and whatever falls in","Carnivore : poissons, surtout",Carnívoro: peces y lo que caiga al agua
+Carnívoro: animais pequenos,Carnívoro: animais pequenos,Carnivore: small animals,Carnivore : petits animaux,Carnívoro: animales pequeños
+Herbívoro: folhas do alto das árvores,Herbívoro: folhas do alto das árvores,Herbivore: leaves from the treetops,Herbivore : feuilles de la cime des arbres,Herbívoro: hojas de las copas
+Herbívoro: plantas baixas,Herbívoro: plantas baixas,Herbivore: low plants,Herbivore : plantes basses,Herbívoro: plantas bajas
+"3,4 m de comprimento","3,4 m de comprimento",3.4 m long,"3,4 m de long","3,4 m de largo"
+12 m de comprimento,12 m de comprimento,12 m long,12 m de long,12 m de largo
+14 m de comprimento,14 m de comprimento,14 m long,14 m de long,14 m de largo
+"5 m de altura, 10 m de asa a asa","5 m de altura, 10 m de asa a asa","5 m tall, 10 m wingspan","5 m de haut, 10 m d’envergure","5 m de alto, 10 m de envergadura"
+22 m de comprimento,22 m de comprimento,22 m long,22 m de long,22 m de largo
+"8,5 m de comprimento","8,5 m de comprimento",8.5 m long,"8,5 m de long","8,5 m de largo"
+75 kg,75 kg,75 kg,75 kg,75 kg
+200 kg,200 kg,200 kg,200 kg,200 kg
+8 toneladas,8 toneladas,8 tonnes,8 tonnes,8 toneladas
+7 toneladas,7 toneladas,7 tonnes,7 tonnes,7 toneladas
+40 toneladas,40 toneladas,40 tonnes,40 tonnes,40 toneladas
+"Segure Ctrl, ou aperte C para ficar agachado, e atravesse.","Segure Ctrl, ou aperte C para ficar agachado, e atravesse.","Hold Ctrl, or press C to stay crouched, and go through.","Maintenez Ctrl, ou appuyez sur C pour rester accroupi, et passez.","Mantén Ctrl, o pulsa C para seguir agachado, y pasa."
+Você escorregou e subiu de volta.,Você escorregou e subiu de volta.,You slipped and climbed back up.,Vous avez glissé et êtes remonté.,Resbalaste y volviste a subir.

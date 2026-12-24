@@ -86,6 +86,16 @@ func _foto(n: String) -> void:
 			campo._rex.recolher()
 			campo.posto.ligar()
 			_por(t.call(24), 22, -1.75, 0.05)
+		"p_comeco":
+			_por(Mundo.INICIO.x, Mundo.INICIO.y, Campo.RUMO, 0.0, true)
+			_ui._mostrar(_ui._ajuda, "", 0.01, 0.01)
+			campo._raptores[1].falar("assobio", 0)
+			Ruido.chamado.emit("deinonychus", "assobio", campo.davi.global_position + Vector3(20, 0, 25))
+		"p_laco":
+			_por(-31, -78.5, 1.3, 0.05, true)
+		"p_refugio":
+			Missoes.passo["iara"] = 4
+			_por(-57, -76.5, 0.9, -0.03, true)
 		"p_inicio": _por(t.call(92), 92, atan2(t.call(92) - t.call(84), 8.0), 0.0, true)
 		"c_acampamento": _por(-106.5, 28.5, 0.75, -0.06, true)
 		"c_ovo":
@@ -417,7 +427,7 @@ func _treino(a: PackedStringArray) -> void:
 		await get_tree().physics_frame
 	var d := c.davi
 	for n in a[1].split(","):
-		var q: Array = {"t_olhar": [0, 0.0, 6.0, 0.35, 0.0], "t_binoculo": [2, 0.0, -1.0, 1.35, 0.10], "t_lanterna": [4, 0.0, -9.0, 0.0, 0.0], "t_pular": [6, 0.0, -22.0, 0.0, -0.1], "t_agachar": [7, 0.0, -28.0, 0.0, -0.02],
+		var q: Array = {"t_olhar": [0, 0.0, 6.0, 0.35, 0.0], "t_binoculo": [2, 0.0, -1.0, 1.35, 0.10], "t_lanterna": [4, 0.0, -9.0, 0.0, 0.0], "t_entrada": [5, 0.0, -6.0, 0.0, 0.05], "t_pular": [6, 0.0, -22.0, 0.0, -0.1], "t_agachar": [7, 0.0, -28.0, 0.0, -0.02],
 			"t_correr": [9, 0.5, -41.5, -0.45, -0.08], "t_encarar": [10, 0.0, -47.0, -0.95, -0.04], "t_furtivo": [15, -3.0, -54.0, -0.5, 0.0], "t_agua": [16, 0.0, -76.5, 0.0, -0.12], "t_portao": [17, 0.0, -90.0, 0.0, 0.05]}[n]
 		c.passo = q[0]
 		c._pausa = 0

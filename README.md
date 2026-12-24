@@ -13,7 +13,7 @@ Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + 
 
 | Animal | Regra |
 |---|---|
-| Deinonychus (trio) | Atacam pelas costas. Pare e encare; a lanterna os afasta. Correr piora. Quando um eriça as penas, é ele que vai atacar |
+| Deinonychus (trio) | Caçam na mata depois do lago e ouvem quem corre; quem anda passa. Se cercarem: encare com a lanterna, jogue uma pedra longe, ou agache parado no escuro até desistirem. Quando um eriça as penas, é ele que vai atacar |
 | T. rex | Percebe movimento, barulho, luz e sangue. Apague a lanterna, agache no capim, espere. Se rugir, corra para as árvores |
 | Espinossauro | Mora no lago que alaga a trilha e sente a água se mexer. Atravesse agachado, jogue uma pedra na água longe de você ou contorne pelo seco. Se bramir, saia da água |
 | Quetzalcoatlus | Estala o bico antes de bicar. Abaixe-se ou espere |

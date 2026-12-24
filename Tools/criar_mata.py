@@ -21,7 +21,7 @@ def lamina(p,d,l,w,queda):
     """ramo achatado e recortado que cai na ponta"""
     p,d=V(p),V(d).normalized(); lado=d.cross(V((0,0,1))).normalized(); vs=[p]; fs=[]; n=9
     for i in range(1,n+1):
-        t=i/n; c=p+d*l*t+V((0,0,-queda*t*t)); a=w*(1-t)**.7*(1.35 if i%2 else .38); vs+=[c-lado*a+V((0,0,-.12*w)),c+V((0,0,.05*w)),c+lado*a+V((0,0,-.12*w))]
+        t=i/n; c=p+d*l*t+V((0,0,-queda*t*t)); a=w*(1-t)**.7*(1.14 if i%2 else .66); vs+=[c-lado*a+V((0,0,-.12*w)),c+V((0,0,.05*w)),c+lado*a+V((0,0,-.12*w))]
     fs=[(0,1,2),(0,2,3)]
     for i in range(n-1): a=1+i*3; fs+=[(a,a+3,a+4,a+1),(a+1,a+4,a+5,a+2)]
     return vs,fs
@@ -30,14 +30,14 @@ for k,(h,viva) in enumerate(((13,1),(17,1),(11,0))):
     em=lambda z:next(a[0].lerp(b[0],(z-a[0].z)/(b[0].z-a[0].z)) for a,b in zip(eixo,eixo[1:]) if z<=b[0].z+1e-3)
     for i in range(5): a=i*1.26+k; t.add(tubo([(V((cos(a)*.1,sin(a)*.1,.5)),.13),(V((cos(a)*.45,sin(a)*.45,.08)),.09),(V((cos(a)*.95,sin(a)*.95,-.12)),.03)],5))
     if viva:
-        for i in range(10): a=random.uniform(0,6.28); z=random.uniform(2,h*.4); c=em(z); t.add(tubo([(c,.045),(c+V((cos(a),sin(a),-.1))*random.uniform(.5,1.3),.008)],4))
+        for i in range(3): a=random.uniform(0,6.28); z=random.uniform(3,h*.4); c=em(z); t.add(tubo([(c,.045),(c+V((cos(a),sin(a),-.1))*random.uniform(.3,.7),.014)],4))
         for i in range(17):
             z=h*.30+(h*.66)*i/16; R=(1-i/17.5)*h*.21+.25; n=12
             for j in range(n): a=2*pi*(j+.5*(i%2))/n+random.uniform(-.2,.2); f.add(lamina(em(z),(cos(a),sin(a),.12),R*random.uniform(.7,1.12),R*.17,R*random.uniform(.3,.5)))
     else:
-        for i in range(17):
+        for i in range(8):
             a=random.uniform(0,6.28); z=random.uniform(3,h*.95); c=em(min(z,h-.5)); l=random.uniform(.8,2.6)*(1.2-z/h); d=V((cos(a),sin(a),random.uniform(.1,.6))); p=c+d*l; t.add(tubo([(c,.07),(c+d*l*.5+V((0,0,-.1)),.045),(p,.014)],5))
-            for _ in range(2): b=a+random.uniform(-1,1); t.add(tubo([(c+d*l*.6,.025),(c+d*l*.6+V((cos(b),sin(b),.4))*l*.45,.006)],4))
+            for _ in range(1): b=a+random.uniform(-1,1); t.add(tubo([(c+d*l*.6,.025),(c+d*l*.6+V((cos(b),sin(b),.4))*l*.45,.006)],4))
     fim(f"arvore{k+1}",[(t,casca)]+([(f,folha)] if viva else []))
 random.seed(3); f=M()
 for i in range(13):

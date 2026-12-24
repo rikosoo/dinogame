@@ -19,7 +19,7 @@ var passo_andar := 0.8
 var passo_correr := 1.55
 var passo_agachado := 0.6
 var som_agachado := 1.5
-var som_andar := 6.0
+var som_andar := 4.0
 var som_correr := 14.0
 var som_pulo := 4.0
 

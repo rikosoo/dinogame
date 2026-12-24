@@ -2,7 +2,7 @@ class_name Interface
 extends CanvasLayer
 ## Interface minima. F1 mostra a depuracao: numeros e aneis de som.
 
-const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa\nEsc pausa    L idioma"
+const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa\nEsc pausa    L idioma"
 
 var cena: Node3D
 var depurar := false
@@ -28,6 +28,8 @@ var _voz: AudioStreamPlayer
 var _morte: Tween
 var _faixas: Array[ColorRect] = []
 var _aneis: Array = []
+var _ecos: Array = []         # vozes de animais: [de onde, o que, segundos]
+const VOZES := ["assobio", "rosnado", "rugido", "matraca", "bramido", "bufo"]
 var _malha := ImmediateMesh.new()
 var _anel := MeshInstance3D.new()
 
@@ -118,6 +120,9 @@ func _ready() -> void:
 	mc.material_override = m
 	mc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mc)
+	Ruido.chamado.connect(func(_e: String, som_: String, p: Vector3) -> void:
+		if som_ in VOZES:
+			_ecos.append([p, som_, 2.6]))
 	Ruido.ouvido.connect(func(p: Vector3, a: float) -> void: _aneis.append([p, a, 1.0]))
 
 func _texto(l: Label, tam: int, y: float) -> void:
@@ -183,6 +188,7 @@ func abrir(titulo: String, lugar: String, ajuda: String, controles: bool) -> voi
 	_faixas[0].offset_bottom = 0
 	_faixas[1].offset_top = 0
 	_aneis.clear()
+	_ecos.clear()
 	if _morte:
 		_morte.kill()
 	_preto.color = Color.BLACK
@@ -262,6 +268,9 @@ func _process(dt: float) -> void:
 	_cones.clear_surfaces()
 	for a in _aneis:
 		a[2] -= dt
+	for e in _ecos:
+		e[2] -= dt
+	_ecos = _ecos.filter(func(e: Array) -> bool: return e[2] > 0)
 	_aneis = _aneis.filter(func(a: Array) -> bool: return a[2] > 0)
 	if depurar or cena is Treino:
 		_desenhar_aneis()
@@ -348,15 +357,80 @@ func _desenhar_bussola() -> void:
 		var m_t := "%d m" % int(v.length())
 		_quadro.draw_string_outline(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, 4, Color(0, 0, 0, 0.7))
 		_quadro.draw_string(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, ouro)
-	if _objetivo > 0:
-		var k := clampf(_objetivo, 0, 1)
+		_marca(d, s, alvo, ouro)
+	if _objetivo > 0 or Missoes.LISTA[s].has("historia"):       # a historia fica sempre escrita, mais apagada
+		var k := clampf(_objetivo, 0.62, 1) if Missoes.LISTA[s].has("historia") else clampf(_objetivo, 0, 1)
 		var q := Vector2(c.x - 330, c.y + 50)
 		_quadro.draw_multiline_string_outline(f, q, tr(Missoes.texto(s)), HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, 5, Color(0, 0, 0, 0.75 * k))
 		_quadro.draw_multiline_string(f, q, tr(Missoes.texto(s)), HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, Color(0.92, 0.90, 0.82, k))
 
+## A marca dourada no mundo: o proximo trecho do caminho, e quanto falta ao todo.
+func _marca(d: Davi, s: String, alvo: Vector2, ouro: Color) -> void:
+	var p := Vector2(d.global_position.x, d.global_position.z)
+	var falta := p.distance_to(alvo)
+	var q := alvo
+	if s == "principal":
+		var l := Mundo.caminho(p, alvo)
+		falta = 0.0
+		q = Vector2.INF
+		for i in range(1, l.size()):
+			falta += l[i - 1].distance_to(l[i])
+			if q == Vector2.INF and falta > 13:
+				q = l[i]
+		if q == Vector2.INF:
+			q = alvo
+	if falta < 4:
+		return
+	var tela := _quadro.size
+	var c := d.cam
+	var no := Vector3(q.x, cena.altura(q.x, q.y) + 2.1, q.y)
+	var v := c.unproject_position(no) * (tela / get_viewport().get_visible_rect().size)
+	var atras := c.is_position_behind(no)
+	if atras:
+		v = Vector2(tela.x - v.x, tela.y * 0.62)
+	var fora := atras or v.x < 60 or v.x > tela.x - 60
+	if fora:
+		var lado := c.global_basis.x.dot(no - c.global_position)
+		v = Vector2(tela.x - 60 if lado > 0 else 60.0, tela.y * 0.5)
+	v.y = clampf(v.y, 130, tela.y - 150)
+	var cor := Color(ouro, 0.9)
+	var pulsa := 1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.004)
+	if fora:
+		var x := 1.0 if v.x > tela.x / 2 else -1.0
+		_quadro.draw_colored_polygon(PackedVector2Array([v + Vector2(18 * x, 0), v + Vector2(-4 * x, -13), v + Vector2(-4 * x, 13)]), cor)
+	else:
+		for k: Array in [[13.0, Color(0, 0, 0, 0.55)], [10.0, cor]]:
+			var r: float = k[0] * pulsa
+			_quadro.draw_colored_polygon(PackedVector2Array([v + Vector2(0, -r), v + Vector2(r, 0), v + Vector2(0, r), v + Vector2(-r, 0)]), k[1])
+	var f := ThemeDB.fallback_font
+	var t := "%d m" % int(falta)
+	_quadro.draw_string_outline(f, v + Vector2(-50, 34), t, HORIZONTAL_ALIGNMENT_CENTER, 100, 15, 5, Color(0, 0, 0, 0.75))
+	_quadro.draw_string(f, v + Vector2(-50, 34), t, HORIZONTAL_ALIGNMENT_CENTER, 100, 15, cor)
+
+## De que lado veio a voz de um animal: quem joga sem som, ou com ele baixo, tambem fica sabendo.
+func _desenhar_ecos() -> void:
+	if _ecos.is_empty() or not is_instance_valid(cena) or not cena.davi or cena.davi.morto or not cena.davi.controle:
+		return
+	var f := ThemeDB.fallback_font
+	var c := _quadro.size / 2
+	for e: Array in _ecos:
+		var v: Vector3 = e[0] - cena.davi.global_position
+		if Vector2(v.x, v.z).length() > 75:
+			continue
+		var a := wrapf(atan2(v.x, -v.z) + cena.davi.cam.yaw, -PI, PI) - PI / 2
+		var k := clampf(e[2], 0, 1)
+		var cor := Color(1.0, 0.42, 0.26, 0.85 * k)
+		for i in 3:
+			_quadro.draw_arc(c, 170 + i * 12, a - 0.16 + i * 0.03, a + 0.16 - i * 0.03, 16, Color(cor, cor.a * (1.0 - i * 0.28)), 4, true)
+		if Mochila.FITAS.has(e[1]):
+			var q := c + Vector2.from_angle(a) * 232 + Vector2(-120, 6)
+			_quadro.draw_string_outline(f, q, tr(Mochila.FITAS[e[1]]), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, 5, Color(0, 0, 0, 0.75 * k))
+			_quadro.draw_string(f, q, tr(Mochila.FITAS[e[1]]), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, cor)
+
 ## Uma tarefa de cada vez, no alto a esquerda, com o quanto falta.
 func _desenhar_tarefa() -> void:
 	_desenhar_bussola()
+	_desenhar_ecos()
 	var t := cena as Treino if is_instance_valid(cena) else null
 	if t == null or not t.davi or not t.davi.controle or t.passo >= Treino.PASSOS.size() or t.aparece <= 0:
 		return

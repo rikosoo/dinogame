@@ -109,6 +109,7 @@ func _ready() -> void:
 	_animais()
 	_sons()
 	_amanhecer(0.0)
+	Missoes.achar("amanhecer")
 
 func _luz() -> void:
 	_sol.light_color = Color(1, 0.70, 0.42)
@@ -449,14 +450,14 @@ func _physics_process(dt: float) -> void:
 		legenda.emit("A cicatriz na perna. É o gigante da floresta.", 5.0)
 	if not eventos.has("mirante") and p.z < 97 and absf(p.x - MIRANTE.x) < 9:
 		eventos["mirante"] = true
-		Missoes.avancar("principal", 4)
+		Missoes.avancar("amanhecer", 0)
 		_cena_mirante()
 	_pastar(dt)
 	_encontro_filhote(dt, p)
 	chifres.vigiar(dt, p)
 	if p.z < FIM_Z and not eventos.has("fim"):
 		eventos["fim"] = true
-		Missoes.avancar("principal", 5)
+		Missoes.avancar("amanhecer", 1)
 		create_tween().tween_property(_musica, "volume_db", -40.0, 4.0)
 		terminou.emit()
 

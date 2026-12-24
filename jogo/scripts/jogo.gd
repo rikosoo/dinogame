@@ -13,6 +13,7 @@ var _treinou := false           # acabou de sair do treino: nao repete a lista d
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	add_child(ui)
 	Missoes.gravar = true
 	if qual_cena < 0:               # quem ja treinou continua de onde parou
@@ -21,6 +22,7 @@ func _ready() -> void:
 
 func abrir() -> void:
 	get_tree().paused = false
+	get_viewport().disable_3d = true
 	if cena:
 		cena.queue_free()
 		await cena.tree_exited
@@ -42,6 +44,7 @@ func abrir() -> void:
 	cena = [Campo, Vale, AreaTeste, Sala, Treino][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
+	_acender()
 	ui.cena = cena
 	ui.depurar = qual_cena == 2
 	cena.legenda.connect(ui.legendar)
@@ -65,13 +68,24 @@ func abrir() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	match qual_cena:
-		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Siga a trilha até a luz vermelha. Eles escutam.", not _treinou)
+		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Siga a marca dourada: ela mostra o caminho.\nAndar quase não faz barulho. Correr chama quem caça.", not _treinou)
 		1: ui.abrir("", "Vale dos Gigantes", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
 	_treinou = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## O primeiro quadro de uma cena trocada no meio do jogo desenhava a floresta inteira nas sombras: 85 milhoes
+## de triangulos, o bastante para o Windows reiniciar a placa de video e derrubar o jogo. A imagem 3D so volta
+## depois que a camera e as luzes ja estao no lugar.
+func _acender() -> void:
+	var esta := cena
+	for i in 3:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+	if is_instance_valid(esta) and cena == esta:
+		get_viewport().disable_3d = false
 
 func _entrar_no_posto() -> void:
 	var esta := cena
@@ -220,8 +234,19 @@ func _unhandled_input(e: InputEvent) -> void:
 		qual_cena = 4
 		abrir()
 	elif e.is_action_pressed("sair") and (get_tree().paused or not cena.davi.controle):
-		get_tree().quit()
+		_encerrar()
+
+## Sair com a floresta ainda montada prendia o programa: primeiro ela e desfeita.
+func _encerrar() -> void:
+	get_viewport().disable_3d = true
+	if is_instance_valid(cena):
+		cena.queue_free()
+	for i in 4:
+		await get_tree().process_frame
+	get_tree().quit()
 
 func _notification(o: int) -> void:
-	if o == NOTIFICATION_APPLICATION_FOCUS_OUT and cena and cena.davi and cena.davi.controle and not OS.has_feature("editor") and not get_tree().paused:
+	if o == NOTIFICATION_WM_CLOSE_REQUEST:
+		_encerrar()
+	if o == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(cena) and cena.davi and cena.davi.controle and not OS.has_feature("editor") and not get_tree().paused:
 		_pausar(true)

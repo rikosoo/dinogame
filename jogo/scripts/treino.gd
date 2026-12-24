@@ -9,10 +9,10 @@ const PASSOS := [
 	["Observe de longe", "Segure o botão direito para usar o binóculo e mire nos Brachiosaurus, à esquerda."],
 	["Abra o caderno", "Aperte Tab. O que você observa vira anotação, e ela ajuda a sobreviver.\nTab fecha."],
 	["Abra o mapa", "Aperte M. Ele mostra onde você está, as tarefas e para onde ir.\nM fecha."],
-	["Acenda a lanterna", "Entre no contêiner e aperte F.\nNo escuro ela ajuda, mas também mostra onde você está."],
+	["Acenda a lanterna", "Passe pela porta e entre na caixa de metal com a placa ENTRADA. Lá dentro, aperte F.\nNo escuro ela ajuda, mas também mostra onde você está."],
 	["Dê corda na lanterna", "A bateria está acabando. Segure T até carregar.\nA manivela faz barulho."],
 	["Pule a barreira", "Ande para a frente e aperte Espaço."],
-	["Passe por baixo", "Segure Ctrl para agachar e atravesse sem soltar."],
+	["Passe por baixo", "Segure Ctrl, ou aperte C para ficar agachado, e atravesse."],
 	["Cuide do ferimento", "O arame cortou você. Pegue o curativo com E. Depois fique parado e segure o botão esquerdo."],
 	["Correr faz barulho", "Segure Shift e corra perto da jaula. O anel no chão mostra até onde o som chega."],
 	["Encare o Deinonychus", "Ele ataca pelas costas. Pare, acenda a lanterna e olhe para ele até que recue."],
@@ -214,6 +214,16 @@ func _luzinha(p: Vector3, cor: Color, raio := 4.0) -> OmniLight3D:
 	add_child(l)
 	return l
 
+func _placa(t: String, p: Vector3) -> void:
+	var l := Label3D.new()
+	l.text = t
+	l.font_size = 96
+	l.pixel_size = 0.0036
+	l.outline_size = 0
+	l.modulate = Color(1.0, 0.80, 0.42)
+	l.position = p
+	add_child(l)
+
 func _abrir(n: int) -> void:
 	if not _portoes.has(n):
 		return
@@ -292,6 +302,9 @@ func _acampamento() -> void:
 		Kit.caixa(self, Vector3(lado * 1.38, 1.25, -16), Vector3(0.12, 2.6, 7.7), "metal", "Metal", 1.6)
 	Kit.caixa(self, Vector3(0, 2.6, -16), Vector3(2.9, 0.12, 7.7), "metal")
 	Kit.caixa(self, Vector3(0, 0.01, -16), Vector3(2.7, 0.06, 7.7), "metal", "Metal", 1.6)
+	Kit.caixa(self, Vector3(0, 2.95, -12.12), Vector3(1.9, 0.5, 0.06), "escuro")
+	_placa("ENTRADA", Vector3(0, 2.95, -12.08))
+	_luzinha(Vector3(0, 3.35, -11.3), Color(1, 0.72, 0.38), 5)
 	# barreira de pular e arame de passar por baixo
 	Kit.caixa(self, Vector3(0, 0.26, -25), Vector3(LADO * 2, 0.56, 0.45), "concreto", "Concreto")
 	_luzinha(Vector3(-3, 1.8, -24), Color(1, 0.72, 0.38), 6)

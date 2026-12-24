@@ -19,6 +19,7 @@ var ferido: Vulto
 var pasto: Array[Vulto] = []
 var crias := Crias.new()
 var chifres := Chifres.new()
+var guia := Guia.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -203,7 +204,9 @@ func _encruzilhada() -> void:
 	_bloco(g, Vector3(0.35, 1.60, 0.08), Vector3(1.5, 0.26, 0.04), mad, false, Vector3(0, -0.12, -0.03))
 	_placa(g, "<  VILA", Vector3(-0.35, 1.95, 0.115), 0.0022, Color(0.85, 0.82, 0.7), Vector3(0, 0.12, 0.05))
 	_placa(g, "ESTAÇÃO  >", Vector3(0.35, 1.60, 0.115), 0.0022, Color(0.85, 0.82, 0.7), Vector3(0, -0.12, -0.03))
-	_luz(g, Vector3(0.3, 2.3, 0.7), Color(1, 0.72, 0.38), 0.9, 4.0)
+	_bloco(g, Vector3(0, 2.30, 0.08), Vector3(1.35, 0.30, 0.04), mad, false)
+	_placa(g, "^  TORRE", Vector3(0, 2.30, 0.115), 0.0026, Color(1.0, 0.78, 0.40))
+	_luz(g, Vector3(0.3, 2.3, 0.7), Color(1, 0.72, 0.38), 1.3, 5.0)
 	_modelo(g, "Caixote", Vector3(0.95, 0, 0.1), Vector3(0, 0.4, 0), 0.8)
 	var f := _foto(g, Vector3(0.95, 0.68, 0.1), Vector3(-PI / 2, 0.3, 0))
 	f.usado.connect(func() -> void:
@@ -559,6 +562,9 @@ func animais() -> void:
 		pasto.append(b)
 	add_child(chifres)
 	chifres.montar(campo, Mundo.CAMPINA)
+	guia.l = self
+	add_child(guia)
+	guia.montar()
 
 # ---------- andamento ----------
 
@@ -583,7 +589,9 @@ func _dentro(p: Vector3, centro: Vector2, meio: Vector2) -> bool:
 func vigiar(dt: float, p: Vector3) -> void:
 	var q := Vector2(p.x, p.z)
 	for l in ABRIGOS:
-		if q.distance_to(Mundo.LUGARES[l][1]) < 26 and campo.abrigo != ABRIGOS[l] and not campo.em_perigo():
+		if guia.guiando() or q.distance_to(Mundo.REFUGIO) < 11:               # os pontos seguros sao os dela
+			break
+		if q.distance_to(Mundo.LUGARES[l][1]) < (22.0 if l == "campina" else 26.0) and campo.abrigo != ABRIGOS[l] and not campo.em_perigo():
 			campo.abrigar(ABRIGOS[l])
 			if Missoes.visitar(l):
 				campo.lugar.emit(Mundo.LUGARES[l][0])
@@ -617,8 +625,11 @@ func vigiar(dt: float, p: Vector3) -> void:
 			campo.legenda.emit("Não há ninguém aqui. Só o rádio.", 4.0)
 	if ferido and ferido.visible:
 		_ferido(dt, q.distance_to(Vector2(ferido.global_position.x, ferido.global_position.z)))
+	if Missoes.passo["iara"] >= 3 and q.distance_to(Mundo.REFUGIO) < 10 and Missoes.visitar("refugio"):
+		campo.lugar.emit(Mundo.LUGARES["refugio"][0])
 	crias.vigiar(dt, p)
 	chifres.vigiar(dt, p)
+	guia.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0

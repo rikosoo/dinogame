@@ -14,6 +14,7 @@ const ESPECIES := {
 	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},
 	"spinosaurus": {"andar": 2.06, "correr": 5.5, "nadar": 2.4, "pisada": "agua2", "db": 4.0, "tremor": 0.7, "alcance": 60.0},
 	"triceratops": {"andar": 0.95, "correr": 5.0, "pisada": "pisada", "db": -4.0, "tremor": 0.5, "alcance": 55.0},
+	"iara": {"modelo": "Iara", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
 	"imitadora": {"modelo": "Criatura", "andar": 1.6, "correr": 4.2, "pisada": "garra1", "db": -7.0, "tremor": 0.0, "alcance": 26.0},
 }
 
@@ -33,6 +34,10 @@ var corpo := 0.0
 var desviar := Callable()       # (posicao, raio) -> posicao fora dos troncos
 var rodear := Callable()        # (de, ate) -> proximo ponto, para dar a volta em construcoes
 var _fase := 0.0
+var _marco := Vector3.INF       # onde estava ha meio segundo: serve para notar que nao avancou
+var _t_marco := 0.0
+var _preso := 0                 # quantas vezes seguidas ficou preso entre troncos
+var _contorna := 0.0            # segundos que ainda anda de lado para sair
 var _acao := 0
 var _penas := 0.0
 var _tw: Tween
@@ -51,10 +56,10 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	add_child(m)
 	scale = Vector3.ONE * escala
 	anim = m.find_children("*", "AnimationPlayer", true, false)[0]
-	for a in ["Parado", "Andar", "Correr", "Farejar", "Nadar"]:
+	for a in ["Parado", "Andar", "Correr", "Farejar", "Nadar", "AgachadoParado", "AgachadoAndar", "Sentada"]:
 		if anim.has_animation(a):
 			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
-	voz = Kit.fonte3d(self, _d.alcance * 1.6, 4.0)
+	voz = Kit.fonte3d(self, maxf(_d.alcance * 1.6, 110.0 if qual == "deinonychus" else 0.0), 4.0)
 	voz.position.y = 2.0
 	_pes = Kit.fonte3d(self, _d.alcance, _d.db)
 	if qual == "brachiosaurus":
@@ -140,7 +145,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "iara": 0.9, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()
@@ -172,7 +177,11 @@ func _physics_process(dt: float) -> void:
 	if rodear.is_valid():
 		d = (rodear.call(global_position, destino) - global_position) * Vector3(1, 0, 1)
 	rotation.y = rotate_toward(rotation.y, atan2(-d.x, -d.z), dt * giro)
-	var p := global_position + Vector3(-sin(rotation.y), 0, -cos(rotation.y)) * vel * dt
+	var rumo := Vector3(-sin(rotation.y), 0, -cos(rotation.y))
+	if desviar.is_valid() and _sair_do_aperto(dt):
+		var lado := (1.0 if _preso % 2 else -1.0) * minf(1.1 + 0.25 * _preso, 2.8)
+		rumo = d.normalized().rotated(Vector3.UP, lado)
+	var p := global_position + rumo * vel * dt
 	if desviar.is_valid():
 		p = desviar.call(p, corpo)
 	p.y = lerpf(global_position.y, altura.call(p.x, p.z), 1.0 - exp(-8.0 * dt))
@@ -189,6 +198,22 @@ func _physics_process(dt: float) -> void:
 	if f < _fase - 0.5:
 		_pisar()
 	_fase = f
+
+## Entre dois troncos juntos os empurroes se anulam. Quem nao avanca anda um pouco de lado, cada vez mais aberto.
+func _sair_do_aperto(dt: float) -> bool:
+	_contorna -= dt
+	_t_marco += dt
+	if _t_marco > 0.5:
+		var andou := INF if _marco == Vector3.INF else distancia(_marco)
+		if _contorna <= 0 and vel > 0.3:
+			if andou < vel * _t_marco * 0.3:
+				_preso += 1
+				_contorna = 1.3
+			else:
+				_preso = maxi(0, _preso - 1) if andou > vel * _t_marco * 0.8 and _contorna < -3.0 else _preso
+		_marco = global_position
+		_t_marco = 0.0
+	return _contorna > 0
 
 func _chegada(dt: float) -> float:
 	return maxf(0.4, vel * dt * 1.5)

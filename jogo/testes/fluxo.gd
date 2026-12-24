@@ -65,8 +65,9 @@ func _ready() -> void:
 		await _seg(0.3)
 		ok("M abre o mapa e pausa", j.ui.mapa.visible and get_tree().paused and j.ui.mapa.quem.distance_to(Vector2(f.global_position.x, f.global_position.z)) < 0.1)
 		Missoes.achar("foto")
+		var historia: bool = Missoes.seguida == "principal"
 		await _tecla(KEY_W)
-		await _tecla(KEY_S)
+		ok("a foto não toma o lugar da história", historia and Missoes.seguida == "foto")
 		await _tecla(KEY_S)
 		ok("S e W escolhem a tarefa", Missoes.seguida == "principal", Missoes.seguida)
 		await _tecla(KEY_M)
@@ -145,7 +146,7 @@ func _ready() -> void:
 	ok("o mundo lembra do que ele fez", v.bando.acabado and v._seguro == 49.0 and Mochila.itens.sinalizador == 1 and not get_tree().get_nodes_in_group("pegaveis").any(func(p: Pegavel) -> bool: return p.get_meta("id", -1) == 4))
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
-	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1)
+	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
 	j.qual_cena = 1
 	j.abrir()
 	await _seg(2)
@@ -192,14 +193,14 @@ func _ready() -> void:
 	await _tecla(KEY_ESCAPE)
 	await _tecla(KEY_R)
 	await _seg(9)
-	ok("R volta ao começo da trilha sem perder as tarefas", absf(j.cena.davi.global_position.z - 92) < 1 and Missoes.achada("foto"))
+	ok("R volta ao começo da trilha sem perder as tarefas", absf(j.cena.davi.global_position.z - Mundo.INICIO.y) < 1 and Missoes.achada("foto"))
 	await _tecla(KEY_ESCAPE)
 	await _tecla(KEY_DELETE)
 	await _seg(0.3)
 	ok("um Delete só avisa", Missoes.achada("foto") and get_tree().paused)
 	await _tecla(KEY_DELETE)
 	await _seg(9)
-	ok("dois apagam tudo", not Missoes.achada("foto") and Missoes.lugares.is_empty() and Missoes.porcento() == 0 and j.cena is Campo and not get_tree().paused)
+	ok("dois apagam tudo", not Missoes.achada("foto") and Missoes.lugares.is_empty() and Missoes.porcento() == 0 and j.cena is Campo and not get_tree().paused, "%s %d %s" % [Missoes.lugares, Missoes.porcento(), Missoes.passo])
 	Caderno.visto = caderno
 	Caderno.salvar()
 	Missoes.gravar = false

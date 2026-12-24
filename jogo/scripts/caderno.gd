@@ -16,6 +16,16 @@ const PAGINAS := {
 	"triceratops": ["Triceratops", "Pasta em família, longe do rio. Enxerga mal: de longe, só reage a barulho.", "Balança os chifres e se põe na frente do filhote. É um aviso: recue devagar. Quem corre ou insiste leva a investida.", "É pesado e quase não faz curva: saia de lado, ou ponha uma árvore no meio. O fogo o faz recuar."],
 }
 
+## Come, tamanho, peso, perigo (0 a 3). Medidas aproximadas dos animais reais.
+const FICHA := {
+	"deinonychus": ["Carnívoro: caça em grupo", "3,4 m de comprimento", "75 kg", 2],
+	"trex": ["Carnívoro: grandes herbívoros", "12 m de comprimento", "8 toneladas", 3],
+	"spinosaurus": ["Carnívoro: peixes e o que cair na água", "14 m de comprimento", "7 toneladas", 3],
+	"quetzalcoatlus": ["Carnívoro: animais pequenos", "5 m de altura, 10 m de asa a asa", "200 kg", 1],
+	"brachiosaurus": ["Herbívoro: folhas do alto das árvores", "22 m de comprimento", "40 toneladas", 0],
+	"triceratops": ["Herbívoro: plantas baixas", "8,5 m de comprimento", "7 toneladas", 2],
+}
+
 var visto := {}
 
 func _ready() -> void:

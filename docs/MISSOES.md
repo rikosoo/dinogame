@@ -9,7 +9,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 |---|---|---|---|---|---|
 | 1 | A Cerca | Aprende o básico no acampamento e atravessa a cerca à noite. O primeiro ataque leva o equipamento dele | Deinonychus | A cerca tem energia. Alguém ainda cuida dela | Parcial (o treino existe; falta a travessia) |
 | 2 | A Voz na Frequência 17 | Atravessa a mata, o campo e o charco até a torre da luz vermelha | Deinonychus, T. rex, Espinossauro, Quetzalcoatlus | A frase da irmã é sempre igual, até na respiração | Feita |
-| 3 | A Moça da Mata | Segue sinais deixados nas árvores, cai numa armadilha e conhece Iara. Ela o guia sem lanterna, só pelos sons | Deinonychus | Há gente viva aqui. Iara reconhece o nome Lia e muda de assunto | Nova |
+| 3 | A Moça da Mata | Segue sinais deixados nas árvores, cai numa armadilha e conhece Iara. Ela o guia sem lanterna, só pelos sons | Deinonychus | Há gente viva aqui. Iara reconhece o nome Lia e muda de assunto | Feita |
 | 4 | Amanhecer | Desce ao Vale e atravessa a manada junto do rio | Brachiosaurus | O lugar também é belo. Há fumaça de casas ao longe | Feita (falta a fumaça) |
 
 ## Capítulo 2: Vale dos Gigantes

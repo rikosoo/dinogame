@@ -18,16 +18,19 @@ const ACAMPAMENTO := Vector2(-112, 22)       # cacadores, fora da estrada
 const NINHO := Vector2(-204, -4)
 const BEBEDOURO := Vector2(92, -78)
 const CAMPINA := Vector2(-83, 55)            # a familia de Triceratops, ao lado da estrada velha
+const INICIO := Vector2(-70, 76.8)             # onde Davi comeca: 1 minuto andando ate o primeiro carnivoro
+const LACO := Vector2(-38, -79)               # a armadilha de Iara, depois do ultimo pano vermelho
+const REFUGIO := Vector2(-62, -80)
 const CHARNECA := Rect2(90, -46, 78, 96)      # campo aberto a leste: territorio do T. rex
 ## Terreno aplainado: [centro, raio]
-const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0], [ACAMPAMENTO, 6.0], [NINHO, 4.0], [BEBEDOURO, 8.0]]
+const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0], [ACAMPAMENTO, 6.0], [NINHO, 4.0], [BEBEDOURO, 8.0], [REFUGIO, 5.0]]
 ## As duas voltas saem perto do comeco e devolvem a trilha antes da torre.
 const OESTE := [Vector2(-7, 80), Vector2(-34, 85), Vector2(-66, 78), Vector2(-104, 66), Vector2(-136, 49), Vector2(-168, 46), Vector2(-190, 34), Vector2(-196, 6), Vector2(-184, -22), Vector2(-160, -36), Vector2(-128, -52), Vector2(-92, -69), Vector2(-50, -66), Vector2(-1, -61)]
 const LESTE := [Vector2(-7, 80), Vector2(38, 80), Vector2(76, 68), Vector2(104, 44), Vector2(128, 20), Vector2(154, 6), Vector2(176, 6), Vector2(200, 1), Vector2(207, -22), Vector2(184, -46), Vector2(150, -53), Vector2(112, -66), Vector2(66, -62), Vector2(-1, -61)]
 const LUGARES := {
 	"vila": ["Vila dos Funcionários", VILA], "gigante": ["Clareira dos Cabos", GIGANTE], "mirante": ["Mirante Velho", MIRANTE],
 	"estacao": ["Estação de Escuta", ESTACAO], "ossada": ["Ossada", OSSADA], "charneca": ["Charneca", Vector2(126, 6)], "posto": ["Posto 3", POSTO], "lago": ["Lago", LAGO],
-	"acampamento": ["Acampamento dos Caçadores", ACAMPAMENTO], "ninho": ["Ninho", NINHO], "bebedouro": ["Bebedouro", BEBEDOURO], "campina": ["Campina dos Chifres", CAMPINA],
+	"acampamento": ["Acampamento dos Caçadores", ACAMPAMENTO], "ninho": ["Ninho", NINHO], "bebedouro": ["Bebedouro", BEBEDOURO], "campina": ["Campina dos Chifres", CAMPINA], "refugio": ["Abrigo de Iara", REFUGIO],
 }
 
 static func trilha(z: float) -> float:
@@ -35,6 +38,21 @@ static func trilha(z: float) -> float:
 
 static func na_trilha(z: float) -> Vector2:
 	return Vector2(trilha(z), z)
+
+## Por onde ir a pe ate um ponto da trilha: a estrada, a placa e a trilha.
+static func caminho(de: Vector2, ate: Vector2) -> PackedVector2Array:
+	var l := PackedVector2Array([de])
+	var z := minf(de.y, 84.0)
+	if de.x < trilha(de.y) - 9 and de.y > 58:
+		for i in [2, 1, 0]:
+			if OESTE[i].x > de.x + 2:
+				l.append(OESTE[i])
+		z = 78.0
+	while z - 4 > ate.y + 2:
+		z -= 4
+		l.append(na_trilha(z))
+	l.append(ate)
+	return l
 
 static func torre() -> Vector2:
 	return Vector2(trilha(-84.0) + 5.0, -84)

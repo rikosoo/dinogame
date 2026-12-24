@@ -7,9 +7,11 @@ const FOGO := 9.0                # ninguem chega mais perto que isto de um sinal
 
 signal comecou
 signal acabou
+signal perderam                  # se escondeu e eles foram embora
 
 enum {CERCAR, AVISAR, INVESTIR, GOLPE, RECUAR}
 const NOMES := ["cercando", "vai atacar", "INVESTINDO", "GOLPE", "recuando"]
+const SOME := 4.5               # segundos escondido ate eles desistirem
 const LADO := [0.0, 2.2, -2.2]
 
 var membros: Array[Predador] = []
@@ -17,7 +19,9 @@ var davi: Davi
 var ativo := false
 var acabado := false
 var repelidos := 0.0
-var limite_z := 48.0             # para la disto comeca o campo do T. rex: eles nao entram
+var limite_z := -80.0            # a colina da torre
+var limite_sul := -46.0          # o charco e do Espinossauro: eles nao entram
+var escondido := 0.0             # ha quanto tempo o jogador esta agachado, parado e no escuro
 var _t := 0.0
 var _vez := 0.0
 var _giro := 0.0
@@ -47,6 +51,10 @@ func _distrair(pos: Vector3, _alcance: float, som: String) -> void:
 			if r.distancia(pos) < 3.5 and r.get_meta("fase") in [CERCAR, AVISAR]:
 				repelidos += 0.5
 				_recuar(r, pos, 8.0)
+		if som == "pedra" and pos.distance_to(davi.global_position) > 7:      # vao ver o que caiu
+			repelidos += 0.5
+			_isca = pos
+			_isca_t = 5.0
 	elif pos.distance_to(davi.global_position) < 45:
 		_isca = pos
 		_isca_t = 5.0
@@ -56,7 +64,8 @@ func iniciar() -> void:
 	repelidos = 0
 	_t = 0
 	_isca_t = 0
-	_vez = 4.5
+	_vez = 8.0
+	escondido = 0.0
 	_giro = davi.cam.yaw
 	for i in membros.size():
 		var r := membros[i]
@@ -69,10 +78,10 @@ func iniciar() -> void:
 		r.set_meta("t", 0.0)
 		r.set_meta("olhado", 0.0)
 	comecou.emit()
-	membros[1].falar("assobio", 5)              # um lado chama, o outro responde
+	membros[1].falar("assobio", 13)              # um lado chama, o outro responde
 	await get_tree().create_timer(1.3, false, true).timeout
 	if ativo:
-		membros[2].falar("assobio", 5)
+		membros[2].falar("assobio", 13)
 
 func recolher() -> void:
 	ativo = false
@@ -83,7 +92,7 @@ func terminar() -> void:
 	ativo = false
 	acabado = true
 	acabou.emit()
-	membros[0].falar("assobio", 4)
+	membros[0].falar("assobio", 9)
 	for r in membros:
 		r.ocupado = false
 		r._golpe = -1.0
@@ -119,10 +128,16 @@ func _physics_process(dt: float) -> void:
 				r.parar()
 		return
 	_t += dt
-	if repelidos >= 6 or _t > 75 or p.z < limite_z:
+	if repelidos >= 6 or _t > 75 or p.z < limite_z or p.z > limite_sul:
 		terminar()
 		return
 	_isca_t -= dt
+	var some := davi.mov.agachado and davi.mov.velocidade() < 0.3 and not davi.iluminado() and membros.all(func(r: Predador) -> bool: return r.get_meta("fase") in [CERCAR, RECUAR])
+	escondido = escondido + dt if some else 0.0
+	if escondido > SOME:
+		perderam.emit()
+		terminar()
+		return
 	if membros.all(func(r: Predador) -> bool: return r.distancia(p) > 38):
 		terminar()                              # voce ficou para tras
 		return
@@ -136,7 +151,7 @@ func _physics_process(dt: float) -> void:
 	var correndo := davi.mov.correndo_de_fato()
 	_vez -= dt * (2.2 if correndo else 1.0)
 	var livre := membros.all(func(r: Predador) -> bool: return r.get_meta("fase") in [CERCAR, RECUAR])
-	if _vez < 0 and livre and not fogo and _isca_t < 0:
+	if _vez < 0 and livre and not fogo and _isca_t < 0 and escondido < 0.8:
 		_escolher(raio, correndo)
 	for i in membros.size():
 		_conduzir(membros[i], i, dt, p, raio)
@@ -154,7 +169,7 @@ func _escolher(raio: float, correndo: bool) -> void:
 			melhor = r
 	if melhor and (menor < 0.75 or correndo):
 		_fase(melhor, AVISAR)
-		melhor.falar("rosnado", 5)              # o aviso vem do lado de onde ele vai sair
+		melhor.falar("rosnado", 9)              # o aviso vem do lado de onde ele vai sair
 		_vez = _rng.randf_range(3.6, 5.6)
 
 func _conduzir(r: Predador, i: int, dt: float, p: Vector3, raio: float) -> void:

@@ -7,8 +7,14 @@ signal mudou(id: String, aviso: String)
 ## pista: onde fica o "?" do mapa antes de ser descoberta.
 const LISTA := {
 	"principal": {"nome": "A voz na frequência 17", "pista": Vector2.ZERO,
-		"fim": "Lia desapareceu há 22 anos. A voz não envelheceu.",
-		"passos": ["Siga a trilha e atravesse a mata.", "Atravesse o campo aberto sem ser visto.", "Passe pelo charco alagado.", "Suba até a torre da luz vermelha.", "Desça ao Vale dos Gigantes e pare no mirante.", "Siga pelo vale, junto do rio."]},
+		"historia": 2, "fim": "Lia desapareceu há 22 anos. A voz não envelheceu.",
+		"passos": ["Siga a trilha e atravesse a mata.", "Atravesse o campo aberto sem ser visto.", "Passe pelo charco alagado.", "Suba até a torre da luz vermelha."]},
+	"iara": {"nome": "A Moça da Mata", "pista": Vector2.INF,
+		"historia": 3, "fim": "Iara nasceu aqui. Ela conhece o nome de Lia, e não quis dizer de onde.",
+		"passos": ["Há um pano vermelho perto da torre. Siga os panos para oeste.", "Há uma mochila no chão. Veja o que tem nela.", "Siga a moça. Sem luz e sem correr. Se ela parar, pare.", "Fale com ela.", "Desça ao vale pelo caminho ao lado do abrigo."]},
+	"amanhecer": {"nome": "Amanhecer", "pista": Vector2.INF,
+		"historia": 4, "fim": "Há fumaça do outro lado do vale. Alguém vive ali.",
+		"passos": ["Desça ao Vale dos Gigantes e pare no mirante.", "Siga pelo vale, junto do rio."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -41,6 +47,7 @@ var gravar := false              # so o jogo de verdade grava; os testes nao mex
 var passo := {}                  # missao -> passo atual; -1 ainda nao descoberta
 var seguida := "principal"
 var lugares := {}                # lugares ja visitados, que ganham nome no mapa
+var onde_guia := Mundo.LACO      # onde Iara esta, para a bussola
 var partida := {}                # onde continuar
 
 func _ready() -> void:
@@ -61,8 +68,13 @@ func ler() -> void:
 	if not v is Dictionary:
 		return
 	for id in LISTA:
+		if id == "amanhecer" and not v.get("passo", {}).has(id):        # partida de antes: o vale era o fim da principal
+			passo[id] = maxi(-1, int(v.get("passo", {}).get("principal", 0)) - 4) if int(v.get("passo", {}).get("principal", 0)) > 4 else -1
+			continue
 		passo[id] = clampi(int(v.get("passo", {}).get(id, passo[id])), -1, total(id))
 	seguida = v.get("seguida", seguida) if v.get("seguida", "") in LISTA else "principal"
+	if v.get("v", 1) < 2 and not feita("principal"):       # antes, uma secundaria tomava o lugar da historia
+		seguida = "principal"
 	lugares = v.get("lugares", {})
 	partida = v.get("partida", {})
 
@@ -71,7 +83,7 @@ func salvar() -> void:
 		return
 	var f := FileAccess.open(arquivo, FileAccess.WRITE)
 	if f:
-		f.store_var({"passo": passo, "seguida": seguida, "lugares": lugares, "partida": partida})
+		f.store_var({"passo": passo, "seguida": seguida, "lugares": lugares, "partida": partida, "v": 2})
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -93,7 +105,7 @@ func achar(id: String) -> void:
 	if achada(id):
 		return
 	passo[id] = 0
-	if feita(seguida) or seguida == "principal":
+	if LISTA[id].has("historia") or feita(seguida):       # uma secundaria nunca toma o lugar da historia
 		seguida = id
 	salvar()
 	mudou.emit(id, "Nova tarefa: %s    [M] mapa")
@@ -132,7 +144,9 @@ func alvo(id: String) -> Vector2:
 	if p < 0 or feita(id):
 		return Vector2.INF
 	match id:
-		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre(), Mundo.torre() + Vector2(0, -20), Mundo.torre() + Vector2(0, -20)][p]
+		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
+		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
+		"amanhecer": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
@@ -144,8 +158,9 @@ func alvo(id: String) -> Vector2:
 
 func porcento() -> int:
 	var soma := 0.0
+	var historia := LISTA.values().filter(func(m: Dictionary) -> bool: return m.has("historia")).size()
 	for id in LISTA:
-		soma += (PESO_PRINCIPAL if id == "principal" else PESO_LADO / (LISTA.size() - 1)) * clampf(float(passo[id]) / total(id), 0, 1)
+		soma += (PESO_PRINCIPAL / historia if LISTA[id].has("historia") else PESO_LADO / (LISTA.size() - historia)) * clampf(float(passo[id]) / total(id), 0, 1)
 	for e in Caderno.ORDEM:
 		soma += PESO_CADERNO * Caderno.visto[e] / Caderno.ORDEM.size()
 	return int(soma + 0.001)
