@@ -263,7 +263,7 @@ func _preparar_sangue() -> void:
 
 ## Um golpe. Tres ferimentos matam; a regra e a frase que a morte ensina.
 func ferir(n: int, de: Vector3, regra := "") -> void:
-	if morto or _sem_dano > 0:
+	if morto or _sem_dano > 0 or Nivel.paz() and regra != "":
 		return
 	ferimentos = mini(VIDAS, ferimentos + n)
 	_sem_dano = 1.4
@@ -290,6 +290,7 @@ func ferir(n: int, de: Vector3, regra := "") -> void:
 
 func reviver(p: Vector3, yaw: float) -> void:
 	morto = false
+	set_physics_process(true)
 	controle = true
 	baixo = false
 	ferimentos = 0

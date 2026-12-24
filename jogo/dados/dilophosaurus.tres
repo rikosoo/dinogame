@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Especie" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/especie.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Dilofossauro"
+visao = 24.0
+angulo = 70.0
+audicao = 1.8
+olfato = 10.0
+altura_olhos = 1.9
+ronda = 1.7
+ataque = 4.5
+giro = 2.6
+folego = 9.0
+corpo = 0.5
+dano = 1
+alcance = 2.6
+preparo = 0.35
+regra = "O Dilofossauro tem medo de luz.
+Encare-o com a lanterna e ele foge."

@@ -19,6 +19,8 @@ func _ready() -> void:
 	if qual_cena < 0:               # quem ja treinou continua de onde parou
 		qual_cena = Missoes.partida.get("cena", 0) if Treino.feito() else 4
 	abrir()
+	if not Nivel.escolhido:
+		_dificuldade(false)
 
 func abrir() -> void:
 	get_tree().paused = false
@@ -54,6 +56,7 @@ func abrir() -> void:
 	cena.davi.morreu.connect(_morte)
 	if cena is Campo:
 		cena.lugar.connect(ui.chegou)
+		cena.salvar.connect(_salvar_aqui)
 		if not _voltando and not Missoes.partida.is_empty() and Missoes.partida.cena == 0:
 			cena.continuar(Missoes.partida)
 	elif cena is Vale:
@@ -137,7 +140,80 @@ func _qualidade() -> void:
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][qual], true)
 	cena.qualidade(qual)
 
+## Lista por cima do jogo parado. Ao escolher, volta para onde estava.
+func _listar(titulo: String, opcoes: Array, atual: int, feito: Callable, pode_fechar := true) -> void:
+	var estava := get_tree().paused
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	ui.escolha.set_meta("estava", estava)
+	ui.escolha.abrir(titulo, opcoes, atual, func(n: int) -> void:
+		_fechar_lista()
+		feito.call(n), pode_fechar)
+
+func _fechar_lista() -> void:
+	ui.escolha.visible = false
+	var estava: bool = ui.escolha.get_meta("estava")
+	get_tree().paused = estava
+	if estava:
+		ui.pausar(true)
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _dificuldade(pode_fechar := true) -> void:
+	var l := []
+	for n in 4:
+		l.append([tr(Nivel.NOMES[n]), tr(Nivel.DESCRICAO[n])])
+	_listar(tr("Dificuldade"), l, Nivel.atual, func(n: int) -> void:
+		Nivel.usar(n)
+		if get_tree().paused:
+			ui.pausar(true)
+		else:
+			ui.avisar(tr(Nivel.NOMES[n])), pode_fechar)
+
+## Na estaca acesa: o ponto ja ficou marcado; guardar um jogo inteiro e opcional.
+func _salvar_aqui() -> void:
+	var l := [[tr("Só marcar este ponto"), tr("Você volta para cá se morrer.")]]
+	for n in Partidas.QUANTAS:
+		l.append(Partidas.linha(n))
+	_listar(tr("Salvar jogo"), l, 0, func(n: int) -> void:
+		if n == 0:
+			ui.avisar("Ponto marcado.")
+		elif Partidas.gravar(n - 1, _lugar_perto()):
+			ui.avisar(tr("Jogo salvo: %s") % (tr("Jogo %d") % n))
+		else:
+			ui.avisar("Não foi possível salvar."))
+
+func _lugar_perto() -> String:
+	var p := Vector2(cena.davi.global_position.x, cena.davi.global_position.z)
+	var melhor := "Trilha"
+	var menor := 40.0
+	for l: String in Mundo.LUGARES:
+		var d := p.distance_to(Mundo.LUGARES[l][1])
+		if d < menor:
+			menor = d
+			melhor = Mundo.LUGARES[l][0]
+	return melhor
+
+func _jogos() -> void:
+	var l := []
+	for n in Partidas.QUANTAS:
+		l.append(Partidas.linha(n))
+	_listar(tr("Abrir jogo salvo"), l, 0, func(n: int) -> void:
+		if not Partidas.abrir(n):
+			ui.avisar("Este jogo está vazio.")
+			return
+		viagem = {}
+		_voltando = false
+		qual_cena = Missoes.partida.get("cena", 0)
+		abrir())
+
 func _caderno(abrir_: bool) -> void:
+	if abrir_ and cena.davi.ferramentas:             # abre no animal que ele esta vendo
+		var e: String = cena.davi.ferramentas.visto_agora()
+		if e != "":
+			ui.pagina.i = Caderno.ORDEM.find(e)
+			if Caderno.nivel(e) == 0:
+				Caderno.observar(e, 0.25)
 	ui.pagina.visible = abrir_
 	ui.pagina.queue_redraw()
 	get_tree().paused = abrir_
@@ -171,6 +247,16 @@ func _pausar(p: bool) -> void:
 	ui.pausar(p)
 
 func _unhandled_input(e: InputEvent) -> void:
+	if ui.escolha.visible:
+		if e is InputEventMouse:
+			ui.escolha.rato(e.position, e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)
+		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
+			ui.escolha.andar(1 if e.is_action_pressed("tras") else -1)
+		elif e.is_action_pressed("confirmar") or e.is_action_pressed("saltar"):
+			ui.escolha.confirmar()
+		elif e.is_action_pressed("pausa") and ui.escolha.fecha:
+			_fechar_lista()
+		return
 	if ui.pagina.visible:
 		if e.is_action_pressed("idioma"):
 			Idioma.proximo()
@@ -192,6 +278,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		_mapa(true)
 	elif e.is_action_pressed("caderno") and not get_tree().paused and cena.davi.controle:
 		_caderno(true)
+	elif e.is_action_pressed("dificuldade") and get_tree().paused:
+		_dificuldade()
+	elif e.is_action_pressed("partidas") and get_tree().paused:
+		_jogos()
 	elif e.is_action_pressed("pausa"):
 		_pausar(not get_tree().paused)
 	elif get_tree().paused and e is InputEventMouseButton and e.pressed:

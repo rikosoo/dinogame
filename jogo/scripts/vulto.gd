@@ -14,6 +14,11 @@ const ESPECIES := {
 	"quetzalcoatlus": {"andar": 1.7, "correr": 1.7, "pisada": "garra1", "db": -8.0, "tremor": 0.0, "alcance": 40.0},
 	"spinosaurus": {"andar": 2.06, "correr": 5.5, "nadar": 2.4, "pisada": "agua2", "db": 4.0, "tremor": 0.7, "alcance": 60.0},
 	"triceratops": {"andar": 0.95, "correr": 5.0, "pisada": "pisada", "db": -4.0, "tremor": 0.5, "alcance": 55.0},
+	"parasaurolophus": {"andar": 0.92, "correr": 5.2, "pisada": "pisada", "db": -12.0, "tremor": 0.12, "alcance": 45.0},
+	"stegosaurus": {"andar": 0.95, "correr": 3.9, "pisada": "pisada", "db": -8.0, "tremor": 0.25, "alcance": 45.0},
+	"ankylosaurus": {"andar": 0.63, "correr": 2.5, "pisada": "pisada", "db": -10.0, "tremor": 0.2, "alcance": 45.0},
+	"carnotaurus": {"andar": 1.63, "correr": 5.06, "pisada": "pisada", "db": -4.0, "tremor": 0.35, "alcance": 60.0},
+	"dilophosaurus": {"andar": 1.24, "correr": 4.3, "pisada": "folhas", "db": -10.0, "tremor": 0.0, "alcance": 45.0},
 	"iara": {"modelo": "Iara", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
 	"imitadora": {"modelo": "Criatura", "andar": 1.6, "correr": 4.2, "pisada": "garra1", "db": -7.0, "tremor": 0.0, "alcance": 26.0},
 }
@@ -64,7 +69,7 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	_pes = Kit.fonte3d(self, _d.alcance, _d.db)
 	if qual == "brachiosaurus":
 		_pernas_fisicas(escala)
-	elif qual == "triceratops":
+	elif TRONCO.has(qual):
 		_tronco_fisico(escala)
 	anim.play("Parado")
 	anim.seek(randf() * 2.0)
@@ -84,12 +89,20 @@ func _pernas_fisicas(e: float) -> void:
 		c.add_child(f)
 	add_child(c)
 
-## O corpo baixo e largo do Triceratops barra o caminho inteiro.
+## Caixas do corpo: [tamanho, centro].
+const TRONCO := {
+	"triceratops": [[Vector3(1.7, 2.4, 4.2), Vector3(0, 1.4, 0.3)], [Vector3(1.0, 1.5, 1.5), Vector3(0, 1.4, -2.6)]],
+	"parasaurolophus": [[Vector3(1.1, 2.1, 3.4), Vector3(0, 1.3, 0.2)]],
+	"stegosaurus": [[Vector3(1.6, 2.6, 4.0), Vector3(0, 1.4, 0.3)]],
+	"ankylosaurus": [[Vector3(1.8, 1.4, 3.6), Vector3(0, 0.75, 0.0)]],
+}
+
+## O corpo dos herbivoros baixos barra o caminho inteiro.
 func _tronco_fisico(e: float) -> void:
 	_solido = AnimatableBody3D.new()
 	_solido.sync_to_physics = false
 	_solido.scale = Vector3.ONE / e
-	for q: Array in [[Vector3(1.7, 2.4, 4.2), Vector3(0, 1.4, 0.3)], [Vector3(1.0, 1.5, 1.5), Vector3(0, 1.4, -2.6)]]:
+	for q: Array in TRONCO[especie]:
 		var f := CollisionShape3D.new()
 		var s := BoxShape3D.new()
 		s.size = q[0] * e
@@ -99,7 +112,8 @@ func _tronco_fisico(e: float) -> void:
 	add_child(_solido)
 
 func solido(sim: bool) -> void:
-	_solido.collision_layer = 1 if sim else 0
+	if _solido:
+		_solido.collision_layer = 1 if sim else 0
 
 func colocar(p: Vector3, olhar := Vector3.INF) -> void:
 	global_position = Vector3(p.x, altura.call(p.x, p.z), p.z)
@@ -145,7 +159,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "iara": 0.9, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "carnotaurus": 2.1, "dilophosaurus": 1.7, "iara": 0.9, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()
@@ -156,6 +170,9 @@ func falar(som: String, db := 4.0) -> void:
 	voz.stream = Kit.som(som)
 	voz.volume_db = db
 	voz.play()
+
+func frente() -> Vector3:
+	return Vector3(-sin(rotation.y), 0, -cos(rotation.y))
 
 func distancia(p: Vector3) -> float:
 	return Vector2(global_position.x - p.x, global_position.z - p.z).length()

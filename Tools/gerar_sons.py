@@ -128,3 +128,23 @@ for n in(1,2):
     for k in range(n): q=lingua(); o[int(k*.24*R):][:len(q)]+=q
     save(f"estalo{n}",rev(o,1.2,.22),.85)
 d=1.0; x=t(d); save("corda",rev(bp(nz(d),500,4200)*np.interp(x,[0,.05,.35,1],[0,1,.25,0])+tone(np.interp(x,[0,.3,1],[90,210,160]))*(np.maximum(0,np.sin(2*np.pi*23*x))**6)*np.interp(x,[0,.3,.5,1],[0,0,.8,0]),.9,.2),.85)
+
+# ---- fauna ----
+rng=np.random.default_rng(151)
+d=2.8; x=t(d); f=np.interp(x,[0,.25,1.1,1.9,2.8],[118,164,158,196,140])*(1+.012*np.sin(2*np.pi*5*x)); save("trombone",rev(np.tanh(1.8*(tone(f)+.75*tone(f*2)+.55*tone(f*3)+.35*tone(f*4)+.2*tone(f*5)))*np.interp(x,[0,.18,2.1,2.8],[0,1,.8,0]),3.0,.75),.75)
+d=2.4; x=t(d); o=np.zeros(len(x))
+for q in(0,.62,1.24):
+    y=np.maximum(0,x-q); f=np.interp(y,[0,.10,.42],[210,430,300]); o+=np.tanh(3*(tone(f)+.8*tone(f*2.01)+.5*tone(f*3.02)))*np.interp(y,[0,.03,.34,.46],[0,1,.7,0])*(x>=q)
+save("alarme",rev(o,2.2,.55),.85)
+d=1.5; x=t(d); f=np.interp(x,[0,.3,.9,1.5],[70,96,78,55]); save("grunhido",rev(np.tanh(2.4*(tone(f)+.7*tone(f*2.02)+.4*tone(f*3.05)+bp(nz(d),120,700)*1.4))*np.interp(x,[0,.12,.9,1.5],[0,1,.7,0]),1.6,.4),.7)
+d=2.0; x=t(d); f=np.interp(x,[0,.5,1.4,2],[46,60,52,38]); save("ronco",rev(np.tanh(2.6*(tone(f)+.8*tone(f*2.01)+.6*tone(f*3.02)))*(.5+.5*np.maximum(0,np.sin(2*np.pi*13*x)))*np.sin(np.pi*x/d)**.7+bp(nz(d),90,420)*.3*np.sin(np.pi*x/d),1.8,.4),.75)
+d=2.6; x=t(d); f=np.interp(x,[0,.18,.9,1.7,2.6],[92,186,170,128,70])*(1+.05*lp(nz(d),30)*16); save("urro",rev(np.tanh(3.6*(tone(f)+.8*tone(f*1.51)+.6*tone(f*2.52)+bp(nz(d),250,1700)*1.6*(1+.6*np.sin(2*np.pi*33*x))))*np.interp(x,[0,.08,1.6,2.6],[0,1,.7,0]),2.4,.55),.92)
+d=1.7; x=t(d); save("chiado",rev(bp(nz(d),1500,6500)*np.interp(x,[0,.12,1.1,1.7],[0,1,.6,0])*(.65+.35*np.sin(2*np.pi*24*x))+.45*tone(np.interp(x,[0,.3,.9,1.7],[620,980,760,400])*(1+.05*np.sin(2*np.pi*47*x)))*np.interp(x,[0,.2,.7,1.2,1.7],[0,1,.6,0,0]),1.7,.45),.8)
+d=3.4; x=t(d); o=np.zeros(len(x))
+for k in range(5):
+    q=.35+k*.62+rng.uniform(-.06,.06); y=np.maximum(0,x-q); o+=(bp(nz(d),500,4200)*np.exp(-((y-.07)/.05)**2)+bp(nz(d),900,6500)*np.exp(-((y-.26)/.09)**2)*.6)*(x>=q)
+save("mastiga",o,.5)
+d=1.9; x=t(d); o=sum(tone(np.interp(np.maximum(0,x-q),[0,.12,w],[330,392,350]))*np.interp(np.maximum(0,x-q),[0,.06,w*.8,w],[0,1,.7,0])*(x>=q) for q,w in((0,.34),(.62,.24),(.92,.75))); save("coruja",rev(o,3,.8),.5)
+d=1.6; x=t(d); o=bp(nz(d),700,5200)*env(d,.001,42)+np.roll(bp(nz(d),400,3000)*env(d,.001,20),int(.16*R))*.8+bp(nz(d),1600,8000)*np.interp(x,[0,.25,.6,1.6],[0,0,.25,0]); save("estalo_mata",rev(o,2.6,.6),.6)
+x=t(14); save("capim_loop",loop(bp(nz(14),1400,7000)*(1.1+.7*np.sin(2*np.pi*x/7)+.4*np.sin(2*np.pi*x/3.5+1))*.5+bp(nz(14),240,900)*(.6+.4*np.sin(2*np.pi*x/14))+sum(np.sin(2*np.pi*q*x)*np.maximum(0,np.sin(2*np.pi*r*x))**10*.10 for q,r in((3900,2),(4400,3))),1.5),.5,False)
+x=t(8); f=np.array([sum(np.sin(2*np.pi*(148+17*k)*x+3*np.sin(2*np.pi*(.5+.25*k)*x+k))*(.4+.6*np.maximum(0,np.sin(2*np.pi*(k+1)*x/8+k*2)))for k in range(5))])[0]; save("moscas_loop",loop(np.tanh(f)*.7+bp(nz(8),1200,3000)*.03,1),.5,False)

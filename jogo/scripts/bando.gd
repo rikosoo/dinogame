@@ -151,7 +151,10 @@ func _physics_process(dt: float) -> void:
 	var correndo := davi.mov.correndo_de_fato()
 	_vez -= dt * (2.2 if correndo else 1.0)
 	var livre := membros.all(func(r: Predador) -> bool: return r.get_meta("fase") in [CERCAR, RECUAR])
-	if _vez < 0 and livre and not fogo and _isca_t < 0 and escondido < 0.8:
+	if Nivel.paz() and _t > 14:                 # no passeio so cercam, olham e vao embora
+		terminar()
+		return
+	if _vez < 0 and livre and not Nivel.paz() and not fogo and _isca_t < 0 and escondido < 0.8:
 		_escolher(raio, correndo)
 	for i in membros.size():
 		_conduzir(membros[i], i, dt, p, raio)
@@ -170,7 +173,7 @@ func _escolher(raio: float, correndo: bool) -> void:
 	if melhor and (menor < 0.75 or correndo):
 		_fase(melhor, AVISAR)
 		melhor.falar("rosnado", 9)              # o aviso vem do lado de onde ele vai sair
-		_vez = _rng.randf_range(3.6, 5.6)
+		_vez = _rng.randf_range(3.6, 5.6) * [1.0, 1.35, 1.0, 0.75][Nivel.atual]
 
 func _conduzir(r: Predador, i: int, dt: float, p: Vector3, raio: float) -> void:
 	var tf: float = r.get_meta("t") + dt

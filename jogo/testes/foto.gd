@@ -86,6 +86,52 @@ func _foto(n: String) -> void:
 			campo._rex.recolher()
 			campo.posto.ligar()
 			_por(t.call(24), 22, -1.75, 0.05)
+		"h_manada", "h_alarme", "h_fuga":
+			var b: Dictionary = campo.fauna.bandos[2]
+			_por(-34, 37, 0.0, 0.0, true)
+			campo.fauna.vigiar(0.1, campo.davi.global_position)
+			for k in b.membros.size():
+				var v: Vulto = b.membros[k]
+				v.colocar(Vector3(-41 + k * 3.6, 0, 27 - (k % 3) * 4), Vector3(-41 + k * 9, 0, 10))
+				if n == "h_manada":
+					v.agir("Baixar" if k % 2 == 0 else "Parado")
+				elif n == "h_alarme":
+					v.colocar(v.global_position, Vector3(60, 0, 0))
+					v.agir("Alerta")
+				else:
+					v.ir(Vector3(v.global_position.x + 60, 0, v.global_position.z - 6), 5.2)
+		"h_estego", "h_anquilo":
+			var b: Dictionary = campo.fauna.bandos[1 if n == "h_estego" else 3]
+			var q: Vector2 = b.centro
+			if n == "h_estego":
+				q = Vector2(-28, 20)
+			_por(q.x, q.y + 9, 0.0, 0.02, true)
+			campo.fauna.vigiar(0.1, campo.davi.global_position)
+			for k in b.membros.size():
+				b.membros[k].colocar(Vector3(q.x - 2.5 + k * 6, 0, q.y - k * 3), Vector3(q.x + 20, 0, q.y + 12 - k * 30))
+				b.membros[k].agir("Baixar" if k else "Alerta")
+		"h_carno", "h_dilo":
+			var v: Cacador = campo.fauna.cacadores[0 if n == "h_carno" else 2]
+			_por(128, -14, 0.0, 0.06, true)
+			v.ativar(Vector3(127, 0, -21.5) if n == "h_carno" else Vector3(129, 0, -19), Vector3(128, 0, -10))
+			v.set_physics_process(false)
+			v.agir("Rugir")
+		"h_carcaca": 
+			_por(122.4, -35.2, atan2(-3.6, 4.8), -0.16, true)
+			campo.davi._facho.visible = true
+		"i_nivel", "i_salvar":
+			_por(-24, 84, 0.3, 0.0, true)
+			var l := []
+			for m in 4:
+				l.append([tr(Nivel.NOMES[m]), tr(Nivel.DESCRICAO[m])] if n == "i_nivel" else ([tr("Só marcar este ponto"), tr("Você volta para cá se morrer.")] if m == 0 else Partidas.linha(m - 1)))
+			_ui.escolha.abrir(tr("Dificuldade" if n == "i_nivel" else "Salvar jogo"), l, 1, func(_n: int) -> void: pass)
+		"h_resgate":
+			_por(0, -96, 0.0, 0.0, true)
+			campo._firme = [Vector3(0, 0, -86), Vector3(0, 0, -86)]
+			campo._pescar()
+			for k in 100:
+				await get_tree().physics_frame
+			Engine.time_scale = 0.01
 		"p_comeco":
 			_por(Mundo.INICIO.x, Mundo.INICIO.y, Campo.RUMO, 0.0, true)
 			_ui._mostrar(_ui._ajuda, "", 0.01, 0.01)

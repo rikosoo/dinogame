@@ -65,8 +65,10 @@ func zerar() -> void:
 func ler() -> void:
 	var f := FileAccess.open(arquivo, FileAccess.READ)
 	var v: Variant = f.get_var() if f and f.get_length() > 4 else null
-	if not v is Dictionary:
-		return
+	if v is Dictionary:
+		aplicar(v)
+
+func aplicar(v: Dictionary) -> void:
 	for id in LISTA:
 		if id == "amanhecer" and not v.get("passo", {}).has(id):        # partida de antes: o vale era o fim da principal
 			passo[id] = maxi(-1, int(v.get("passo", {}).get("principal", 0)) - 4) if int(v.get("passo", {}).get("principal", 0)) > 4 else -1
@@ -83,7 +85,10 @@ func salvar() -> void:
 		return
 	var f := FileAccess.open(arquivo, FileAccess.WRITE)
 	if f:
-		f.store_var({"passo": passo, "seguida": seguida, "lugares": lugares, "partida": partida, "v": 2})
+		f.store_var(dados())
+
+func dados() -> Dictionary:
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "v": 2}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p

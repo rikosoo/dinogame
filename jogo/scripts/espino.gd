@@ -18,6 +18,8 @@ var _leito := Callable()
 var _onda := 0.0
 var _espera := 0.0
 var _seco := 0.0
+var na_boca := false             # ergueu o jogador para fora d'agua
+var _osso: Node3D
 
 ## Chamado depois de iniciar(): troca o chao pelo leito do lago, com o corpo boiando onde e fundo.
 func mergulhar() -> void:
@@ -86,7 +88,7 @@ func perceber(dt: float) -> void:
 		vendo = true
 		ganho = maxf(ganho, 0.5)
 		ultimo = p
-	atencao = clampf(atencao + (ganho if ganho > 0 else (0.0 if distraido > 0 else -0.11)) * dt, 0.0, 1.0)
+	atencao = clampf(atencao + (ganho * Nivel.sente() if ganho > 0 else (0.0 if distraido > 0 else -0.11)) * dt, 0.0, 0.8 if Nivel.paz() else 1.0)
 
 func _escutar(_pos: Vector3, _alcance: float) -> void:
 	pass
@@ -136,6 +138,7 @@ func _physics_process(dt: float) -> void:
 		molhar.call(global_position + frente() * 2.0, 0.75 if nadando else 1.2)
 	t += dt
 	_conduzir_golpe(dt)
+	_carregar()
 	if estado != DESISTE:
 		perceber(dt)
 	match estado:
@@ -186,6 +189,29 @@ func _physics_process(dt: float) -> void:
 				parar()
 				mudar(ROTINA)
 				largou.emit()
+
+## Quem cai na agua de uma vez chama o dono do lago na hora.
+func susto(p: Vector3) -> void:
+	if not ativo or Nivel.paz() or estado in [ALERTA, ATAQUE, DESISTE] or distancia(p) > SENTE:
+		return
+	ocupado = false
+	ultimo = p
+	_alertar()
+
+## A mordida que mata tambem leva: ele ergue o jogador na boca ate a tela escurecer.
+func _carregar() -> void:
+	if davi.morto and not na_boca and estado == ATAQUE and distancia(davi.global_position) < dados.alcance * 1.3 and _golpe > dados.preparo:
+		na_boca = true
+		_golpe = -1.0
+		davi.set_physics_process(false)
+		agir("Rugir", "bramido", 6)
+		if not _osso:
+			_osso = Kit.no_osso(self, "mandibula")
+	if na_boca:
+		if davi.morto:
+			davi.global_position = _osso.global_position + frente() * 1.1 - Vector3.UP * 0.9
+		else:
+			na_boca = false
 
 ## O ponto mais perto do alvo em que ele ainda cabe mergulhado.
 func _submerso(p: Vector3) -> Vector3:

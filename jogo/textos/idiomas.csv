@@ -53,14 +53,19 @@ VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 PAUSADO,PAUSADO,PAUSED,PAUSE,EN PAUSA
 "Esc ou clique para voltar
 L idioma: %s
+J dificuldade: %s    B jogos salvos
 N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc ou clique para voltar
 L idioma: %s
+J dificuldade: %s    B jogos salvos
 N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair","Esc or click to resume
 L language: %s
+J difficulty: %s    B saved games
 N redo training    Delete erases progress    F1 debug    F2 change scene    F3 quality    R restart    {Q} quit","Échap ou clic pour reprendre
 L langue : %s
+J difficulté : %s    B sauvegardes
 N refaire l'entraînement    Suppr efface la progression    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    {Q} quitter","Esc o clic para continuar
 L idioma: %s
+J dificultad: %s    B partidas guardadas
 N repetir el entrenamiento    Supr borra el progreso    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    {Q} salir"
 Idioma: %s,Idioma: %s,Language: %s,Langue : %s,Idioma: %s
 Qualidade: %s,Qualidade: %s,Quality: %s,Qualité : %s,Calidad: %s
@@ -490,3 +495,96 @@ Herbívoro: plantas baixas,Herbívoro: plantas baixas,Herbivore: low plants,Herb
 40 toneladas,40 toneladas,40 tonnes,40 tonnes,40 toneladas
 "Segure Ctrl, ou aperte C para ficar agachado, e atravesse.","Segure Ctrl, ou aperte C para ficar agachado, e atravesse.","Hold Ctrl, or press C to stay crouched, and go through.","Maintenez Ctrl, ou appuyez sur C pour rester accroupi, et passez.","Mantén Ctrl, o pulsa C para seguir agachado, y pasa."
 Você escorregou e subiu de volta.,Você escorregou e subiu de volta.,You slipped and climbed back up.,Vous avez glissé et êtes remonté.,Resbalaste y volviste a subir.
+Passeio,Passeio,Stroll,Balade,Paseo
+Explorador,Explorador,Explorer,Explorateur,Explorador
+Sobrevivente,Sobrevivente,Survivor,Survivant,Superviviente
+Selvagem,Selvagem,Savage,Sauvage,Salvaje
+"Nenhum animal ataca. Para andar, ver os dinossauros e seguir a história.","Nenhum animal ataca. Para andar, ver os dinossauros e seguir a história.","No animal attacks. For walking, watching the dinosaurs and following the story.","Aucun animal n’attaque. Pour marcher, voir les dinosaures et suivre l’histoire.","Ningún animal ataca. Para caminar, ver a los dinosaurios y seguir la historia."
+"Eles atacam, mas avisam e percebem menos. Uma mordida nunca mata de primeira.","Eles atacam, mas avisam e percebem menos. Uma mordida nunca mata de primeira.","They attack, but they warn you and notice less. One bite never kills outright.","Ils attaquent, mais préviennent et remarquent moins. Une morsure ne tue jamais d’un coup.","Atacan, pero avisan y perciben menos. Una mordida nunca mata a la primera."
+O jogo como foi pensado. O T. rex mata com uma mordida.,O jogo como foi pensado. O T. rex mata com uma mordida.,The game as intended. The T. rex kills with one bite.,Le jeu tel qu’il a été pensé. Le T. rex tue d’une seule morsure.,El juego como fue pensado. El T. rex mata de una mordida.
+"Animais mais atentos e rápidos. Nenhuma dica, nenhuma marca: só os seus olhos e ouvidos.","Animais mais atentos e rápidos. Nenhuma dica, nenhuma marca: só os seus olhos e ouvidos.","Sharper, faster animals. No hints, no markers: only your eyes and ears.",Animaux plus attentifs et rapides. Ni conseils ni repères : vos yeux et vos oreilles.,Animales más atentos y rápidos. Sin consejos ni marcas: solo tus ojos y oídos.
+Carnotauro: ele corre reto e quase não faz curva. Saia de lado.,Carnotauro: ele corre reto e quase não faz curva. Saia de lado.,Carnotaurus: it runs straight and barely turns. Step aside.,Carnotaurus : il court droit et ne tourne presque pas. Écartez-vous.,Carnotaurus: corre recto y casi no gira. Hazte a un lado.
+Dilofossauro: ele tem medo de luz. Encare-o com a lanterna.,Dilofossauro: ele tem medo de luz. Encare-o com a lanterna.,Dilophosaurus: it fears light. Face it with the flashlight.,Dilophosaurus : il craint la lumière. Faites-lui face avec la lampe.,Dilophosaurus: teme la luz. Encáralo con la linterna.
+Ele balança a cauda: é um aviso. Afaste-se.,Ele balança a cauda: é um aviso. Afaste-se.,It swings its tail: that is a warning. Back away.,Il balance la queue : c’est un avertissement. Éloignez-vous.,Balancea la cola: es un aviso. Aléjate.
+A manada parou de comer e olha para o mesmo lado. Tem um carnívoro ali.,A manada parou de comer e olha para o mesmo lado. Tem um carnívoro ali.,The herd stopped eating and looks the same way. There is a carnivore there.,Le troupeau a cessé de manger et regarde du même côté. Un carnivore est là.,La manada dejó de comer y mira hacia el mismo lado. Hay un carnívoro allí.
+"Os espinhos da cauda alcançam quem chega por trás.
+Dê espaço ao Estegossauro.","Os espinhos da cauda alcançam quem chega por trás.
+Dê espaço ao Estegossauro.","The tail spikes reach whoever comes from behind.
+Give the Stegosaurus room.","Les pointes de la queue atteignent qui vient par derrière.
+Laissez de l’espace au Stegosaurus.","Las púas de la cola alcanzan a quien llega por detrás.
+Dale espacio al Stegosaurus."
+"A clava quebra ossos.
+Dê espaço ao Anquilossauro.","A clava quebra ossos.
+Dê espaço ao Anquilossauro.","The club breaks bones.
+Give the Ankylosaurus room.","La massue brise les os.
+Laissez de l’espace à l’Ankylosaurus.","La maza rompe huesos.
+Dale espacio al Ankylosaurus."
+"O Carnotauro corre reto e quase não faz curva.
+Espere ele chegar perto e saia de lado.","O Carnotauro corre reto e quase não faz curva.
+Espere ele chegar perto e saia de lado.","The Carnotaurus runs straight and barely turns.
+Let it get close, then step aside.","Le Carnotaurus court droit et ne tourne presque pas.
+Attendez qu’il approche, puis écartez-vous.","El Carnotaurus corre recto y casi no gira.
+Espera a que se acerque y hazte a un lado."
+"O Dilofossauro tem medo de luz.
+Encare-o com a lanterna e ele foge.","O Dilofossauro tem medo de luz.
+Encare-o com a lanterna e ele foge.","The Dilophosaurus fears light.
+Face it with the flashlight and it runs.","Le Dilophosaurus craint la lumière.
+Faites-lui face avec la lampe et il fuit.","El Dilophosaurus teme la luz.
+Encáralo con la linterna y huye."
+Um Brachiosaurus ergueu você pela mochila.,Um Brachiosaurus ergueu você pela mochila.,A Brachiosaurus lifted you by the backpack.,Un Brachiosaurus vous a soulevé par le sac à dos.,Un Brachiosaurus te levantó por la mochila.
+Segure para salvar aqui,Segure para salvar aqui,Hold to save here,Maintenir pour sauvegarder ici,Mantén para guardar aquí
+Agora não. Tem um predador por perto.,Agora não. Tem um predador por perto.,Not now. There is a predator nearby.,Pas maintenant. Un prédateur est tout près.,Ahora no. Hay un depredador cerca.
+Dificuldade,Dificuldade,Difficulty,Difficulté,Dificultad
+Só marcar este ponto,Só marcar este ponto,Just mark this spot,Marquer seulement ce point,Solo marcar este punto
+Você volta para cá se morrer.,Você volta para cá se morrer.,You come back here if you die.,Vous revenez ici si vous mourez.,Vuelves aquí si mueres.
+Salvar jogo,Salvar jogo,Save game,Sauvegarder,Guardar partida
+Abrir jogo salvo,Abrir jogo salvo,Open saved game,Ouvrir une sauvegarde,Abrir partida guardada
+Ponto marcado.,Ponto marcado.,Spot marked.,Point marqué.,Punto marcado.
+Jogo salvo: %s,Jogo salvo: %s,Game saved: %s,Partie sauvegardée : %s,Partida guardada: %s
+Não foi possível salvar.,Não foi possível salvar.,Could not save.,Sauvegarde impossible.,No se pudo guardar.
+Este jogo está vazio.,Este jogo está vazio.,This slot is empty.,Cet emplacement est vide.,Esta ranura está vacía.
+Jogo %d,Jogo %d,Game %d,Partie %d,Partida %d
+vazio,vazio,empty,vide,vacío
+Trilha,Trilha,Trail,Sentier,Sendero
+{W} / {S} escolhe    Enter confirma    Esc volta,{W} / {S} escolhe    Enter confirma    Esc volta,{W} / {S} choose    Enter confirm    Esc back,{W} / {S} choisir    Entrée valider    Échap retour,{W} / {S} elige    Enter confirma    Esc vuelve
+{W} / {S} escolhe    Enter confirma,{W} / {S} escolhe    Enter confirma,{W} / {S} choose    Enter confirm,{W} / {S} choisir    Entrée valider,{W} / {S} elige    Enter confirma
+chamado do Parassaurolofo,chamado do Parassaurolofo,Parasaurolophus call,appel du Parasaurolophus,llamada del Parasaurolophus
+alarme da manada,alarme da manada,herd alarm,alarme du troupeau,alarma de la manada
+grunhido do Estegossauro,grunhido do Estegossauro,Stegosaurus grunt,grognement du Stegosaurus,gruñido del Stegosaurus
+ronco do Anquilossauro,ronco do Anquilossauro,Ankylosaurus rumble,ronflement de l’Ankylosaurus,ronquido del Ankylosaurus
+urro do Carnotauro,urro do Carnotauro,Carnotaurus bellow,hurlement du Carnotaurus,bramido del Carnotaurus
+chiado do Dilofossauro,chiado do Dilofossauro,Dilophosaurus hiss,sifflement du Dilophosaurus,siseo del Dilophosaurus
+"Anda sozinho, longe da trilha. Os chifres curtos e os braços minúsculos não enganam: é rápido.","Anda sozinho, longe da trilha. Os chifres curtos e os braços minúsculos não enganam: é rápido.","Walks alone, far from the trail. Do not let the short horns and tiny arms fool you: it is fast.","Il marche seul, loin du sentier. Petites cornes et bras minuscules, mais il est rapide.","Anda solo, lejos del sendero. Que los cuernos cortos y los brazos diminutos no te engañen: es rápido."
+"Urra e investe em linha reta, mais depressa do que você corre.","Urra e investe em linha reta, mais depressa do que você corre.","Bellows and charges in a straight line, faster than you can run.","Il hurle et charge en ligne droite, plus vite que vous ne courez.","Brama y embiste en línea recta, más rápido de lo que corres."
+Quase não faz curva: espere e saia de lado. Cansa logo. Foge do fogo e do rugido do T. rex.,Quase não faz curva: espere e saia de lado. Cansa logo. Foge do fogo e do rugido do T. rex.,"It barely turns: wait, then step aside. Tires quickly. Flees from fire and the T. rex roar.","Il tourne à peine : attendez, puis écartez-vous. Il se fatigue vite. Il fuit le feu et le T. rex.",Casi no gira: espera y hazte a un lado. Se cansa pronto. Huye del fuego y del rugido del T. rex.
+"Anda em dupla, de noite. As duas cristas aparecem antes do corpo.","Anda em dupla, de noite. As duas cristas aparecem antes do corpo.","Walks in pairs, at night. The two crests show before the body does.","Ils vont par deux, la nuit. On voit les deux crêtes avant le corps.","Anda en pareja, de noche. Las dos crestas se ven antes que el cuerpo."
+Chia antes de atacar. É cauteloso e prefere quem está de costas ou no escuro.,Chia antes de atacar. É cauteloso e prefere quem está de costas ou no escuro.,Hisses before attacking. It is wary and prefers those facing away or in the dark.,"Il siffle avant d’attaquer. Prudent, il préfère ceux qui ont le dos tourné ou sont dans le noir.",Sisea antes de atacar. Es cauteloso y prefiere a quien está de espaldas o a oscuras.
+Não suporta luz: a lanterna nos olhos o põe para correr. O urro do Carnotauro também.,Não suporta luz: a lanterna nos olhos o põe para correr. O urro do Carnotauro também.,It cannot stand light: a flashlight in the eyes drives it off. So does the Carnotaurus bellow.,Il ne supporte pas la lumière : la lampe dans les yeux le fait fuir. Le cri du Carnotaurus aussi.,No soporta la luz: la linterna en los ojos lo ahuyenta. El bramido del Carnotaurus también.
+"Pasta em manada, no campo e na charneca. A crista é oca e soa como um trombone.","Pasta em manada, no campo e na charneca. A crista é oca e soa como um trombone.","Grazes in herds, on the field and the moor. The crest is hollow and sounds like a trombone.","Il broute en troupeau, au champ et sur la lande. Sa crête creuse sonne comme un trombone.","Pasta en manada, en el campo y el páramo. La cresta es hueca y suena como un trombón."
+"Quando a manada para de comer e olha para um lado, há um carnívoro ali. Ela foge para o lado seguro.","Quando a manada para de comer e olha para um lado, há um carnívoro ali. Ela foge para o lado seguro.","When the herd stops eating and looks one way, a carnivore is there. It flees to the safe side.","Quand le troupeau cesse de manger et fixe un côté, un carnivore est là. Il fuit du bon côté.","Cuando la manada deja de comer y mira a un lado, hay un carnívoro allí. Huye hacia el lado seguro."
+"Atende ao próprio chamado gravado. Foge de quem corre, mas deixa chegar perto quem anda.","Atende ao próprio chamado gravado. Foge de quem corre, mas deixa chegar perto quem anda.","Answers its own recorded call. Flees from runners, but lets walkers come close.","Il répond à son propre appel enregistré. Il fuit ceux qui courent, mais laisse approcher ceux qui marchent.","Responde a su propia llamada grabada. Huye de quien corre, pero deja acercarse a quien camina."
+"Lento, quase sempre em dupla. As placas mudam de cor quando ele se irrita.","Lento, quase sempre em dupla. As placas mudam de cor quando ele se irrita.","Slow, almost always in pairs. The plates change color when it gets angry.","Lent, presque toujours par deux. Ses plaques changent de couleur quand il s’irrite.","Lento, casi siempre en pareja. Las placas cambian de color cuando se irrita."
+"Não ataca, mas a cauda tem quatro espinhos. Se ele a balançar, afaste-se.","Não ataca, mas a cauda tem quatro espinhos. Se ele a balançar, afaste-se.","It does not attack, but the tail has four spikes. If it swings it, back away.","Il n’attaque pas, mais sa queue porte quatre pointes. S’il la balance, éloignez-vous.","No ataca, pero la cola tiene cuatro púas. Si la balancea, aléjate."
+Os carnívoros pensam duas vezes antes de chegar perto dele.,Os carnívoros pensam duas vezes antes de chegar perto dele.,Carnivores think twice before getting close to it.,Les carnivores réfléchissent à deux fois avant de l’approcher.,Los carnívoros lo piensan dos veces antes de acercarse.
+"Um tanque baixo, coberto de osso. Come o que alcança do chão.","Um tanque baixo, coberto de osso. Come o que alcança do chão.",A low tank covered in bone. Eats whatever it can reach near the ground.,"Un char bas, couvert d’os. Il mange ce qu’il atteint au ras du sol.","Un tanque bajo, cubierto de hueso. Come lo que alcanza a ras de suelo."
+A clava na ponta da cauda quebra ossos. Ele avisa uma vez.,A clava na ponta da cauda quebra ossos. Ele avisa uma vez.,The club at the end of the tail breaks bones. It warns you once.,La massue au bout de la queue brise les os. Il prévient une fois.,La maza en la punta de la cola rompe huesos. Avisa una vez.
+"Enxerga mal e ouve mal: dá para passar a poucos passos, se você não parar atrás dele.","Enxerga mal e ouve mal: dá para passar a poucos passos, se você não parar atrás dele.","It sees and hears poorly: you can pass a few steps away, as long as you do not stop behind it.","Il voit et entend mal : on peut passer à quelques pas, sans s’arrêter derrière lui.","Ve y oye mal: puedes pasar a pocos pasos, si no te detienes detrás de él."
+Carnívoro: o que conseguir alcançar,Carnívoro: o que conseguir alcançar,Carnivore: whatever it can catch,Carnivore : ce qu’il peut attraper,Carnívoro: lo que logre alcanzar
+"Herbívoro: folhas, galhos e capim","Herbívoro: folhas, galhos e capim","Herbivore: leaves, twigs and grass","Herbivore : feuilles, rameaux, herbe","Herbívoro: hojas, ramas y hierba"
+Herbívoro: samambaias e musgos,Herbívoro: samambaias e musgos,Herbivore: ferns and mosses,Herbivore : fougères et mousses,Herbívoro: helechos y musgos
+Herbívoro: plantas rasteiras,Herbívoro: plantas rasteiras,Herbivore: ground plants,Herbivore : plantes rampantes,Herbívoro: plantas rastreras
+8 m de comprimento,8 m de comprimento,8 m long,8 m de long,8 m de largo
+6 m de comprimento,6 m de comprimento,6 m long,6 m de long,6 m de largo
+"9,5 m de comprimento","9,5 m de comprimento",9.5 m long,"9,5 m de long","9,5 m de largo"
+9 m de comprimento,9 m de comprimento,9 m long,9 m de long,9 m de largo
+7 m de comprimento,7 m de comprimento,7 m long,7 m de long,7 m de largo
+"1,5 tonelada","1,5 tonelada",1.5 tonnes,"1,5 tonne","1,5 toneladas"
+400 kg,400 kg,400 kg,400 kg,400 kg
+"2,5 toneladas","2,5 toneladas",2.5 tonnes,"2,5 tonnes","2,5 toneladas"
+5 toneladas,5 toneladas,5 tonnes,5 tonnes,5 toneladas
+6 toneladas,6 toneladas,6 tonnes,6 tonnes,6 toneladas
+Carnotaurus,Carnotaurus,Carnotaurus,Carnotaurus,Carnotaurus
+Dilophosaurus,Dilophosaurus,Dilophosaurus,Dilophosaurus,Dilophosaurus
+Parasaurolophus,Parasaurolophus,Parasaurolophus,Parasaurolophus,Parasaurolophus
+Stegosaurus,Stegosaurus,Stegosaurus,Stegosaurus,Stegosaurus
+Ankylosaurus,Ankylosaurus,Ankylosaurus,Ankylosaurus,Ankylosaurus

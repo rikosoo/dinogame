@@ -6,7 +6,7 @@ signal aprendeu(texto: String)
 
 const ARQUIVO := "user://caderno.json"
 const NIVEIS := [0.25, 0.6, 1.0]
-const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "brachiosaurus", "triceratops"]
+const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus"]
 const PAGINAS := {
 	"deinonychus": ["Deinonychus", "Vivem em trio. Um se mostra enquanto os outros dão a volta.", "Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.", "A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado."],
 	"trex": ["Tyrannosaurus rex", "Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.", "Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.", ""],
@@ -14,6 +14,11 @@ const PAGINAS := {
 	"quetzalcoatlus": ["Quetzalcoatlus", "Mais alto que uma girafa. Caça andando, imóvel entre os troncos.", "Estala o bico antes de atacar. Quem se abaixa deixa de parecer uma presa.", "Uma pedra certeira basta para ele ir embora."],
 	"brachiosaurus": ["Brachiosaurus", "Andam em manada ao longo do rio, com os filhotes no meio.", "Não atacam, mas não fique embaixo deles: não olham onde pisam.", "Os filhotes são curiosos e só chegam perto de quem fica parado. Se um se assusta, a mãe entra no meio."],
 	"triceratops": ["Triceratops", "Pasta em família, longe do rio. Enxerga mal: de longe, só reage a barulho.", "Balança os chifres e se põe na frente do filhote. É um aviso: recue devagar. Quem corre ou insiste leva a investida.", "É pesado e quase não faz curva: saia de lado, ou ponha uma árvore no meio. O fogo o faz recuar."],
+	"carnotaurus": ["Carnotaurus", "Anda sozinho, longe da trilha. Os chifres curtos e os braços minúsculos não enganam: é rápido.", "Urra e investe em linha reta, mais depressa do que você corre.", "Quase não faz curva: espere e saia de lado. Cansa logo. Foge do fogo e do rugido do T. rex."],
+	"dilophosaurus": ["Dilophosaurus", "Anda em dupla, de noite. As duas cristas aparecem antes do corpo.", "Chia antes de atacar. É cauteloso e prefere quem está de costas ou no escuro.", "Não suporta luz: a lanterna nos olhos o põe para correr. O urro do Carnotauro também."],
+	"parasaurolophus": ["Parasaurolophus", "Pasta em manada, no campo e na charneca. A crista é oca e soa como um trombone.", "Quando a manada para de comer e olha para um lado, há um carnívoro ali. Ela foge para o lado seguro.", "Atende ao próprio chamado gravado. Foge de quem corre, mas deixa chegar perto quem anda."],
+	"stegosaurus": ["Stegosaurus", "Lento, quase sempre em dupla. As placas mudam de cor quando ele se irrita.", "Não ataca, mas a cauda tem quatro espinhos. Se ele a balançar, afaste-se.", "Os carnívoros pensam duas vezes antes de chegar perto dele."],
+	"ankylosaurus": ["Ankylosaurus", "Um tanque baixo, coberto de osso. Come o que alcança do chão.", "A clava na ponta da cauda quebra ossos. Ele avisa uma vez.", "Enxerga mal e ouve mal: dá para passar a poucos passos, se você não parar atrás dele."],
 }
 
 ## Come, tamanho, peso, perigo (0 a 3). Medidas aproximadas dos animais reais.
@@ -24,6 +29,11 @@ const FICHA := {
 	"quetzalcoatlus": ["Carnívoro: animais pequenos", "5 m de altura, 10 m de asa a asa", "200 kg", 1],
 	"brachiosaurus": ["Herbívoro: folhas do alto das árvores", "22 m de comprimento", "40 toneladas", 0],
 	"triceratops": ["Herbívoro: plantas baixas", "8,5 m de comprimento", "7 toneladas", 2],
+	"carnotaurus": ["Carnívoro: o que conseguir alcançar", "8 m de comprimento", "1,5 tonelada", 3],
+	"dilophosaurus": ["Carnívoro: animais pequenos", "6 m de comprimento", "400 kg", 2],
+	"parasaurolophus": ["Herbívoro: folhas, galhos e capim", "9,5 m de comprimento", "2,5 toneladas", 0],
+	"stegosaurus": ["Herbívoro: samambaias e musgos", "9 m de comprimento", "5 toneladas", 1],
+	"ankylosaurus": ["Herbívoro: plantas rasteiras", "7 m de comprimento", "6 toneladas", 1],
 }
 
 var visto := {}

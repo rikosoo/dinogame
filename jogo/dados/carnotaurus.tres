@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Especie" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/especie.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Carnotauro"
+visao = 30.0
+angulo = 50.0
+audicao = 2.0
+olfato = 5.0
+altura_olhos = 2.6
+ronda = 2.0
+ataque = 7.2
+giro = 0.8
+folego = 7.0
+corpo = 0.7
+dano = 2
+alcance = 3.6
+preparo = 0.42
+regra = "O Carnotauro corre reto e quase não faz curva.
+Espere ele chegar perto e saia de lado."

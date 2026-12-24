@@ -17,6 +17,8 @@ var ponto: Ponto                # o que da para usar com E agora
 var alvo: Pegavel               # o que da para pegar agora
 var chamado := ""               # ultima voz ouvida, que ainda da para gravar
 var observado := ""
+var _visto := ""
+var _visto_em := 0
 var _chamado_t := 0.0
 var _obs := 0.0
 var _clique := 0.0
@@ -76,6 +78,8 @@ func _tocar(som: String, db := -6.0) -> void:
 	_som.play()
 
 func _explicar(chave: String, texto: String) -> void:
+	if not Nivel.dicas():
+		return
 	if not _primeira.has(chave):
 		_primeira[chave] = true
 		dica.emit(texto)
@@ -306,11 +310,12 @@ func _procurar() -> void:
 	var nota := func(p: Vector3) -> float:
 		var d := (p - davi.global_position) * Vector3(1, 0, 1)
 		return d.length() - 0.8 * olhar.normalized().dot(d.normalized())
+	var folga := func(q: Ponto) -> float: return 20.0 if q.cede else 0.0
 	var melhor: float = nota.call(alvo.global_position) if alvo else INF
 	for p: Ponto in get_tree().get_nodes_in_group("pontos"):
 		var d := p.global_position - davi.global_position
-		if p.ativo and Vector2(d.x, d.z).length() < p.alcance and nota.call(p.global_position) < melhor:
-			melhor = nota.call(p.global_position)
+		if p.ativo and Vector2(d.x, d.z).length() < p.alcance and nota.call(p.global_position) + folga.call(p) < melhor:
+			melhor = nota.call(p.global_position) + folga.call(p)
 			ponto = p
 	if ponto:
 		alvo = null
@@ -327,6 +332,11 @@ func _pegar() -> void:
 		"gravador": _explicar("gravador", "Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.")
 		"curativo": _explicar("curativo", "Ferido, fique parado e segure o botão esquerdo.")
 	alvo = null
+
+## O animal a vista, ou o que estava ha pouco.
+func visto_agora() -> String:
+	_observar(0.0)
+	return _visto if _visto != "" and Time.get_ticks_msec() - _visto_em < 4000 else ""
 
 func _lanterna(dt: float) -> void:
 	if davi._facho.visible:
@@ -363,4 +373,6 @@ func _observar(dt: float) -> void:
 		melhor = k
 		observado = v.especie
 	if observado != "":
+		_visto = observado
+		_visto_em = Time.get_ticks_msec()
 		Caderno.observar(observado, dt / (14.0 if binoculo else 45.0))

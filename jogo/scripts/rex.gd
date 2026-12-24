@@ -126,4 +126,4 @@ func _cacar(dt: float) -> void:
 		agir("Rugir", "rugido", 6)
 		davi.cam.tremor = maxf(davi.cam.tremor, 0.8)
 	else:
-		ir(alvo, dados.ataque)
+		ir(alvo, dados.ataque * Nivel.rapidez())

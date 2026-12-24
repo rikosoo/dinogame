@@ -19,6 +19,7 @@ var _dor := TextureRect.new()
 var _cones := ImmediateMesh.new()
 var pagina := Pagina.new()
 var mapa := Mapa.new()
+var escolha := Escolha.new()
 var _objetivo := 0.0         # segundos em que a tarefa fica escrita sob a bussola
 var _lente := ColorRect.new()
 var _itens := Control.new()
@@ -29,7 +30,7 @@ var _morte: Tween
 var _faixas: Array[ColorRect] = []
 var _aneis: Array = []
 var _ecos: Array = []         # vozes de animais: [de onde, o que, segundos]
-const VOZES := ["assobio", "rosnado", "rugido", "matraca", "bramido", "bufo"]
+const VOZES := ["assobio", "rosnado", "rugido", "matraca", "bramido", "bufo", "urro", "chiado", "alarme"]
 var _malha := ImmediateMesh.new()
 var _anel := MeshInstance3D.new()
 
@@ -102,6 +103,7 @@ func _ready() -> void:
 	_texto(_sub, 21, 0.50)
 	_texto(_aviso, 20, 0.16)
 	add_child(mapa)                 # por cima dos avisos
+	add_child(escolha)
 	_debug.position = Vector2(18, 14)
 	_debug.add_theme_constant_override("outline_size", 5)
 	_debug.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -232,7 +234,7 @@ func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
 		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % Idioma.NOMES[Idioma.atual], 0, 0.05)
+		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nJ dificuldade: %s    B jogos salvos\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    {Q} sair") % [Idioma.NOMES[Idioma.atual], tr(Nivel.NOMES[Nivel.atual])], 0, 0.05)
 	else:
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)
@@ -357,7 +359,8 @@ func _desenhar_bussola() -> void:
 		var m_t := "%d m" % int(v.length())
 		_quadro.draw_string_outline(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, 4, Color(0, 0, 0, 0.7))
 		_quadro.draw_string(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, ouro)
-		_marca(d, s, alvo, ouro)
+		if Nivel.dicas():
+			_marca(d, s, alvo, ouro)
 	if _objetivo > 0 or Missoes.LISTA[s].has("historia"):       # a historia fica sempre escrita, mais apagada
 		var k := clampf(_objetivo, 0.62, 1) if Missoes.LISTA[s].has("historia") else clampf(_objetivo, 0, 1)
 		var q := Vector2(c.x - 330, c.y + 50)
@@ -409,7 +412,7 @@ func _marca(d: Davi, s: String, alvo: Vector2, ouro: Color) -> void:
 
 ## De que lado veio a voz de um animal: quem joga sem som, ou com ele baixo, tambem fica sabendo.
 func _desenhar_ecos() -> void:
-	if _ecos.is_empty() or not is_instance_valid(cena) or not cena.davi or cena.davi.morto or not cena.davi.controle:
+	if _ecos.is_empty() or not Nivel.dicas() or not is_instance_valid(cena) or not cena.davi or cena.davi.morto or not cena.davi.controle:
 		return
 	var f := ThemeDB.fallback_font
 	var c := _quadro.size / 2

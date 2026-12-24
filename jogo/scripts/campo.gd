@@ -4,6 +4,7 @@ extends Regiao
 ## A trilha principal vai de z = +92 ate z = -92; as estradas a oeste e a leste levam a vila, a clareira,
 ## a charneca e a estacao de escuta. A geografia esta em Mundo, e o que ha em cada lugar, em Lugares.
 
+signal salvar                    # segurou E numa estaca acesa
 signal lugar(nome: String)       # chegou a um lugar pela primeira vez
 
 const LIM := Mundo.LIM
@@ -37,6 +38,12 @@ var _dica := {}
 var _lampada: OmniLight3D
 var _troncos: Array[Vector2] = []
 var lugares := Lugares.new()
+var fauna := Fauna.new()
+var marcado := false             # o abrigo foi escolhido numa estaca
+var _caindo := false
+var _seco := true
+var _volta_rex := 50.0
+var _salva_vidas: Vulto
 var abrigo := Vector2.INF       # ponto seguro fora da trilha
 var _niveis: Array[float] = []  # altura de cada terreno aplainado
 var _alturas := PackedFloat32Array()
@@ -52,6 +59,7 @@ var _onde_preso := Vector3.INF
 var _atraiu := 0.0               # o quanto a correria ja chamou o bando
 var _tregua := 20.0              # ao nascer e renascer, ninguem ataca por alguns segundos
 
+const FUNDO := -7.9                            # o chao do vale atras da torre
 const BARRANCO := -91.5                         # dali para baixo nao se sobe mais
 const RUMO := -1.79                             # olhando pela estrada, para a placa
 
@@ -239,6 +247,8 @@ func _ready() -> void:
 	_animais()
 	lugares.montar()
 	lugares.animais()
+	add_child(fauna)
+	fauna.montar(self)
 	_mata_nova()
 	Ruido.ouvido.connect(_ouvir)
 
@@ -309,10 +319,30 @@ func _contorno() -> void:
 	var vale := MeshInstance3D.new()      # o vale la embaixo, onde a manada passa
 	var pl := PlaneMesh.new()
 	pl.size = Vector2(1300, 260)
-	pl.material = Kit.material("mato")
+	var mato: StandardMaterial3D = Kit.material("mato").duplicate()
+	mato.roughness = 1.0                  # sem brilho: molhado, parecia um lago
+	mato.metallic_specular = 0.1
+	pl.material = mato
 	vale.mesh = pl
-	vale.position = Vector3(0, 1.5, -230)
+	vale.position = Vector3(0, FUNDO, -229)
 	add_child(vale)
+	var antes := _rng                     # o sorteio da mata nao pode mudar por causa daqui
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = 61
+	var r := RandomNumberGenerator.new()
+	r.seed = 61
+	var arv := []
+	for i in 260:
+		var q := Vector2(r.randf_range(-260, 260), r.randf_range(-250, -106))
+		if q.y > -141 and q.x > -150 and q.x < 140:      # por aqui passa a manada
+			continue
+		arv.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(0.7, 1.3)), Vector3(q.x, FUNDO - 0.2, q.y)))
+	_espalhar("arvore1", arv)
+	var moitas := []
+	for i in 500:
+		moitas.append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * r.randf_range(1.2, 2.6)), Vector3(r.randf_range(-130, 130), FUNDO - 0.1, r.randf_range(-170, -101))))
+	_espalhar("samambaia", moitas, 120.0, false)
+	_rng = antes
 	_estacas()
 	for q in [[Vector3(246, 20, 0), Vector3(1, 80, 220)], [Vector3(-246, 20, 0), Vector3(1, 80, 220)], [Vector3(0, 20, 98), Vector3(520, 80, 1)], [Vector3(0, 20, -98), Vector3(520, 80, 1)]]:
 		_parede(q[0], q[1])
@@ -350,6 +380,16 @@ func _estaca(x: float, z: float, i := 0) -> void:
 	l.light_energy = 0.7
 	l.omni_range = 4.5
 	add_child(l)
+	var n := Ponto.criar(self, Vector3(x, y + 0.9, z), "Segure para salvar aqui", 0.7)
+	n.alcance = 1.6
+	n.cede = true
+	n.usado.connect(func() -> void:
+		n.progresso = 0.0
+		if em_perigo():
+			legenda.emit("Agora não. Tem um predador por perto.", 3.0)
+			return
+		abrigar(Vector2(davi.global_position.x, davi.global_position.z), true)
+		salvar.emit())
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -561,7 +601,7 @@ func estado() -> Dictionary:
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
 			levados.erase(p.get_meta("id"))
-	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado, "filhote": lugares.crias.onde_filhote(), "guia": lugares.guia.salvo}
+	return {"cena": 0, "posto": posto.ligado, "abrigo": abrigo, "eventos": eventos.duplicate(), "seguro": _seguro, "marcado": marcado, "dica": _dica.duplicate(), "levados": levados, "bando": bando.acabado, "filhote": lugares.crias.onde_filhote(), "guia": lugares.guia.salvo}
 
 ## Sai pela porta dos fundos do posto, com o mundo como estava.
 func voltar(e: Dictionary) -> void:
@@ -581,6 +621,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	eventos = e.eventos.duplicate()
 	_seguro = e.seguro
 	abrigo = e.abrigo
+	marcado = e.get("marcado", false)
 	_dica = e.dica.duplicate()
 	bando.acabado = e.bando
 	if eventos.get("ptero", "") != "":
@@ -610,12 +651,13 @@ func guardar() -> void:
 	e["mochila"] = Mochila.copia()
 	Missoes.guardar_partida(e)
 
-func abrigar(p: Vector2) -> void:
+func abrigar(p: Vector2, estaca := false) -> void:
 	abrigo = p
+	marcado = estaca
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or lugares.chifres.atacando() or fauna.em_perigo() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -714,7 +756,7 @@ func _animais() -> void:
 	for i in 4:
 		var esc: float = [1.0, 0.92, 0.45, 1.05][i]
 		var b := _novo("brachiosaurus", Vector3(-88 - i * 15.0 + (5.0 if i == 2 else 0.0), 0, -122 - i % 2 * 9.0), esc)
-		b.altura = func(_x: float, _z: float) -> float: return 1.5
+		b.altura = func(_x: float, _z: float) -> float: return FUNDO
 		b.colocar(b.global_position, b.global_position + Vector3.RIGHT)
 		b.visible = false
 		b.set_meta("manada", true)
@@ -793,12 +835,13 @@ func no_capim(p: Vector3) -> bool:
 
 ## Uma dica por situacao, so na primeira vez.
 func _dizer(chave: String, texto: String) -> void:
-	if not _dica.has(chave):
+	if not _dica.has(chave) and Nivel.dicas():
 		_dica[chave] = true
 		legenda.emit(texto, 4)
 
 func renascer() -> void:
 	_devolver()
+	fauna.repor.call_deferred()
 	bando.recolher()
 	if _na_vila:
 		_na_vila = false
@@ -809,6 +852,7 @@ func renascer() -> void:
 	lugares.chifres.repor()
 	lugares.guia.repor()
 	_rex.recolher()
+	_caindo = false
 	_espino.recolher()
 	_rapt_ativo = null
 	_rapt_prox = 7.0
@@ -843,7 +887,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or fauna.em_perigo() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
@@ -856,7 +900,21 @@ func _physics_process(dt: float) -> void:
 	_tregua -= dt
 	if davi.morto:
 		return
+	fauna.vigiar(dt, p)
+	if _caindo:
+		return
+	var molhou := davi.agua > 0.7
+	if molhou and _seco and davi.mov.impacto > 3.0:
+		_espino.susto(p)
+	_seco = davi.agua < 0.05
+	if eventos.has("rex_saiu") and not _rex.ativo and _tregua < 0 and na_trilha(p, 60) and p.z < 42 and p.z > -8 and not lugares.guia.guiando():
+		_volta_rex -= dt                    # ele nao some: de tempos em tempos cruza o campo de novo
+		if _volta_rex < 0:
+			_volta_rex = 80.0
+			_por_rex(false, Vector3(-50, 0, 12), [Vector3(-14, 0, 22), Vector3(16, 0, 6), Vector3(60, 0, 8)])
 	_resgatar(dt, p)
+	if _caindo:
+		return
 	var perto := na_trilha(p)
 	if perto:
 		for i in 3:
@@ -868,7 +926,7 @@ func _physics_process(dt: float) -> void:
 				guardar()
 			elif p.z < z - 2:
 				Missoes.avancar("principal", i)
-		if abrigo != Vector2.INF and absf(p.x - trilha(p.z)) < 9:
+		if abrigo != Vector2.INF and not marcado and absf(p.x - trilha(p.z)) < 9:
 			abrigo = Vector2.INF
 			guardar()
 	lugares.vigiar(dt, p)
@@ -1061,6 +1119,9 @@ func _resgatar(dt: float, p: Vector3) -> void:
 	if _t_preso < (0.8 if caiu else 2.0):
 		return
 	_t_preso = 0.0
+	if caiu:
+		_pescar()
+		return
 	var volta: Vector3 = _firme[0] if _firme[0] != Vector3.INF else _firme[1]
 	if volta == Vector3.INF:
 		volta = Vector3(p.x, altura(p.x, BARRANCO + 6) + 0.05, BARRANCO + 6)
@@ -1068,6 +1129,63 @@ func _resgatar(dt: float, p: Vector3) -> void:
 	davi.mov.vel = Vector2.ZERO
 	davi.reset_physics_interpolation()
 	legenda.emit("Você escorregou e subiu de volta.", 4.0)
+
+## Um Brachiosaurus do vale ergue pela mochila quem caiu no barranco e o devolve la em cima.
+func _pescar() -> void:
+	_caindo = true
+	davi._sem_dano = 6.0
+	davi.controle = false
+	var volta: Vector3 = _firme[0] if _firme[0] != Vector3.INF else (_firme[1] if _firme[1] != Vector3.INF else Vector3(davi.global_position.x, 0, BARRANCO + 6))
+	volta.y = altura(volta.x, volta.z) + 0.08
+	var p := davi.global_position
+	if not _salva_vidas:
+		_salva_vidas = _novo("brachiosaurus", p, 1.5)
+		_salva_vidas.set_meta("osso", Kit.no_osso(_salva_vidas, "cabeca"))
+	var b := _salva_vidas
+	b.visible = true
+	b.process_mode = Node.PROCESS_MODE_INHERIT
+	b.global_position = Vector3(p.x, FUNDO, p.z - 11.6)
+	b.rotation.y = PI
+	b.ocupado = true
+	b.reset_physics_interpolation()
+	var dur := b.anim.get_animation("Baixar").length
+	b.anim.speed_scale = 1.0
+	b.anim.play("Baixar")
+	b.anim.seek(dur * 0.69, true)       # o pescoco ja esta embaixo, e vai subir
+	var olhar := davi.cam.yaw
+	davi.set_physics_process(false)
+	davi.mov.vel = Vector2.ZERO
+	b.falar("canto_gigante", 2)
+	var osso: Node3D = b.get_meta("osso")
+	var sobe := 0.0
+	while sobe < 3.6 and is_inside_tree() and _caindo:
+		await get_tree().physics_frame
+		sobe += get_physics_process_delta_time()
+		var k := smoothstep(0.0, 1.0, minf(1.0, sobe / 1.0))
+		var boca := osso.global_position + Vector3(0, -2.4, 2.4)
+		davi.cam.yaw = lerp_angle(olhar, 0.0, smoothstep(0.0, 0.6, sobe))
+		davi.cam.pitch = lerpf(davi.cam.pitch, 0.10, 0.06)
+		davi.global_position = p.lerp(boca, k)
+	var de := davi.global_position
+	var t := 0.0
+	while t < 1.3 and is_inside_tree() and _caindo:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var k := smoothstep(0.0, 1.3, t)
+		davi.global_position = de.lerp(volta, k) + Vector3.UP * sin(k * PI) * 0.8
+	if not is_inside_tree():
+		return
+	b.visible = false
+	b.process_mode = Node.PROCESS_MODE_DISABLED
+	if not _caindo:                          # recomecou no meio
+		return
+	davi.set_physics_process(true)
+	davi.controle = true
+	davi.global_position = volta
+	davi.reset_physics_interpolation()
+	_caindo = false
+	_t_preso = 0.0
+	legenda.emit("Um Brachiosaurus ergueu você pela mochila.", 5.0)
 
 func _limites() -> void:
 	bando.limite_z = -80.0

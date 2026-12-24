@@ -218,7 +218,7 @@ func _avisar(dt: float, p: Vector3) -> void:
 		filhote.ir(_no_territorio(f - rumo * 4.0, 11.0), 2.0)
 	if raiva < 0.08:
 		_mudar(CALMO)
-	elif ataca and raiva >= 1.0 and t > 1.6 and _tregua < 0:       # nunca investe sem ter avisado
+	elif ataca and not Nivel.paz() and raiva >= 1.0 and t > 1.6 and _tregua < 0:       # nunca investe sem ter avisado
 		_soltar(guarda)
 		guarda.parar()
 		guarda.agir("Alerta", "brado", 8)
@@ -232,7 +232,7 @@ func _investir(dt: float, p: Vector3) -> void:
 	if v.distancia(p) < 3.3 * v.scale.x and _frente(v, p) > 0.80 and not davi.morto:
 		v.parar()
 		v.agir("Golpe")
-		davi.ferir(2, v.global_position, REGRA)
+		davi.ferir(Nivel.dano(2), v.global_position, REGRA)
 		_acabar()
 		return
 	_preso += dt

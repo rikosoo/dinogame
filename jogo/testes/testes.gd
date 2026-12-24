@@ -9,6 +9,7 @@ func ok(n: String, v: bool, d := "") -> void:
 
 func _ready() -> void:
 	Idioma.usar("pt", false)
+	Nivel.usar(2, false)
 	var qual := OS.get_cmdline_user_args()[0]
 	await call(qual)
 	print("%s: %s" % [qual, "TUDO OK" if falhas == 0 else "%d FALHAS" % falhas])
@@ -826,6 +827,7 @@ func preso() -> void:
 	var d := c.davi
 	await _seg(0.5)
 	var ruins := 0
+	var foi := 0
 	for x in range(-240, 241, 3):
 		for z in range(-90, 96, 3):
 			var g := Vector2(c.altura(x + 0.5, z) - c.altura(x - 0.5, z), c.altura(x, z + 0.5) - c.altura(x, z - 0.5)).length()
@@ -841,10 +843,17 @@ func preso() -> void:
 			fundo = minf(fundo, d.global_position.z)
 		_soltar()
 		await _seg(1.5)
+		var t := 0.0
+		while c._caindo and t < 9:
+			await _seg(0.1)
+			t += 0.1
+		await _seg(0.6)
+		foi += int(t > 0 or c._salva_vidas != null)
 		ok("sai do barranco em x %d" % int(x), d.global_position.z > -91.5 and d.is_on_floor(), "foi a %.1f, ficou em %s" % [fundo, d.global_position])
+	ok("o Brachiosaurus ergue quem cai e some depois", foi >= 3 and not c._salva_vidas.visible and d.controle, str(foi))
 	d.reviver(Vector3(-92, c.altura(-92, -97) + 0.1, -97), 0)
 	c._firme = [Vector3.INF, Vector3.INF]
-	await _seg(3)
+	await _seg(8)
 	ok("quem já estava no fundo também sai", d.global_position.z > -91.5, str(d.global_position))
 
 func vida() -> void:
@@ -972,15 +981,17 @@ func idiomas() -> void:
 	for fi: Array in Caderno.FICHA.values():
 		for x in fi.slice(0, 3) + ["Come", "Tamanho", "Peso", "Perigo", "Você"]:
 			usadas[x] = 1
+	for x: String in Nivel.NOMES + Nivel.DESCRICAO + Fauna.BRAVOS.values() + ["Trilha"]:
+		usadas[x] = 1
 	for d in [Mochila.NOMES, Mochila.FITAS]:
 		for x: String in d.values():
 			usadas[x] = 1
-	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus"]:
+	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus", "carnotaurus", "dilophosaurus"]:
 		usadas[load("res://dados/%s.tres" % x).regra] = 1
 	var fala := RegEx.create_from_string("(?:legenda\\.emit|_foto_do_lugar|_pegou_foto|_ponto\\(|_placa|mudou\\.emit|dica\\.emit|avisar|_dizer|_explicar|_voltar_para|Ponto\\.criar|ui\\.abrir|encerrar|[ (]tr|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
 	var aspas := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for a in DirAccess.get_files_at("res://scripts"):
-		if not a.ends_with(".gd") or a == "area_teste.gd":
+		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
 		if a == "guia.gd":                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
@@ -1200,6 +1211,7 @@ func mundo() -> void:
 	Mochila.zerar()
 	var c := Campo.new()
 	add_child(c)
+	c.fauna.ligados = false         # o robo anda reto e nao desvia; os cacadores tem teste proprio
 	var d := c.davi
 	var falas := []
 	c.legenda.connect(func(t: String, _s: float) -> void: falas.append(t))
@@ -1896,3 +1908,269 @@ func iara() -> void:
 	await usa.call(g.descida, 1.7)
 	ok("a descida leva ao vale", foi[0] and Missoes.feita("iara"))
 	Caderno.visto = caderno
+
+func fauna() -> void:
+	_acelerar()
+	var parte: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "manadas"
+	Missoes.zerar()
+	Mochila.zerar()
+	var caderno := Caderno.visto.duplicate()
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	var f := c.fauna
+	var falas := []
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	await _seg(0.5)
+	c._tregua = 9999
+	d.controle = false
+	var por := func(x: float, z: float) -> void:
+		d.reviver(Vector3(x, c.altura(x, z) + 0.05, z), 0)
+		d.controle = false
+	if parte == "manadas":
+		await _fauna_manadas(c, d, f, por, falas)
+	else:
+		await _fauna_caca(c, d, f, por)
+	Caderno.visto = caderno
+	Caderno.salvar()
+
+func _fauna_manadas(c: Campo, d: Davi, f: Fauna, por: Callable, falas: Array) -> void:
+	var n := 0
+	for b in f.bandos:
+		n += b.membros.size()
+	ok("há manadas de três espécies pelo mapa", f.bandos.size() >= 12 and n >= 35, "%d manadas, %d animais" % [f.bandos.size(), n])
+	# ninguem que caca passa a menos de um minuto andando do comeco, nem dentro dos abrigos
+	var menor := INF
+	var abrigo := INF
+	for k in f.cacadores:
+		for i in k.rota.size():
+			var a := Vector2(k.rota[i][0], k.rota[i][1])
+			var b := Vector2(k.rota[(i + 1) % k.rota.size()][0], k.rota[(i + 1) % k.rota.size()][1])
+			for u in 21:
+				var q := a.lerp(b, u / 20.0)
+				menor = minf(menor, q.distance_to(Mundo.INICIO))
+				for l in Lugares.ABRIGOS:
+					abrigo = minf(abrigo, q.distance_to(Lugares.ABRIGOS[l]))
+	ok("rondas a mais de 100 m do começo e longe dos abrigos", menor > 100 and abrigo > 14)
+	var molhados := []
+	for l: Array in Fauna.RONDAS.map(func(r: Array) -> Array: return r[1]) + Fauna.MANADAS.map(func(r: Array) -> Array: return r[2]) + [Fauna.CARCACAS.map(func(r: Array) -> Array: return [r[1], r[2]])]:
+		for q: Array in l:
+			if c.fundura(q[0], q[1]) > 0.1 or c._do_posto(q[0], q[1]) < 6 or c._do_caminho(q[0], q[1]) < 0:
+				molhados.append(q)
+	var no_caminho := []
+	for l: Array in Fauna.MANADAS.map(func(r: Array) -> Array: return r[2]):
+		for q: Array in l:
+			var u := minf(absf(q[0] - c.trilha(q[1])), Mundo.da_estrada(q[0], q[1]))
+			if u < 11:
+				no_caminho.append([q, int(u)])
+	ok("nenhuma manada pasta no caminho", no_caminho.is_empty(), str(no_caminho))
+	ok("nenhum ponto cai na água", molhados.is_empty(), str(molhados))
+	print("      ronda mais perto do início %.0f m, de um abrigo %.0f m" % [menor, abrigo])
+	ok("a regra do começo seguro vale para os caçadores", f.cacadores.all(func(k: Cacador) -> bool: return Vector2(k.limitar(Vector3(-40, 0, 40)).x, k.limitar(Vector3(-40, 0, 40)).z).distance_to(Mundo.INICIO) >= 100))
+	# quem passeia pelo mapa ve bicho?
+	var viu := 0
+	var viu_c := 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 300:
+		var q := Vector2(rng.randf_range(-190, 190), rng.randf_range(-75, 85))
+		viu += int(f.bandos.any(func(b: Dictionary) -> bool: return b.centro.distance_to(q) < 60))
+		viu_c += int(f.cacadores.any(func(k: Cacador) -> bool: return k.rota.any(func(r: Array) -> bool: return Vector2(r[0], r[1]).distance_to(q) < 60)))
+	ok("quase todo lugar tem manada a menos de 60 m", viu > 210, "%d%%" % (viu / 3))
+	ok("e boa parte tem carnívoro que passa perto", viu_c > 130, "%d%%" % (viu_c / 3))
+	f.ligados = false
+	por.call(-34, 38)
+	await _seg(1)
+	var b: Dictionary = f.bandos[2]
+	ok("a manada acorda perto do jogador", b.acordada and b.membros[0].visible)
+	var de: Array = b.membros.map(func(v: Vulto) -> Vector3: return v.global_position)
+	var comeu := 0
+	var falou := 0
+	var chao := 0.0
+	for i in 160:
+		await _seg(0.25)
+		for v: Vulto in b.membros:
+			comeu += int(v.anim.current_animation == "Baixar")
+			falou += int(v.voz.playing)
+			chao = maxf(chao, absf(v.global_position.y - c.altura(v.global_position.x, v.global_position.z)))
+	var andou := 0
+	for k in de.size():
+		andou += int(b.membros[k].global_position.distance_to(de[k]) > 1.0)
+	ok("pasta, anda e faz som", comeu > 60 and andou >= 3 and falou > 20, "comendo %d, andaram %d, com voz %d de 800, pés a %.2f" % [comeu, andou, falou, chao])
+	b.muda = 0.0
+	b.rota = [[b.centro.x, b.centro.y], [-38, 8]]
+	b.i = 0
+	await _seg(22)
+	ok("a manada muda de pasto", Vector2(b.membros[0].global_position.x, b.membros[0].global_position.z).distance_to(Vector2(-38, 8)) < 13, str(b.membros[0].global_position))
+	# o alarme
+	falas.clear()
+	b.muda = 999
+	var k: Cacador = f.cacadores[0]
+	var onde: Vector2 = b.centro
+	k.longe_de = []
+	f.ligados = true
+	k.ativar(Vector3(onde.x + 27, 0, onde.y), Vector3(onde.x, 0, onde.y))
+	k.sossego = true
+	k.set_physics_process(false)
+	await _seg(1.2)
+	ok("com o carnívoro perto, param e olham para ele", b.estado == Fauna.ALERTA and b.membros[1].frente().dot((k.global_position - b.membros[1].global_position).normalized()) > 0.2, "%s" % b.estado)
+	ok("e o aviso aparece", falas.any(func(x: String) -> bool: return x.begins_with("A manada parou")), str(falas))
+	await _seg(9)
+	var longe := Vector2(b.membros[0].global_position.x, b.membros[0].global_position.z).distance_to(Vector2(k.global_position.x, k.global_position.z))
+	ok("depois fogem", longe > 36, "%.0f m" % longe)
+	k.recolher()
+	f.ligados = false
+	# o gravador
+	b = f.bandos[2]
+	await _seg(10)
+	b.muda = 999
+	b.estado = Fauna.CALMO
+	var c0: Vector2 = b.centro
+	Ruido.distrair(Vector3(c0.x + 28, 0, c0.y), 30, "trombone")
+	await _seg(1)
+	ok("a voz da própria espécie chama", b.centro.distance_to(c0) > 15, "%.0f" % b.centro.distance_to(c0))
+	await _seg(8)
+	Ruido.distrair(Vector3(b.centro.x + 15, 0, b.centro.y), 30, "rugido")
+	await _seg(0.3)
+	ok("o rugido gravado espanta", b.estado == Fauna.ALERTA)
+	await _seg(12)
+	b.estado = Fauna.CALMO
+	Ruido.emitir(Vector3(b.centro.x + 8, 0, b.centro.y), 14)
+	ok("correr perto espanta", b.estado == Fauna.FOGE)
+	b.estado = Fauna.CALMO
+	Ruido.emitir(Vector3(b.centro.x + 8, 0, b.centro.y), 4)
+	ok("andar não", b.estado == Fauna.CALMO)
+	# estegossauro
+	var s: Dictionary = f.bandos[1]
+	por.call(s.centro.x, s.centro.y + 12)
+	await _seg(1)
+	falas.clear()
+	var v: Vulto = s.membros[0]
+	var perto := func() -> void:
+		var q: Vector3 = v.global_position + v.frente().rotated(Vector3.UP, 1.5) * 3.2
+		d.global_position = Vector3(q.x, c.altura(q.x, q.z) + 0.05, q.z)
+	for i in 130:
+		perto.call()
+		await _seg(0.1)
+		if d.ferimentos > 0:
+			break
+	ok("o Estegossauro avisa e depois acerta", d.ferimentos == 1 and falas.any(func(x: String) -> bool: return "cauda" in x), "%d %s" % [d.ferimentos, falas])
+	var m := d.ferramentas
+	d.reviver(Vector3(s.centro.x, c.altura(s.centro.x, s.centro.y + 14) + 0.05, s.centro.y + 14), 0)
+	_virar(d, v.global_position + Vector3.UP * 1.6)
+	d.cam.pitch = 0.0
+	await _seg(0.6)
+	ok("sabe qual animal está à vista", m.visto_agora() == "stegosaurus", m.visto_agora())
+
+const CX := 128.0
+const CZ := -14.0
+
+func _fauna_caca(c: Campo, d: Davi, f: Fauna, por: Callable) -> void:
+	# de olhos fechados: a ronda anda mesmo sem ninguem ver
+	var k: Cacador = f.cacadores[0]
+	var o := k.lugar()
+	await _seg(5)
+	ok("a ronda continua longe do jogador", k.lugar().distance_to(o) > 5 or k.ativo, "%.1f" % k.lugar().distance_to(o))
+	f.ligados = false
+	c._tregua = 9999
+	c.set_physics_process(false)
+	var solta := func(qual: int, x: float, z: float, dist: float) -> Cacador:
+		var q: Cacador = f.cacadores[qual]
+		por.call(x, z)
+		for u in f.cacadores:
+			u.recolher()
+		q.rota = [[x + dist, z], [x + dist, z + 6]]
+		q.i = 0
+		q.sossego = false
+		q.ativar(Vector3(x + dist, 0, z), d.global_position)
+		return q
+	# parado na frente do Carnotauro
+	k = solta.call(0, CX, CZ, 11.0)
+	var gritou := [""]
+	k.avisou.connect(func(e: String) -> void: gritou[0] = e)
+	var t := 0.0
+	while t < 20 and d.ferimentos == 0:
+		await _seg(0.1)
+		t += 0.1
+	ok("o Carnotauro avisa, investe e machuca quem fica parado", d.ferimentos == 2 and gritou[0] == "carnotaurus", "%.1f s, %d" % [t, d.ferimentos])
+	# saindo de lado
+	var levou := 0
+	for vez in 5:
+		k = solta.call(0, CX, CZ + vez * 3, 22.0)
+		k.atencao = 1.0
+		k._alertar()
+		var lado := 0.0
+		for i in 260:
+			await _seg(0.05)
+			if k.estado == Predador.ATAQUE and lado == 0 and k.distancia(d.global_position) < 9.5:
+				lado = 1.0 if vez % 2 else -1.0
+			if lado != 0:                      # corre atravessado, como o jogador faria
+				var fora := k.frente().cross(Vector3.UP) * lado
+				var p := d.global_position + fora * 4.8 * 0.05
+				d.global_position = Vector3(p.x, c.altura(p.x, p.z) + 0.05, p.z)
+				if k.distancia(d.global_position) > 9:
+					lado = 0.0
+			if d.ferimentos > 0 or k.estado == Predador.DESISTE:
+				break
+		levou += int(d.ferimentos > 0)
+	ok("sair de lado funciona quase sempre", levou <= 1, "acertou %d de 5" % levou)
+	# rugido gravado
+	k = solta.call(0, CX, CZ, 25.0)
+	Ruido.distrair(d.global_position, 30, "rugido")
+	await _seg(6.5)
+	ok("o rugido gravado põe o Carnotauro para correr", k.estado == Predador.DESISTE and k.distancia(d.global_position) > 28, "%.0f m" % k.distancia(d.global_position))
+	# dilofossauro e a luz
+	k = solta.call(2, CX, CZ, 12.0)
+	k.atencao = 1.0
+	k._alertar()
+	d._facho.visible = true
+	var fugiu := false
+	for i in 120:
+		_virar(d, k.global_position)
+		d.cam.pitch = 0.0
+		await _seg(0.05)
+		if k.estado == Predador.DESISTE:
+			fugiu = true
+			break
+	ok("a luz na cara afasta o Dilofossauro", fugiu and d.ferimentos == 0, "luz %s" % d.lanterna())
+	k = solta.call(2, CX, CZ, 12.0)
+	k.atencao = 1.0
+	k._alertar()
+	for i in 300:
+		_virar(d, d.global_position * 2 - k.global_position)
+		await _seg(0.05)
+		if d.ferimentos:
+			break
+	ok("de costas, ele morde uma vez", d.ferimentos == 1)
+	# passeio
+	Nivel.usar(0, false)
+	k = solta.call(0, CX, CZ, 10.0)
+	await _seg(25)
+	ok("no passeio o Carnotauro só olha", d.ferimentos == 0 and not k.cacando())
+	k.recolher()
+	c.bando.limite_z = -999
+	c.bando.limite_sul = 999
+	c.bando.iniciar()
+	var s := 0.0
+	while c.bando.ativo and s < 40:
+		await _seg(0.5)
+		s += 0.5
+	ok("e o bando cerca e vai embora", d.ferimentos == 0 and not c.bando.ativo, "%.0f s" % s)
+	Nivel.usar(2, false)
+	# o lago agarra
+	c._rex.recolher()
+	var e: Espino = c._espino
+	e.ativar(Vector3(c.LAGO.x + 4, 0, c.LAGO.y - 1))
+	d.reviver(Vector3(e.global_position.x + 4, c.altura(e.global_position.x + 4, e.global_position.z) + 0.05, e.global_position.z), 0)
+	d.controle = false
+	d.ferimentos = 0
+	e.susto(d.global_position)
+	var alto := 0.0
+	for i in 500:
+		await _seg(0.05)
+		if e.na_boca:
+			alto = maxf(alto, d.global_position.y - c.agua)
+	ok("a mordida que mata no lago também ergue", e.na_boca and alto > 0.8, "na boca %s, %.1f m acima da água, morto %s, estado %s" % [e.na_boca, alto, d.morto, e.estado])
+	por.call(-40, 6)
+	await _seg(0.5)
+	ok("e solta quando ele renasce", not e.na_boca and d.is_physics_processing())

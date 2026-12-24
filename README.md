@@ -18,6 +18,13 @@ Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + 
 | Espinossauro | Mora no lago que alaga a trilha e sente a água se mexer. Atravesse agachado, jogue uma pedra na água longe de você ou contorne pelo seco. Se bramir, saia da água |
 | Quetzalcoatlus | Estala o bico antes de bicar. Abaixe-se ou espere |
 | Triceratops (família) | Não caça: pasta na Campina dos Chifres, ao lado da estrada oeste. Se balançar os chifres, recue devagar. Quem corre ou insiste leva a investida; saia de lado, porque ele quase não faz curva |
+| Carnotauro | Anda sozinho pelo mapa, longe do começo. Investe em linha reta: espere e saia de lado. Foge do fogo e do rugido do T. rex |
+| Dilofossauro (dupla) | Ronda no escuro. Foge da lanterna nos olhos e do urro do Carnotauro |
+| Parassaurolofo, Estegossauro, Anquilossauro | 12 manadas que pastam, chamam e mudam de lugar. Quando param de comer e olham para um lado, há um carnívoro ali. Os dois últimos dão com a cauda em quem encosta |
+
+**Dificuldade** (perguntada na primeira vez; J na pausa): Passeio (ninguém ataca), Explorador, Sobrevivente e Selvagem (sem dicas nem marcas, animais mais atentos).
+
+**Estacas acesas**: segure E para marcar o ponto onde volta ao morrer e, se quiser, guardar o jogo em um de três espaços separados. B na pausa abre um deles.
 
 Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Triceratops com dois) e você volta ao último ponto seguro. Ferimentos saram devagar, ou na hora com um curativo.
 
@@ -56,13 +63,13 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | Botão esquerdo | Usar. Pedra e sinalizador: segure para mirar, solte para jogar. Curativo: segure parado |
 | Botão direito | Binóculo |
 | G | Gravar a voz do animal que acabou de chamar |
-| Tab | Caderno de campo |
+| Tab | Caderno de campo, aberto na página do animal que você está vendo |
 | M | Mapa e tarefas (W e S escolhem a que a bússola segue) |
 | N | Segurar pula o treino; na pausa, refaz |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
 | F2 | Trocar entre a floresta, a sala do gerador, o Vale e a área de teste |
 | F3 | Qualidade: baixa, média, alta |
-| Esc | Pausa (R recomeça a trilha, Delete duas vezes apaga o progresso, Q sai) |
+| Esc | Pausa (J dificuldade, B jogos salvos, R recomeça a trilha, Delete duas vezes apaga o progresso, Q sai) |
 
 ## Pastas
 - `jogo/`: projeto da Godot 4.4. Abra `jogo/project.godot`.

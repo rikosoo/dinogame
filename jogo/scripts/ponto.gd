@@ -9,6 +9,7 @@ var texto := ""
 var segurar := 0.0              # segundos; 0 usa na hora
 var progresso := 0.0
 var ativo := true
+var cede := false               # so vale se nao houver mais nada para usar ali
 var alcance := 1.7
 var _volta := 0.0
 

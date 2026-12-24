@@ -125,6 +125,8 @@ func _espalhar(malha: String, lista: Array, fim := 0.0, sombra := true, cor := C
 		var centro := Vector3(c.x * 34.0 + 17.0, 0, c.y * 34.0 + 17.0)
 		for i in blocos[c].size():
 			var t: Transform3D = blocos[c][i]
+			if malha in ["capim", "samambaia"] and Fauna.pisado(t.origin.x, t.origin.z):
+				t = t.scaled_local(Vector3.ONE * 0.001)      # some sem mudar o sorteio
 			t.origin -= centro
 			mm.set_instance_transform(i, t)
 			var v := _rng.randf_range(0.65, 1.2)

@@ -20,6 +20,8 @@ func _foto(n: String) -> void:
 		get_viewport().get_texture().get_image().save_png(OS.get_cmdline_user_args()[0] + "/" + n + ".png")
 func _ready() -> void:
 	Idioma.usar("pt", false)
+	Nivel.usar(2, false)
+	Partidas.pasta = "user://teste_"
 	var foto := OS.get_cmdline_user_args().size() > 0
 	Engine.time_scale = 10 if foto else 4
 	var j: Node = load("res://cenas/jogo.tscn").instantiate()
@@ -73,6 +75,39 @@ func _ready() -> void:
 		await _tecla(KEY_M)
 		await _seg(0.3)
 		ok("M fecha", not j.ui.mapa.visible and not get_tree().paused)
+		# escolher a dificuldade pela pausa
+		await _tecla(KEY_ESCAPE)
+		await _seg(0.2)
+		await _tecla(KEY_J)
+		ok("J na pausa abre a dificuldade", j.ui.escolha.visible and j.ui.escolha.opcoes.size() == 4 and j.ui.escolha.i == 2)
+		await _tecla(KEY_W)
+		await _tecla(KEY_ENTER)
+		ok("Enter escolhe e segue em pausa", Nivel.atual == 1 and get_tree().paused and not j.ui.escolha.visible, str(Nivel.atual))
+		Nivel.usar(2, false)
+		await _tecla(KEY_ESCAPE)
+		await _seg(0.2)
+		ok("Esc volta ao jogo", not get_tree().paused)
+		# salvar na estaca, mudar as coisas e abrir de novo
+		var onde := f.global_position
+		Missoes.passo["foto"] = 0
+		j.cena.abrigar(Vector2(onde.x, onde.z), true)
+		j.cena.salvar.emit()
+		ok("a estaca oferece os três jogos", j.ui.escolha.visible and j.ui.escolha.opcoes.size() == 4 and get_tree().paused)
+		await _tecla(KEY_S)
+		await _tecla(KEY_S)
+		await _tecla(KEY_ENTER)
+		ok("salva só no escolhido", Partidas.ler(0).is_empty() and not Partidas.ler(1).is_empty() and Partidas.ler(2).is_empty() and not get_tree().paused)
+		Missoes.passo["foto"] = 1
+		Mochila.por("sinalizador", 1)
+		await _tecla(KEY_ESCAPE)
+		await _tecla(KEY_B)
+		await _tecla(KEY_S)
+		await _tecla(KEY_ENTER)
+		await _seg(3)
+		f = j.cena.davi
+		ok("abrir devolve o lugar e as tarefas", j.cena is Campo and not get_tree().paused and Missoes.passo["foto"] == 0 and Vector2(f.global_position.x - onde.x, f.global_position.z - onde.z).length() < 6, "%s %s" % [onde, f.global_position])
+		DirAccess.remove_absolute(Partidas._arquivo(1))
+		await _seg(3)
 		f.ferir(1, f.global_position + Vector3.RIGHT)
 		await _seg(2)
 		ok("um golpe fere e não mata", f.ferimentos == 1 and not f.morto and j.ui._dor.modulate.a > 0.2)

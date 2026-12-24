@@ -12,6 +12,7 @@ const CORES := {
 	"mato": [Color(1, 1, 1), 0.85, "mato"], "lama": [Color(0.5, 0.42, 0.35), 0.2, "mato"], "folhas": [Color(1.5, 0.95, 0.5), 0.95, "mato"],
 	"carne": [Color(1, 1, 1), 0.3, "carne"], "pele": [Color(1, 1, 1), 0.4, "pele"], "osso": [Color(0.55, 0.48, 0.36), 0.45, ""], "bico": [Color(0.30, 0.24, 0.16), 0.4, ""], "penas": [Color(0.09, 0.075, 0.065), 0.7, ""],
 	"dino_trice": [Color(0.27, 0.27, 0.19), 0.6, "pele"], "dino_spino": [Color(0.20, 0.23, 0.19), 0.55, "pele"], "plumas": [Color.WHITE, 0.6, "pele"], "vela": [Color.WHITE, 0.5, "pele"],
+	"dino_ankyl": [Color(0.31, 0.28, 0.19), 0.65, "pele"], "dino_stego": [Color(0.26, 0.29, 0.18), 0.6, "pele"], "dino_paras": [Color(0.24, 0.31, 0.20), 0.55, "pele"], "dino_carno": [Color(0.38, 0.19, 0.13), 0.6, "pele"], "dino_dilop": [Color(0.17, 0.26, 0.17), 0.5, "pele"], "dino_placa": [Color(0.50, 0.21, 0.11), 0.6, "pele"], "dino_couro": [Color(0.50, 0.44, 0.31), 0.7, "pele"],
 	"dino_trex": [Color(0.43, 0.39, 0.34), 0.6, "pele"], "dino_trex_mao": [Color(0.21, 0.18, 0.145), 0.6, "pele"], "garra": [Color(0.09, 0.075, 0.06), 0.75, ""], "pupila": [Color(0.01, 0.01, 0.01), 0.1, ""], "gengiva": [Color(0.22, 0.05, 0.045), 0.25, ""], "dino_deinonychus": [Color(0.26, 0.24, 0.20), 0.55, "pele"], "dino_brachiosaurus": [Color(0.38, 0.36, 0.31), 0.7, "pele"], "dino_quetzalcoatlus": [Color(0.30, 0.31, 0.30), 0.5, "pele"],
 	"davi_jaqueta": [Color(0.27, 0.31, 0.23), 0.8, ""], "davi_calca": [Color(0.25, 0.23, 0.21), 0.9, ""], "davi_pele": [Color(0.66, 0.50, 0.41), 0.55, ""], "davi_cabelo": [Color(0.11, 0.09, 0.08), 0.8, ""],
 	"davi_couro": [Color(0.25, 0.17, 0.12), 0.6, ""], "davi_mochila": [Color(0.40, 0.33, 0.24), 0.85, ""], "davi_gorro": [Color(0.36, 0.17, 0.15), 0.95, ""], "davi_metal": [Color(0.45, 0.45, 0.45), 0.4, ""],
@@ -78,7 +79,7 @@ static func _sombreado(nome: String) -> ShaderMaterial:
 		m.set_shader_parameter("escamas", load("res://texturas/escamas.png"))
 		m.set_shader_parameter("relevo", load("res://texturas/escamas_n.png"))
 		m.set_shader_parameter("lama", {"dino_trex": 1.3, "dino_deinonychus": 0.35, "dino_brachiosaurus": 1.6}.get(nome, 0.6))
-	if nome in ["dino_spino", "dino_trice"]:
+	if nome in ["dino_spino", "dino_trice", "dino_ankyl", "dino_stego", "dino_paras", "dino_carno", "dino_dilop", "dino_placa", "dino_couro"]:
 		m.set_shader_parameter("pintada", true)
 		m.set_shader_parameter("escala", 1.6 if nome == "dino_spino" else 1.35)
 		m.set_shader_parameter("cor_tex", load("res://texturas/escamas.png"))
@@ -141,6 +142,13 @@ static func fonte3d(pai: Node, alcance := 60.0, db := 0.0) -> AudioStreamPlayer3
 	a.volume_db = db
 	a.max_polyphony = 4
 	pai.add_child(a)
+	return a
+
+## Um no que acompanha um osso do animal.
+static func no_osso(v: Node3D, osso: String) -> Node3D:
+	var a := BoneAttachment3D.new()
+	a.bone_name = osso
+	v.find_children("*", "Skeleton3D", true, false)[0].add_child(a)
 	return a
 
 static func caixa(pai: Node, centro: Vector3, tam: Vector3, mat: String, piso := "", som_k := 1.0) -> StaticBody3D:

@@ -66,7 +66,7 @@ func _escutar(pos: Vector3, alcance: float) -> void:
 	var a := alcance * dados.audicao
 	var d := distancia(pos)
 	if d < a:
-		atencao = minf(1.0, atencao + lerpf(0.42, 0.10, d / a))
+		atencao = minf(0.8 if Nivel.paz() else 1.0, atencao + lerpf(0.42, 0.10, d / a) * Nivel.sente())
 		ultimo = pos
 
 ## Pedra, fogo ou fita: desperta curiosidade, nunca certeza.
@@ -96,10 +96,7 @@ func perceber(dt: float) -> void:
 			ganho += 0.16 * (1.0 - d / nariz)
 			if atencao > 0.35 and distraido <= 0:
 				ultimo = p
-	atencao = clampf(atencao + (ganho if ganho > 0 else (0.0 if distraido > 0 else -0.10)) * dt, 0.0, 1.0)
-
-func frente() -> Vector3:
-	return Vector3(-sin(rotation.y), 0, -cos(rotation.y))
+	atencao = clampf(atencao + (ganho * Nivel.sente() if ganho > 0 else (0.0 if distraido > 0 else -0.10)) * dt, 0.0, 0.8 if Nivel.paz() else 1.0)
 
 func _linha_livre(p: Vector3) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * dados.altura_olhos, p + Vector3.UP * (0.8 if davi.mov.agachado else 1.4), 1)
@@ -135,7 +132,7 @@ func _conduzir_golpe(dt: float) -> bool:
 				p = desviar.call(p, corpo)
 			global_position = Vector3(p.x, altura.call(p.x, p.z), p.z)
 		if _golpe >= dados.preparo and _acerta():
-			davi.ferir(dados.dano, global_position, dados.regra)
+			davi.ferir(Nivel.dano(dados.dano), global_position, dados.regra)
 	if _golpe > anim.get_animation("Golpe").length:
 		_golpe = -1.0
 		ocupado = false
