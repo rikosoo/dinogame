@@ -80,6 +80,9 @@ func _ready() -> void:
 	_arquivo()
 	_auditorio()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["bramido", "rugido"], 50, 110, 0.5)
+	Restos.corpo(self, _em(Vector2(-8.0, -27.0)), 0.4, "Bento", true, true)
+	Restos.rastro(self, [Vector2(-4, -22), Vector2(-8.0, -27.0)], altura, 0.9, 0.9)
 	espino = _novo("spinosaurus", Vector3(0, 0, -2), 1.0, Nadador.new())
 	espino.fundura = _fundura_dele
 	espino.agua = agua

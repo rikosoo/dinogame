@@ -84,6 +84,9 @@ const LISTA := {
 	"filhote": {"nome": "Água para o Filhote", "pista": Vector2(48, -76),
 		"fim": "O filhote está seguro no bebedouro. A manada já sabe onde ele está.",
 		"passos": ["Um filhote chama a leste da torre. Encontre-o.", "Colha folhas para ele.", "Leve o filhote até o bebedouro: dê folhas e ande devagar, ou toque a voz da manada.", "Feche a porteira."]},
+	"travessia": {"nome": "A Travessia", "pista": Mundo.MIRANTE,
+		"fim": "A manada atravessou o vale na névoa. Ninguém fugia de nada.",
+		"passos": ["Suba no mirante velho e espere o amanhecer.", "Fique o quanto quiser. Quando quiser, volte pela mata."]},
 }
 # quanto vale cada parte na porcentagem do jogo; as secundarias dividem a fatia delas
 const PESO_PRINCIPAL := 40.0
@@ -97,6 +100,9 @@ var seguida := "principal"
 var lugares := {}                # lugares ja visitados, que ganham nome no mapa
 var onde_guia := Mundo.LACO      # onde Iara esta, para a bussola
 var partida := {}                # onde continuar
+var tempo := 0.0                 # segundos jogados
+var mortes := 0
+var elite := false               # ja viu os parabens pelos 100%
 
 func _ready() -> void:
 	zerar()
@@ -109,6 +115,9 @@ func zerar() -> void:
 	seguida = "principal"
 	lugares = {}
 	partida = {}
+	tempo = 0.0
+	mortes = 0
+	elite = false
 
 func ler() -> void:
 	var f := FileAccess.open(arquivo, FileAccess.READ)
@@ -129,6 +138,9 @@ func aplicar(v: Dictionary) -> void:
 		seguida = "principal"
 	lugares = v.get("lugares", {})
 	partida = v.get("partida", {})
+	tempo = v.get("tempo", 0.0)
+	mortes = v.get("mortes", 0)
+	elite = v.get("elite", false)
 
 func salvar() -> void:
 	if not gravar:
@@ -138,7 +150,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -208,6 +220,7 @@ func alvo(id: String) -> Vector2:
 		"gigante": return Mundo.GIGANTE
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
+		"travessia": return Mundo.MIRANTE
 		"filhote": return Vector2(48, -76) if p < 2 else Mundo.BEBEDOURO
 	return Vector2.INF
 

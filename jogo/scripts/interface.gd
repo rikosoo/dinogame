@@ -230,6 +230,17 @@ func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "") -> void:
 	_mostrar(_titulo, titulo, 0, 1.0)
 	_mostrar(_sub, texto, 0, 2.0)
 
+## 100%: nao interrompe o jogo; some sozinho e o mundo continua.
+func elite() -> void:
+	som("elite")
+	var ouro := Color(1.0, 0.80, 0.36)
+	_titulo.add_theme_color_override("font_color", ouro)
+	_mostrar(_titulo, "VOCÊ É DA ELITE", 11.0, 1.6)
+	var m := int(Missoes.tempo / 60.0)
+	_mostrar(_sub, Idioma.t("Jogo completado: 100%%\nTudo feito, tudo visto, e nenhum animal precisou morrer por isso.\nTempo: %d h %02d min    Mortes: %d\n\nO mundo continua aberto. Explore o quanto quiser.") % [m / 60, m % 60, Missoes.mortes], 11.0, 2.4)
+	await get_tree().create_timer(15.0).timeout
+	_titulo.remove_theme_color_override("font_color")
+
 ## Tela vazia e preta, antes de haver uma cena.
 func limpar() -> void:
 	for x: Label in [_legenda, _ajuda, _titulo, _sub, _aviso]:

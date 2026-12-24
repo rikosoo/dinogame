@@ -93,6 +93,7 @@ func _ready() -> void:
 		_via(i)
 	_cume()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["rugido", "urro"], 50, 100)
 	ave = _novo("quetzalcoatlus", Vector3.ZERO, 1.2, Planador.new())
 	ave.nuvem = func() -> float: return nuvem
 	ave.preparar(davi)

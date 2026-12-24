@@ -9,6 +9,9 @@ func _ready() -> void:
 	if a[1].begins_with("v_"):
 		await _vale(a)
 		return
+	if a[1].begins_with("tra_"):
+		await _travessia(a)
+		return
 	if a[1].begins_with("a_"):
 		await _aldeia(a)
 		return
@@ -392,9 +395,44 @@ func _foto(n: String) -> void:
 			pg.i = 1
 			pg.visible = true
 			pg.queue_redraw()
+		"corpo1", "corpo2", "corpo3", "corpo4", "corpo5", "corpo6":
+			var b: Node3D = campo.fauna.corpos[int(n.right(1)) - 1]
+			var de: Vector2 = Fauna.CORPOS[int(n.right(1)) - 1][6]
+			var ate := Vector2(b.global_position.x, b.global_position.z)
+			var o := ate + (de - ate).normalized() * 4.2
+			_por(o.x, o.y, atan2(o.x - ate.x, o.y - ate.y), -0.28, true)
+			campo.davi._facho.visible = true
+		"roupa":
+			_por(t.call(66), 66, 0.6, -0.12)
+			campo.davi.cam.primeira = false
+			campo.davi.sujo = 0.95
+			campo.davi._sujar(0.0)
+			campo.davi._facho.visible = false
 		"lanterna":
 			_por(t.call(66), 66, 0.0, -0.03)
 			campo.davi._facho.visible = true
+
+func _travessia(a: PackedStringArray) -> void:
+	var v := Travessia.new()
+	add_child(v)
+	v.qualidade(2)
+	var d := v.davi
+	d.set_physics_process(false)
+	for i in 4:
+		await get_tree().physics_frame
+	for n in a[1].split(","):
+		var q: Array = {"tra_mata": [0, 122, 0.12, 0.02, true, 0.0], "tra_antes": [-6, 84, 0.0, -0.10, true, 0.12], "tra_vista": [-6, 83, -0.12, -0.13, false, 1.0], "tra_manada": [-4, 82, 0.05, -0.24, true, 1.0], "tra_queda": [-4, 84, 0.62, -0.16, false, 1.0], "tra_baixo": [47, 14, 1.2, 0.10, true, 1.0]}[n]
+		v._amanhecer(q[5])
+		d.global_position = Vector3(q[0], (Vale.TOPO + 0.2) if absf(q[1] - 83) < 3 else v.altura(q[0], q[1]) + 0.05, q[1])
+		d.rotation.y = q[2]
+		d.cam.primeira = q[4]
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.reset_physics_interpolation()
+		for i in 9:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
 
 func _vale(a: PackedStringArray) -> void:
 	var v := Vale.new()

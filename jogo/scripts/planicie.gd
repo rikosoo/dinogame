@@ -59,6 +59,11 @@ func _ready() -> void:
 	_cidade()
 	_mato()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["urro", "rugido", "trombone"], 35, 80)
+	Restos.corpo(self, _em(Vector2(10.5, 9.0)), 0.8, "Bento", true, false)
+	Restos.rastro(self, [Vector2(8.6, 14.5), Vector2(10.5, 9.0)], altura, 0.9, 0.9)
+	Restos.corpo(self, _em(Vector2(-10.4, -58.5)), 2.4, "Nilda", true, false)
+	Restos.rastro(self, [Vector2(-3, -54), Vector2(-10.4, -58.5)], altura, 0.9, 0.9)
 	bicho = _novo("carnotaurus", _em(Vector2(-20, 20)), 1.0, Cacador.new())
 	bicho.desviar = desviar
 	bicho.coberto = no_capim

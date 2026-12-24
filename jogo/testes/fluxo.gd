@@ -334,6 +334,19 @@ func _ready() -> void:
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
 	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
+	# do mirante velho ao amanhecer, e de volta ao mesmo mundo
+	v.davi.ferimentos = 0
+	v.eventos["amanhecer"] = true
+	v.davi.controle = false
+	v.viajar.emit()
+	await _seg(6)
+	ok("o mirante leva ao amanhecer, sem mexer na partida", j.cena is Travessia and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 0)
+	Missoes.achar("travessia")
+	Missoes.avancar("travessia", 0)
+	j.cena._ir_embora()
+	await _seg(8)
+	v = j.cena as Campo
+	ok("e devolve ao pé do mirante, com o mundo igual", v != null and v.posto.ligado and v.bando.acabado and v.davi.controle and Vector2(v.davi.global_position.x, v.davi.global_position.z).distance_to(Mundo.MIRANTE) < 11 and Missoes.feita("travessia") and Mochila.itens.sinalizador == 1 and not v.eventos.has("amanhecer"), str(v.davi.global_position) if v else "")
 	j.qual_cena = 19
 	j.abrir()
 	await _seg(3)

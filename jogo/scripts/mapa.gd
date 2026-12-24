@@ -230,6 +230,12 @@ func _textos() -> void:
 	draw_string(f, Vector2(x, -296), "%d%%" % pc, HORIZONTAL_ALIGNMENT_RIGHT, larg, 28, SANGUE)
 	draw_rect(Rect2(x, -286, larg, 8), Color(TINTA, 0.18))
 	draw_rect(Rect2(x, -286, larg * pc / 100.0, 8), SANGUE)
+	if Missoes.elite:                             # carimbo de quem fez tudo
+		draw_set_transform(Vector2(20, 262), -0.12)
+		draw_rect(Rect2(-88, -34, 176, 62), Color(SANGUE, 0.75), false, 3.5)
+		draw_string(f, Vector2(-88, -4), "ELITE", HORIZONTAL_ALIGNMENT_CENTER, 176, 30, Color(SANGUE, 0.8))
+		draw_string(f, Vector2(-88, 18), "100%", HORIZONTAL_ALIGNMENT_CENTER, 176, 17, Color(SANGUE, 0.8))
+		draw_set_transform(Vector2.ZERO)
 	draw_string(f, Vector2(x, -246), tr("Tarefas"), HORIZONTAL_ALIGNMENT_LEFT, larg, 21, TINTA)
 	var y := -214.0
 	for id: String in lista():

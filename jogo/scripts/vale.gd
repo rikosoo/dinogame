@@ -473,7 +473,9 @@ func _animais() -> void:
 	for b: Vulto in manada + [mae, filhote]:
 		b.forca = 0.3
 		b.rotation.y = _rng.randf() * TAU
-	# bandos de aves
+	_bandos_no_ceu()
+
+func _bandos_no_ceu() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:

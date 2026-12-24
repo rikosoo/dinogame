@@ -65,6 +65,7 @@ func _ready() -> void:
 	_na_rua()
 	_mato()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["urro", "bramido"], 50, 110)
 	for i in 9:
 		var v := _novo("compsognathus", _em(_canto(i)), _rng.randf_range(0.92, 1.12))
 		v.desviar = _na_calcada

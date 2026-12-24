@@ -50,6 +50,9 @@ func _ready() -> void:
 	for k in 2:
 		_alvo_de_parede(k)
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["rugido", "urro"], 50, 110, 0.5)
+	Restos.corpo(self, _em(Vector2(-20.5, -2.8)), 0.9, "Nilda", true, true)
+	Restos.rastro(self, [Vector2(-16.5, 1), Vector2(-20.5, -2.8)], altura, 0.9, 0.9)
 	bicho = _novo("ankylosaurus", Vector3(-6, 0, 7.6), 1.25, Couraca.new())
 	bicho.sala = CURRAL
 	bicho.regra = REGRA

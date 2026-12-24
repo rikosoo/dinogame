@@ -80,6 +80,7 @@ func _ready() -> void:
 	_poste_da_sirene(POSTE_L, 1)
 	_a_torre()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["urro", "bramido"], 60, 120)
 	dono = _novo("trex", _em(Vector2(32, 12)), 1.0, Dono.new())
 	dono.desviar = _na_rua_larga
 	dono.rodear = _caminho.bind(_rede_larga, false)

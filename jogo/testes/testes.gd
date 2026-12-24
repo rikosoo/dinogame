@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1433,7 +1433,7 @@ func mundo() -> void:
 	Missoes.salvar()
 	var antes := Missoes.passo.duplicate()
 	var pc := Missoes.porcento()
-	ok("a porcentagem subiu", pc >= 12 and pc < 100, "%d%%" % pc)
+	ok("a porcentagem subiu", pc >= 8 and pc < 100, "%d%%" % pc)
 	var pedras: int = Mochila.itens.pedra
 	Missoes.zerar()
 	Mochila.zerar()
@@ -4471,3 +4471,178 @@ func voz() -> void:
 	Missoes.zerar()
 	Mochila.zerar()
 	Nivel.usar(2, false)
+
+## A Travessia: do mirante velho ao amanhecer. A manada anda sozinha, a tela limpa, nada termina ate ele querer.
+func travessia() -> void:
+	_acelerar()
+	Missoes.zerar()
+	var v := Travessia.new()
+	add_child(v)
+	var d := v.davi
+	var tela := [false, 0]
+	var fim := [false]
+	v.cinema.connect(func(l: bool) -> void:
+		tela[0] = l
+		tela[1] += 1)
+	v.terminou.connect(func() -> void: fim[0] = true)
+	await _seg(1)
+	ok("sai de uma mata escura", v.sol_nasceu == 0.0 and d.global_position.z > 125 and v.predadores.is_empty())
+	var antes := v.fila.map(func(b: Vulto) -> Vector3: return b.global_position)
+	for q: Vector2 in [Vector2(-2, 112), Vector2(-6, 95), Vector2(-6, 86)]:
+		await _ate_ponto(v, q, false, 30)
+	_soltar()
+	await _seg(2)
+	ok("chega à pedra e a tela fica limpa", v.eventos.has("mirante") and tela[0] and Missoes.passo["travessia"] == 1, str(d.global_position))
+	await _seg(80)
+	ok("o sol nasce", v.sol_nasceu >= 1.0)
+	var andou := 999.0
+	for i in v.fila.size():
+		andou = minf(andou, antes[i].distance_to(v.fila[i].global_position))
+	ok("todos os adultos andam", andou > 20, "%.0f m" % andou)
+	var longe := 0.0
+	var seca := 0
+	for i in 120:
+		await _seg(1)
+		for c in v.crias:
+			longe = maxf(longe, c.distancia((c.get_meta("dono") as Vulto).global_position))
+		for a in v.fila.size():
+			for b in a:
+				seca += int(v.fila[a].distancia(v.fila[b].global_position) < 5.0)
+	ok("os filhotes ficam junto dos adultos", longe < 14, "%.1f m" % longe)
+	ok("ninguém atravessa ninguém", seca == 0, str(seca))
+	ok("nada termina sozinho", not fim[0] and Missoes.passo["travessia"] == 1 and v._musica.playing)
+	await _ate_ponto(v, Vector2(-2, 112), false, 30)
+	ok("andou, a tela volta", not tela[0])
+	await _ate_ponto(v, Vector2(2, 132), false, 30)
+	await _segurar(v, v.saida)
+	ok("volta quando quer", fim[0] and Missoes.feita("travessia"))
+	_soltar()
+	v.queue_free()
+	Missoes.zerar()
+
+## O que ha de sangue e de longe: corpos em lugar seco e livre, roupa manchada, rugidos.
+func restos() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var c := Campo.new()
+	add_child(c)
+	c.fauna.ligados = false
+	var d := c.davi
+	await _seg(0.5)
+	var ruins := []
+	for b: Node3D in c.fauna.corpos:
+		var p := b.global_position
+		if c.fundura(p.x, p.z) > 0.02 or absf(p.y - c.altura(p.x, p.z)) > 0.05 or Mundo.da_estrada(p.x, p.z) < 1.0 or c.lugares.paredes.any(func(r: Rect2) -> bool: return r.has_point(Vector2(p.x, p.z))):
+			ruins.append(p)
+	ok("seis corpos, em chão seco e fora da estrada", c.fauna.corpos.size() == 6 and ruins.is_empty(), str(ruins))
+	var falas := []
+	c.legenda.connect(func(t: String, _s: float) -> void: falas.append(t))
+	c._calado = 0.0
+	var p0: Vector3 = c.fauna.corpos[0].global_position
+	d.reviver(p0 + Vector3(1.5, 0.2, 1.5), 0)
+	await _seg(2)
+	ok("Davi nota o crachá, uma vez", falas.count("Crachá da Gênesis. A data é deste mês.") == 1, str(falas))
+	d._sem_dano = 0.0
+	d.ferir(1, d.global_position + Vector3.FORWARD)
+	await _seg(0.3)
+	ok("a roupa mancha", d.sujo > 0.6 and d._manchas.get_shader_parameter("quanto") > 0.6)
+	d.curar()
+	await _seg(3)
+	ok("curado, o sangue seca e fica", d.ferimentos == 0 and d.sujo > 0.6 and d._manchas.get_shader_parameter("seco") > 0.02)
+	for i in 80:
+		d.agua = 0.5
+		d._sujar(0.25)
+	ok("a água leva", d.sujo < 0.01)
+	d.controle = true
+	var n := c.fauna.rugidos.tocados
+	c.fauna.rugidos._falta = 0.2
+	await _seg(1)
+	ok("um rugido longe", c.fauna.rugidos.tocados == n + 1 and c.fauna.rugidos._voz.global_position.distance_to(d.global_position) > 100)
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+## 100%: os parabens aparecem uma vez, no meio do jogo, e o jogo segue.
+func elite() -> void:
+	Engine.time_scale = 1.0
+	Missoes.arquivo = "user://teste_elite.dat"
+	var visto := Caderno.visto.duplicate()
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.qual_cena = 20
+	add_child(j)
+	Missoes.gravar = false
+	Caderno.gravar = false
+	await _seg(3)
+	Missoes.zerar()
+	for id in Missoes.LISTA:
+		Missoes.passo[id] = Missoes.total(id)
+	ok("sem o caderno ainda não é 100%", Missoes.porcento() < 100 or Caderno.visto.values().min() >= 1.0, str(Missoes.porcento()))
+	await _seg(1.5)
+	ok("e não há parabéns", not Missoes.elite)
+	for e in Caderno.visto:
+		Caderno.visto[e] = 1.0
+	Missoes.tempo = 3 * 3600 + 7 * 60
+	Missoes.mortes = 12
+	await _seg(5)
+	ok("tudo feito dá 100% e os parabéns", Missoes.porcento() == 100 and Missoes.elite and j.ui._titulo.modulate.a > 0.9 and "3 h 07 min" in j.ui._sub.text and "12" in j.ui._sub.text, j.ui._sub.text)
+	var p: Vector3 = j.cena.davi.global_position
+	Input.action_press("frente")
+	await _seg(1.5)
+	Input.action_release("frente")
+	ok("e ele continua andando", j.cena.davi.controle and p.distance_to(j.cena.davi.global_position) > 1.0 and not get_tree().paused)
+	await _seg(12)
+	ok("o aviso some sozinho", j.ui._titulo.modulate.a < 0.05)
+	var g := Missoes.dados()
+	Missoes.zerar()
+	Missoes.aplicar(g)
+	ok("a partida lembra", Missoes.elite and Missoes.mortes == 12)
+	var tipos := OS.get_cmdline_user_args()
+	if tipos.size() > 1:
+		get_viewport().get_texture().get_image().save_png(tipos[1])
+	Caderno.visto = visto
+	j.queue_free()
+	Missoes.zerar()
+
+## Placas nas paredes: todas tem traducao e trocam na hora, com a cena ja montada. `placas 2` faz a outra metade.
+func placas() -> void:
+	var lingua := Idioma.atual
+	Missoes.zerar()
+	var a := OS.get_cmdline_user_args()
+	var iguais := ["LIA", "HOSPITAL", "CINEMA", "HOTEL"]        # nomes e palavras que nao mudam
+	for cl in ([Campo, Cidade, Centro, Central, Sirene, Pantano, Planicie] if a.size() < 2 else [Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Sala, Treino, Cerca]):
+		Idioma.usar("pt", false)
+		var c: Node = cl.new()
+		add_child(c)
+		await _seg(0.2)
+		var l := c.find_children("*", "Label3D", true, false)
+		Idioma.usar("en", false)
+		await _seg(0.2)
+		var sem := {}
+		var parado := {}
+		for i in l.size():
+			var t: String = l[i].text
+			if t.to_upper() == t.to_lower():                 # so numeros e sinais
+				continue
+			if tr(t) == t:
+				sem[t] = true
+			else:                                            # a mesma placa, ja escrita em ingles, tem de medir igual
+				var x: Label3D = l[i].duplicate()
+				x.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+				x.text = tr(t)
+				c.add_child(x)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				if x.get_aabb().size.x < 0.001 or absf(x.get_aabb().size.x - l[i].get_aabb().size.x) > 0.0001:
+					parado[t] = true
+		for k in iguais:
+			sem.erase(k)
+			parado.erase(k)
+		print("      %s: %d placas  sem tradução %s  não mudou %s" % [c.get_script().get_global_name(), l.size(), sem.keys(), parado.keys()])
+		ok("%s: placas traduzidas" % c.get_script().get_global_name(), sem.keys().all(func(t: String) -> bool: return RegEx.create_from_string("^(G-0.*|NV .*|[A-Z]?[0-9. -]+[A-Z]?)$").search(t) != null), str(sem.keys()))
+		ok("%s: trocam na hora" % c.get_script().get_global_name(), parado.is_empty(), str(parado.keys()))
+		c.queue_free()
+		await _seg(0.2)
+	Idioma.usar(lingua, false)
+	Missoes.zerar()

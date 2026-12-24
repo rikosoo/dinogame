@@ -101,6 +101,11 @@ func _ready() -> void:
 	_folhas_na_agua()
 	_coros()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["bramido", "rugido"], 45, 95)
+	Restos.corpo(self, _em(Vector2(9.0, 25.0)), 2.0, "Nilda", true, true)
+	Restos.rastro(self, [Vector2(5.5, 28.0), Vector2(9.0, 25.0)], altura, 0.9, 0.9)
+	Restos.corpo(self, _em(Vector2(3.0, -22.5)), 0.5, "Bento", true, false)
+	Restos.rastro(self, [Vector2(7, -26), Vector2(3.0, -22.5)], altura, 0.9, 0.9)
 	espino = _novo("spinosaurus", _em(Vector2(24, 44)), 1.0, Nadador.new())
 	espino.fundura = fundura
 	espino.agua = agua

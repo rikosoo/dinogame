@@ -455,6 +455,13 @@ func _mirante() -> void:
 	_luz(g, Vector3(0, 4.3, -0.6), Color(1, 0.72, 0.38), 1.6, 8.0)
 	_bola(g, Vector3(0, 4.3, -0.6), 0.06, Kit.material("brilho"))
 	_foto_do_lugar(g, Vector3(0.6, 3.62, -1.9), 2, "A mulher da foto é Lia, de cabelo já grisalho.\nA data é de seis anos depois do acidente.")
+	var p := Ponto.criar(g, Vector3(-1.2, 3.5, -1.7), "Esperar o amanhecer", 1.2)      # outra cena: Travessia
+	p.alcance = 1.5
+	p.usado.connect(func() -> void:
+		if campo.davi.controle and not campo.em_perigo():
+			campo.davi.controle = false
+			campo.eventos["amanhecer"] = true
+			campo.viajar.emit())
 
 func _estacao() -> void:
 	var g := _grupo(Mundo.ESTACAO)

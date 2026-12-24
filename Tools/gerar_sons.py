@@ -282,3 +282,20 @@ rng=np.random.default_rng(19)
 save("porta_reconhece",radio(fala("Davi Moura. Voz reconhecida.",50,120,"pt-br+f1")),.6)
 for k,f in enumerate(["Terceira noite presa aqui. O rádio ainda funciona.","Ontem chamei, e dois homens desceram para me buscar.","Ela ouviu tudo pela grade. Só eu voltei.","Hoje ela chamou igual a mim. E desceu mais gente.","Ela não mente. Só aprendeu que chamar funciona."]): save(f"lia_n{k+1}",radio(fala(f,62,116,"pt-br+f3")),.75)
 save("lia_chama",radio(fala("Socorro. Tem alguém aí? Eu estou aqui embaixo.",62,112,"pt-br+f3")),.75)
+
+# ---- travessia ----
+# piano e cordas em sol, mais lento e mais aberto que o tema do vale (usa somar, nota e corda da secao vale)
+rng=np.random.default_rng(20)
+B=60/46; L=96; MU=np.zeros((int((L*B/1.0)+9)*Rm,2))
+AC=[(43,[62,67,71]),(40,[59,64,67]),(36,[60,64,67]),(38,[62,66,69]),(43,[62,67,71]),(35,[62,66,71]),(36,[60,64,67]),(38,[60,66,69]),(40,[59,64,67]),(36,[60,64,67]),(43,[62,67,71]),(38,[62,66,69]),(36,[60,64,67]),(38,[62,66,69]),(43,[62,67,71]),(43,[62,67,71])]
+MEL=[(8,74),(11,71),(12,69),(16,71),(19,74),(20,78),(24,76),(27,74),(28,72),(32,79),(35,78),(36,76),(40,74),(42,71),(44,69),(48,72),(50,74),(52,78),(54,76),(56,74),(60,67)]
+for i,(b,ac) in enumerate(AC):
+    q=i*4; f=.35+.65*min(1,i/8)*(1-.6*max(0,i-12)/3); corda(q,4.5,b,.05*f,.5); corda(q,4.5,b+12,.035*f,.62)
+    for j,n in enumerate(ac): corda(q,4.5,n,.024*f,.28+.22*j)
+    if i%2==0: nota(q,b+12,.26,.45)
+    for j in range(3): nota(q+1+j,ac[j%3]+12*(i>7),.09,.35+.12*j)
+for q,n in MEL: nota(q,n,.22,.55); corda(q,3,n,.012*(q>30),.7)
+ir=rng.standard_normal((int(4.2*Rm),2))*np.exp(-tm(4.2)*1.2)[:,None]; n=len(MU)+len(ir); w=np.fft.irfft(np.fft.rfft(MU,n,axis=0)*np.fft.rfft(ir,n,axis=0),n,axis=0)[:len(MU)]; MU=MU+w/np.abs(w).max()*np.abs(MU).max()*.7; MU[-4*Rm:]*=np.linspace(1,0,4*Rm)[:,None]
+wavfile.write(OUT+"/musica_travessia.wav",Rm,(MU/np.abs(MU).max()*.8*32767).astype("int16"))
+# 100%: um acorde que se abre
+d=5; x=t(d); save("elite",rev(sum(np.sin(2*np.pi*f*x)*np.exp(-np.maximum(0,x-i*.16)*1.1)*(x>i*.16)*np.minimum(1,np.maximum(0,x-i*.16)/.01) for i,f in enumerate([196,293.7,392,493.9,587.3,784])),3.5,.6),.7)

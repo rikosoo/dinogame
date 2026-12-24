@@ -644,6 +644,16 @@ func continuar(e: Dictionary) -> void:
 	renascer()
 	eventos["mortes"] = mortes
 
+## Desce do mirante velho, depois de ver o vale. O mundo esta como ficou.
+func voltar_do_mirante(e: Dictionary) -> void:
+	_repor_mundo(e)
+	if e.posto:
+		posto.ligar()
+	var q := Mundo.MIRANTE + Vector2(0, 7.5)
+	davi.reviver(Vector3(q.x, altura(q.x, q.y) + 0.05, q.y), PI)
+	guardar()
+	legenda.emit("Anoitece de novo na floresta.", 4.0)
+
 ## Todo ponto seguro tambem grava a partida.
 func guardar() -> void:
 	super()

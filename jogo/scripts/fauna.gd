@@ -37,7 +37,19 @@ const RONDAS := [
 ]
 const CARCACAS := [["parasaurolophus", 74, -29, 0.95], ["stegosaurus", -152, -17, 0.85], ["parasaurolophus", -90, -34, 0.7], ["parasaurolophus", 143, 65, 0.85], ["stegosaurus", 126, -40, 0.9]]
 
+## [x, z, giro, modelo, jaleco, sentado, de onde vem o rastro, o que Davi nota]. Gente da Genesis de agora, nao de 22 anos atras.
+const CORPOS := [
+	[110.5, 45.0, 0.7, "Bento", true, false, Vector2(103, 49), "Crachá da Gênesis. A data é deste mês."],
+	[-155.5, -31.0, 2.2, "Nilda", true, false, Vector2(-146, -42), "Jaleco da Gênesis. O rádio na mão está na frequência 17."],
+	[-104.0, 28.5, -0.6, "Bento", false, false, Vector2(-97, 36), "Um caçador. Os outros levaram a carga e deixaram ele."],
+	[136.5, -61.0, 1.6, "Nilda", true, false, Vector2(147, -57), ""],
+	[19.0, 44.0, -1.1, "Bento", true, false, Vector2(10, 50), ""],
+	[-190.0, 20.0, 0.2, "Bento", true, true, Vector2(-194, 11), ""],
+]
+
 var campo: Node3D
+var corpos: Array[Node3D] = []
+var rugidos: Rugidos
 var bandos: Array[Dictionary] = []
 var cacadores: Array[Cacador] = []
 var ligados := true             # os testes de outras coisas desligam os cacadores
@@ -89,6 +101,20 @@ func montar(c: Node3D) -> void:
 		campo.predadores.append(c2)
 	for q: Array in CARCACAS:
 		_carcaca(q)
+		var c3 := Vector2(q[1], q[2])
+		var fim := Vector2(-11, 7).rotated(q[1])               # por onde ela veio, sangrando
+		Restos.rastro(self, [c3 + fim, c3 + fim * 0.55 + Vector2(1.2, 0.6), c3 + fim.normalized() * 2.6], campo.altura, 1.1, 1.3)
+	for q: Array in CORPOS:
+		var p3: Vector3 = campo.desviar(Vector3(q[0], 0, q[1]), 1.0)
+		p3.y = campo.altura(p3.x, p3.z)
+		var b3 := Restos.corpo(self, p3, q[2], q[3], q[4], q[5])
+		for mi: MeshInstance3D in b3.find_children("*", "MeshInstance3D", true, false):
+			mi.visibility_range_end = 75.0
+		b3.set_meta("nota", q[7])
+		var a3 := Vector2(p3.x, p3.z)
+		Restos.rastro(self, [q[6], a3.lerp(q[6], 0.5) + Vector2(0.9, -0.7), a3], campo.altura, 0.9, 1.1)
+		corpos.append(b3)
+	rugidos = Rugidos.criar(self, campo.davi, ["rugido", "urro", "bramido", "rugido"], 45, 110)
 	_coracao = Kit.fonte(self, "coracao", -20)
 	_vento = Kit.fonte(self, "capim_loop", -60)
 	_vento.play()
@@ -204,6 +230,10 @@ func vigiar(dt: float, p: Vector3) -> void:
 	var ver := _checa < 0
 	if ver:
 		_checa = 0.3
+		for b3 in corpos:
+			if b3.get_meta("nota") != "" and b3.global_position.distance_to(p) < 3.2 and campo._calado <= 0:
+				campo.legenda.emit(b3.get_meta("nota"), 5.0)
+				b3.set_meta("nota", "")
 	for b in bandos:
 		_cuidar(b, dt, p, ver)
 	_segue -= dt

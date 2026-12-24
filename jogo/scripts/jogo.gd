@@ -3,14 +3,15 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho)
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2, 0]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
 var qual := 1
 var viagem := {}                # estado da floresta enquanto ele esta dentro do posto
 var _voltando := false
+var _conta := 0.0
 var _apagar := 0                # quando o primeiro Delete foi apertado
 var _leva := {}                 # mochila de quem volta da aldeia para a floresta
 var _treinou := false           # acabou de sair do treino: nao repete a lista de teclas
@@ -76,7 +77,7 @@ func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
 
 func _lugar_guardado() -> String:
-	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi"][Missoes.partida.get("cena", 0)]
+	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia"][Missoes.partida.get("cena", 0)]
 
 func _guardar_antes() -> void:
 	if not _demo and _tem_partida():
@@ -157,7 +158,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	_acender()
@@ -184,7 +185,7 @@ func abrir() -> void:
 			cena.continuar(Missoes.partida)
 		else:
 			cena.guardar()
-	elif cena is Vale:
+	elif cena is Vale and not cena is Travessia:
 		if Missoes.partida.get("cena", -1) == 1 and Missoes.partida.has("mochila"):
 			Mochila.carregar(Missoes.partida.mochila)
 		Missoes.guardar_partida({"cena": 1, "mochila": Mochila.copia()})
@@ -192,7 +193,10 @@ func abrir() -> void:
 	_qualidade()
 	if _voltando:
 		_voltando = false
-		cena.voltar(viagem)
+		if viagem.has("mirante"):
+			cena.voltar_do_mirante(viagem)
+		else:
+			cena.voltar(viagem)
 		viagem = {}
 		ui.abrir("", "", "", false)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -215,6 +219,7 @@ func abrir() -> void:
 		17: ui.abrir("", "O Abrigo de Lia", "", false)
 		18: ui.abrir("", "Três Cartões", "Ela não enxerga. Ela escuta.", false)
 		19: ui.abrir("", "A Voz de Davi", "Não responda com a boca. Use o gravador.", false)
+		20: ui.abrir("", "A Travessia", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -237,11 +242,17 @@ func _entrar_no_posto() -> void:
 	await ui.escurecer(1.2)
 	if cena != esta or not is_instance_valid(esta) or esta.davi.morto:
 		return
-	Missoes.achar("posto")
-	Missoes.avancar("posto", 0)
-	viagem = cena.estado()
+	if cena.eventos.has("amanhecer"):             # do mirante velho, para ver o vale
+		cena.eventos.erase("amanhecer")
+		viagem = cena.estado()
+		viagem["mirante"] = true
+		qual_cena = 20
+	else:
+		Missoes.achar("posto")
+		Missoes.avancar("posto", 0)
+		viagem = cena.estado()
+		qual_cena = 3
 	Mochila.guardar()
-	qual_cena = 3
 	abrir()
 
 func _fim() -> void:
@@ -264,6 +275,11 @@ func _fim() -> void:
 	elif qual_cena == 0:
 		await ui.escurecer()
 		qual_cena = 1
+		abrir()
+	elif qual_cena == 20:
+		await ui.escurecer(2.5)
+		_voltando = not viagem.is_empty()
+		qual_cena = 0
 		abrir()
 	elif qual_cena == 3 and not viagem.is_empty():
 		await ui.escurecer(1.5)
@@ -313,12 +329,27 @@ func _fim() -> void:
 		qual_cena = 5
 		ui.encerrar("FIM DA DEMONSTRAÇÃO", Idioma.t("Lia desapareceu há 22 anos. A voz não envelheceu.\nJogo completado: %d%%\n\n[R] voltar à aldeia     [F2] voltar à floresta     [I] tela inicial     [{Q}] sair") % Missoes.porcento())
 
+## Tudo feito e tudo visto: os parabens, uma vez so, numa hora calma. O mundo continua aberto.
+func _process(dt: float) -> void:
+	if get_tree().paused or not is_instance_valid(cena) or not cena.davi or not cena.davi.controle or _demo:
+		return
+	Missoes.tempo += dt
+	_conta += dt
+	if _conta < 1.0:
+		return
+	_conta = 0.0
+	if not Missoes.elite and Missoes.porcento() >= 100 and not cena.davi.morto and not (cena.has_method("em_perigo") and cena.em_perigo()):
+		Missoes.elite = true
+		Missoes.salvar()
+		ui.elite()
+
 func _para_floresta() -> void:
 	_leva = Mochila.copia()
 	Missoes.guardar_partida({})
 	qual_cena = 0
 
 func _morte(regra: String) -> void:
+	Missoes.mortes += 1
 	var esta := cena
 	await ui.morrer(regra)
 	if cena != esta or not is_instance_valid(esta):       # recomecou ou trocou de cena no meio
@@ -457,7 +488,9 @@ func _mapa(abrir_: bool) -> void:
 	if abrir_:
 		var p: Vector3 = cena.davi.global_position
 		var q := Vector2(p.x, p.z)
-		if cena is Sala:
+		if cena is Travessia:
+			q = Mundo.MIRANTE
+		elif cena is Sala:
 			q = Mundo.POSTO
 		elif cena is Treino or cena is Cerca:
 			q = Vector2(Mundo.trilha(98), 101)

@@ -108,6 +108,9 @@ func _ready() -> void:
 	_o_gelo()
 	_respiro()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["urro", "rugido"], 50, 100)
+	Restos.corpo(self, _em(Vector2(7.5, 30.0)), 1.1, "Bento", true, false)
+	Restos.rastro(self, [Vector2(3, 37), Vector2(7.5, 30.0)], altura, 0.9, 0.9)
 	bicho = _novo("carnotaurus", _em(Vector2(ROTA[3][0], ROTA[3][1])), 1.0, Cacador.new())
 	bicho.desviar = desviar
 	bicho.longe_de = [[POSTO, 10.0], [COMECO, 22.0]]

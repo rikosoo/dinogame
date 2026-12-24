@@ -63,6 +63,7 @@ func _ready() -> void:
 	_montar_pecas()
 	_erguer_cerca()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["rugido", "bramido"], 50, 110)
 	for i in 3:
 		var v := _novo("deinonychus", _em(Vector2(20 - i * 6, -80)), 1.25)
 		v.desviar = desviar

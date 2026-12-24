@@ -35,6 +35,8 @@ var _facho := SpotLight3D.new()
 var ferramentas: Ferramentas
 var _gesto := 0.0
 var _corpo: Array[MeshInstance3D] = []
+var sujo := 0.0                 # sangue na roupa, 0 a 1; seca, e so sai na agua
+var _manchas := ShaderMaterial.new()
 var _no_ar := 0.0
 var _atual := ""
 var _pular := false
@@ -62,10 +64,12 @@ func _ready() -> void:
 	_visual.add_child(m)
 	for x in m.find_children("*", "MeshInstance3D", true, false):
 		_corpo.append(x)
+		x.material_overlay = _manchas
 	_anim = m.find_children("*", "AnimationPlayer", true, false)[0]
 	for a in _anim.get_animation_list():
 		if a not in ["Cair", "Arremessar"]:
 			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	_preparar_manchas()
 	_preparar_sangue()
 	_som = Kit.fonte(self)
 	_som.max_polyphony = 3
@@ -125,6 +129,7 @@ func _physics_process(dt: float) -> void:
 	_pular = false
 	_altura(AGACHADO if mov.agachado else EM_PE)
 	_ferimentos(dt)
+	_sujar(dt)
 	velocity = Vector3(mov.vel.x, y, mov.vel.y)
 	floor_snap_length = 0.0 if mov.vel_y > 0 else 0.35
 	move_and_slide()
@@ -233,6 +238,18 @@ func carregar(sim: bool) -> void:
 func curar() -> void:
 	ferimentos = maxi(0, ferimentos - 1)
 	_sarando = SARAR
+
+func _preparar_manchas() -> void:
+	_manchas.shader = load("res://scripts/sangue_roupa.gdshader")
+	_manchas.set_shader_parameter("ruido", Restos._ruido())
+
+## Ferido, a roupa se encharca; curado, o sangue seca e fica. So a agua leva.
+func _sujar(dt: float) -> void:
+	sujo = maxf(sujo, [0.0, 0.62, 0.95][mini(ferimentos, 2)])
+	if agua > 0.3:
+		sujo = move_toward(sujo, 0.0 if ferimentos == 0 else 0.4, dt * 0.06)
+	_manchas.set_shader_parameter("quanto", sujo)
+	_manchas.set_shader_parameter("seco", move_toward(float(_manchas.get_shader_parameter("seco") if _manchas.get_shader_parameter("seco") != null else 0.0), 0.0 if ferimentos > 0 else 1.0, dt * (4.0 if ferimentos > 0 else 0.02)))
 
 func _preparar_sangue() -> void:
 	_coracao = Kit.fonte(self, "coracao", -8)

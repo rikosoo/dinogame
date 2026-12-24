@@ -87,6 +87,7 @@ func _ready() -> void:
 	_a_central()
 	_na_rua()
 	_criar_davi(seguro, 0)
+	Rugidos.criar(self, davi, ["urro", "bramido"], 60, 120)
 	dono = _novo("trex", _em(Vector2(0, -90)), 1.0, Dono.new())
 	dono.desviar = _na_rua_larga
 	dono.abrigado = abrigado
