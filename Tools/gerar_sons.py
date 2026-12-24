@@ -190,3 +190,12 @@ d=.5; x=t(d); o=np.zeros(len(x))
 for k in range(9):
     i=int(rng.random()**1.6*.25*R); f=rng.uniform(2800,7200); y=x[:len(x)-i]; o[i:]+=(tone(np.full(len(y),f))*np.exp(-y*rng.uniform(40,90))+.6*bp(rng.standard_normal(len(y)),2500,9000)*np.exp(-y*80))*rng.uniform(.3,1)
 save("vidro",rev(o,.7,.15),.6)
+
+# ---- central ----
+rng=np.random.default_rng(241)
+LIA=lambda s:radio(fala(s,62,128,"pt-br+f3"))
+for n,s in (("hospital","Comecem por quem não anda. Vocês são os primeiros que eu aviso. Ainda dá tempo."),("escola","O hospital já está saindo. Não mandem as crianças para casa. Levem todas para o ônibus."),("bairro","As crianças da escola já estão no ônibus. Tranquem a casa e saiam com calma."),("hotel","O bairro já está vazio. Saiam às duas da tarde. Não esperem pelo caminhão."),("mae","Mãe, leva o Davi para longe. Diz que eu viajei. E não deixa ele vir me procurar.")): save("lig_"+n,LIA(s),.75)
+save("lig_genesis",np.concatenate([radio(fala("Quem está nessa linha? A ordem era esperar.",28,135)),LIA("O hotel foi o último. A cidade está vazia. Agora podem vir me buscar.")]),.75)
+d=1.6; x=t(d); save("sineta",sum(a*np.sin(2*np.pi*f*x) for f,a in((1720,1),(2310,.7),(3650,.4)))*(.4+.6*np.abs(np.sin(2*np.pi*11*x)))*np.minimum(1,(d-x)/.4),.75)
+x=t(6); save("central_loop",loop(sum(np.sin(2*np.pi*60*k*x)/k**1.3 for k in(1,2,3,5))+lp(nz(6),1500)*.15),.4,False)
+d=9.0; x=t(d); f=np.interp(x,[0,2.6,4.6,7,9],[170,560,590,430,380]); save("sirene_longe",rev(lp(np.tanh(2*(tone(f)+.6*tone(f*1.5))),1500)*np.interp(x,[0,1.5,7.5,9],[0,1,.9,0]),3.0,.8),.6)

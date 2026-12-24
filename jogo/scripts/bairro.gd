@@ -140,3 +140,37 @@ func _onibus(p: Vector2, giro: float) -> void:
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-3.8, 3.8]:
 			l._roda(o, Vector3(x, 0.46, z), 0.48, 0.34, Sala.velho("escuro")).rotation.z = PI / 2
+
+## Cada predio com a sua parede, o seu piso e o seu teto: 0 teto, 1 parede, 2 piso.
+func _pele(nome: String, parte: int) -> ShaderMaterial:
+	var q: Array = {"FARMÁCIA": ["azulejo", Color(0.42, 0.62, 0.52), "azulejo", Color(0.80, 0.90, 0.84)], "MERCADO": ["azulejo", Color(0.74, 0.62, 0.36), "concreto", Color(0.62, 0.60, 0.54)],
+		"CINEMA": ["madeira", Color(0.34, 0.09, 0.08), "madeira", Color(0.62, 0.36, 0.30)], "CENTRAL": ["madeira", Color(0.42, 0.50, 0.40), "madeira", Color(0.80, 0.70, 0.56)], "HOTEL": ["madeira", Color(0.30, 0.38, 0.46), "madeira", Color(1.0, 0.82, 0.62)]}[nome]
+	var m := Sala.velho("concreto" if parte == 0 else q[0 if parte == 1 else 2]).duplicate() as ShaderMaterial
+	m.set_shader_parameter("musgo", [0.05, 0.30, 0.40][parte])
+	m.set_shader_parameter("tipo", parte)
+	m.set_shader_parameter("buraco", Vector3(900, 0, 900))
+	if parte == 1:
+		m.set_shader_parameter("tinta", q[1])
+	else:
+		m.set_shader_parameter("cor", Color(0.50, 0.50, 0.47) if parte == 0 else q[3])
+	return m
+
+func _estante(p: Vector2, comp: float, ao_longo_z := true, cheia := 0.35) -> void:
+	var g := l._grupo(p, 0.0 if ao_longo_z else PI / 2)
+	var met := Sala.velho("metal")
+	l._bloco(g, Vector3(0, 0.95, 0), Vector3(0.08, 1.9, comp), met)
+	for y: float in [0.12, 0.65, 1.18, 1.70]:
+		l._bloco(g, Vector3(0, y, 0), Vector3(0.80, 0.04, comp), met, false)
+		var n := int(comp / 0.34)
+		for k in n:
+			if _rng.randf() < cheia:
+				var alto := _rng.randf_range(0.12, 0.30)
+				l._bloco(g, Vector3([-0.24, 0.24].pick_random(), y + 0.02 + alto / 2, -comp / 2 + 0.2 + k * 0.34), Vector3(0.16, alto, 0.18), l._cor([Color(0.40, 0.14, 0.10), Color(0.18, 0.28, 0.24), Color(0.46, 0.40, 0.26), Color(0.22, 0.26, 0.36)].pick_random(), 0, 0.7), false, Vector3(0, _rng.randf_range(-0.4, 0.4), 0))
+	var corpo := StaticBody3D.new()                 # as prateleiras barram o corpo, nao so a chapa do meio
+	var f := CollisionShape3D.new()
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(0.8, 1.9, comp)
+	f.shape = caixa
+	corpo.position.y = 0.95
+	corpo.add_child(f)
+	g.add_child(corpo)

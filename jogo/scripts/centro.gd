@@ -145,20 +145,6 @@ func _salao(r: Rect2, andares: int, tom: Color, vaos: Dictionary, nome: String, 
 	l._bloco(g, Vector3(0, 4.25, 0), Vector3(7.4, 1.0, 0.14), l._cor(tom.darkened(0.55)), false)
 	l._placa(g, tr(nome), Vector3(0, 4.25, 0.09), 0.010, Color(0.86, 0.82, 0.68))
 
-## Cada predio com a sua parede, o seu piso e o seu teto: 0 teto, 1 parede, 2 piso.
-func _pele(nome: String, parte: int) -> ShaderMaterial:
-	var q: Array = {"FARMÁCIA": ["azulejo", Color(0.42, 0.62, 0.52), "azulejo", Color(0.80, 0.90, 0.84)], "MERCADO": ["azulejo", Color(0.74, 0.62, 0.36), "concreto", Color(0.62, 0.60, 0.54)],
-		"CINEMA": ["madeira", Color(0.34, 0.09, 0.08), "madeira", Color(0.62, 0.36, 0.30)], "HOTEL": ["madeira", Color(0.30, 0.38, 0.46), "madeira", Color(1.0, 0.82, 0.62)]}[nome]
-	var m := Sala.velho("concreto" if parte == 0 else q[0 if parte == 1 else 2]).duplicate() as ShaderMaterial
-	m.set_shader_parameter("musgo", [0.05, 0.30, 0.40][parte])
-	m.set_shader_parameter("tipo", parte)
-	m.set_shader_parameter("buraco", Vector3(900, 0, 900))
-	if parte == 1:
-		m.set_shader_parameter("tinta", q[1])
-	else:
-		m.set_shader_parameter("cor", Color(0.50, 0.50, 0.47) if parte == 0 else q[3])
-	return m
-
 ## Vitrine sem vidro: peitoril, cacos presos na moldura e uma fresta de luz da rua.
 func _vitrine(x: float, z: float, larg := 3.0) -> void:
 	var s := signf(x)
@@ -168,26 +154,6 @@ func _vitrine(x: float, z: float, larg := 3.0) -> void:
 		var c := l._bloco(l, Vector3(x, 0.98 + 0.06 * (k % 3), z - larg / 2 + 0.3 + k * larg / 5), Vector3(0.012, 0.16 + 0.08 * (k % 3), 0.22), l._cor(Color(0.30, 0.38, 0.40), 0, 0.08), false, Vector3(0.5 * (k % 2) + 0.3, 0, 0))
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	l._luz(l, Vector3(x + s * 1.6, 2.0, z), Color(0.50, 0.68, 0.92), 0.7, 5.5)
-
-func _estante(p: Vector2, comp: float, ao_longo_z := true, cheia := 0.35) -> void:
-	var g := l._grupo(p, 0.0 if ao_longo_z else PI / 2)
-	var met := Sala.velho("metal")
-	l._bloco(g, Vector3(0, 0.95, 0), Vector3(0.08, 1.9, comp), met)
-	for y: float in [0.12, 0.65, 1.18, 1.70]:
-		l._bloco(g, Vector3(0, y, 0), Vector3(0.80, 0.04, comp), met, false)
-		var n := int(comp / 0.34)
-		for k in n:
-			if _rng.randf() < cheia:
-				var alto := _rng.randf_range(0.12, 0.30)
-				l._bloco(g, Vector3([-0.24, 0.24].pick_random(), y + 0.02 + alto / 2, -comp / 2 + 0.2 + k * 0.34), Vector3(0.16, alto, 0.18), l._cor([Color(0.40, 0.14, 0.10), Color(0.18, 0.28, 0.24), Color(0.46, 0.40, 0.26), Color(0.22, 0.26, 0.36)].pick_random(), 0, 0.7), false, Vector3(0, _rng.randf_range(-0.4, 0.4), 0))
-	var corpo := StaticBody3D.new()                 # as prateleiras barram o corpo, nao so a chapa do meio
-	var f := CollisionShape3D.new()
-	var caixa := BoxShape3D.new()
-	caixa.size = Vector3(0.8, 1.9, comp)
-	f.shape = caixa
-	corpo.position.y = 0.95
-	corpo.add_child(f)
-	g.add_child(corpo)
 
 ## O despertador de lata, com duas campainhas.
 func _relogio(p: Vector3) -> void:
@@ -448,6 +414,7 @@ func _entrar() -> void:
 	davi._tocar(Kit.som("porta"), -2, 0.8)
 	_ate_passo(8)
 	Missoes.avancar(missao, 8)
+	Missoes.achar("avisou")
 	legenda.emit("Destrancada. Lá em cima, um telefone começa a tocar.", 5.0)
 	var tel := Kit.fonte(self, "telefone_loop", -16)
 	tel.play()
