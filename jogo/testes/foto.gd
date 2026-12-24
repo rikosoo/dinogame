@@ -41,7 +41,7 @@ func _ready() -> void:
 		DirAccess.remove_absolute(Partidas._arquivo(0))
 		get_tree().quit()
 		return
-	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_") or a[1].begins_with("centro_") or a[1].begins_with("central_") or a[1].begins_with("sirene_") or a[1].begins_with("pantano_"):
+	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_") or a[1].begins_with("centro_") or a[1].begins_with("central_") or a[1].begins_with("sirene_") or a[1].begins_with("pantano_") or a[1].begins_with("sub_"):
 		await _passagem(a)
 		return
 	campo = Campo.new()
@@ -585,7 +585,7 @@ func _treino(a: PackedStringArray) -> void:
 func _passagem(a: PackedStringArray) -> void:
 	Missoes.zerar()
 	Mochila.zerar()
-	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else (Pantano.new() if a[1].begins_with("pantano_") else Sirene.new() if a[1].begins_with("sirene_") else Central.new() if a[1].begins_with("central_") else Centro.new() if a[1].begins_with("centro_") else Cidade.new() if a[1].begins_with("cidade_") else Planicie.new())
+	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else (Submerso.new() if a[1].begins_with("sub_") else Pantano.new() if a[1].begins_with("pantano_") else Sirene.new() if a[1].begins_with("sirene_") else Central.new() if a[1].begins_with("central_") else Centro.new() if a[1].begins_with("centro_") else Cidade.new() if a[1].begins_with("cidade_") else Planicie.new())
 	add_child(c)
 	c.qualidade(2)
 	var ui := Interface.new()
@@ -600,7 +600,7 @@ func _passagem(a: PackedStringArray) -> void:
 		# x, z, yaw, pitch, lanterna
 		var q: Array = {"cerca_inicio": [0, 26, 0.3, 0.0, 0], "cerca_portao": [1.5, -30, 0.05, 0.08, 0], "cerca_caixa": [7.0, -34.0, -0.6, -0.05, 0], "cerca_rombo": [35.0, -34.0, -0.35, 0.0, 0], "cerca_roubo": [30, -58, 0.6, -0.08, 1], "cerca_encara": [28, -60, 0.6, -0.05, 1],
 			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0],
-			"cidade_inicio": [0.5, 72, 0.03, 0.03, 0], "cidade_casa": [-10.6, 47.6, 0.75, -0.18, 0], "cidade_porta": [-4.5, 50, 0.9, 0.03, 0], "cidade_praca": [12.4, 20.4, -0.95, -0.22, 0], "cidade_ninho": [27.0, 8.6, -0.35, -0.42, 0], "cidade_rex": [-2.0, 26, 0.02, 0.06, 0], "cidade_correio": [-11.5, -5.6, 1.45, -0.02, 0], "cidade_norte": [0.4, -62, 0.0, 0.06, 0], "cidade_fachada": [1, 6, 0.75, 0.10, 0], "pantano_gigante": [13.9, 2.1, -1.7, 0.12, 0], "pantano_inicio": [0.5, 63, 0.1, -0.05, 0], "pantano_pedras": [-2, 51.8, 0.35, -0.16, 0], "pantano_bombas": [13.9, 0.1, 0.35, -0.02, 0], "pantano_folhas": [-5.2, -26.0, 1.15, -0.20, 0], "pantano_espino": [-19.0, -38.0, 0.15, -0.02, 0], "pantano_predio": [-18, -50, -0.45, -0.03, 0], "pantano_teto": [-12, -62, -0.55, -0.14, 0], "sirene_poste": [-13, 3.5, 2.22, 0.14, 0], "sirene_rex": [-1.0, 7.5, -1.25, 0.10, 0], "sirene_quartel": [-8, -41, -0.5, 0.22, 0], "sirene_dentro": [-6, -64.5, -1.45, 0.02, 0], "sirene_patio": [-9.0, -72.5, -0.55, -0.08, 0], "sirene_janela": [-1.5, -60.5, 2.45, 0.08, 0], "central_entrada": [-1.5, -8.0, 2.45, 0.05, 0], "central_salao": [6.5, -10.2, 0.75, -0.06, 0], "central_mesa": [6.9, -17.0, 0.62, 0.02, 0], "central_baterias": [-10.5, -22.4, -0.9, -0.06, 0], "central_arquivo": [11.2, -22.0, 0.35, -0.05, 0], "central_quebra": [8.6, -13.2, -0.85, 0.06, 0], "central_escuro": [5.0, -11.0, 0.2, -0.02, 0], "centro_inicio": [0.5, 38, 0.1, 0.05, 0], "centro_farmacia": [-10.6, 27.5, 0.35, -0.08, 0], "centro_relogio": [-11.6, 21.6, -1.0, -0.1, 0], "centro_mercado": [11.4, -5, -0.35, -0.06, 0], "centro_cinema": [16.2, -69.5, 0.05, 0.02, 0], "centro_recepcao": [-12.5, -92, 0.75, -0.05, 0], "centro_janelas": [-11.6, -106.4, -0.35, 0.10, 0], "centro_central": [1.5, -138, 0.06, 0.14, 0], "centro_avenida": [-4, -64, 0.0, 0.05, 0], "cidade_hospital": [-40, -20, 1.57, 0.10, 0], "cidade_escola": [40, -20, -1.57, 0.10, 0], "cidade_capa": [-1.2, 29, 0.10, 0.13, 0], "cidade_fuga": [-9.4, 44.9, -1.75, 0.05, 0]}[n]
+			"cidade_inicio": [0.5, 72, 0.03, 0.03, 0], "cidade_casa": [-10.6, 47.6, 0.75, -0.18, 0], "cidade_porta": [-4.5, 50, 0.9, 0.03, 0], "cidade_praca": [12.4, 20.4, -0.95, -0.22, 0], "cidade_ninho": [27.0, 8.6, -0.35, -0.42, 0], "cidade_rex": [-2.0, 26, 0.02, 0.06, 0], "cidade_correio": [-11.5, -5.6, 1.45, -0.02, 0], "cidade_norte": [0.4, -62, 0.0, 0.06, 0], "cidade_fachada": [1, 6, 0.75, 0.10, 0], "sub_vidro": [-0.6, 19.4, -0.55, 0.05, 0], "sub_borda": [-14.2, 13.4, -0.25, 0.05, 0], "sub_treino": [-17.5, 1.5, 1.45, 0.0, 0], "sub_arquivo": [-7, -17.5, -0.25, 0.0, 1], "sub_auditorio": [18, 3.0, -1.0, 0.03, 0], "sub_selada": [27.6, 0, -1.57, 0.06, 0], "sub_ataque": [-14.2, -9.0, -1.9, 0.10, 0], "pantano_gigante": [13.9, 2.1, -1.7, 0.12, 0], "pantano_inicio": [0.5, 63, 0.1, -0.05, 0], "pantano_pedras": [-2, 51.8, 0.35, -0.16, 0], "pantano_bombas": [13.9, 0.1, 0.35, -0.02, 0], "pantano_folhas": [-5.2, -26.0, 1.15, -0.20, 0], "pantano_espino": [-19.0, -38.0, 0.15, -0.02, 0], "pantano_predio": [-18, -50, -0.45, -0.03, 0], "pantano_teto": [-12, -62, -0.55, -0.14, 0], "sirene_poste": [-13, 3.5, 2.22, 0.14, 0], "sirene_rex": [-1.0, 7.5, -1.25, 0.10, 0], "sirene_quartel": [-8, -41, -0.5, 0.22, 0], "sirene_dentro": [-6, -64.5, -1.45, 0.02, 0], "sirene_patio": [-9.0, -72.5, -0.55, -0.08, 0], "sirene_janela": [-1.5, -60.5, 2.45, 0.08, 0], "central_entrada": [-1.5, -8.0, 2.45, 0.05, 0], "central_salao": [6.5, -10.2, 0.75, -0.06, 0], "central_mesa": [6.9, -17.0, 0.62, 0.02, 0], "central_baterias": [-10.5, -22.4, -0.9, -0.06, 0], "central_arquivo": [11.2, -22.0, 0.35, -0.05, 0], "central_quebra": [8.6, -13.2, -0.85, 0.06, 0], "central_escuro": [5.0, -11.0, 0.2, -0.02, 0], "centro_inicio": [0.5, 38, 0.1, 0.05, 0], "centro_farmacia": [-10.6, 27.5, 0.35, -0.08, 0], "centro_relogio": [-11.6, 21.6, -1.0, -0.1, 0], "centro_mercado": [11.4, -5, -0.35, -0.06, 0], "centro_cinema": [16.2, -69.5, 0.05, 0.02, 0], "centro_recepcao": [-12.5, -92, 0.75, -0.05, 0], "centro_janelas": [-11.6, -106.4, -0.35, 0.10, 0], "centro_central": [1.5, -138, 0.06, 0.14, 0], "centro_avenida": [-4, -64, 0.0, 0.05, 0], "cidade_hospital": [-40, -20, 1.57, 0.10, 0], "cidade_escola": [40, -20, -1.57, 0.10, 0], "cidade_capa": [-1.2, 29, 0.10, 0.13, 0], "cidade_fuga": [-9.4, 44.9, -1.75, 0.05, 0]}[n]
 		d.global_position = c._em(Vector2(q[0], q[1]), 0.05)
 		d.rotation.y = q[2]
 		d.cam.yaw = q[2]
@@ -611,9 +611,25 @@ func _passagem(a: PackedStringArray) -> void:
 		d._facho.visible = q[4] == 1
 		d.ferramentas._ergue_e = 1.0 if d._facho.visible else 0.0
 		d.reset_physics_interpolation()
-		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4, "cidade_casa": 2, "cidade_praca": 4, "cidade_ninho": 5, "cidade_rex": 6, "cidade_correio": 7, "cidade_norte": 8, "pantano_bombas": 1, "pantano_gigante": 1, "pantano_folhas": 3, "pantano_espino": 3, "pantano_predio": 3, "pantano_teto": 4, "sirene_quartel": 2, "sirene_dentro": 3, "sirene_janela": 4, "sirene_patio": 4, "central_salao": 3, "central_mesa": 6, "central_baterias": 2, "central_arquivo": 4, "central_quebra": 7, "centro_relogio": 1, "centro_mercado": 3, "centro_cinema": 5, "centro_recepcao": 7, "centro_janelas": 7, "centro_central": 8, "centro_avenida": 6}.get(n, 0 if c is Cerca else 1)
+		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4, "cidade_casa": 2, "cidade_praca": 4, "cidade_ninho": 5, "cidade_rex": 6, "cidade_correio": 7, "cidade_norte": 8, "sub_vidro": 2, "sub_borda": 2, "sub_treino": 2, "sub_arquivo": 3, "sub_auditorio": 5, "sub_selada": 5, "sub_ataque": 3, "pantano_bombas": 1, "pantano_gigante": 1, "pantano_folhas": 3, "pantano_espino": 3, "pantano_predio": 3, "pantano_teto": 4, "sirene_quartel": 2, "sirene_dentro": 3, "sirene_janela": 4, "sirene_patio": 4, "central_salao": 3, "central_mesa": 6, "central_baterias": 2, "central_arquivo": 4, "central_quebra": 7, "centro_relogio": 1, "centro_mercado": 3, "centro_cinema": 5, "centro_recepcao": 7, "centro_janelas": 7, "centro_central": 8, "centro_avenida": 6}.get(n, 0 if c is Cerca else 1)
 		var f := Vector2(-sin(q[2]), -cos(q[2]))
 		var p := Vector2(q[0], q[1])
+		if c is Submerso:
+			c.repor()
+			c.espino.recolher()
+			if n == "sub_ataque":
+				d.global_position.y = 0.2
+			c._facho.visible = n == "sub_auditorio"
+			c.falante = 0 if n in ["sub_vidro", "sub_borda"] else -1
+			var q2: Array = {"sub_vidro": [Vector2(4.6, 8.0), Vector2(3.0, 16), "Parado", false], "sub_borda": [Vector2(2, 4), Vector2(8, 14), "Nadar", true], "sub_ataque": [Vector2(-5.6, -4.0), Vector2(-10, -12), "Rugir", false]}.get(n, [])
+			if q2.size():
+				c.espino.ativar(c._em(q2[0]), c._em(q2[1]))
+				c.espino.nadando = q2[3]
+				c.espino.global_position.y = c.espino._nivel(q2[0].x, q2[0].y)
+				c.espino.set_physics_process(false)
+				c.espino.anim.play(q2[2])
+				c.espino.anim.seek(1.0, true)
+				c.espino.anim.pause()
 		if c is Pantano:
 			c.repor()
 			c.espino.recolher()

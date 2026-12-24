@@ -148,7 +148,7 @@ func _onibus(p: Vector2, giro: float) -> void:
 ## Cada predio com a sua parede, o seu piso e o seu teto: 0 teto, 1 parede, 2 piso.
 func _pele(nome: String, parte: int) -> ShaderMaterial:
 	var q: Array = {"FARMÁCIA": ["azulejo", Color(0.42, 0.62, 0.52), "azulejo", Color(0.80, 0.90, 0.84)], "MERCADO": ["azulejo", Color(0.74, 0.62, 0.36), "concreto", Color(0.62, 0.60, 0.54)],
-		"CINEMA": ["madeira", Color(0.34, 0.09, 0.08), "madeira", Color(0.62, 0.36, 0.30)], "CENTRAL": ["madeira", Color(0.42, 0.50, 0.40), "madeira", Color(0.80, 0.70, 0.56)], "BOMBEIROS": ["azulejo", Color(0.50, 0.20, 0.15), "concreto", Color(0.60, 0.56, 0.52)], "HOTEL": ["madeira", Color(0.30, 0.38, 0.46), "madeira", Color(1.0, 0.82, 0.62)]}[nome]
+		"CINEMA": ["madeira", Color(0.34, 0.09, 0.08), "madeira", Color(0.62, 0.36, 0.30)], "CENTRAL": ["madeira", Color(0.42, 0.50, 0.40), "madeira", Color(0.80, 0.70, 0.56)], "LABORATORIO": ["azulejo", Color(0.34, 0.50, 0.46), "azulejo", Color(0.55, 0.66, 0.60)], "BOMBEIROS": ["azulejo", Color(0.50, 0.20, 0.15), "concreto", Color(0.60, 0.56, 0.52)], "HOTEL": ["madeira", Color(0.30, 0.38, 0.46), "madeira", Color(1.0, 0.82, 0.62)]}[nome]
 	var m := Sala.velho("concreto" if parte == 0 else q[0 if parte == 1 else 2]).duplicate() as ShaderMaterial
 	m.set_shader_parameter("musgo", [0.05, 0.30, 0.40][parte])
 	m.set_shader_parameter("tipo", parte)

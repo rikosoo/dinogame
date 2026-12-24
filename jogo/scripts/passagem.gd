@@ -110,6 +110,31 @@ func desviar(p: Vector3, raio: float) -> Vector3:
 					p += Vector3(d.x, 0, d.y)
 	return p
 
+## Cone baixo que sai da agua: da para subir andando, ate agachado.
+func _pedra(q: Vector2, mat: Material, chao: float, raio: float) -> void:
+	var base := chao - 0.15
+	var alto := 0.15 - base
+	var m := CylinderMesh.new()
+	m.top_radius = raio
+	m.bottom_radius = raio + alto * 1.15
+	m.height = alto
+	m.radial_segments = 11
+	m.rings = 1
+	m.material = mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.position = Vector3(q.x, base + alto / 2, q.y)
+	mi.rotation.y = _rng.randf() * TAU
+	var c := StaticBody3D.new()
+	c.set_meta("piso", "Pedra")
+	c.set_meta("som", 1.0)
+	var f := CollisionShape3D.new()
+	f.shape = m.create_convex_shape()
+	c.add_child(f)
+	mi.add_child(c)
+	add_child(mi)
+	_obstaculo(q.x, q.y, 0.7)
+
 ## Acerta tudo com o passo da missao: ao entrar, ao continuar e ao renascer.
 func repor() -> void:
 	_cena += 1

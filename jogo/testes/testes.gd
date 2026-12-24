@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -3308,6 +3308,119 @@ func pantano() -> void:
 			ok("abre a escotilha", await _segurar(c, c.escotilha) and Missoes.feita(m), "%s" % d.global_position)
 			await _seg(13)
 			ok("termina vivo", fim[0] and not d.morto, "feridas %d, atenção máxima %.2f, esperou %.0f s, %.0f s de jogo" % [d.ferimentos, maior[0], maior[1], c._t])
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 13. "" chama e atravessa andando; "calado" corre pela borda sem chamar; "voz" confere que a voz tira ele de um ataque; "passeio".
+func submerso() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var c := Submerso.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var e := c.espino
+	var m := "submerso"
+	var fora := [0.0]
+	var vigia := func() -> void:                    # focinho, cauda e corpo sempre dentro do tanque
+		if e.ativo:
+			for s: float in [5.0, -4.4]:
+				var q := e.global_position + e.frente() * s
+				var v := Vector2(q.x, q.z)
+				fora[0] = maxf(fora[0], v.distance_to(v.clamp(Submerso.TANQUE.position, Submerso.TANQUE.end)))
+	get_tree().physics_frame.connect(vigia)
+	await _seg(1)
+	ok("começa na sala seca", Missoes.seguida == m and Missoes.passo[m] == 0 and d.agua == 0 and e.ativo and not c.paineis[0].ativo, "%s" % d.global_position)
+	await _ate_ponto(c, Vector2(-4.4, 24), false, 20)
+	ok("pega a primeira gravação", await _segurar(c, c.fitas[0]) and Missoes.passo[m] == 1 and c.paineis[0].ativo, "%s" % d.global_position)
+	await _ate_ponto(c, Vector2(0.4, 22.0), false, 20)
+	if como == "calado":
+		Missoes.passo[m] = 2
+		await _ate_ponto(c, Vector2(-6, 18.6), false, 20)
+		var t := 0.0
+		for k in 3:
+			for q: Vector2 in [Vector2(-6, 14.6), Vector2(-14, 13.5), Vector2(-14.2, 1), Vector2(-14, 13.5)]:
+				await _ate_ponto(c, q, true, 15)
+				if d.ferimentos > 0 or d.morto:
+					break
+		ok("quem corre na borda sem chamar é mordido", d.ferimentos > 0 or d.morto, "feridas %d" % d.ferimentos)
+		c.renascer()
+		await _seg(1)
+		ok("renasce em paz", d.ferimentos == 0 and not c.em_perigo())
+	else:
+		await _ate_ponto(c, Vector2(2.4, 18.0), false, 20)
+		ok("toca a voz", await _segurar(c, c.paineis[0]) and Missoes.passo[m] == 2 and c.voz > 20, "%s" % d.global_position)
+		var perto := 99.0
+		var ergueu := false
+		if como != "":
+			for i in 60:
+				await _seg(0.25)
+				perto = minf(perto, e.distancia(Vector3(8, 0, 15.6)))
+				ergueu = ergueu or not e.nadando
+			ok("ele vai até a voz e ergue a cabeça", perto < 11 and ergueu and e.estado == Predador.CURIOSO, "%.1f m" % perto)
+		if como == "voz":
+			await _seg(18)
+			ok("a fita acaba e o painel volta", c.voz <= 0 and c.paineis[0].ativo)
+			d.reviver(Vector3(-14.2, -0.45, 2), 0)
+			e.susto(d.global_position)
+			await _seg(2.6)
+			ok("ele ataca", c.em_perigo(), Predador.NOMES[e.estado])
+			c.chamar(0)
+			await _seg(0.3)
+			ok("a voz tira ele do ataque", not c.em_perigo() and e.nadando, Predador.NOMES[e.estado])
+			var antes := d.ferimentos
+			await _seg(8)
+			ok("e ele vai embora", d.ferimentos == antes and e.distancia(d.global_position) > 12, "%.0f m" % e.distancia(d.global_position))
+		else:
+			await _ate_ponto(c, Vector2(-2, 20), false, 10)
+			await _ate_ponto(c, Vector2(-6, 18.4), false, 10)
+			for q: Vector2 in [Vector2(-6, 14.4), Vector2(-13.8, 13.8), Vector2(-14.2, 1.2), Vector2(-15.2, 0), Vector2(-18.4, 0)]:
+				await _ate_ponto(c, q, false, 25)
+			ok("chega à sala de treino", c.onde(d.global_position) == "treino" and not d.morto, "%s, feridas %d, sobraram %.0f s de fita" % [d.global_position, d.ferimentos, c.voz])
+			await _ate_ponto(c, Vector2(-25.4, 3.2), false, 20)
+			await _ate_ponto(c, Vector2(-26.2, 4.0), false, 5)
+			ok("pega a segunda", await _segurar(c, c.fitas[1]) and Missoes.passo[m] == 3, "%s" % d.global_position)
+			await _ate_ponto(c, Vector2(-20.4, 3.9), false, 20)
+			while c.voz > 0:
+				await _seg(0.5)
+			await _seg(4)
+			ok("chama do treino", await _segurar(c, c.paineis[1]) and c.voz > 20 and c.falante == 1, "%s" % d.global_position)
+			for q: Vector2 in [Vector2(-18, 0.6), Vector2(-15.2, 0), Vector2(-13.7, -2.4), Vector2(-13.8, -13.6), Vector2(-7.2, -14.2), Vector2(-7, -18.4)]:
+				await _ate_ponto(c, q, false, 25)
+			ok("chega ao arquivo", c.onde(d.global_position) == "arquivo" and not d.morto, "%s, feridas %d, sobraram %.0f s" % [d.global_position, d.ferimentos, c.voz])
+			await _ate_ponto(c, Vector2(-6.6, -28.2), false, 20)
+			await _ate_ponto(c, Vector2(-0.8, -27.2), false, 20)
+			ok("pega a terceira", await _segurar(c, c.fitas[2]) and Missoes.passo[m] == 4, "%s" % d.global_position)
+			await _ate_ponto(c, Vector2(6.6, -27.0), false, 20)
+			await _ate_ponto(c, Vector2(7.6, -21.0), false, 20)
+			while c.voz > 0:
+				await _seg(0.5)
+			await _seg(4)
+			ok("chama do arquivo", await _segurar(c, c.paineis[2]) and c.falante == 2, "%s" % d.global_position)
+			await _ate_ponto(c, Vector2(7, -17.6), false, 20)
+			for q: Vector2 in [Vector2(7, -14.6), Vector2(9.6, -14.2), Vector2(13.8, -13.4), Vector2(14.2, -6.6), Vector2(14.6, -0.4), Vector2(18.8, 0)]:
+				Input.action_press("agachar")
+				await _ate_ponto(c, q, false, 25)
+				var t := 0.0
+				while t < 40 and not d.morto and d.global_position.y > 0.0 and (e.atencao > 0.05 or e.estado != Predador.ROTINA):
+					await _seg(0.25)
+					t += 0.25
+			_soltar()
+			ok("a fita arrebenta no meio, e ele chega ao auditório", c._quebrou and Missoes.passo[m] == 5 and not d.morto, "%s, feridas %d" % [d.global_position, d.ferimentos])
+			await _ate_ponto(c, Vector2(21.8, -0.6), false, 15)
+			ok("toca as três", await _segurar(c, c.projetor), "%s" % d.global_position)
+			await _seg(20)
+			ok("termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "feridas %d, %.0f s de jogo" % [d.ferimentos, c._t])
+	ok("ele nunca atravessa a parede", fora[0] < 0.6, "%.2f m" % fora[0])
+	get_tree().physics_frame.disconnect(vigia)
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()

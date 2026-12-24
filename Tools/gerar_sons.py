@@ -211,3 +211,14 @@ def sapo(d,f,p): x=t(d); return (tone(np.full(len(x),f*1.))+.6*tone(np.full(len(
 save("sapo1",rev(sapo(1.1,310,16),1.0,.25),.7)
 save("sapo2",rev(np.concatenate([sapo(.28,520,30),np.zeros(int(R*.18)),sapo(.28,540,30),np.zeros(int(R*.16)),sapo(.3,530,30)]),1.0,.25),.6)
 save("pantano_lia",radio(fala("Dia um. Ela repetiu o meu nome. Ninguém ensinou.",62,120,"pt-br+f3")),.75)
+
+# ---- submerso ----
+rng=np.random.default_rng(283)
+LIA=lambda s,p=62,v=122:radio(fala(s,p,v,"pt-br+f3"))
+for n,s in (("lia_fita1","Dia nove. Eu digo vem, e ele vem. Só comigo."),("lia_fita2","Eles querem vender isso. Um animal que obedece é uma arma."),("lia_fita3","Quem aprende a obedecer a uma voz, aprende a usar uma voz."),("lia_desliguem","Desliguem o som. Tem uma aqui que já não obedece. Ela responde.")): save(n,LIA(s),.75)
+save("lia_vem",rev(LIA("Vem cá. Devagar. Isso.",64,105),2.4,.55),.85)
+save("genesis_venda",radio(fala("Senhores, imaginem. Um exército que atende pelo nome.",30,135)),.75)
+g=np.zeros(int(R*12))
+for i in range(26):
+    d=.22; x=t(d); f=rng.uniform(700,1700); b=np.sin(2*np.pi*(f*x+f*1.6*x*x))*np.exp(-x*26)*rng.uniform(.2,1); k=int(rng.uniform(0,11.5)*R); g[k:k+len(b)]+=b
+save("gotas_loop",loop(rev(g,2.2,.7)[:len(g)],1.0),.6,False)

@@ -219,32 +219,9 @@ func _mata() -> void:
 func _pedra_em(p: Vector2, r: float) -> bool:
 	return PEDRAS.any(func(q: Vector2) -> bool: return q.distance_to(p) < r)
 
-## Cones baixos: da para subir andando, ate agachado.
 func _por_pedras() -> void:
-	var mat := Kit.material("pedra")
 	for q: Vector2 in PEDRAS:
-		var base := altura(q.x, q.y) - 0.15
-		var alto := 0.15 - base
-		var m := CylinderMesh.new()
-		m.top_radius = 0.74
-		m.bottom_radius = 0.74 + alto * 1.15
-		m.height = alto
-		m.radial_segments = 11
-		m.rings = 1
-		m.material = mat
-		var mi := MeshInstance3D.new()
-		mi.mesh = m
-		mi.position = Vector3(q.x, base + alto / 2, q.y)
-		mi.rotation.y = _rng.randf() * TAU
-		var c := StaticBody3D.new()
-		c.set_meta("piso", "Pedra")
-		c.set_meta("som", 1.0)
-		var f := CollisionShape3D.new()
-		f.shape = m.create_convex_shape()
-		c.add_child(f)
-		mi.add_child(c)
-		add_child(mi)
-		_obstaculo(q.x, q.y, 0.7)
+		_pedra(q, Kit.material("pedra"), altura(q.x, q.y), 0.74)
 
 # ---------- lugares ----------
 
@@ -551,6 +528,7 @@ func _descer() -> void:
 	eventos["saida"] = true
 	for s in [3, 4]:
 		Missoes.avancar(missao, s)
+	Missoes.achar("submerso")
 	escotilha.ativo = false
 	davi.controle = false
 	espino.recolher()
