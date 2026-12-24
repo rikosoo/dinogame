@@ -731,6 +731,7 @@ func _falar_com_ela() -> void:
 		if not await fala.call(q[0], q[1], q[2], q[3]):
 			return
 	Missoes.avancar(missao, 6)
+	Missoes.achar("abrigo")
 	eventos["fim"] = true
 	terminou.emit()
 

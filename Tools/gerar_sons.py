@@ -259,3 +259,10 @@ def poco(txt,p=62,v=104):   # a voz de Lia, subindo por um poco: grave demais no
 save("eco_cheguei",poco("Lia? Sou eu. Eu cheguei."),.85); save("eco_quem",poco("Quem é você?"),.85)
 save("iara_sai",sussurro("Sai daí. Devagar. Ela escuta."),.8)
 save("iara_contar",rev(lp(fala("Vem comigo. Eu devia ter contado antes.",66,126,"pt-br+f2"),6000),.6,.08),.75)
+
+# ---- abrigo ----
+rng=np.random.default_rng(17)
+for n,f in dict(empe="Aqui em cima nada caça. Pode andar em pé.",menti="Eu menti. Queria que você fosse embora.",nomes="Eles passam o inverno no lago. Ela dava nome a todos.",sabe="Você já sabe quem.",entra="Entra. Essa porta nunca teve tranca.",duas="Duas pessoas. E ela.",grade="A Lia me levava até a grade. Ela gostava de ouvir criança.",casaco="A Lia nunca usou. Guardava para quando você viesse.",onze="Parou nos onze. Depois não tinha quem medisse.",serra="O sinal não passava da serra. Quem ouvia era ela, lá embaixo.",fita="Essa fita ela deixou para você. O gravador quebrou.",tinha="Eu tinha onze anos. Cavei sozinha.",pedras="Ponho uma pedra branca por ano. São oito.",desce="Todo mundo que segue a voz desce. Ninguém sobe.",porisso="Por isso eu não contei.",eusei="Eu sei. Toma. O cartão era dela.",naoresponde="Lá embaixo, não responde. Nunca.").items(): save("iara_"+n,rev(lp(fala(f,66,126,"pt-br+f2"),6000),.6,.08),.75)
+def velha(s):   # Lia catorze anos depois: mais grave e mais lenta, em uma fita que oscila
+    a=fala(s,50,104,"pt-br+f3"); x=np.arange(len(a))/R; k=np.clip(np.arange(len(a))+R*.0016*np.sin(2*np.pi*.7*x)+R*.0003*np.sin(2*np.pi*6*x),0,len(a)-1); a=np.interp(k,np.arange(len(a)),a); a=np.pad(a,(int(.25*R),int(.3*R))); a=bp(np.tanh(a/np.abs(a).max()*2),160,4200); return a/np.abs(a).max()+lp(nz(len(a)/R+.01)[:len(a)],5000)*.022
+for k,f in enumerate(["Davi. Se você chegou aqui, continua teimoso.","Toda noite eu dizia: vem me buscar.","Hoje eu parei. Agora eu não quero que você venha.","Se ainda ouvir a minha voz no rádio, não sou eu.","Cuida da menina. Ela fala pouco e escuta tudo."]): save(f"lia_ult{k+1}",velha(f),.75)

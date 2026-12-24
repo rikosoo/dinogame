@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4046,6 +4046,109 @@ func antenas() -> void:
 		ok("Iara aparece", c._iara.visible and c._iara.distancia(d.global_position) < 14, "%.0f m" % c._iara.distancia(d.global_position))
 		await _seg(18)
 		ok("ela respondeu, e termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "%d mortes, feridas %d, %.0f s" % [mortes[0], d.ferimentos, c._t])
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 17. "" segue Iara, ve tudo, conserta e termina; "volta" confere a partida gravada, as interrupcoes e a fotografia.
+func abrigo() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := "abrigo"
+	if como == "volta":
+		Missoes.achar(m)
+		Missoes.passo[m] = 2
+	var c := Abrigo.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var usa := func(k: int) -> bool:
+		var p: Vector3 = c.pontos[k].global_position
+		var centro := Vector2(Abrigo.CABANA.x - 0.9, Abrigo.CABANA.y + 1.6)
+		await _ate_ponto(c, centro, false, 6)
+		if k == 3:                                    # a volta na mesa
+			await _ate_ponto(c, Abrigo.CABANA + Vector2(-1.9, -0.2), false, 4)
+			centro = Abrigo.CABANA + Vector2(-1.0, -1.7)
+			await _ate_ponto(c, centro, false, 4)
+		var v := centro - Vector2(p.x, p.z)
+		await _ate_ponto(c, Vector2(p.x, p.z) + v.normalized() * 0.4, false, 2.5)
+		return await _segurar(c, c.pontos[k])
+	if como == "volta":
+		c.vistos = 0b0101
+		c.abrigar(Abrigo.CABANA + Vector2(-0.4, 1.6))
+		c.vistos = 0
+		c.continuar(Missoes.partida)
+		await _seg(0.5)
+		ok("continuar lembra do que já viu", c.vistos == 5 and not c.pontos[0].ativo and c.pontos[1].ativo and not c.pontos[2].ativo and c.pontos[3].ativo and c.iara.distancia(d.global_position) < 6)
+		Missoes.passo[m] = 3
+		c.repor()
+		await _seg(0.5)
+		c._fita()
+		await _seg(6)
+		c.renascer()
+		await _seg(1)
+		ok("sair no meio da fita não trava", Missoes.passo[m] == 4 and not c.falando and c.iara.distancia(c._em(Abrigo.TUMULO)) < 4)
+		Missoes.achar("foto")
+		Missoes.passo["foto"] = Missoes.total("foto")
+		Missoes.passo[m] = 5
+		c.repor()
+		ok("quem achou a fotografia deixa ela lá", c.pedra.texto == "Deixar a fotografia" and c.pedra.ativo)
+		c._deixar()
+		ok("e ela fica no túmulo", c._foto.visible and not c._posta.visible)
+		var igual := true
+		for x in range(-40, 41, 8):
+			for z in range(-64, 58, 8):
+				igual = igual and is_finite(c.altura(x, z))
+		ok("nenhum predador aqui", igual and c.predadores.is_empty() and not c.em_perigo())
+	else:
+		await _seg(2)
+		ok("começa seguindo Iara", Missoes.seguida == m and Missoes.passo[m] == 0 and c.iara.visible)
+		await _seg(14)
+		ok("ela espera por ele", c.iara.distancia(d.global_position) < 11, "%.0f m" % c.iara.distancia(d.global_position))
+		var t := 0.0
+		while Missoes.passo[m] == 0 and t < 150:
+			var p := c.iara.global_position
+			if c.iara.distancia(d.global_position) > 3.0:
+				_virar(d, p)
+				Input.action_press("frente")
+			else:
+				Input.action_release("frente")
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		ok("ela leva até a cabana", Missoes.passo[m] == 1, "%.0f s, Iara em %s, ele em %s" % [t, c.iara.global_position, d.global_position])
+		await _seg(4)
+		var porta := Abrigo.CABANA + Vector2(-0.4, 0)
+		await _ate_ponto(c, porta + Vector2(0, 5.6), false, 12)
+		await _ate_ponto(c, porta + Vector2(0, 1.4), false, 8)
+		ok("entra na cabana", Missoes.passo[m] == 2, "%s" % d.global_position)
+		await _seg(10)
+		ok("Iara entra atrás", c.dentro(c.iara.global_position), "%s" % c.iara.global_position)
+		for k in 4:
+			ok("vê a coisa %d" % k, await usa.call(k) and c.vistos & (1 << k) != 0, "%s" % d.global_position)
+			await _seg(28 if k == 3 else 16)
+		ok("com as quatro, o gravador", Missoes.passo[m] == 3 and c.gravador.ativo)
+		await _ate_ponto(c, Abrigo.CABANA + Vector2(-1.9, -0.2), false, 5)
+		await _ate_ponto(c, Abrigo.CABANA + Vector2(-0.9, 1.6), false, 5)
+		ok("conserta o gravador", await _segurar(c, c.gravador) and Missoes.passo[m] == 4, "%s" % d.global_position)
+		await _seg(33)
+		ok("a fita acaba e Iara está lá fora", not c.falando and c.iara.distancia(c._em(Abrigo.TUMULO)) < 5, "%s" % c.iara.global_position)
+		await _ate_ponto(c, porta + Vector2(0, 1.6), false, 5)
+		await _ate_ponto(c, porta + Vector2(0, 5.6), false, 8)
+		for q: Vector2 in [Abrigo.CABANA + Vector2(8, 5), Abrigo.CABANA + Vector2(9, -10), Abrigo.TUMULO + Vector2(0.4, 6), Abrigo.TUMULO + Vector2(0.6, 2.4)]:
+			await _ate_ponto(c, q, false, 25)
+		await _seg(10)
+		ok("chega ao túmulo", Missoes.passo[m] == 5 and c.pedra.ativo, "%s" % d.global_position)
+		ok("deixa uma pedra", await _segurar(c, c.pedra) and Missoes.passo[m] == 6 and c._posta.visible, "%s" % d.global_position)
+		await _seg(37)
+		ok("ganha o cartão e termina", fim[0] and Missoes.feita(m) and d.ferimentos == 0, "sol %.2f" % c._dia)
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()
