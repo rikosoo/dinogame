@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 2]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 2]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -76,7 +76,7 @@ func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
 
 func _lugar_guardado() -> String:
-	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada"][Missoes.partida.get("cena", 0)]
+	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro"][Missoes.partida.get("cena", 0)]
 
 func _partir() -> void:
 	ui.escolha.capa = null
@@ -152,7 +152,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	_acender()
@@ -199,6 +199,7 @@ func abrir() -> void:
 		6: ui.abrir("" if _treinou else "THE SILENT AGE", "A Cerca", "Andar quase não faz barulho. Correr chama quem caça.", not _treinou)
 		7: ui.abrir("", "A Estrada Reta", "", false)
 		8: ui.abrir("", "Cidade Abandonada", "", false)
+		9: ui.abrir("", "O Centro", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -271,7 +272,7 @@ func _fim() -> void:
 		Mochila.guardar()
 		await ui.escurecer(1.5)
 		Missoes.guardar_partida({})
-		qual_cena = 7
+		qual_cena = 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
 		abrir()
 	elif qual_cena == 7:                      # pela estrada, para a cidade
 		Mochila.guardar()
@@ -284,6 +285,12 @@ func _fim() -> void:
 		await ui.escurecer(1.5)
 		Missoes.guardar_partida({})
 		qual_cena = 5
+		abrir()
+	elif qual_cena == 8 or cena.eventos.has("volta"):      # entre a entrada da cidade e o centro
+		Mochila.guardar()
+		await ui.escurecer(2.0)
+		Missoes.guardar_partida({})
+		qual_cena = 9 if qual_cena == 8 else 8
 		abrir()
 	else:
 		Mochila.guardar()
@@ -412,7 +419,7 @@ func _mapa(abrir_: bool) -> void:
 			q = Mundo.POSTO
 		elif cena is Treino or cena is Cerca:
 			q = Vector2(Mundo.trilha(98), 101)
-		elif cena is Vale or cena is Planicie or cena is Cidade:
+		elif cena is Vale or cena is Planicie or cena is Bairro:
 			q = Mundo.torre() + Vector2(0, -20)
 		ui.mapa.abrir(q, cena.davi.cam.yaw)
 	else:

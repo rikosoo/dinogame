@@ -12,6 +12,7 @@ var i := 0
 var perto_de := Vector3.INF     # manada que resolveu seguir
 var longe_de: Array = []        # [centro, raio]: abrigos e o comeco do jogo
 var trava := 0.0                # a menos disto do alvo a investida nao corrige mais o rumo
+var chega := 9.0                # a que distancia do barulho ele para e olha
 var sossego := false            # em trechos guiados ninguem se mete
 var _parada := 0.0
 var _cego := 0.0
@@ -98,7 +99,7 @@ func _physics_process(dt: float) -> void:
 				mudar(ROTINA)
 			else:
 				var alvo := limitar(ultimo)
-				if t > 1.6 and distancia(alvo) > 9.0:
+				if t > 1.6 and distancia(alvo) > chega:
 					ir(alvo, dados.ronda * 0.85)
 				else:
 					parar()
@@ -150,7 +151,7 @@ func _rondar(dt: float) -> void:
 		if randf() < 0.6:
 			return
 	elif randf() < 0.5:
-		agir("Alerta", VOZ[especie], 2)
+		agir("Alerta" if anim.has_animation("Alerta") else "Rugir", VOZ[especie], 2)
 	i = (i + 1) % rota.size()
 
 func _alertar() -> void:

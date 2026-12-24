@@ -799,3 +799,41 @@ La historia continúa en el juego completo.
 [I] menú principal     [{Q}] salir"
 HOSPITAL,HOSPITAL,HOSPITAL,HÔPITAL,HOSPITAL
 ESCOLA,ESCOLA,SCHOOL,ÉCOLE,ESCUELA
+O Centro,O Centro,Downtown,Le centre-ville,El centro
+O Dono da Avenida,O Dono da Avenida,The Owner of the Avenue,Le maître de l'avenue,El dueño de la avenida
+Toda noite ele ronda a avenida e para na porta da central. Algo ali o chama.,Toda noite ele ronda a avenida e para na porta da central. Algo ali o chama.,Every night it patrols the avenue and stops at the exchange door. Something there calls it.,"Chaque nuit, il parcourt l'avenue et s'arrête à la porte du central. Quelque chose l'y appelle.",Cada noche ronda la avenida y se detiene en la puerta de la central. Algo allí lo llama.
+"Ele ronda a rua. Entre na farmácia, ao lado do ônibus.","Ele ronda a rua. Entre na farmácia, ao lado do ônibus.","It patrols the street. Enter the pharmacy, next to the bus.","Il rôde dans la rue. Entrez dans la pharmacie, à côté du bus.","Ronda la calle. Entra en la farmacia, junto al autobús."
+"Dê corda no despertador, junto da vitrine.","Dê corda no despertador, junto da vitrine.",Wind up the alarm clock by the shop window.,"Remontez le réveil, près de la vitrine.","Da cuerda al despertador, junto al escaparate."
+"Enquanto ele olha o barulho, saia pela outra porta e vá até o mercado.","Enquanto ele olha o barulho, saia pela outra porta e vá até o mercado.","While it checks the noise, leave by the other door and reach the market.","Pendant qu'il va voir le bruit, sortez par l'autre porte et gagnez le marché.","Mientras él mira el ruido, sal por la otra puerta y ve al mercado."
+Ache a saída dos fundos do mercado.,Ache a saída dos fundos do mercado.,Find the back exit of the market.,Trouvez la sortie arrière du marché.,Encuentra la salida trasera del mercado.
+Atravesse a rua até o cinema.,Atravesse a rua até o cinema.,Cross the street to the cinema.,Traversez la rue jusqu'au cinéma.,Cruza la calle hasta el cine.
+Passe pelo cinema. Há vidro no chão: ande agachado.,Passe pelo cinema. Há vidro no chão: ande agachado.,Go through the cinema. There is glass on the floor: stay crouched.,Traversez le cinéma. Il y a du verre au sol : restez accroupi.,Pasa por el cine. Hay vidrio en el suelo: ve agachado.
+Atravesse a avenida até o hotel.,Atravesse a avenida até o hotel.,Cross the avenue to the hotel.,Traversez l'avenue jusqu'à l'hôtel.,Cruza la avenida hasta el hotel.
+Siga pelo hotel. Agache debaixo das janelas.,Siga pelo hotel. Agache debaixo das janelas.,Go through the hotel. Crouch under the windows.,Traversez l'hôtel. Accroupissez-vous sous les fenêtres.,Sigue por el hotel. Agáchate bajo las ventanas.
+Chegue à porta da central telefônica.,Chegue à porta da central telefônica.,Reach the door of the telephone exchange.,Atteignez la porte du central téléphonique.,Llega a la puerta de la central telefónica.
+"Ele vê quem fica em pé perto das vitrines ou no meio da rua.
+Dê corda em um despertador e saia pela outra porta.","Ele vê quem fica em pé perto das vitrines ou no meio da rua.
+Dê corda em um despertador e saia pela outra porta.","It sees anyone standing near the shop windows or out in the street.
+Wind up an alarm clock and leave by the other door.","Il voit ceux qui sont debout près des vitrines ou au milieu de la rue.
+Remontez un réveil et sortez par l'autre porte.","Ve a quien está de pie cerca de los escaparates o en medio de la calle.
+Da cuerda a un despertador y sal por la otra puerta."
+FARMÁCIA,FARMÁCIA,PHARMACY,PHARMACIE,FARMACIA
+MERCADO,MERCADO,MARKET,MARCHÉ,MERCADO
+CINEMA,CINEMA,CINEMA,CINÉMA,CINE
+HOTEL,HOTEL,HOTEL,HÔTEL,HOTEL
+CENTRAL TELEFÔNICA,CENTRAL TELEFÔNICA,TELEPHONE EXCHANGE,CENTRAL TÉLÉPHONIQUE,CENTRAL TELEFÓNICA
+Segure para dar corda no despertador,Segure para dar corda no despertador,Hold to wind the alarm clock,Maintenir pour remonter le réveil,Mantén para dar cuerda al despertador
+Ler o livro do hotel,Ler o livro do hotel,Read the hotel register,Lire le registre de l'hôtel,Leer el libro del hotel
+"“Saída às 14h, todos os quartos. A moça da central ligou de novo: não esperem pelo caminhão.”","“Saída às 14h, todos os quartos. A moça da central ligou de novo: não esperem pelo caminhão.”","“Check-out at 2 p.m., all rooms. The girl from the exchange called again: don't wait for the truck.”","« Départ à 14 h, toutes les chambres. La fille du central a rappelé : n'attendez pas le camion. »","“Salida a las 14 h, todas las habitaciones. La chica de la central volvió a llamar: no esperen al camión.”"
+Segure para abrir a central,Segure para abrir a central,Hold to open the exchange,Maintenir pour ouvrir le central,Mantén para abrir la central
+Segure para voltar à entrada da cidade,Segure para voltar à entrada da cidade,Hold to return to the city entrance,Maintenir pour revenir à l'entrée,Mantén para volver a la entrada
+A central está logo ali.,A central está logo ali.,The exchange is right there.,Le central est juste là.,La central está ahí mismo.
+Vai tocar em cinco segundos. A outra porta fica no fundo da farmácia.,Vai tocar em cinco segundos. A outra porta fica no fundo da farmácia.,It will ring in five seconds. The other door is at the far end of the pharmacy.,Il sonnera dans cinq secondes. L'autre porte est au bout de la pharmacie.,Sonará en cinco segundos. La otra puerta está al fondo de la farmacia.
+Cinco segundos. Saia de perto da vitrine.,Cinco segundos. Saia de perto da vitrine.,Five seconds. Get away from the window.,Cinq secondes. Éloignez-vous de la vitrine.,Cinco segundos. Aléjate del escaparate.
+"Destrancada. Lá em cima, um telefone começa a tocar.","Destrancada. Lá em cima, um telefone começa a tocar.","Unlocked. Upstairs, a telephone starts to ring.","Ouverte. Là-haut, un téléphone se met à sonner.","Sin llave. Arriba, un teléfono empieza a sonar."
+"Vidro no chão. Agachado, quase não faz barulho.","Vidro no chão. Agachado, quase não faz barulho.","Glass on the floor. Crouched, you make almost no noise.","Du verre au sol. Accroupi, vous faites à peine de bruit.","Vidrio en el suelo. Agachado, casi no haces ruido."
+DAVI — Abaixa. Não levanta perto das janelas.,DAVI — Abaixa. Não levanta perto das janelas.,DAVI — Down. Don't stand up near the windows.,DAVI — Baisse-toi. Ne te relève pas près des fenêtres.,DAVI — Abajo. No te levantes cerca de las ventanas.
+"DAVI — Pela rua, ele me vê de longe. Por dentro, não.","DAVI — Pela rua, ele me vê de longe. Por dentro, não.","DAVI — In the street it sees me from afar. Inside, it doesn't.","DAVI — Dans la rue, il me voit de loin. À l'intérieur, non.","DAVI — Por la calle me ve de lejos. Por dentro, no."
+As prateleiras ainda estão cheias. Ninguém saqueou nada.,As prateleiras ainda estão cheias. Ninguém saqueou nada.,The shelves are still stocked. No one looted anything.,Les étagères sont encore pleines. Personne n'a rien pillé.,Los estantes siguen llenos. Nadie saqueó nada.
+O cartaz anuncia uma sessão que não aconteceu.,O cartaz anuncia uma sessão que não aconteceu.,The poster announces a showing that never happened.,L'affiche annonce une séance qui n'a jamais eu lieu.,El cartel anuncia una función que nunca ocurrió.
+Nenhuma chave falta no quadro. Todos fecharam a conta e saíram.,Nenhuma chave falta no quadro. Todos fecharam a conta e saíram.,No key is missing from the board. Everyone settled up and left.,Aucune clé ne manque au tableau. Tous ont réglé leur note et sont partis.,No falta ninguna llave en el tablero. Todos pagaron la cuenta y se fueron.

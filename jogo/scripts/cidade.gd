@@ -1,5 +1,5 @@
 class_name Cidade
-extends Passagem
+extends Bairro
 ## Missao 8, Mesa Posta. A entrada da cidade: uma casa com a mesa servida, um bando de Compsognathus que rouba
 ## o que brilha e troca por comida, e o dono da avenida, que atende quando eles gritam.
 ## O centro, ao norte da barricada, ja esta de pe para as missoes seguintes.
@@ -11,10 +11,8 @@ const LARGO := Vector2(24, 9)                   # o meio da praca, com o chafari
 const LATA := Vector2(20.6, 13.0)
 const NINHO := Vector2(28.4, 5.2)
 const NORTE := -78.0
-const RUAS: Array[Rect2] = [Rect2(-7.6, -84, 15.2, 166), Rect2(-70, -26.6, 140, 13.2), Rect2(6, -14, 37, 47)]
 const GRITOS := [99.0, 2.4, 1.5, 0.9]           # quantos gritos ate ele vir, por dificuldade
 const REGRA := "Os pequenos gritam, e o T. rex vem ver.\nAnde devagar perto deles e entre em um prédio quando ele chegar."
-const TONS := [Color(0.66, 0.58, 0.46), Color(0.58, 0.42, 0.34), Color(0.50, 0.53, 0.50), Color(0.70, 0.66, 0.56), Color(0.42, 0.47, 0.52), Color(0.62, 0.50, 0.36)]
 
 var pequenos: Array[Vulto] = []
 var dono: Dono
@@ -37,7 +35,6 @@ var _mudo := 0.0
 var _fica := 0.0
 var _bate := 0.0
 var _coracao: AudioStreamPlayer
-var _tijolo: ShaderMaterial
 var _ao_longe: Vulto
 
 func piso(p: Vector3) -> Array:
@@ -55,13 +52,10 @@ func _ready() -> void:
 	z_sul = 100.0
 	z_norte = -260.0
 	seguro = COMECO
+	ruas = [Rect2(-7.6, -84, 15.2, 166), Rect2(-70, -26.6, 140, 13.2), Rect2(6, -14, 37, 47)]
 	_rng.seed = 57
 	_entardecer()
-	var m := ShaderMaterial.new()
-	m.shader = load("res://scripts/rua.gdshader")
-	for q: Array in [["concreto", "concreto"], ["concreto_n", "concreto_n"], ["mato", "mato"], ["manchas", "manchas"]]:
-		m.set_shader_parameter(q[0], load("res://texturas/%s.png" % q[1]))
-	_malha_do_chao(m, func(_x: float, _z: float) -> Color: return Color.WHITE)
+	_asfalto()
 	_fechar(4.0)
 	_montar_pecas()
 	_quarteiroes()
@@ -90,6 +84,7 @@ func _ready() -> void:
 	dono.abrigado = dentro
 	dono.longe_de = [[COMECO, 16.0]]
 	dono.preparar(davi)
+	dono.usar_regra(REGRA)
 	dono.recolher()
 	dono.comecar([[-64, -20], [0, -20], [0, 30], [0, -8], [60, -20], [0, -20], [0, -60]], 0)
 	predadores.append(dono)
@@ -107,93 +102,6 @@ func _canto(i: int) -> Vector2:
 	return [Vector2(2.5, 57), Vector2(4.0, 55.5), Vector2(-3.0, 30), Vector2(16, 20), Vector2(19, 3), Vector2(30, 15), Vector2(31, 2), Vector2(26, 0), NINHO][i]
 
 # ---------- o lugar ----------
-
-## O sol ja se foi: ceu ainda claro a oeste, rua azul.
-func _entardecer() -> void:
-	var dir := Vector3(-1.0, 0.16, -0.42).normalized()
-	var luz := DirectionalLight3D.new()
-	luz.light_color = Color(0.74, 0.77, 0.90)
-	luz.light_energy = 0.8
-	luz.light_volumetric_fog_energy = 0.6
-	luz.shadow_enabled = true
-	luz.shadow_blur = 2.5
-	luz.directional_shadow_max_distance = 110
-	luz.look_at_from_position(Vector3(-0.55, 0.95, 0.35) * 50, Vector3.ZERO)
-	add_child(luz)
-	var sm := ShaderMaterial.new()
-	sm.shader = load("res://scripts/ceu_dia.gdshader")
-	sm.set_shader_parameter("dia", 0.34)
-	sm.set_shader_parameter("sol_dir", dir)
-	var c := Sky.new()
-	c.sky_material = sm
-	_amb.background_mode = Environment.BG_SKY
-	_amb.sky = c
-	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_amb.ambient_light_color = Color(0.50, 0.55, 0.64)
-	_amb.ambient_light_energy = 1.6
-	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_amb.tonemap_exposure = 1.25
-	_amb.fog_enabled = true
-	_amb.fog_sky_affect = 0.0
-	_amb.fog_light_color = Color(0.25, 0.25, 0.27)
-	_amb.fog_density = 0.010
-	_amb.volumetric_fog_enabled = true
-	_amb.volumetric_fog_albedo = Color(0.82, 0.81, 0.82)
-	_amb.volumetric_fog_density = 0.012
-	_amb.volumetric_fog_emission = Color(0.030, 0.029, 0.031)
-	_amb.volumetric_fog_length = 120
-	_amb.volumetric_fog_sky_affect = 0.0
-	_amb.glow_enabled = true
-	_amb.glow_intensity = 0.6
-	_amb.ssao_radius = 1.6
-	_amb.ssao_intensity = 3.0
-	_amb.adjustment_enabled = true
-	_amb.adjustment_saturation = 0.9
-	_amb.adjustment_contrast = 1.06
-	var we := WorldEnvironment.new()
-	we.environment = _amb
-	add_child(we)
-	_montanhas([[520.0, 70.0, 14.0], [860.0, 150.0, 34.0]], Color(0.26, 0.26, 0.31), Color(0.10, 0.11, 0.14), 43)
-	_volume_nevoa(Vector3(200, 18, 380), Vector3(0, 6, -80), 0.11, 3.2, -0.5, Color(0.82, 0.80, 0.80))
-
-func _predio(r: Rect2, alto: float, tom: Color) -> MeshInstance3D:
-	if not _tijolo:
-		_tijolo = ShaderMaterial.new()
-		_tijolo.shader = load("res://scripts/fachada.gdshader")
-		_tijolo.set_shader_parameter("base", load("res://texturas/concreto.png"))
-		_tijolo.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
-		_tijolo.set_shader_parameter("musgo_t", load("res://texturas/mato.png"))
-	var c := r.get_center()
-	var tam := Vector3(r.size.x, alto, r.size.y)
-	var mi := l._bloco(l, Vector3(c.x, alto / 2, c.y), tam, _tijolo)
-	mi.set_instance_shader_parameter("tom", tom * _rng.randf_range(0.8, 1.1))
-	mi.set_instance_shader_parameter("caixa", tam)
-	mi.set_instance_shader_parameter("semente", _rng.randf_range(0, 40))
-	var beira := Sala.velho("concreto")
-	for y: float in [alto, 3.45]:                    # cornija e marquise
-		if y < alto and alto < 5:
-			continue
-		var sai := 0.35 if y == alto else 0.16
-		l._bloco(l, Vector3(c.x, y, c.y), Vector3(tam.x + sai * 2, 0.32 if y == alto else 0.16, tam.z + sai * 2), beira, false)
-	if alto > 9 and _rng.randf() < 0.6:               # caixa d'agua
-		l._bloco(l, Vector3(c.x + _rng.randf_range(-2, 2), alto + 1.1, c.y), Vector3(2.6, 2.2, 2.6), beira, false)
-	return mi
-
-## Uma fileira de predios de a ate b, crescendo para o lado dado.
-func _fileira(a: Vector2, b: Vector2, lado: Vector2, fundo: float, baixo: int, alto: int) -> void:
-	var dir := (b - a).normalized()
-	var falta := a.distance_to(b)
-	var x := 0.0
-	while falta > 0.5:
-		var w := _rng.randf_range(9, 15)
-		if falta - w < 8:
-			w = falta
-		var p := a + dir * x
-		var q := p + dir * w + lado * (fundo + _rng.randf_range(-1.5, 2))
-		var r := Rect2(p, Vector2.ZERO).expand(q)
-		_predio(r, 0.7 + 3.2 * _rng.randi_range(baixo, alto), TONS.pick_random())
-		x += w
-		falta -= w
 
 func _quarteiroes() -> void:
 	seed(57)                                          # pick_random usa o sorteio global
@@ -363,24 +271,9 @@ func _na_rua() -> void:
 	for q: Array in [[Vector2(-3.4, 62), 0.05], [Vector2(3.5, 40), 3.2], [Vector2(-3.6, 12), 0.0], [Vector2(3.4, -40), 0.3], [Vector2(-2.4, -58), 1.2], [Vector2(-30, -17.2), 1.6], [Vector2(26, -22.6), 1.5], [Vector2(3.6, -100), 0.1], [Vector2(-3, -140), 2.8]]:
 		l._carro(q[0], q[1])
 	for k in 9:                                       # postes apagados
-		var g := l._grupo(Vector2(6.2 if k % 2 else -6.2, 80 - k * 21))
-		g.rotation.z = _rng.randf_range(-0.05, 0.05)
-		l._bloco(g, Vector3(0, 3.0, 0), Vector3(0.13, 6.2, 0.13), Sala.velho("escuro"))
-		l._bloco(g, Vector3(-0.9 if k % 2 else 0.9, 6.0, 0), Vector3(1.9, 0.09, 0.09), Sala.velho("escuro"), false)
-		l._bloco(g, Vector3(-1.7 if k % 2 else 1.7, 5.92, 0), Vector3(0.6, 0.12, 0.24), Sala.velho("metal"), false)
-		_obstaculo(g.position.x, g.position.z, 0.2)
+		_poste(Vector2(6.2 if k % 2 else -6.2, 80 - k * 21), k % 2 == 1)
 	# a barricada do norte: um onibus atravessado, com passagem so para a vista
-	var o := l._grupo(Vector2(0.4, NORTE - 7), PI / 2 + 0.08)
-	var lata_ := Sala.velho("metal").duplicate() as ShaderMaterial
-	lata_.set_shader_parameter("cor", Color(0.62, 0.40, 0.14))
-	l._bloco(o, Vector3(0, 0.95, 0), Vector3(2.5, 0.9, 11.5), lata_)
-	l._bloco(o, Vector3(0, 2.0, 0), Vector3(2.4, 1.2, 11.3), l._cor(Color(0.03, 0.04, 0.05), 0, 0.15), false)
-	l._bloco(o, Vector3(0, 2.75, 0), Vector3(2.5, 0.3, 11.5), lata_, false)
-	for k in 7:
-		l._bloco(o, Vector3(0, 2.0, -5.3 + k * 1.76), Vector3(2.46, 1.3, 0.16), lata_, false)
-	for x: float in [-1.0, 1.0]:
-		for z: float in [-3.8, 3.8]:
-			l._roda(o, Vector3(x, 0.46, z), 0.48, 0.34, Sala.velho("escuro")).rotation.z = PI / 2
+	_onibus(Vector2(0.4, NORTE - 7), PI / 2 + 0.08)
 	for x: float in [-7.0, 6.9]:
 		l._modelo(l._grupo(Vector2(x, NORTE - 6)), "Caixote", Vector3.ZERO, Vector3(0, x, 0), 1.3)
 		l._modelo(l._grupo(Vector2(x * 0.98, NORTE - 7.4)), "Barril", Vector3.ZERO)
@@ -423,18 +316,6 @@ func _mato() -> void:
 
 # ---------- por onde os bichos andam ----------
 
-func _nas_ruas(p: Vector3, folga: float) -> Vector3:
-	var q := Vector2(p.x, p.z)
-	var melhor := q
-	var menor := INF
-	for r in RUAS:
-		var d := r.grow(-folga)
-		var c := q.clamp(d.position, d.end)
-		if c.distance_squared_to(q) < menor:
-			menor = c.distance_squared_to(q)
-			melhor = c
-	return Vector3(melhor.x, p.y, melhor.y)
-
 func _na_calcada(p: Vector3, raio: float) -> Vector3:
 	return p if dentro(p) or Vector2(p.x, p.z).distance_to(Vector2(-8.6, CASA.y - 1.2)) < 2.0 else _nas_ruas(super.desviar(p, raio), 0.4)
 
@@ -450,9 +331,6 @@ func _em_volta(de: Vector3, ate: Vector3) -> Vector3:
 	if lado.dot(q - p) < 0:
 		lado = -lado
 	return _em(p + lado * 1.7)
-
-func _na_rua_larga(p: Vector3, raio: float) -> Vector3:
-	return _nas_ruas(super.desviar(p, raio), 1.6)
 
 # ---------- estado ----------
 
@@ -613,6 +491,7 @@ func _despedida() -> void:
 		return
 	eventos["fim"] = true
 	Missoes.avancar(missao, 8)
+	Missoes.achar("avenida")
 	guardar()
 	terminou.emit()
 

@@ -23,7 +23,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
 | 8 | Mesa Posta | Entra na cidade e procura um mapa da central telefônica. Os pequenos roubam comida e denunciam quem os assusta | Compsognathus | As casas foram trancadas com calma. Ninguém fugiu correndo | Feita |
-| 9 | O Dono da Avenida | Atravessa o centro por dentro dos prédios enquanto ele ronda a rua | T. rex | O caminho mais curto nunca é o mais seguro | Nova |
+| 9 | O Dono da Avenida | Atravessa o centro por dentro dos prédios enquanto ele ronda a rua | T. rex | O caminho mais curto nunca é o mais seguro | Feita |
 | 10 | Quem Avisou | Religa a central e ouve as ligações daquela noite, na ordem certa | T. rex, do lado de fora | A cidade foi evacuada dois dias antes. Quem ligou para todos foi Lia | Nova |
 | 11 | A Sirene | A central dispara a sirene da cidade. Ele precisa calá-la e sair antes que tudo o que caça chegue | T. rex e Deinonychus | A sirene foi ligada de longe. Alguém sabe que ele está ali | Nova |
 
@@ -74,7 +74,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
    **Missões 1 e 7.** Feitas: a cerca vem logo depois do treino, e a planície começa na placa da cidade, ao lado do portão da aldeia.
 3. **Missão 1**, a travessia da cerca.
 4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
-   **Missão 8.** Feita: a cidade começa no fim da planície.
+   **Missões 8 e 9.** Feitas: a cidade começa no fim da planície, e o centro, no fim da avenida.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).

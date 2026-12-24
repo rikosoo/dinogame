@@ -182,3 +182,11 @@ d=1.5; x=t(d); o=np.zeros(len(x))
 for q,w in((0,.34),(.38,.30),(.72,.52)):
     y=np.maximum(0,x-q); f=np.interp(y,[0,w*.25,w],[1300,2700,1700])*(1+.06*np.sin(2*np.pi*58*x)); o+=np.tanh(2.6*(tone(f)+.6*tone(f*1.51)+.35*bp(nz(d),2200,8000)))*np.interp(y,[0,.015,w*.8,w],[0,1,.75,0])*(x>=q)
 save("pio_grito",rev(o,2.2,.4),.85)
+
+# ---- centro ----
+rng=np.random.default_rng(223)
+d=2.0; x=t(d); g=(np.sin(2*np.pi*13*x)>-.2)*1.; o=sum(tone(np.full(len(x),f))*a for f,a in((2140,1),(2890,.8),(4310,.5),(5230,.35))); o*=.55+.45*np.abs(np.sin(2*np.pi*13*x))**.4; save("despertador",np.tanh(1.8*o*g+.25*bp(nz(d),2500,8000)*g),.75)
+d=.5; x=t(d); o=np.zeros(len(x))
+for k in range(9):
+    i=int(rng.random()**1.6*.25*R); f=rng.uniform(2800,7200); y=x[:len(x)-i]; o[i:]+=(tone(np.full(len(y),f))*np.exp(-y*rng.uniform(40,90))+.6*bp(rng.standard_normal(len(y)),2500,9000)*np.exp(-y*80))*rng.uniform(.3,1)
+save("vidro",rev(o,.7,.15),.6)

@@ -156,7 +156,7 @@ func _comecar() -> void:
 		Missoes.achar("caio")
 	elif Missoes.feita("caio"):
 		Missoes.achar("estrada")
-	Missoes.seguida = "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
+	Missoes.seguida = "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
 	repor()
 
 func _obstaculo(x: float, z: float, r: float) -> void:
@@ -493,7 +493,7 @@ func alvo(id: String) -> Vector2:
 		return [pt, TORRE + Vector2(0, 2.4) if not no_alto else Vector2.INF, FOGO + Vector2(1.2, 1.6), Vector2.INF, ENFERMARIA, pt][p]
 	if id == "caio" and p >= 0 and p < 4:
 		return [_pista(4), Vector2(caio.global_position.x, caio.global_position.z), pt if de_mao else Vector2(caio.global_position.x, caio.global_position.z), pt][p]
-	if id in ["estrada", "mesa"]:
+	if id in ["estrada", "mesa", "avenida"]:
 		return PLACA
 	return Vector2.INF
 

@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -2858,4 +2858,119 @@ func inicio() -> void:
 	Missoes.zerar()
 	DirAccess.remove_absolute(Partidas._arquivo(1))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Missoes.arquivo))
+	Nivel.usar(2, false)
+
+## Missao 9. "" usa os despertadores e espera a hora; "reto" vai pela rua; "pe" fica de pe nas janelas do hotel; "passeio".
+func centro() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var c := Centro.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var tempo := [0.0]
+	# espera, abrigado, ate ele estar longe ou distraido com o despertador
+	var espera := func(q: Vector2, limite := 100.0) -> bool:
+		var t := 0.0
+		while t < limite and not d.morto:
+			var v: Vector3 = c._em(q) - c.dono.global_position
+			var longe: float = v.length()
+			var olha: float = c.dono.frente().dot((v * Vector3(1, 0, 1)).normalized())
+			if not c.dono.cacando() and (longe > 44 or olha < 0.2 and longe > 20 or c.dono.distraido > 0 and olha < 0.45 and longe > 15):
+				tempo[0] += t
+				return true
+			await _seg(0.2)
+			t += 0.2
+		tempo[0] += t
+		return false
+	await _seg(1)
+	ok("começa atrás do ônibus, com ele longe", Missoes.seguida == "avenida" and Missoes.passo["avenida"] == 0 and c.dono.ativo and c.dono.distancia(d.global_position) > 70)
+	if como == "reto":
+		await _ate_ponto(c, Vector2(0, -150), false, 200)
+		ok("quem vai pela rua não chega", d.morto and d.global_position.z > -140, "%.0f" % d.global_position.z)
+		await _seg(1)
+		c.renascer()
+		await _seg(20)
+		ok("renasce em paz", not d.morto and d.ferimentos == 0)
+	elif como == "pe":
+		Missoes.passo["avenida"] = 7
+		c.abrigar(Vector2(-11, -100))
+		c.renascer()
+		await _seg(0.5)
+		await _ate_ponto(c, Vector2(-10.2, -112), false, 30)
+		var t := 0.0
+		while t < 90 and not d.morto:
+			await _seg(0.5)
+			t += 0.5
+		ok("de pé junto da janela ele alcança", d.morto and c._cabeca >= 1, "%.0f s, a %.1f m" % [t, c.dono.distancia(d.global_position)])
+		await _seg(1)
+		c.renascer()
+		await _seg(0.5)
+		await _ate_ponto(c, Vector2(-11, -104.5), false, 20)
+		Input.action_press("agachar")
+		await _ate_ponto(c, Vector2(-10.2, -112), false, 40)
+		Input.action_press("agachar")
+		await _seg(60)
+		Input.action_release("agachar")
+		ok("agachado, não", not d.morto and d.ferimentos == 0 and c._cabeca == 2, "a %.1f m, susto %d" % [c.dono.distancia(d.global_position), c._cabeca])
+	else:
+		await _ate_ponto(c, Vector2(-6.4, 26), false, 40)
+		await _ate_ponto(c, Vector2(-11, 26), false, 20)
+		ok("entra na farmácia", Missoes.passo["avenida"] == 1 and c.dentro(d.global_position))
+		await _ate_ponto(c, Vector2(-10.6, 20.4), false, 20)
+		ok("dá corda", await _segurar(c, c.relogios[0].ponto) and Missoes.passo["avenida"] == 2)
+		await _ate_ponto(c, Vector2(-11, 8), false, 30)
+		await _ate_ponto(c, Vector2(-10.6, -1), false, 20)
+		if como != "passeio":
+			var t := 0.0
+			while c.dono.distancia(c._em(Vector2(-9, 20))) > 13 and t < 40:
+				await _seg(0.2)
+				t += 0.2
+			ok("o barulho traz o T. rex até a vitrine", c.dono.distancia(c._em(Vector2(-9, 20))) <= 13, "%.0f s, %s" % [t, c.dono.global_position])
+		ok("há hora de atravessar", await espera.call(Vector2(0, -4)))
+		await _ate_ponto(c, Vector2(-5, -2), true, 10)
+		await _ate_ponto(c, Vector2(5.4, -8), true, 20)
+		await _ate_ponto(c, Vector2(10.6, -8), true, 20)
+		await _ate_ponto(c, Vector2(11, -5.4), false, 20)
+		ok("chega ao mercado", Missoes.passo["avenida"] == 3 and not d.morto, "%s" % d.global_position)
+		for q: Vector2 in [Vector2(15.3, -8), Vector2(15.3, -21.4), Vector2(15.3, -39), Vector2(16, -42)]:
+			await _ate_ponto(c, q, false, 30)
+		ok("a rua de trás também tem hora", await espera.call(Vector2(16, -52)))
+		await _ate_ponto(c, Vector2(16, -47), true, 10)
+		await _ate_ponto(c, Vector2(16, -62.4), true, 20)
+		ok("chega ao cinema", Missoes.passo["avenida"] == 5 and not d.morto, "%s" % d.global_position)
+		await _ate_ponto(c, Vector2(16, -70.5), false, 20)
+		Input.action_press("agachar")
+		var antes: float = c.dono.atencao
+		await _ate_ponto(c, Vector2(15.0, -87.6), false, 60)
+		Input.action_release("agachar")
+		ok("agachado, o vidro não o chama", not c._dica.has("vidro"), "%s %.1f" % [d.global_position, antes])
+		await _ate_ponto(c, Vector2(11, -91.5), false, 30)
+		ok("há hora de ir para o hotel", await espera.call(Vector2(0, -96)))
+		await _ate_ponto(c, Vector2(5, -92.5), true, 10)
+		await _ate_ponto(c, Vector2(-5.4, -100), true, 20)
+		await _ate_ponto(c, Vector2(-11, -100), false, 20)
+		ok("chega ao hotel", Missoes.passo["avenida"] == 7 and not d.morto, "%s" % d.global_position)
+		await _ate_ponto(c, Vector2(-10.8, -104.6), false, 20)
+		Input.action_press("agachar")
+		await _ate_ponto(c, Vector2(-9.9, -120), false, 60)
+		await _ate_ponto(c, Vector2(-9.9, -132), false, 60)
+		Input.action_release("agachar")
+		await _ate_ponto(c, Vector2(-13.5, -136.5), false, 20)
+		ok("passa pelas janelas", not d.morto and d.global_position.z < -130, "%s, susto %d" % [d.global_position, c._cabeca])
+		ok("há hora de ir para a central", await espera.call(Vector2(0, -146), 160.0))
+		await _ate_ponto(c, Vector2(-10.4, -136), false, 10)
+		await _ate_ponto(c, Vector2(-6, -137), true, 10)
+		await _ate_ponto(c, Vector2(0, -157.6), true, 20)
+		ok("abre a central", await _segurar(c, c.entrada) and Missoes.feita("avenida"), "%s" % d.global_position)
+		await _seg(6)
+		ok("termina ileso", fim[0] and not d.morto and d.ferimentos == 0, "esperou %.0f s" % tempo[0])
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
 	Nivel.usar(2, false)
