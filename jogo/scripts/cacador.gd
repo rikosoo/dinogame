@@ -14,10 +14,29 @@ var longe_de: Array = []        # [centro, raio]: abrigos e o comeco do jogo
 var trava := 0.0                # a menos disto do alvo a investida nao corrige mais o rumo
 var chega := 9.0                # a que distancia do barulho ele para e olha
 var sossego := false            # em trechos guiados ninguem se mete
+var pedradas := 0               # nesta investida
 var _parada := 0.0
 var _cego := 0.0
 var _encarado := 0.0
 var _onde := Vector2.ZERO       # por onde anda quando esta longe demais para ser visto
+
+func preparar(jogador: Davi) -> void:
+	super(jogador)
+	atingido.connect(_pedrada)
+
+## A pedrada certeira: o Dilofossauro foge, o Carnotauro perde o rumo e as vezes a vontade.
+func _pedrada(_tipo: String) -> void:
+	if not ativo or estado == DESISTE or _golpe >= 0 or especie not in ["dilophosaurus", "carnotaurus"]:
+		return
+	if especie == "dilophosaurus":
+		falar(VOZ[especie], 4)
+		_largar(davi.global_position)
+	elif estado == ATAQUE:
+		pedradas += 1
+		parar()
+		agir("Farejar" if anim.has_animation("Farejar") else _gesto(["Alerta"]), "bufo", 6)
+		if pedradas >= 2:
+			_largar(davi.global_position)
 
 func comecar(r: Array, em: int) -> void:
 	rota = r
@@ -163,6 +182,7 @@ func _gesto(nomes: Array) -> String:
 
 func _alertar() -> void:
 	parar()
+	pedradas = 0
 	ocupado = false
 	mudar(ALERTA)
 	if especie == "carnotaurus":

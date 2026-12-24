@@ -471,6 +471,7 @@ func _abrir_portao() -> void:
 func _sair() -> void:
 	eventos["saida"] = true
 	Missoes.avancar(missao, 6)
+	Missoes.achar("nuvens")
 	legenda.emit("Ele não olhou para trás.", 4.0)
 	await _esperar(4.5)
 	davi._tocar(Kit.som("radio_lia"), -4, 1)

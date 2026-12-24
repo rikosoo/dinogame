@@ -120,6 +120,7 @@ func _ready() -> void:
 		f = j.cena.davi
 		ok("abrir devolve o lugar e as tarefas", j.cena is Campo and not get_tree().paused and Missoes.passo["foto"] == 0 and Vector2(f.global_position.x - onde.x, f.global_position.z - onde.z).length() < 6, "%s %s" % [onde, f.global_position])
 		DirAccess.remove_absolute(Partidas._arquivo(1))
+		DirAccess.remove_absolute(Partidas._arquivo(Partidas.ANTES))
 		await _seg(3)
 		f.ferir(1, f.global_position + Vector3.RIGHT)
 		await _seg(2)
@@ -232,8 +233,12 @@ func _ready() -> void:
 	ok("pela parede selada se chega ao curral", j.cena is Dentro and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 14)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
+	await _seg(7)
+	ok("pelo portão se chega à montanha", j.cena is Nuvens and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 15)
+	j.cena.eventos["fim"] = true
+	j.cena.terminou.emit()
 	await _seg(4)
-	ok("depois do curral vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
+	ok("depois da montanha vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
 	await _tecla(KEY_R)
 	await _seg(3)
 	ok("R volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
@@ -269,6 +274,9 @@ func _ready() -> void:
 	await _seg(3)
 	ok("F2 leva ao curral", j.cena is Dentro)
 	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva à montanha", j.cena is Nuvens)
+	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à área de teste", j.cena is AreaTeste)
 	await _tecla(KEY_F2)
@@ -298,7 +306,7 @@ func _ready() -> void:
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
 	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
-	j.qual_cena = 14
+	j.qual_cena = 15
 	j.abrir()
 	await _seg(3)
 	j.cena.eventos["fim"] = true

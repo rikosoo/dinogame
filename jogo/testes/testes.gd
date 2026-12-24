@@ -981,7 +981,7 @@ func idiomas() -> void:
 	for fi: Array in Caderno.FICHA.values():
 		for x in fi.slice(0, 3) + ["Come", "Tamanho", "Peso", "Perigo", "Você"]:
 			usadas[x] = 1
-	for x: String in Nivel.NOMES + Nivel.DESCRICAO + Fauna.BRAVOS.values() + ["Trilha"]:
+	for x: String in Caderno.FRACO.values() + Caderno.SOM.values() + ["PONTO FRACO", "NO GRAVADOR"] + Nivel.NOMES + Nivel.DESCRICAO + Fauna.BRAVOS.values() + ["Trilha"]:
 		usadas[x] = 1
 	for d in [Mochila.NOMES, Mochila.FITAS]:
 		for x: String in d.values():
@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1021,7 +1021,7 @@ func idiomas() -> void:
 		for x in ["Observe de longe com o binóculo para completar a página.", "%d de %d      {A} / {D} vira a página      Tab fecha"]:
 			if fonte.get_string_size(Idioma.t(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 480:
 				cheio.append(Idioma.t(x))
-		for x in ["Do começo, com o treino. Os jogos salvos ficam guardados.", "Direto para a floresta, com a mochila cheia. Não grava nada.", "Escolha um dos três jogos salvos."]:
+		for x in ["Do começo, com o treino. Os jogos salvos ficam guardados.", "Direto para a floresta, com a mochila cheia. Não grava nada.", "Os que você salvou e o automático, separados."]:
 			if fonte.get_string_size(tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > 560:
 				cheio.append(tr(x))
 		for x: String in Nivel.DESCRICAO:
@@ -2381,6 +2381,31 @@ func _fauna_caca(c: Campo, d: Davi, f: Fauna, por: Callable) -> void:
 		if d.ferimentos:
 			break
 	ok("de costas, ele morde uma vez", d.ferimentos == 1)
+	# todo animal tem uma saida escrita no caderno, e as pedradas valem
+	ok("todo animal tem ponto fraco e voz no caderno", Caderno.ORDEM.all(func(e: String) -> bool: return Caderno.FRACO.has(e) and Caderno.SOM.has(e)))
+	k = solta.call(2, CX, CZ, 14.0)
+	k.atencao = 1.0
+	k._alertar()
+	await _seg(1)
+	k.atingido.emit("pedra")
+	ok("uma pedrada põe o Dilofossauro para correr", k.estado == Predador.DESISTE and d.ferimentos == 0)
+	k = solta.call(0, CX, CZ, 26.0)
+	k.atencao = 1.0
+	k._alertar()
+	for i in 80:
+		await _seg(0.05)
+		if k.estado == Predador.ATAQUE and not k.ocupado:
+			break
+	k.atingido.emit("pedra")
+	var parou := k.ocupado and k.estado == Predador.ATAQUE
+	k.atingido.emit("pedra")
+	ok("a primeira pedrada para o Carnotauro, a segunda o faz desistir", parou and k.estado == Predador.DESISTE and d.ferimentos == 0, "%s %d" % [parou, k.estado])
+	k.recolher()
+	var ch: Chifres = c.lugares.chifres
+	ch.raiva = 0.6
+	ch._mudar(Chifres.AVISO)
+	Ruido.distrair(Vector3(ch.casa.x + 14, 0, ch.casa.y), 30, "rugido")
+	ok("o rugido gravado faz os Triceratops recuarem", ch.estado == Chifres.CALMO and ch.raiva == 0.0 and ch.macho.destino != Vector3.INF)
 	# passeio
 	Nivel.usar(0, false)
 	k = solta.call(0, CX, CZ, 10.0)
@@ -2510,7 +2535,7 @@ func cerca() -> void:
 	while Missoes.passo["cerca"] == 3 and t < 20:
 		t += 1.0 / 60
 		await get_tree().physics_frame
-	ok("o primeiro ataque leva a mochila", Missoes.passo["cerca"] == 4 and Mochila.itens.values().max() == 0 and d.ferimentos == 1 and not d.morto, "%s %d" % [Mochila.itens, d.ferimentos])
+	ok("o primeiro ataque leva a mochila", Missoes.passo["cerca"] == 4 and Mochila.itens.values().max() == 0 and d.ferimentos == 0 and not d.morto, "%s %d" % [Mochila.itens, d.ferimentos])
 	if como == "foge":
 		t = 0.0
 		Input.action_press("frente")
@@ -2850,6 +2875,40 @@ func inicio() -> void:
 	await tecla.call(KEY_ENTER)
 	await _seg(3)
 	ok("abre o jogo salvo", j.cena is Campo and not get_tree().paused)
+	# o automatico em curso nunca some: abrir um salvo, ou comecar de novo, guarda o que havia
+	DirAccess.remove_absolute(Partidas._arquivo(Partidas.ANTES))
+	Missoes.zerar()
+	Partidas.abrir(1)
+	Partidas.guardar_antes("Trilha")
+	ok("o que já está salvo não duplica", Partidas.ler(Partidas.ANTES).is_empty())
+	j.cena.abrigar(Lugares.ABRIGOS.acampamento)
+	Missoes.passo["foto"] = 1
+	j.cena.guardar()
+	var a_mao := Partidas.ler(1).hash()
+	await tecla.call(KEY_ESCAPE)
+	await tecla.call(KEY_K)
+	ok("K na pausa oferece os três jogos", j.ui.escolha.visible and nomes.call().size() == 3, str(nomes.call()))
+	j.ui.escolha.i = 0
+	await tecla.call(KEY_ENTER)
+	ok("salvar à mão grava só no escolhido", Partidas.ler(0).get("missoes", {}).get("passo", {}).get("foto") == 1 and Partidas.ler(1).hash() == a_mao)
+	DirAccess.remove_absolute(Partidas._arquivo(0))
+	j._jogos()
+	ok("a lista separa os salvos do automático", nomes.call().size() == 4 and nomes.call()[3] == "Automático", str(nomes.call()))
+	j.ui.escolha.i = 1
+	await tecla.call(KEY_ENTER)
+	await _seg(3)
+	ok("abrir um salvo guarda o automático que havia", Missoes.passo["foto"] != 1 and Partidas.ler(Partidas.ANTES).get("missoes", {}).get("passo", {}).get("foto") == 1 and Partidas.ler(1).hash() == a_mao)
+	j._jogos()
+	ok("e ele aparece para escolher", nomes.call().size() == 5 and nomes.call()[4] == "Automático anterior", str(nomes.call()))
+	j.ui.escolha.i = 4
+	await tecla.call(KEY_ENTER)
+	await _seg(3)
+	ok("o automático anterior volta inteiro", Missoes.passo["foto"] == 1 and j.cena is Campo)
+	j._guardar_antes()
+	j._novo_jogo()
+	await _seg(2)
+	ok("um jogo novo não apaga nada", j.cena is Treino and Partidas.ler(1).hash() == a_mao and Partidas.ler(Partidas.ANTES).get("missoes", {}).get("passo", {}).get("foto") == 1)
+	DirAccess.remove_absolute(Partidas._arquivo(Partidas.ANTES))
 	j.queue_free()
 	await _seg(0.5)
 	Missoes.gravar = false
@@ -3575,6 +3634,211 @@ func dentro() -> void:
 		ok("termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "feridas %d, %.0f s de jogo, %s" % [d.ferimentos, c._t, d.global_position])
 	ok("ele nunca atravessa a parede", fora[0] < 0.25, "%.2f m" % fora[0])
 	get_tree().physics_frame.disconnect(vigia)
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 15. "" sobe do comeco ao fim, andando na nuvem e abaixado no claro; "claro" anda de pe no ceu limpo;
+## "corda" sobe no claro e cai; "crista" confere o animal no chao; "passeio".
+func nuvens() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var m := "nuvens"
+	if como in ["claro", "corda"]:
+		Missoes.achar(m)
+		Missoes.passo[m] = 2
+	elif como == "crista":
+		Missoes.achar(m)
+		Missoes.passo[m] = 3
+	var c := Nuvens.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var b := c.ave
+	var t := 0.0
+	var limpo := func() -> void:                     # comeca um periodo de ceu limpo
+		c.fase = 0.0
+		c._soprou = false
+	# sobe a corda i ate o fim
+	var subir := func(i: int) -> bool:
+		await _ate_ponto(c, Nuvens.CORDAS[i], false, 20)
+		if not await _segurar(c, c.argolas[i]):
+			return false
+		var s := 0.0
+		Input.action_press("frente")
+		while c.na_corda == i and s < 14:
+			await _seg(0.1)
+			s += 0.1
+		_soltar()
+		return Missoes.passo[m] == i + 2
+	if como == "claro":
+		c.seguro = Vector2(3, 12)
+		c.renascer()
+		ok("ao renascer o céu está limpo e ele está longe", c.nuvem < 0.05 and b.modo == Planador.RONDA and b.atencao == 0)
+		var avisos := [0]
+		b.avisou.connect(func() -> void: avisos[0] += 1)
+		while d.ferimentos == 0 and t < 60:           # de pe, no claro, longe das pedras
+			c.fase = minf(c.fase, 5.0)
+			await _ate_ponto(c, [Vector2(-7, 10), Vector2(-7.5, 5)][int(t) % 2], false, 3)
+			t += 3.0
+		ok("de pé no céu limpo ele avisa e mergulha", d.ferimentos == 1 and avisos[0] >= 1 and not d.morto, "%.0f s" % t)
+		Input.action_press("agachar")
+		var foi := [0, 0]
+		b.passou.connect(func(p: bool) -> void: foi[1 if p else 0] += 1)
+		b.rondar(Vector2(-38, 0), 21, 25)
+		await _seg(5)
+		b._mergulhar()
+		await _seg(8)
+		ok("abaixado, ele passa por cima", foi[0] == 1 and foi[1] == 0 and d.ferimentos <= 1, str(foi))
+		b.atencao = 0.0
+		var maior := 0.0
+		for i in 60:
+			c.fase = minf(c.fase, 5.0)
+			await _seg(0.25)
+			maior = maxf(maior, b.atencao)
+		ok("parado e abaixado no claro ele nem repara", maior < 0.1 and b.modo in [Planador.RONDA, Planador.SOBE], "%.2f" % maior)
+		_soltar()
+		b.sumir()
+		for q: Vector2 in [Vector2(-3, 11.6), Vector2(5.6, 11.4), Vector2(5.4, 7.6), Vector2(3.4, 7.2)]:
+			await _ate_ponto(c, q, false, 9)      # do lado da montanha, atras da pedra
+		b.sumir()
+		b.rondar(Vector2(-38, 0), 21, 25)
+		Input.action_press("agachar")
+		await _seg(1)
+		var abrigado := 0
+		for i in 40:
+			c.fase = minf(c.fase, 5.0)
+			await _seg(0.25)
+			abrigado += int(b._coberto())
+		_soltar()
+		ok("a pedra esconde de quem voa sobre o abismo", abrigado > 25, "%d de 40, %s" % [abrigado, d.global_position])
+		c.fase = Nuvens.CLARO[2] + 4.0
+		b.atencao = 0.0
+		var feridas := d.ferimentos
+		await _ate_ponto(c, Vector2(-6, 9), false, 8)
+		await _ate_ponto(c, Vector2(-6, 2), false, 8)
+		ok("dentro da nuvem se anda de pé", b.atencao < 0.05 and d.ferimentos == feridas and c.nuvem > 0.95, "%.2f, nuvem %.2f, feridas %d" % [b.atencao, c.nuvem, d.ferimentos - feridas])
+	elif como == "corda":
+		c.seguro = Vector2(-3, -10.6)
+		c.renascer()
+		await _seg(0.5)
+		await _segurar(c, c.argolas[1])
+		Input.action_press("frente")
+		await _seg(2.5)
+		_soltar()
+		var meio := d.global_position.y
+		ok("na corda se para no meio", c.na_corda == 1 and meio > 14, "%.1f" % meio)
+		while d.ferimentos == 0 and t < 40:
+			c.fase = minf(c.fase, 5.0)
+			await _seg(0.2)
+			t += 0.2
+		await _seg(1.5)
+		ok("no claro ele derruba quem está na corda", d.ferimentos == 1 and c.na_corda == -1 and d.global_position.y < 13.5 and not d.morto, "%.0f s, y %.1f" % [t, d.global_position.y])
+		ok("e dá para tentar de novo", c.argolas[1].ativo and d.is_physics_processing())
+		c.fase = Nuvens.CLARO[2] + 1.5
+		ok("dentro da nuvem a subida é livre", await subir.call(1) and d.ferimentos == 1, "%s" % d.global_position)
+		await _seg(0.5)
+		ok("em cima, com ponto salvo", absf(c.seguro.y + 18.2) < 0.2 and d.is_physics_processing() and d.is_on_floor(), "%s %s" % [c.seguro, d.global_position])
+		d.ferir(9, Vector3.ZERO, "x")
+		await _seg(1)
+		c.renascer()
+		await _seg(1)
+		ok("renasce no degrau de cima, em paz", not d.morto and d.global_position.y > 22 and not c.em_perigo() and b.modo == Planador.ANDA, "%s" % d.global_position)
+	elif como == "crista":
+		var por := func(q: Vector2, yaw: float) -> void:
+			d.reviver(c._em(q, 0.05), yaw)
+		limpo.call()
+		await por.call(Vector2(8.6, -20), 0.0)
+		b.no_chao(Vector2(-6, -31), [Vector2(-6, -31), Vector2(-6.2, -33)] as Array[Vector2])
+		await _seg(1)
+		Input.action_press("agachar")
+		b.atencao = 0.0
+		for i in 40:
+			c.fase = minf(c.fase, 5.0)
+			await _seg(0.2)
+		ok("abaixado e longe, ele não repara", b.modo == Planador.ANDA and b.atencao < 0.2, "%.2f" % b.atencao)
+		_soltar()
+		await por.call(Vector2(3.0, -34.5), 1.2)
+		b.no_chao(Vector2(-6, -38), [Vector2(-6, -38), Vector2(-6.2, -36)] as Array[Vector2])
+		while d.ferimentos == 0 and t < 30:
+			c.fase = minf(c.fase, 5.0)
+			await _seg(0.2)
+			t += 0.2
+		ok("de pé perto dele, vem e bica", d.ferimentos == 1, "%.0f s, %s" % [t, Planador.ESTADOS[b.modo]])
+		Input.action_press("agachar")
+		for i in 75:
+			c.fase = minf(c.fase, 5.0)
+			await _seg(0.2)
+		ok("abaixar-se basta para ele desistir", d.ferimentos == 1 and b.modo == Planador.ANDA, "%d %s a %.1f m" % [d.ferimentos, Planador.ESTADOS[b.modo], b.distancia(d.global_position)])
+		_soltar()
+		b.atingido.emit("pedra")
+		await _seg(6)
+		ok("uma pedrada o manda embora", b.modo == Planador.FORA and not b.visible)
+		await _seg(20)
+		await _seg(9)
+		ok("e ele volta depois, longe", b.modo in [Planador.ANDA, Planador.CACA], Planador.ESTADOS[b.modo])
+	else:
+		await _seg(4)
+		ok("a argola espera pelo gancho", Missoes.seguida == m and Missoes.passo[m] == 0 and not c.argolas[0].ativo)
+		await _ate_ponto(c, Vector2(0, 28.2), false, 20)
+		await _ate_ponto(c, Vector2(-0.8, 27.4), false, 8)
+		ok("pega o gancho", await _segurar(c, c.gancho) and Missoes.passo[m] == 1, "%s, gancho %s" % [d.global_position, c.gancho.global_position])
+		await _ate_ponto(c, Vector2(2.4, 22), false, 12)
+		ok("sobe o primeiro paredão", await subir.call(0) and d.global_position.y > 10, "%s" % d.global_position)
+		# cruza o degrau: anda so dentro da nuvem; no claro, abaixado e parado
+		var cruza := func(l: Array) -> void:
+			for q: Vector2 in l:
+				var s := 0.0
+				while Vector2(d.global_position.x, d.global_position.z).distance_to(q) > 1.3 and s < 150 and not d.morto:
+					var perto := b.modo in [Planador.ANDA, Planador.CACA] and b.distancia(d.global_position) < 11.0
+					if c.nuvem > 0.8 and not perto and c.fase < Nuvens.CLARO[Nivel.atual] + Nuvens.COBRE[Nivel.atual] - 4.0:
+						Input.action_release("agachar")
+						await _ate_ponto(c, q, false, 0.5)
+					elif perto and b.modo == Planador.ANDA and b.atencao < 0.4 and c.nuvem > 0.8:
+						Input.action_press("agachar")
+						_virar(d, Vector3(q.x, 0, q.y))
+						Input.action_press("frente")
+						await _seg(0.4)
+						Input.action_release("frente")
+						s += 0.4
+					else:
+						Input.action_press("agachar")
+						await _seg(0.4)
+						s += 0.4
+				_soltar()
+		var espera := func() -> void:                # o comeco da proxima nuvem
+			Input.action_press("agachar")
+			var s := 0.0
+			while not (c.nuvem > 0.9 and c.fase < Nuvens.CLARO[Nivel.atual] + 6.0) and s < 70:
+				await _seg(0.2)
+				s += 0.2
+			_soltar()
+		await cruza.call([Vector2(0, 8), Vector2(-1.6, 0), Vector2(0.6, -6.4), Vector2(-2.6, -11.0)])
+		ok("cruza o primeiro degrau sem ser visto", d.ferimentos == 0 and not d.morto, "%.0f s, feridas %d" % [c._t, d.ferimentos])
+		await espera.call()
+		ok("sobe o segundo paredão", await subir.call(1) and d.global_position.y > 22, "%s feridas %d" % [d.global_position, d.ferimentos])
+		await _seg(6)
+		ok("ele desce e anda na crista", b.modo in [Planador.ANDA, Planador.POUSA], Planador.ESTADOS[b.modo])
+		await cruza.call([Vector2(1.6, -22), Vector2(1.6, -27), Vector2(-1.4, -33), Vector2(-0.8, -38), Vector2(2.4, -43), Vector2(5.0, -48.6)])
+		ok("cruza a crista", not d.morto and d.global_position.z < -46, "%.0f s, feridas %d, %s" % [c._t, d.ferimentos, d.global_position])
+		await espera.call()
+		ok("sobe o último paredão", await subir.call(2) and d.global_position.y > 37, "%s feridas %d" % [d.global_position, d.ferimentos])
+		await _ate_ponto(c, Vector2(3.6, -65), false, 20)
+		await _seg(1)
+		ok("acha o ninho, e ele não ataca mais", c.eventos.has("ninho") and b.manso)
+		await _ate_ponto(c, Vector2(0.2, -82.2), false, 20)
+		ok("ouve o registro", await _segurar(c, c.caixa) and Missoes.passo[m] == 5, "%s" % d.global_position)
+		await _seg(10)
+		ok("desliga a torre", await _segurar(c, c.chave) and Missoes.passo[m] == 6 and not c._lampada.visible)
+		await _seg(23)
+		ok("termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "feridas %d, %.0f s no último trecho" % [d.ferimentos, c._t])
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()

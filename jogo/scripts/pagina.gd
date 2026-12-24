@@ -50,11 +50,22 @@ func _draw() -> void:
 	draw_string(f, Vector2(-510, 228), tr("Observação: %d%%") % (Caderno.visto[e] * 100), HORIZONTAL_ALIGNMENT_LEFT, 470, 16, Color(TINTA, 0.8))
 	var vistos := Caderno.ORDEM.filter(func(q: String) -> bool: return Caderno.nivel(q) > 0).size()
 	draw_string(f, Vector2(44, -244), tr("Animais observados: %d de %d") % [vistos, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 17, Color(TINTA, 0.75))
-	var y := -196.0
+	var y := -206.0
+	var letra := 20                     # encolhe ate caber acima do ponto fraco
+	while letra > 13 and n > 0 and range(3).reduce(func(soma: float, k: int) -> float: return soma + maxf(70.0, f.get_multiline_string_size(Caderno.texto(e, k + 1) if n > k else ".", HORIZONTAL_ALIGNMENT_LEFT, 470, letra).y + 18), -206.0) > 124.0:
+		letra -= 1
 	for k in 3:
 		var t: String = Caderno.texto(e, k + 1) if n > k else ". . . . . . . . . ."
-		draw_multiline_string(f, Vector2(44, y), t, HORIZONTAL_ALIGNMENT_LEFT, 470, 20, -1, TINTA if n > k else Color(TINTA, 0.35))
-		y += maxf(96.0, f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 470, 20).y + 34)
+		draw_multiline_string(f, Vector2(44, y), t, HORIZONTAL_ALIGNMENT_LEFT, 470, letra, -1, TINTA if n > k else Color(TINTA, 0.35))
+		y += maxf(70.0, f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 470, letra).y + 18)
+	if n > 0:
+		for k in 2:
+			var c: Color = [Color(0.45, 0.10, 0.07), Color(0.12, 0.27, 0.36)][k]
+			var r := Rect2(38, 128 + k * 62, 488, 58)
+			draw_rect(r, Color(c, 0.10))
+			draw_rect(Rect2(r.position, Vector2(4, 58)), Color(c, 0.8))
+			draw_string(f, r.position + Vector2(14, 16), tr(["PONTO FRACO", "NO GRAVADOR"][k]), HORIZONTAL_ALIGNMENT_LEFT, 460, 12, c)
+			draw_multiline_string(f, r.position + Vector2(14, 34), tr([Caderno.FRACO, Caderno.SOM][k][e]), HORIZONTAL_ALIGNMENT_LEFT, 468, 16, 2, TINTA)
 	draw_string(f, Vector2(44, 268), tr("Observe de longe com o binóculo para completar a página."), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 	draw_string(f, Vector2(-510, 268), Idioma.t("%d de %d      {A} / {D} vira a página      Tab fecha") % [i + 1, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 	draw_set_transform(Vector2.ZERO)

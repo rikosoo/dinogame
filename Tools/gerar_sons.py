@@ -233,3 +233,12 @@ for i in range(34):
     k=int((.06+rng.exponential(.42))*R); m=int(.07*R)
     if k+m<len(g): g[k:k+m]+=lp(rng.normal(0,1,m),rng.uniform(700,2600))*np.exp(-t(.07)[:m]*60)*rng.uniform(.3,1.1)*np.exp(-k/R*.9)
 save("desaba",rev(g,1.6,.3),.9)
+
+# ---- montanha ----
+rng=np.random.default_rng(15)
+d=7.0; x=t(d); k=np.interp(x,[0,3.6,5,7],[0,1,.8,0]); save("vento_nuvem",(bp(nz(d),110,520)*(1+.4*np.sin(2*np.pi*.9*x))+bp(nz(d),700,1900)*.35*np.interp(x,[0,3.6,7],[0,1,.2]))*k**1.5,.75)
+d=3.4; x=t(d); k=np.interp(x,[0,2.6,2.75,3.4],[.02,1,.8,0]); save("rasante",(bp(nz(d),500,2600)*k**2.2+lp(nz(d),260)*3*k**3+tone(np.interp(x,[0,2.6,3.4],[620,980,420])*(1+.02*np.sin(2*np.pi*24*x)))*.10*k**2),.9)
+d=1.7; x=t(d); save("asas",sum(np.roll(lp(nz(d),520)*env(d,.05,9)*(1.0-.2*i),int(i*.52*R)) for i in range(3)),.85)
+d=1.9; x=t(d); g=bp(nz(d),900,3500)*np.interp(x,[0,.1,.55,.7,1.9],[0,.35,.12,0,0]); m=sum(tone(np.full(len(x),q))*a for q,a in((1870,.6),(2790,.4),(4130,.3)))*np.where(x>.85,np.exp(-(x-.85)*13),0)+bp(nz(d),1200,6000)*np.where(x>.85,np.exp(-(x-.85)*45),0)
+save("gancho",rev(g+m*.9+np.where(x>1.15,np.exp(-(x-1.15)*20),0)*bp(nz(d),300,1500)*.4,1.4,.3),.75)
+save("torre_registro",radio(np.concatenate([fala("Repetidora três. Daqui não sai voz nenhuma.",28,128),np.zeros(int(.9*R)),fala("Ela só repete o que chega na dezessete.",27,124)])),.75)

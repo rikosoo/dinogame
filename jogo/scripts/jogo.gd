@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 2]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 2]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -53,14 +53,14 @@ func _mostrar_inicio(em: int) -> void:
 	var l := []
 	var faz := []
 	if _tem_partida():
-		l.append([tr("Continuar"), "%s    %d%%    %s" % [tr(_lugar_guardado()), Missoes.porcento(), tr(Nivel.NOMES[Nivel.atual])]])
+		l.append([tr("Continuar"), "%s    %s    %d%%    %s" % [tr("Automático"), tr(_lugar_guardado()), Missoes.porcento(), tr(Nivel.NOMES[Nivel.atual])]])
 		faz.append(func() -> void:
 			_onde_parou()
 			_partir())
 	l.append([tr("Novo jogo"), tr("Do começo, com o treino. Os jogos salvos ficam guardados.")])
 	faz.append(func() -> void: _dificuldade(true, _novo_jogo))
-	if range(Partidas.QUANTAS).any(func(n: int) -> bool: return not Partidas.ler(n).is_empty()):
-		l.append([tr("Abrir jogo salvo"), tr("Escolha um dos três jogos salvos.")])
+	if range(Partidas.QUANTAS + 1).any(func(n: int) -> bool: return not Partidas.ler(n).is_empty()):
+		l.append([tr("Abrir jogo salvo"), tr("Os que você salvou e o automático, separados.")])
 		faz.append(_jogos)
 	l.append([tr("Demo"), tr("Direto para a floresta, com a mochila cheia. Não grava nada.")])
 	faz.append(func() -> void: _dificuldade(true, _comecar_demo))
@@ -76,13 +76,18 @@ func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
 
 func _lugar_guardado() -> String:
-	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro"][Missoes.partida.get("cena", 0)]
+	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens"][Missoes.partida.get("cena", 0)]
+
+func _guardar_antes() -> void:
+	if not _demo and _tem_partida():
+		Partidas.guardar_antes(_lugar_guardado())
 
 func _partir() -> void:
 	ui.escolha.capa = null
 	abrir()
 
 func _novo_jogo() -> void:
+	_guardar_antes()
 	Missoes.zerar()
 	Missoes.salvar()
 	Caderno.zerar()
@@ -152,7 +157,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	_acender()
@@ -205,6 +210,7 @@ func abrir() -> void:
 		12: ui.abrir("", "Pântano dos Esquecidos", "", false)
 		13: ui.abrir("", "O Laboratório Submerso", "", false)
 		14: ui.abrir("", "A Porta de Dentro", "", false)
+		15: ui.abrir("", "Acima das Nuvens", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -277,7 +283,7 @@ func _fim() -> void:
 		Mochila.guardar()
 		await ui.escurecer(1.5)
 		Missoes.guardar_partida({})
-		qual_cena = 14 if Missoes.feita("submerso") else 13 if Missoes.feita("pantano") else 12 if Missoes.feita("sirene") else 11 if Missoes.feita("avisou") else 10 if Missoes.feita("avenida") else 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
+		qual_cena = 15 if Missoes.feita("dentro") else 14 if Missoes.feita("submerso") else 13 if Missoes.feita("pantano") else 12 if Missoes.feita("sirene") else 11 if Missoes.feita("avisou") else 10 if Missoes.feita("avenida") else 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
 		abrir()
 	elif qual_cena == 7:                      # pela estrada, para a cidade
 		Mochila.guardar()
@@ -291,7 +297,7 @@ func _fim() -> void:
 		Missoes.guardar_partida({})
 		qual_cena = 5
 		abrir()
-	elif qual_cena in [8, 9, 10, 11, 12, 13]:                 # entrada da cidade, centro, central; do centro tambem se volta
+	elif qual_cena in [8, 9, 10, 11, 12, 13, 14]:                 # entrada da cidade, centro, central; do centro tambem se volta
 		Mochila.guardar()
 		await ui.escurecer(2.0)
 		Missoes.guardar_partida({})
@@ -370,9 +376,22 @@ func _salvar_aqui() -> void:
 		else:
 			ui.avisar("Não foi possível salvar."))
 
+## Pela pausa, em qualquer missao: guarda o ultimo ponto seguro em um dos tres jogos.
+func _salvar_na_pausa() -> void:
+	if _demo or cena is Treino or cena is Sala or cena is AreaTeste or cena.davi.morto:
+		ui.avisar("Aqui não dá para salvar.")
+		return
+	var l := []
+	for n in Partidas.QUANTAS:
+		l.append(Partidas.linha(n))
+	_listar(tr("Salvar jogo: volta ao último ponto seguro"), l, 0, func(n: int) -> void:
+		ui.avisar(tr("Jogo salvo: %s") % (tr("Jogo %d") % (n + 1)) if Partidas.gravar(n, _lugar_perto()) else "Não foi possível salvar."))
+
 func _lugar_perto() -> String:
 	if cena is Aldeia:
 		return "Aldeia do Rio"
+	if not cena is Campo:
+		return _lugar_guardado()
 	var p := Vector2(cena.davi.global_position.x, cena.davi.global_position.z)
 	var melhor := "Trilha"
 	var menor := 40.0
@@ -387,14 +406,28 @@ func _jogos() -> void:
 	var l := []
 	for n in Partidas.QUANTAS:
 		l.append(Partidas.linha(n))
-	_listar(tr("Abrir jogo salvo"), l, 0, func(n: int) -> void:
+	var faz := range(Partidas.QUANTAS)
+	if not _demo and _tem_partida():
+		l.append([tr("Automático"), "%s    %d%%    %s" % [tr(_lugar_guardado()), Missoes.porcento(), tr(Nivel.NOMES[Nivel.atual])]])
+		faz.append(-1)
+	if not Partidas.ler(Partidas.ANTES).is_empty():
+		l.append(Partidas.linha(Partidas.ANTES))
+		faz.append(Partidas.ANTES)
+	_listar(tr("Abrir jogo salvo"), l, 0, func(k: int) -> void:
+		var n: int = faz[k]
+		if n < 0:                                 # o automatico: volta ao ultimo ponto marcado
+			viagem = {}
+			_voltando = false
+			_onde_parou()
+			_partir()
+			return
 		if Partidas.ler(n).is_empty():
 			ui.avisar("Este jogo está vazio.")
 			if not cena:
 				_jogos()
 			return
 		_sair_da_demo()
-		Partidas.abrir(n)
+		Partidas.abrir(n, _lugar_guardado() if _tem_partida() else "")
 		ui.escolha.capa = null
 		viagem = {}
 		_voltando = false
@@ -481,6 +514,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		_caderno(true)
 	elif e.is_action_pressed("dificuldade") and get_tree().paused:
 		_dificuldade()
+	elif e.is_action_pressed("salvar") and get_tree().paused:
+		_salvar_na_pausa()
 	elif e.is_action_pressed("partidas") and get_tree().paused:
 		_jogos()
 	elif e.is_action_pressed("pausa"):
@@ -521,6 +556,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			ui.avisar("Aperte Delete de novo para apagar tarefas, mapa e caderno.")
 		else:
 			_apagar = 0
+			_guardar_antes()
 			Missoes.zerar()
 			Missoes.salvar()
 			Caderno.zerar()

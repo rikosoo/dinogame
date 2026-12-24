@@ -38,6 +38,38 @@ const FICHA := {
 	"compsognathus": ["Carnívoro: insetos, lagartos e restos", "1 m de comprimento", "3 kg", 0],
 }
 
+## Como escapar de cada um. Aparece ja na primeira observacao: saber fugir nao pode depender de completar a pagina.
+const FRACO := {
+	"deinonychus": "Encare com a lanterna acesa. Nunca corra.",
+	"trex": "Esconda-se entre as árvores, ou agache no capim, parado.",
+	"spinosaurus": "Saia da água, ou jogue uma pedra longe dentro dela.",
+	"quetzalcoatlus": "Abaixe-se: ele passa direto. Uma pedrada o manda embora.",
+	"carnotaurus": "Espere ele chegar perto e saia de lado. Uma pedrada o atordoa.",
+	"dilophosaurus": "Luz nos olhos dele, ou uma pedrada: ele foge.",
+	"brachiosaurus": "Não é uma ameaça. Só não fique embaixo dele.",
+	"triceratops": "Recue devagar. Se ele investir, saia de lado ou acenda um sinalizador.",
+	"parasaurolophus": "Não ataca. Fique de olho nele: ele vê o perigo antes de você.",
+	"stegosaurus": "Não chegue por trás. Se a cauda balançar, afaste-se.",
+	"ankylosaurus": "Quando a cauda subir, saia de lado. Ele é lento.",
+	"compsognathus": "Ande devagar perto dele. Ofereça comida.",
+}
+
+## O que a voz dele faz quando sai do gravador.
+const SOM := {
+	"trex": "Gravado, espanta quase todos: manadas, chifres e os outros carnívoros.",
+	"carnotaurus": "Gravado, espanta as manadas, os chifres e o Dilofossauro.",
+	"deinonychus": "Gravado, espanta as manadas.",
+	"dilophosaurus": "Gravado, espanta as manadas.",
+	"spinosaurus": "Gravado, espanta as manadas.",
+	"parasaurolophus": "Gravado, chama a própria manada.",
+	"stegosaurus": "Gravado, chama a própria manada.",
+	"ankylosaurus": "Gravado, chama a própria manada.",
+	"brachiosaurus": "Gravado, acalma e guia os filhotes.",
+	"quetzalcoatlus": "O bico gravado não assusta ninguém.",
+	"compsognathus": "O grito gravado atrai o T. rex.",
+	"triceratops": "Teme o fogo e o rugido do T. rex, mesmo gravado.",
+}
+
 var visto := {}
 var gravar := true               # a demo nao mexe no caderno de ninguem
 

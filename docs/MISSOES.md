@@ -37,7 +37,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 ## Capítulo 5: Montanhas do Silêncio
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 15 | Acima das Nuvens | Sobe com o gancho, esperando a nuvem passar para se mover | Quetzalcoatlus | A torre da montanha só repete um sinal que vem de outro lugar | Nova |
+| 15 | Acima das Nuvens | Sobe com o gancho, esperando a nuvem passar para se mover | Quetzalcoatlus | A torre da montanha só repete um sinal que vem de outro lugar | Feita |
 | 16 | De Onde Vem a Voz | Alinha as antenas para achar a origem da frequência 17 | Carnotauro | A voz vem de baixo da terra. Não é gravação: ela responde | Nova |
 | 17 | O Abrigo de Lia | Iara o leva a uma cabana escondida. Sem perigo: é o respiro antes do fim | Nenhum | O túmulo de Lia. Ela criou Iara e nunca parou de tentar falar com ele | Nova |
 
@@ -63,7 +63,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | Vale dos Gigantes | Grandes campos, manadas de herbívoros e tranquilidade | Pronta |
 | Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
 | Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | Pronta (missões 12 a 14) |
-| Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | A fazer |
+| Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | Começada (missão 15) |
 | Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | A fazer |
 
 A cerca, a aldeia e a planície ligam uma região à outra.
@@ -78,6 +78,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
    **Missão 12.** Feita: a escotilha no telhado do prédio afundado é a entrada da missão 13.
    **Missão 13.** Feita: a parede selada do auditório é o começo da missão 14. A voz que manda no animal volta na missão 20.
    **Missão 14.** Feita: o portão do curral dá na estrada da montanha, começo da missão 15.
+   **Missão 15.** Feita: a repetidora está desligada e a voz continua. A missão 16 procura de onde ela vem. O Quetzalcoatlus voa e pousa; o gancho pode voltar em outros paredões.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).

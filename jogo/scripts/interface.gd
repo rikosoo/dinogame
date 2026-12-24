@@ -245,7 +245,7 @@ func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
 		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nJ dificuldade: %s    B jogos salvos\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair") % [Idioma.NOMES[Idioma.atual], tr(Nivel.NOMES[Nivel.atual])], 0, 0.05)
+		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nJ dificuldade: %s    K salvar jogo    B jogos salvos\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair") % [Idioma.NOMES[Idioma.atual], tr(Nivel.NOMES[Nivel.atual])], 0, 0.05)
 	else:
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)

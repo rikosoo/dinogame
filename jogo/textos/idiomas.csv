@@ -53,19 +53,19 @@ VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 PAUSADO,PAUSADO,PAUSED,PAUSE,EN PAUSA
 "Esc ou clique para voltar
 L idioma: %s
-J dificuldade: %s    B jogos salvos
+J dificuldade: %s    K salvar jogo    B jogos salvos
 N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair","Esc ou clique para voltar
 L idioma: %s
-J dificuldade: %s    B jogos salvos
+J dificuldade: %s    K salvar jogo    B jogos salvos
 N refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair","Esc or click to resume
 L language: %s
-J difficulty: %s    B saved games
+J difficulty: %s    K save game    B saved games
 N redo training    Delete erases progress    F1 debug    F2 change scene    F3 quality    R restart    I main menu    {Q} quit","Échap ou clic pour reprendre
 L langue : %s
-J difficulté : %s    B sauvegardes
+J difficulté : %s    K sauvegarder    B sauvegardes
 N refaire l'entraînement    Suppr efface la progression    F1 débogage    F2 changer de scène    F3 qualité    R recommencer    I menu principal    {Q} quitter","Esc o clic para continuar
 L idioma: %s
-J dificultad: %s    B partidas guardadas
+J dificultad: %s    K guardar partida    B partidas guardadas
 N repetir el entrenamiento    Supr borra el progreso    F1 depuración    F2 cambiar de escena    F3 calidad    R reiniciar    I menú principal    {Q} salir"
 Idioma: %s,Idioma: %s,Language: %s,Langue : %s,Idioma: %s
 Qualidade: %s,Qualidade: %s,Quality: %s,Qualité : %s,Calidad: %s
@@ -776,7 +776,7 @@ grito do Compsognathus,grito do Compsognathus,Compsognathus shriek,cri du Compso
 Continuar,Continuar,Continue,Continuer,Continuar
 Novo jogo,Novo jogo,New game,Nouvelle partie,Nueva partida
 "Do começo, com o treino. Os jogos salvos ficam guardados.","Do começo, com o treino. Os jogos salvos ficam guardados.","From the start, with training. Saved games are kept.","Depuis le début, avec l'entraînement. Les sauvegardes sont conservées.","Desde el principio. Las partidas guardadas se conservan."
-Escolha um dos três jogos salvos.,Escolha um dos três jogos salvos.,Choose one of the three saved games.,Choisissez une des trois sauvegardes.,Elige una de las tres partidas guardadas.
+"Os que você salvou e o automático, separados.","Os que você salvou e o automático, separados.","The ones you saved and the autosave, kept apart.","Vos sauvegardes et l'automatique, séparées.","Las que guardaste y la automática, por separado."
 Demo,Demo,Demo,Démo,Demo
 "Direto para a floresta, com a mochila cheia. Não grava nada.","Direto para a floresta, com a mochila cheia. Não grava nada.","Straight to the forest with a full backpack. Nothing is saved.","Direct en forêt, avec le sac plein. Rien n'est sauvegardé.","Directo al bosque, con la mochila llena. No guarda nada."
 Sair do jogo,Sair do jogo,Quit game,Quitter le jeu,Salir del juego
@@ -1040,3 +1040,77 @@ Ele não olhou para trás.,Ele não olhou para trás.,It did not look back.,Il n
 O rádio nunca pegou tão bem. A voz vem do alto da montanha.,O rádio nunca pegou tão bem. A voz vem do alto da montanha.,The radio has never been this clear. The voice comes from up the mountain.,La radio n'a jamais été aussi claire. La voix vient du haut de la montagne.,La radio nunca se oyó tan bien. La voz viene de lo alto de la montaña.
 "A parede cedeu num canto. Agachado, dá para passar.","A parede cedeu num canto. Agachado, dá para passar.","The wall gave way in one corner. Crouched, you can get through.","Le mur a cédé dans un coin. Accroupi, on peut passer.","La pared cedió en una esquina. Agachado, se puede pasar."
 "Preso há anos. Quando se assusta, vira as costas e bate com a cauda.","Preso há anos. Quando se assusta, vira as costas e bate com a cauda.","Trapped for years. When startled, it turns its back and strikes with its tail.","Enfermé depuis des années. Effrayé, il tourne le dos et frappe de la queue.","Encerrado hace años. Cuando se asusta, da la espalda y golpea con la cola."
+Automático,Automático,Autosave,Automatique,Automático
+Automático anterior,Automático anterior,Previous autosave,Automatique précédent,Automático anterior
+Aqui não dá para salvar.,Aqui não dá para salvar.,You cannot save here.,Impossible de sauvegarder ici.,Aquí no se puede guardar.
+Salvar jogo: volta ao último ponto seguro,Salvar jogo: volta ao último ponto seguro,Save game: returns to the last safe point,Sauvegarder : retour au dernier point sûr,Guardar: vuelve al último punto seguro
+Acima das Nuvens,Acima das Nuvens,Above the Clouds,Au-dessus des nuages,Por encima de las nubes
+A torre da montanha só repete. O sinal vem de outro lugar.,A torre da montanha só repete. O sinal vem de outro lugar.,The mountain tower only repeats. The signal comes from somewhere else.,La tour de la montagne ne fait que répéter. Le signal vient d'ailleurs.,La torre de la montaña solo repite. La señal viene de otro lugar.
+Pegue o gancho no abrigo da equipe da torre.,Pegue o gancho no abrigo da equipe da torre.,Take the hook from the tower crew's shelter.,Prenez le grappin dans l'abri de l'équipe de la tour.,Toma el gancho en el refugio del equipo de la torre.
+Lance o gancho na argola amarela e suba.,Lance o gancho na argola amarela e suba.,Throw the hook at the yellow frame and climb.,Lancez le grappin sur l'arceau jaune et grimpez.,Lanza el gancho al marco amarillo y sube.
+Ande dentro da nuvem e abaixe-se no céu limpo. Suba o segundo paredão.,Ande dentro da nuvem e abaixe-se no céu limpo. Suba o segundo paredão.,Walk inside the cloud and crouch when the sky clears. Climb the second cliff.,Marchez dans le nuage et accroupissez-vous par ciel clair. Grimpez la deuxième paroi.,Camina dentro de la nube y agáchate con el cielo despejado. Sube la segunda pared.
+Passe por ele abaixado. Suba o último paredão.,Passe por ele abaixado. Suba o último paredão.,Crouch to get past it. Climb the last cliff.,Passez accroupi. Grimpez la dernière paroi.,Pasa agachado. Sube la última pared.
+Chegue à torre e ouça o registro.,Chegue à torre e ouça o registro.,Reach the tower and listen to the log.,Atteignez la tour et écoutez le journal.,Llega a la torre y escucha el registro.
+Desligue a repetidora.,Desligue a repetidora.,Switch off the repeater.,Éteignez le répéteur.,Apaga la repetidora.
+Escute.,Escute.,Listen.,Écoutez.,Escucha.
+"Ele mergulha em quem anda de pé no céu limpo.
+Abaixe-se, ou espere a nuvem.","Ele mergulha em quem anda de pé no céu limpo.
+Abaixe-se, ou espere a nuvem.","It dives at whoever walks upright under a clear sky.
+Crouch, or wait for the cloud.","Il plonge sur qui marche debout par ciel clair.
+Accroupissez-vous, ou attendez le nuage.","Se lanza sobre quien camina de pie con el cielo despejado.
+Agáchate, o espera la nube."
+"Quem está de pé parece presa.
+Abaixe-se e deixe ele passar.","Quem está de pé parece presa.
+Abaixe-se e deixe ele passar.","Whoever stands looks like prey.
+Crouch and let it pass.","Qui reste debout ressemble à une proie.
+Accroupissez-vous et laissez-le passer.","Quien está de pie parece una presa.
+Agáchate y déjalo pasar."
+Ele estala o bico quando vê alguém. Abaixe-se!,Ele estala o bico quando vê alguém. Abaixe-se!,It clacks its beak when it sees someone. Get down!,Il claque du bec quand il voit quelqu'un. Baissez-vous !,Chasquea el pico cuando ve a alguien. ¡Agáchate!
+"Ele desceu e está andando entre as pedras.
+Abaixado, você não parece uma presa.","Ele desceu e está andando entre as pedras.
+Abaixado, você não parece uma presa.","It landed and is walking among the rocks.
+Crouched, you do not look like prey.","Il s'est posé et marche entre les rochers.
+Accroupi, vous ne ressemblez pas à une proie.","Bajó y camina entre las rocas.
+Agachado, no pareces una presa."
+EQUIPE DA TORRE,EQUIPE DA TORRE,TOWER CREW,ÉQUIPE DE LA TOUR,EQUIPO DE LA TORRE
+Pegar o gancho e a corda,Pegar o gancho e a corda,Take the hook and rope,Prendre le grappin et la corde,Tomar el gancho y la cuerda
+Lançar o gancho,Lançar o gancho,Throw the hook,Lancer le grappin,Lanzar el gancho
+REPETIDORA 3,REPETIDORA 3,REPEATER 3,RÉPÉTEUR 3,REPETIDORA 3
+Ouvir o registro da torre,Ouvir o registro da torre,Play the tower log,Écouter le journal de la tour,Oír el registro de la torre
+Desligar a repetidora,Desligar a repetidora,Switch off the repeater,Éteindre le répéteur,Apagar la repetidora
+Gancho e corda. As argolas amarelas marcam a subida.,Gancho e corda. As argolas amarelas marcam a subida.,Hook and rope. The yellow frames mark the way up.,Grappin et corde. Les arceaux jaunes marquent la montée.,Gancho y cuerda. Los marcos amarillos señalan la subida.
+Segure {W} para subir e {S} para descer.,Segure {W} para subir e {S} para descer.,Hold {W} to climb and {S} to go down.,Maintenez {W} pour monter et {S} pour descendre.,Mantén {W} para subir y {S} para bajar.
+Céu limpo: na corda não há como se esconder.,Céu limpo: na corda não há como se esconder.,Clear sky: on the rope there is nowhere to hide.,"Ciel clair : sur la corde, nulle part où se cacher.",Cielo despejado: en la cuerda no hay dónde esconderse.
+"Ele vê tudo no céu limpo. Abaixe-se, ou fique atrás de uma pedra.","Ele vê tudo no céu limpo. Abaixe-se, ou fique atrás de uma pedra.","It sees everything under a clear sky. Crouch, or stay behind a rock.","Par ciel clair, il voit tout. Accroupissez-vous, ou restez derrière un rocher.","Con el cielo despejado lo ve todo. Agáchate, o quédate detrás de una roca."
+"O vento traz a nuvem. Dentro dela, dá para andar.","O vento traz a nuvem. Dentro dela, dá para andar.","The wind brings the cloud. Inside it, you can walk.","Le vent amène le nuage. Dedans, on peut marcher.",El viento trae la nube. Dentro de ella se puede caminar.
+Acima das nuvens não há mais barulho nenhum. Só a torre.,Acima das nuvens não há mais barulho nenhum. Só a torre.,Above the clouds there is no sound left. Only the tower.,"Au-dessus des nuages, plus aucun bruit. Seulement la tour.",Por encima de las nubes ya no hay ningún ruido. Solo la torre.
+"Abaixado, ele passa por cima.","Abaixado, ele passa por cima.","Crouched, it flies right over you.","Accroupi, il passe au-dessus.","Agachado, pasa por encima."
+[registro] — Repetidora três. Daqui não sai voz nenhuma.,[registro] — Repetidora três. Daqui não sai voz nenhuma.,[log] — Repeater three. No voice comes from here.,[journal] — Répéteur trois. Aucune voix ne part d'ici.,[registro] — Repetidora tres. De aquí no sale ninguna voz.
+[registro] — Ela só repete o que chega na dezessete.,[registro] — Ela só repete o que chega na dezessete.,[log] — It only repeats what comes in on seventeen.,[journal] — Il ne fait que répéter ce qui arrive sur la dix-sept.,[registro] — Solo repite lo que llega por la diecisiete.
+Silêncio.,Silêncio.,Silence.,Silence.,Silencio.
+DAVI — Eu desliguei a torre. E ela continua falando.,DAVI — Eu desliguei a torre. E ela continua falando.,DAVI — I switched the tower off. And she keeps talking.,DAVI — J'ai éteint la tour. Et elle continue de parler.,DAVI — Apagué la torre. Y ella sigue hablando.
+A torre só repetia. A voz vem de outro lugar.,A torre só repetia. A voz vem de outro lugar.,The tower only repeated it. The voice comes from somewhere else.,La tour ne faisait que répéter. La voix vient d'ailleurs.,La torre solo la repetía. La voz viene de otro lugar.
+A torre fica lá em cima. Alguém já subiu por aqui.,A torre fica lá em cima. Alguém já subiu por aqui.,The tower is up there. Someone has climbed this way before.,La tour est là-haut. Quelqu'un est déjà monté par ici.,La torre está allá arriba. Alguien ya subió por aquí.
+Um ninho. Ele não estava caçando. Estava guardando.,Um ninho. Ele não estava caçando. Estava guardando.,A nest. It was not hunting. It was guarding.,Un nid. Il ne chassait pas. Il veillait.,Un nido. No estaba cazando. Estaba cuidando.
+PONTO FRACO,PONTO FRACO,WEAK SPOT,POINT FAIBLE,PUNTO DÉBIL
+Encare com a lanterna acesa. Nunca corra.,Encare com a lanterna acesa. Nunca corra.,Face them with the flashlight on. Never run.,"Faites-leur face, lampe allumée. Ne courez jamais.",Enfréntalos con la linterna encendida. Nunca corras.
+"Esconda-se entre as árvores, ou agache no capim, parado.","Esconda-se entre as árvores, ou agache no capim, parado.","Hide among the trees, or crouch still in the tall grass.","Cachez-vous entre les arbres, ou accroupi et immobile dans l'herbe.","Escóndete entre los árboles, o agáchate quieto en la hierba."
+"Saia da água, ou jogue uma pedra longe dentro dela.","Saia da água, ou jogue uma pedra longe dentro dela.","Get out of the water, or throw a stone far into it.","Sortez de l'eau, ou jetez-y une pierre au loin.","Sal del agua, o lanza una piedra lejos dentro de ella."
+Abaixe-se: ele passa direto. Uma pedrada o manda embora.,Abaixe-se: ele passa direto. Uma pedrada o manda embora.,Crouch: it goes right past. A stone hit sends it away.,Accroupissez-vous : il passe. Un jet de pierre le chasse.,Agáchate: pasa de largo. Una pedrada lo ahuyenta.
+Espere ele chegar perto e saia de lado. Uma pedrada o atordoa.,Espere ele chegar perto e saia de lado. Uma pedrada o atordoa.,"Let it get close, then step aside. A stone hit stuns it.",Laissez-le approcher et écartez-vous. Une pierre l'étourdit.,Espera a que se acerque y hazte a un lado. Una pedrada lo aturde.
+"Luz nos olhos dele, ou uma pedrada: ele foge.","Luz nos olhos dele, ou uma pedrada: ele foge.","Light in its eyes, or a stone hit: it runs.","Lumière dans les yeux, ou une pierre : il fuit.","Luz en los ojos, o una pedrada: huye."
+Não é uma ameaça. Só não fique embaixo dele.,Não é uma ameaça. Só não fique embaixo dele.,No threat. Just do not stand under it.,"Pas une menace. Ne restez pas dessous, c'est tout.",No es una amenaza. Solo no te quedes debajo.
+"Recue devagar. Se ele investir, saia de lado ou acenda um sinalizador.","Recue devagar. Se ele investir, saia de lado ou acenda um sinalizador.","Back away slowly. If it charges, step aside or light a flare.","Reculez lentement. S'il charge, écartez-vous ou allumez une fusée.","Retrocede despacio. Si embiste, hazte a un lado o enciende una bengala."
+Não ataca. Fique de olho nele: ele vê o perigo antes de você.,Não ataca. Fique de olho nele: ele vê o perigo antes de você.,It does not attack. Watch it: it sees danger before you do.,N'attaque pas. Observez-le : il voit le danger avant vous.,No ataca. Obsérvalo: ve el peligro antes que tú.
+"Não chegue por trás. Se a cauda balançar, afaste-se.","Não chegue por trás. Se a cauda balançar, afaste-se.","Do not come from behind. If the tail swings, move away.","N'arrivez pas par derrière. Si la queue bouge, éloignez-vous.","No te acerques por detrás. Si mueve la cola, aléjate."
+"Quando a cauda subir, saia de lado. Ele é lento.","Quando a cauda subir, saia de lado. Ele é lento.","When the tail goes up, step aside. It is slow.","Quand la queue se lève, écartez-vous. Il est lent.","Cuando suba la cola, hazte a un lado. Es lento."
+Ande devagar perto dele. Ofereça comida.,Ande devagar perto dele. Ofereça comida.,Walk slowly near it. Offer food.,Marchez lentement près de lui. Offrez à manger.,Camina despacio cerca de él. Ofrécele comida.
+NO GRAVADOR,NO GRAVADOR,ON THE RECORDER,AU MAGNÉTOPHONE,EN LA GRABADORA
+"Gravado, espanta quase todos: manadas, chifres e os outros carnívoros.","Gravado, espanta quase todos: manadas, chifres e os outros carnívoros.","Recorded, it scares almost everything: herds, horns and other hunters.","Enregistré, il fait fuir presque tous : troupeaux, cornes et autres chasseurs.","Grabado, espanta a casi todos: manadas, cuernos y otros carnívoros."
+"Gravado, espanta as manadas, os chifres e o Dilofossauro.","Gravado, espanta as manadas, os chifres e o Dilofossauro.","Recorded, it scares herds, horns and the Dilophosaurus.","Enregistré, il fait fuir troupeaux, cornes et Dilophosaure.","Grabado, espanta a las manadas, los cuernos y al Dilofosaurio."
+"Gravado, espanta as manadas.","Gravado, espanta as manadas.","Recorded, it scares the herds away.","Enregistré, il fait fuir les troupeaux.","Grabado, espanta a las manadas."
+"Gravado, chama a própria manada.","Gravado, chama a própria manada.","Recorded, it calls its own herd.","Enregistré, il appelle son propre troupeau.","Grabado, llama a su propia manada."
+"Gravado, acalma e guia os filhotes.","Gravado, acalma e guia os filhotes.","Recorded, it calms and leads the young.","Enregistré, il calme et guide les petits.","Grabado, calma y guía a las crías."
+O bico gravado não assusta ninguém.,O bico gravado não assusta ninguém.,Its recorded beak scares no one.,Son bec enregistré n'effraie personne.,Su pico grabado no asusta a nadie.
+O grito gravado atrai o T. rex.,O grito gravado atrai o T. rex.,Its recorded scream draws the T. rex.,Son cri enregistré attire le T. rex.,Su grito grabado atrae al T. rex.
+"Teme o fogo e o rugido do T. rex, mesmo gravado.","Teme o fogo e o rugido do T. rex, mesmo gravado.","It fears fire and the T. rex roar, even recorded.","Il craint le feu et le rugissement du T. rex, même enregistré.","Teme al fuego y al rugido del T. rex, incluso grabado."

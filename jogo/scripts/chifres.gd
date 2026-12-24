@@ -112,9 +112,10 @@ func _ouvir(pos: Vector3, alcance: float) -> void:
 	elif d < alcance * 1.4 and raiva < 0.5:       # longe, so levantam a cabeca
 		_irritar(0.12)
 
-## O fogo os faz recuar.
+## O fogo os faz recuar, e a voz de um carnivoro grande tambem, mesmo vinda do gravador.
 func _fogo(pos: Vector3, alcance: float, som: String) -> void:
-	if som != "fogo" or _perto(pos) > minf(alcance, 22.0) or estado == CARGA:
+	var voz := som in ["rugido", "urro"]
+	if som != "fogo" and not voz or _perto(pos) > (45.0 if voz else minf(alcance, 22.0)) or estado == CARGA:
 		return
 	raiva = 0.0
 	_tregua = 8.0

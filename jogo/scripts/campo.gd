@@ -42,7 +42,7 @@ var fauna := Fauna.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
 var _caindo := false
 var _seco := true
-var _volta_rex := 50.0
+var _volta_rex := 75.0
 var _salva_vidas: Vulto
 var abrigo := Vector2.INF       # ponto seguro fora da trilha
 var _niveis: Array[float] = []  # altura de cada terreno aplainado
@@ -1259,6 +1259,9 @@ func _cena_rex() -> void:
 		return
 	eventos["rex"] = "passando"
 	_dizer("capim", "Agache no capim e apague a luz.")
+	if Nivel.atual < 3 and vida == 0:              # primeiro ele so se mostra, do outro lado do campo
+		_por_rex(false, Vector3(-52, 0, 20), [Vector3(-34, 0, 16), Vector3(-28, 0, 0), Vector3(-46, 0, -4), Vector3(-70, 0, 6)])
+		return
 	_por_rex(false, Vector3(-46, 0, 14), [Vector3(trilha(22) - 5, 0, 22), Vector3(24, 0, 9), Vector3(-6, 0, 2), Vector3(-22, 0, 26), Vector3(14, 0, 30), Vector3(60, 0, 6)])
 
 # ---------- Quetzalcoatlus: avisa, e bica quem passa em pe por perto ----------

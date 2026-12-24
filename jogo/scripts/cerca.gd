@@ -367,7 +367,11 @@ func _roubar() -> void:
 		if esta != _cena or not is_inside_tree():
 			return
 		t += get_physics_process_delta_time()
-	davi.ferir(1, ladrao.global_position)
+	if Nivel.atual == 3:                              # na primeira missao o susto basta
+		davi.ferir(1, ladrao.global_position)
+	else:
+		davi.cam.golpe((davi.global_position - ladrao.global_position) * Vector3(1, 0, 1))
+		davi._tocar(Kit.som("impacto"), -4, 1)
 	davi.cam.tremor = 1.2
 	ladrao.falar("garra1", 6)
 	Mochila.zerar()
