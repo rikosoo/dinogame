@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -3205,6 +3205,110 @@ func sirene() -> void:
 		Input.action_release("agachar")
 		await _seg(7)
 		ok("termina vivo", fim[0] and not d.morto, "feridas %d, esperou %.0f s" % [d.ferimentos, esperou[0]])
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 12. "" vai agachado e descansa nas pedras; "correndo" atravessa correndo; "errado" pega o caminho do leste;
+## "cair" pula na agua; "passeio".
+func pantano() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var c := Pantano.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var e := c.espino
+	var m := "pantano"
+	await _seg(1)
+	ok("começa longe dele, com os sapos cantando", Missoes.seguida == m and Missoes.passo[m] == 0 and e.ativo and e.distancia(d.global_position) > 18 and c._coro.size() > 20, "%.0f m, %d coros" % [e.distancia(d.global_position), c._coro.size()])
+	var maior := [0.0, 0.0, 0]
+	# vai pelos pontos; em cada pedra espera a atencao baixar
+	var por := func(l: Array, correr: bool, calma: bool) -> void:
+		for q: Vector2 in l:
+			if d.morto:
+				return
+			if calma:
+				Input.action_press("agachar")
+			await _ate_ponto(c, q, correr, 25)
+			_soltar()
+			maior[0] = maxf(maior[0], e.atencao)
+			var t := 0.0
+			while calma and t < 40 and not d.morto and d.global_position.y > 0.0 and (e.atencao > 0.05 or e.estado != Predador.ROTINA or e.distancia(d.global_position) < 9):
+				await _seg(0.25)
+				t += 0.25
+			maior[1] += t
+	if como == "correndo":
+		var t := 0.0
+		for q: Vector2 in Pantano.BAIXIOS[0] + Pantano.BAIXIOS[0].duplicate().slice(0, 4) + Pantano.BAIXIOS[0]:
+			await _ate_ponto(c, q, true, 25)
+			if d.ferimentos > 0 or d.morto:
+				break
+		ok("quem corre na água é atacado", c._bramou and (d.ferimentos > 0 or d.morto), "bramiu %s, feridas %d" % [c._bramou, d.ferimentos])
+		c.renascer()
+		await _seg(1)
+		ok("renasce em paz", d.ferimentos == 0 and not d.morto and not c.em_perigo())
+		_soltar()
+	elif como == "cair":
+		await por.call([Vector2(0, 58.5), Vector2(0, 55.4), Vector2(-0.9, 53.5), Vector2(-2, 51.8)], false, true)
+		ok("fica em pé na pedra, fora da água", d.agua == 0 and d.global_position.y > 0.0, "%s" % d.global_position)
+		var antes: float = e.atencao
+		await _seg(4)
+		ok("na pedra ele não sente nada", e.atencao <= antes)
+		await _ate_ponto(c, Vector2(-2.6, 50.6), false, 3.0)
+		_virar(d, c._em(Vector2(-4.4, 47.8)))
+		Input.action_press("correr")
+		Input.action_press("frente")
+		await _seg(0.15)
+		d.pedir_pulo()
+		await _seg(0.9)
+		_soltar()
+		await _seg(0.3)
+		ok("cair na água chama ele na hora", c._bramou or e.distancia(d.global_position) > Espino.SENTE, "%s a %.0f m" % [c._bramou, e.distancia(d.global_position)])
+		# a parede do fundo segura quem tenta sair do baixio
+		d.reviver(c._em(Vector2(-4.9, 44)), PI / 2)
+		e.recolher()
+		var fundo := 0.0
+		for alvo: Vector2 in [Vector2(-30, 44), Vector2(30, 44), Vector2(-30, 50)]:
+			await _ate_ponto(c, alvo, true, 7)
+			fundo = maxf(fundo, c.fundura(d.global_position.x, d.global_position.z))
+		ok("ninguém anda para o fundo", fundo < 1.5, "%.2f m" % fundo)
+	else:
+		if como == "passeio":
+			await por.call([Vector2(0, 58), Vector2(-2, 51.8), Vector2(-5, 44.2), Vector2(0, 35.8), Vector2(3, 29), Vector2(4, 22)], false, false)
+		else:
+			await por.call([Vector2(0, 58.5), Vector2(0, 55.4), Vector2(-0.9, 53.5), Vector2(-2, 51.8), Vector2(-4.9, 46.2), Vector2(-5.3, 44.2), Vector2(-4.4, 42.4), Vector2(-1.4, 37.3), Vector2(0, 35.8), Vector2(3, 29), Vector2(4, 24)], false, true)
+		ok("chega à primeira ilha", Missoes.passo[m] == 1 and not d.morto, "%s, feridas %d, esperou %.0f s" % [d.global_position, d.ferimentos, maior[1]])
+		await por.call([Vector2(6.4, 14.6), Vector2(7.6, 11.4), Vector2(9.0, 10.0), Vector2(13.3, 4.0), Vector2(13.9, 2.1), Vector2(13.9, 0.1), Vector2(12.2, -7.4), Vector2(10.6, -13.0), Vector2(7.5, -14.6)], false, como != "passeio")
+		ok("chega à casa de bombas", Missoes.passo[m] == 2 and not d.morto, "%s, feridas %d" % [d.global_position, d.ferimentos])
+		await _ate_ponto(c, Vector2(5.4, -15.4), false, 15)
+		var antes: float = c._boia[5].x
+		await _seg(1)
+		ok("antes, as folhas não andam", c._boia[5].x == antes)
+		ok("abre a comporta", await _segurar(c, c.volante) and Missoes.passo[m] == 3 and c.aberta, "%s" % d.global_position)
+		await _seg(3)
+		ok("as folhas andam", c._boia[5].x != antes)
+		ok("na bifurcação a bússola se cala", c.alvo(m) == Vector2.INF or Nivel.paz())
+		if como == "errado":
+			await por.call([Vector2(6, -23), Vector2(15, -23), Vector2(20, -24), Vector2(21.8, -25), Vector2(28.2, -28.2), Vector2(33.5, -31.5), Vector2(36.4, -33)], false, true)
+			ok("o caminho do leste não tem saída", c._dica.has("leste") and Missoes.passo[m] == 3 and not d.morto, "%s" % d.global_position)
+			await por.call([Vector2(33.5, -31.5), Vector2(28.2, -28.2), Vector2(21.8, -25), Vector2(20, -24), Vector2(15, -23), Vector2(6, -23)], false, true)
+			ok("depois de um tempo, a bússola ajuda", not d.morto and c.alvo(m) != Vector2.INF, "%.0f s" % c._perdido)
+		else:
+			await _seg(12)
+			await por.call([Vector2(2.6, -20.5), Vector2(-0.5, -23.2), Vector2(-3.4, -25.0), Vector2(-5.2, -26.0), Vector2(-11.4, -29.6), Vector2(-13.0, -31.0), Vector2(-19.0, -38.0), Vector2(-20.0, -39.8), Vector2(-20.0, -41.8), Vector2(-18.8, -49.2), Vector2(-17.4, -50.8), Vector2(-13.2, -57.4), Vector2(-13, -63)], false, como != "passeio")
+			ok("sobe no telhado", Missoes.passo[m] == 4 and not d.morto, "%s, feridas %d" % [d.global_position, d.ferimentos])
+			await _ate_ponto(c, Vector2(-8.5, -67.8), false, 15)
+			ok("abre a escotilha", await _segurar(c, c.escotilha) and Missoes.feita(m), "%s" % d.global_position)
+			await _seg(13)
+			ok("termina vivo", fim[0] and not d.morto, "feridas %d, atenção máxima %.2f, esperou %.0f s, %.0f s de jogo" % [d.ferimentos, maior[0], maior[1], c._t])
+	_soltar()
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()

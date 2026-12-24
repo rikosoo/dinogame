@@ -204,3 +204,10 @@ d=9.0; x=t(d); f=np.interp(x,[0,2.6,4.6,7,9],[170,560,590,430,380]); save("siren
 rng=np.random.default_rng(257)
 x=t(9); f=430+165*np.sin(2*np.pi*x/8-np.pi/2); save("sirene_loop",loop(lp(np.tanh(2.2*(tone(f)+.6*tone(f*1.5)+.25*tone(f*2.01))),2600),1.0),.7,False)
 save("radio_genesis",radio(fala("Ele cortou a última. É o irmão dela. Deixem que venha.",25,125)),.75)
+
+# ---- pantano ----
+rng=np.random.default_rng(271)
+def sapo(d,f,p): x=t(d); return (tone(np.full(len(x),f*1.))+.6*tone(np.full(len(x),f*2.1))+.3*tone(np.full(len(x),f*3.)))*np.maximum(0,np.sin(2*np.pi*p*x))**3*np.minimum(1,x/.05)*np.minimum(1,(d-x)/.1)
+save("sapo1",rev(sapo(1.1,310,16),1.0,.25),.7)
+save("sapo2",rev(np.concatenate([sapo(.28,520,30),np.zeros(int(R*.18)),sapo(.28,540,30),np.zeros(int(R*.16)),sapo(.3,530,30)]),1.0,.25),.6)
+save("pantano_lia",radio(fala("Dia um. Ela repetiu o meu nome. Ninguém ensinou.",62,120,"pt-br+f3")),.75)

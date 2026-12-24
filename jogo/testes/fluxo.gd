@@ -220,8 +220,12 @@ func _ready() -> void:
 	ok("da central se sai para a sirene", j.cena is Sirene and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 11)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
+	await _seg(7)
+	ok("da galeria se sai no pântano", j.cena is Pantano and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 12)
+	j.cena.eventos["fim"] = true
+	j.cena.terminou.emit()
 	await _seg(4)
-	ok("depois da sirene vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
+	ok("depois do pântano vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
 	await _tecla(KEY_R)
 	await _seg(3)
 	ok("R volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
@@ -247,6 +251,9 @@ func _ready() -> void:
 	await _tecla(KEY_F2)
 	await _seg(3)
 	ok("F2 leva à sirene", j.cena is Sirene)
+	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva ao pântano", j.cena is Pantano)
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à área de teste", j.cena is AreaTeste)
@@ -277,7 +284,7 @@ func _ready() -> void:
 	v.davi.ferir(3, Vector3.ZERO, "x")
 	await _seg(9)
 	ok("morrer depois do posto funciona", not v.davi.morto and v.posto.ligado and absf(v.davi.global_position.z - 49) < 1, "%s seguro %s abrigo %s" % [v.davi.global_position, v._seguro, v.abrigo])
-	j.qual_cena = 11
+	j.qual_cena = 12
 	j.abrir()
 	await _seg(3)
 	j.cena.eventos["fim"] = true

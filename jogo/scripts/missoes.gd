@@ -39,6 +39,9 @@ const LISTA := {
 	"sirene": {"nome": "A Sirene", "pista": Vector2.INF,
 		"historia": 11, "fim": "A sirene foi ligada por rádio, de fora da cidade. Alguém sabe que ele está aqui.",
 		"passos": ["Três alto-falantes chamam tudo o que caça. Corte o cabo de um poste.", "Corte o cabo do outro poste, quando o T. rex sair de lá.", "Entre no quartel dos bombeiros, embaixo da torre.", "Corte o cabo da torre, no fundo do quartel.", "Atravesse o pátio e desça pela galeria."]},
+	"pantano": {"nome": "Água Parada", "pista": Vector2.INF,
+		"historia": 12, "fim": "A corrente leva a um prédio da Gênesis, debaixo d'água. As luzes ainda estão acesas.",
+		"passos": ["Atravesse até a primeira ilha, de pedra em pedra.", "Siga pelas pedras até a luz da casa de bombas.", "Abra a comporta, no volante vermelho.", "São três caminhos. Siga as folhas secas que a água leva.", "Abra a escotilha, no telhado do prédio afundado."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -177,7 +180,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

@@ -30,7 +30,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 ## Capítulo 4: Pântano dos Esquecidos
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 12 | Água Parada | Cruza o pântano lendo os sinais na água, de pedra em pedra | Espinossauro | A corrente leva a um prédio afundado | Nova |
+| 12 | Água Parada | Cruza o pântano lendo os sinais na água, de pedra em pedra | Espinossauro | A corrente leva a um prédio afundado | Feita |
 | 13 | O Laboratório Submerso | Explora salas meio alagadas e recupera as gravações de Lia | Espinossauro | A Gênesis queria animais que obedecessem à voz humana | Nova |
 | 14 | A Porta de Dentro | Atrai o animal encouraçado para que a cauda dele quebre a parede selada | Anquilossauro | O colapso foi uma escolha. Lia soltou os animais para esconder um só | Nova |
 
@@ -62,7 +62,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | Floresta dos Sussurros | Vegetação densa, neblina constante, torres de observação e predadores escondidos | Pronta |
 | Vale dos Gigantes | Grandes campos, manadas de herbívoros e tranquilidade | Pronta |
 | Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
-| Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | A fazer |
+| Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | Entrada pronta (missão 12). Falta o laboratório submerso, missões 13 e 14 |
 | Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | A fazer |
 | Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | A fazer |
 
@@ -75,6 +75,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 3. **Missão 1**, a travessia da cerca.
 4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
    **Missões 8 a 11.** Feitas: a cidade começa no fim da planície, depois vêm o centro, a central e o quartel da sirene. A galeria do pátio leva ao pântano.
+   **Missão 12.** Feita: a escotilha no telhado do prédio afundado é a entrada da missão 13.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).
