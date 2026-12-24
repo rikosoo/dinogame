@@ -276,3 +276,9 @@ a=fala("Davi Moura.",32,125,"pt-br+m3"); a=resample(a,int(len(a)*1.16)); x=np.ar
 e=lp(np.abs(a),12); a=a*(.76+.24*np.sign(np.sin(2*np.pi*27*x)))+.3*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1800)*e*.5
 save("davi_imitado",rev(lp(a,3200),2.2,.5),.85)
 save("teste31",radio(fala("Teste trinta e um. Ela repetiu a ordem. Os cinco animais deitaram. O cliente quer doze.",38,122,"pt-br+m1")),.75)
+
+# ---- nucleo ----
+rng=np.random.default_rng(19)
+save("porta_reconhece",radio(fala("Davi Moura. Voz reconhecida.",50,120,"pt-br+f1")),.6)
+for k,f in enumerate(["Terceira noite presa aqui. O rádio ainda funciona.","Ontem chamei, e dois homens desceram para me buscar.","Ela ouviu tudo pela grade. Só eu voltei.","Hoje ela chamou igual a mim. E desceu mais gente.","Ela não mente. Só aprendeu que chamar funciona."]): save(f"lia_n{k+1}",radio(fala(f,62,116,"pt-br+f3")),.75)
+save("lia_chama",radio(fala("Socorro. Tem alguém aí? Eu estou aqui embaixo.",62,112,"pt-br+f3")),.75)

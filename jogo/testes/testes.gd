@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4303,6 +4303,169 @@ func cartoes() -> void:
 		ok("pega o cartão de %s" % como, c.cartoes & (1 << k) != 0 and vezes <= 3, "%d tentativas, em %s" % [vezes, d.global_position])
 		await _andar_sala(c, [Vector3(-20, 0, 2.5), Vector3(12, 0, 23.5), Vector3(19.5, 0, -2)][k])
 		ok("sai pela outra passagem", not d.morto, "%s, ela a %.1f m" % [d.global_position, c.ela.distancia(d.global_position)])
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 19. "" as regras dela; "fita" grava, larga a fita e passa; "bobina" ouve Lia; "porta" abre com a fita; "boca" abre falando; "vida".
+func voz() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := "voz"
+	Missoes.achar(m)
+	Missoes.passo[m] = {"bobina": 3, "porta": 4, "boca": 4, "vida": 4}.get(como, 0)
+	var c := Nucleo.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	c.ela._rng.seed = 3
+	await _seg(0.5)
+	match como:
+		"":
+			var ruins := (c.pontos_ronda + Nucleo.RONDA2).filter(func(p: Vector3) -> bool: return c._solida(p))
+			ok("a ronda dela é livre", ruins.is_empty(), str(ruins))
+			ok("ela alcança os quartos de lado", not c.rota(Nucleo.GUARDA, Vector3(-16, 0, 21)).is_empty() and not c.rota(Nucleo.GUARDA, Vector3(16, 0, 21)).is_empty() and not c.rota(Nucleo.FUNDO, Vector3(-19, 0, -16)).is_empty() and not c.rota(Nucleo.FUNDO, Vector3(19, 0, -9)).is_empty())
+			ok("ela começa na frente da porta", Vector2(c.ela.global_position.x, c.ela.global_position.z).distance_to(Vector2(0, 11)) < 4 and c.ela.estado == Imitadora.RONDA)
+			var onde := c.ela.global_position
+			Ruido.distrair(Vector3(-9, 0, 20), 40, "pedra")
+			Ruido.distrair(Vector3(-9, 0, 20), 40, "gerador")
+			ok("pedra e máquina não enganam", c.ela.estado == Imitadora.RONDA)
+			for k in 3:
+				Ruido.distrair(Vector3(-16 + k * 1.5, 0, 21), 40, "davi_imitado")
+			ok("voz ela segue", c.ela.estado == Imitadora.INVESTIGA and c.ela.conhece["davi_imitado"] == 3, str(onde))
+			c.ela._atras = 4.0
+			c.ela._mudar(Imitadora.RONDA)
+			Ruido.distrair(Vector3(-13, 0, 21), 40, "davi_imitado")
+			ok("da terceira vez ela larga cedo", c.ela.estado == Imitadora.RONDA)
+			Ruido.distrair(Vector3(-13, 0, 24), 40, "lia_chama")
+			ok("mas voz nova engana de novo", c.ela.estado == Imitadora.INVESTIGA)
+			Missoes.passo[m] = 5
+			c.repor()
+			ok("quem morre com a porta aberta a encontra aberta", c._aberta and c._folhas[1].position.x > 3 and c.sala_de(d.global_position) != "" and c.seguro == Nucleo.ARQUIVO)
+			d.global_position = Vector3(c.seguro.x, 0.05, c.seguro.y)
+			c.guardar()
+			var g: Dictionary = Missoes.partida.duplicate()
+			c.continuar(g)
+			ok("continuar volta ao arquivo", c.sala_de(d.global_position) == "arquivo")
+		"fita":
+			var vezes := 0
+			while Missoes.passo[m] < 3 and vezes < 4:
+				vezes += 1
+				if d.morto:
+					await _seg(1)
+					c.renascer()
+				Input.action_press("agachar")
+				if Missoes.passo[m] == 0:
+					await _ate_ponto(c, Vector2(1.5, 32.0), false, 8)
+					Input.action_press("pegar")
+					await _seg(0.2)
+					Input.action_release("pegar")
+					await _seg(0.3)
+					ok("pega o gravador", Missoes.passo[m] == 1 and Mochila.tem("gravador"))
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, 31), false, 6)
+				for i in 200:
+					if Missoes.passo[m] >= 2:
+						break
+					await _seg(0.1)
+					if d.ferramentas.chamado == "davi_imitado":
+						Input.action_press("gravar")
+						await _seg(0.1)
+						Input.action_release("gravar")
+				if vezes == 1:
+					ok("grava a voz que ela usa", Missoes.passo[m] == 2 and Mochila.fita == "davi_imitado")
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, 27.6), false, 6)
+				await _andar_sala(c, Vector3(-15.6, 0, 20.6))
+				Mochila.escolher("gravador")
+				d.ferramentas.largar_gravador()
+				await _andar_sala(c, Vector3(-9.0, 0, 25.6))
+				for i in 60:
+					if c.ela.global_position.x < -12 or d.morto:
+						break
+					await _seg(0.2)
+				await _andar_sala(c, Vector3(0, 0, 10.0))
+				if not d.morto:
+					Input.action_press("agachar")
+					await _ate_ponto(c, Vector2(0, 6.2), false, 6)
+				_soltar()
+			ok("passa enquanto ela ouve a fita", Missoes.passo[m] == 3 and vezes <= 3, "%d tentativas, ela em %s" % [vezes, c.ela.global_position])
+			await _seg(1)
+			ok("a porta fecha e o ponto fica seguro", c._lamina1.position.y < 0.1 and c.seguro == Nucleo.ARQUIVO and not d.morto)
+		"bobina":
+			await _ate_ponto(c, Vector2(1.4, 4.0), false, 6)
+			ok("liga a bobina", await _segurar(c, c.bobina))
+			await _seg(38)
+			ok("a fita fica com a voz de Lia e a passagem abre", Missoes.passo[m] == 4 and Mochila.fita == "lia_chama" and c._lamina2.position.y > 2.4 and c.ela.estado != Imitadora.MATA)
+		"porta", "boca":
+			var vezes := 0
+			while Missoes.passo[m] < 6 and vezes < 5:
+				vezes += 1
+				if d.morto:
+					await _seg(1)
+					c.renascer()
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, -1.6), false, 6)
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, -4.8), false, 6)
+				for i in 100:
+					if d.morto or c.ela.global_position.z > -14 and c.ela.distancia(d.global_position) > 6:
+						break
+					await _seg(0.2)
+				await _andar_sala(c, Vector3(6.2, 0, -8.0) if c.ela.global_position.x < 0 else Vector3(-6.2, 0, -8.0))
+				await _andar_sala(c, Vector3(1.4, 0, -25.8))
+				if d.morto:
+					continue
+				if como == "porta":
+					Mochila.itens.gravador = 1
+					Mochila.fita = "davi_imitado"
+					Mochila.escolher("gravador")
+					d.ferramentas.largar_gravador()
+					await _seg(1.5)
+				elif Missoes.passo[m] == 4:
+					await _segurar(c, c.falar_nome)
+				if vezes == 1:
+					ok("a porta reconhece a voz", Missoes.passo[m] == 5)
+				for i in 60:
+					if c._aberta or d.morto:
+						break
+					await _seg(0.1)
+				await _ate_ponto(c, Vector2(0, -26.6), false, 3)
+				await _ate_ponto(c, Vector2(0, -31), true, 5)
+				_soltar()
+			ok("entra no Núcleo", Missoes.passo[m] == 6, "%d tentativas, %s" % [vezes, d.global_position])
+			await _seg(13)
+			await _ate_ponto(c, Vector2(0, -36.6), false, 9)
+			ok("olha os controles", await _segurar(c, c.painel))
+			await _seg(20)
+			ok("a missão termina", fim[0] and Missoes.feita(m))
+		"vida":
+			var dentro := 0
+			var parada := 0.0
+			var pior := 0.0
+			var antes := Vector3.ZERO
+			var lados := {}
+			c.ela._rondar()
+			for i in 2400:
+				await _seg(0.1)
+				var p := c.ela.global_position
+				dentro += int(c._solida(p))
+				parada = parada + 0.1 if c.ela.estado != Imitadora.FAREJA and c.ela._espera <= 0 and p.distance_to(antes) < 0.02 else 0.0
+				pior = maxf(pior, parada)
+				antes = p
+				lados[c.sala_de(p)] = true
+				if i % 300 == 299:
+					Ruido.distrair([Vector3(-19, 0, -15), Vector3(19, 0, -8), Vector3(0, 0, -25)][(i / 300) % 3], 60, "lia_chama")
+			ok("nunca entra em móveis", dentro == 0, str(dentro))
+			ok("nunca fica presa", pior < 1.5, "%.1f s" % pior)
+			ok("anda pelo reator e pelos lados", lados.has("reator") and lados.has("sala_o") and lados.has("sala_l") and not lados.has("arquivo") and not lados.has("nucleo"), str(lados.keys()))
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()

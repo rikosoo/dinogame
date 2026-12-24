@@ -45,7 +45,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
 | 18 | Três Cartões | Desce ao subsolo e abre três alas, em qualquer ordem, no escuro | A Imitadora | Tomé religou a energia para a enfermaria. A do Posto 3 não era a única | Feita |
-| 19 | A Voz de Davi | Ela passa a usar a voz dele. O gravador vira a única defesa | A Imitadora | Ela aprendeu a frase com Lia. Ela chama porque chamar funciona | Nova |
+| 19 | A Voz de Davi | Ela passa a usar a voz dele. O gravador vira a única defesa | A Imitadora | Ela aprendeu a frase com Lia. Ela chama porque chamar funciona | Feita |
 | 20 | Silêncio | A escolha final, feita com uma ação: cortar a energia, abrir a porta ao mundo ou guiá-la para longe com a voz de Lia | A Imitadora | Um dos três finais | Nova |
 
 ## Como as secundárias pesam na história
@@ -64,7 +64,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
 | Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | Pronta (missões 12 a 14) |
 | Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | Pronta (missões 15 a 17) |
-| Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | Em andamento (missão 18 pronta; faltam a 19 e a 20) |
+| Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | Em andamento (missões 18 e 19 prontas; falta a 20) |
 
 A cerca, a aldeia e a planície ligam uma região à outra.
 
@@ -82,6 +82,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
    **Missão 16.** Feita: o poço G-0, no planalto, desce para o Complexo (missão 18). Iara aparece no fim e leva à missão 17.
    **Missão 17.** Feita: Davi sai com o cartão de Lia, que abre a porta da missão 18. Iara avisa: lá embaixo, não responder. Lia morreu há oito anos, e a voz aprendeu com o rádio dela e com a Iara criança.
    **Missão 18.** Feita: a porta de baixo grava a voz de Davi, e no fim ela repete o nome dele do outro lado da porta. São quatro berços: Posto 3, salão, a que dorme e um aberto por dentro (sem dono ainda; a missão 19 pode usar). Davi fica preso no nível −1, diante da descida para o Núcleo.
+   **Missão 19.** Feita: a do quarto berço usa a voz de Davi. Lia ficou três noites presa ali, chamou no rádio, e ela copiou a frase. Davi termina no Núcleo, seguro, diante de três controles: ENERGIA, TRANSMISSÃO e SAÍDA DE CARGA (os três finais da missão 20). A voz de Lia fica na fita do gravador.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).

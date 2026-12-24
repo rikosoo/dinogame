@@ -15,6 +15,7 @@ var sala                        # a Sala ou o Complexo: rota, _solida, livre_cen
 var ronda: Array[Vector3] = []  # vazio: a ronda da sala inteira
 var profundo := false           # dorme ate alguem fazer barulho perto
 var sentido := 1.0
+var regra := "Ela não enxerga. Ela escuta."
 var rapidez := 1.0
 var estado := DORME
 var susto := 0.0
@@ -224,4 +225,4 @@ func _conduzir_morte(dt: float) -> void:
 	var p := davi.global_position
 	rotation.y = lerp_angle(rotation.y, atan2(-(p.x - global_position.x), -(p.z - global_position.z)), 1.0 - exp(-12.0 * dt))
 	if t > 0.3 and not davi.morto and davi.controle:
-		davi.ferir(3, global_position, "Ela não enxerga. Ela escuta.")
+		davi.ferir(3, global_position, regra)

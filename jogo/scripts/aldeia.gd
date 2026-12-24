@@ -156,7 +156,7 @@ func _comecar() -> void:
 		Missoes.achar("caio")
 	elif Missoes.feita("caio"):
 		Missoes.achar("estrada")
-	Missoes.seguida = "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
+	Missoes.seguida = "voz" if Missoes.achada("voz") and not Missoes.feita("voz") else "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
 	repor()
 
 func _obstaculo(x: float, z: float, r: float) -> void:
@@ -493,7 +493,7 @@ func alvo(id: String) -> Vector2:
 		return [pt, TORRE + Vector2(0, 2.4) if not no_alto else Vector2.INF, FOGO + Vector2(1.2, 1.6), Vector2.INF, ENFERMARIA, pt][p]
 	if id == "caio" and p >= 0 and p < 4:
 		return [_pista(4), Vector2(caio.global_position.x, caio.global_position.z), pt if de_mao else Vector2(caio.global_position.x, caio.global_position.z), pt][p]
-	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes"]:
+	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz"]:
 		return PLACA
 	return Vector2.INF
 
