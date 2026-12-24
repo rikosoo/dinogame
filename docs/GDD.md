@@ -50,13 +50,15 @@ Há 22 anos, a organização **Gênesis** perdeu o controle da região do Vale. 
 | 5 | Montanhas do Silêncio | A torre da frequência 17. A transmissão vem de baixo da terra | Quem está falando? |
 | 6 | Complexo Gênesis | Terror fechado. A voz da irmã no escuro, e depois a voz do próprio Davi | — |
 
+As 20 missões principais estão em [MISSOES.md](MISSOES.md).
+
 ### Finais
 A escolha é uma ação no jogo, não um menu. As missões secundárias mudam quem está presente e o que Davi sabe.
 - **Silêncio:** cortar a energia. A Imitadora fica presa e a comunidade perde a enfermaria.
 - **Porta aberta:** revelar tudo ao mundo. A verdade sai, e com ela quem quer a tecnologia.
 - **Coexistência** (exige a história de Iara e "Frequência 17"): levar a Imitadora para uma caverna isolada, guiando-a com a voz gravada de Lia.
 
-**O destino de Lia:** ela viveu mais seis anos na região. Davi encontra o abrigo e o túmulo dela, cuidado por Iara, a criança que Lia criou.
+**O destino de Lia:** ela viveu mais catorze anos na região. Davi encontra o abrigo e o túmulo dela, cuidado por Iara, a criança que Lia criou.
 
 ---
 
@@ -149,7 +151,6 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 | Frequência 17 | Religar três torres | Necessária para o final Coexistência |
 | A Última Fotografia (feita) | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
 | O Homem da Floresta | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis |
-| O Ninho | Tirar alguém do meio de uma manada sem provocá-la | Missão inteira sem correr |
 | Antes do Silêncio | Reconstruir a última noite da cidade por gravações | Prova que o colapso foi uma escolha |
 
 **Acontecimentos no mundo:** migração cruzando a estrada, caçada entre animais, tempestade que muda rotas, pedido de socorro que pode ser verdadeiro ou não.

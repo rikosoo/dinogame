@@ -3,6 +3,7 @@
 Aventura de sobrevivência com dinossauros que você não pode matar. Godot 4 + Blender.
 
 - [Documento de design](docs/GDD.md)
+- [As 20 missões principais](docs/MISSOES.md)
 - [Prompts de desenvolvimento, por etapa](docs/PROMPTS.md)
 
 ## O que já dá para jogar

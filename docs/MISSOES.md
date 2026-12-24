@@ -1,0 +1,66 @@
+# As 20 missões principais
+
+Proposta para fechar a história do [documento de design](GDD.md). Cada missão tem um lugar, um animal que muda a regra, algo que se aprende e uma revelação que puxa a próxima.
+
+**Estado:** feita = dá para jogar hoje · parcial = existe um pedaço · nova = falta criar.
+
+## Prólogo e capítulo 1: Floresta dos Sussurros
+| # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
+|---|---|---|---|---|---|
+| 1 | A Cerca | Aprende o básico no acampamento e atravessa a cerca à noite. O primeiro ataque leva o equipamento dele | Deinonychus | A cerca tem energia. Alguém ainda cuida dela | Parcial (o treino existe; falta a travessia) |
+| 2 | A Voz na Frequência 17 | Atravessa a mata, o campo e o charco até a torre da luz vermelha | Deinonychus, T. rex, Espinossauro, Quetzalcoatlus | A frase da irmã é sempre igual, até na respiração | Feita |
+| 3 | A Moça da Mata | Segue sinais deixados nas árvores, cai numa armadilha e conhece Iara. Ela o guia sem lanterna, só pelos sons | Deinonychus | Há gente viva aqui. Iara reconhece o nome Lia e muda de assunto | Nova |
+| 4 | Amanhecer | Desce ao Vale e atravessa a manada junto do rio | Brachiosaurus | O lugar também é belo. Há fumaça de casas ao longe | Feita (falta a fumaça) |
+
+## Capítulo 2: Vale dos Gigantes
+| # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
+|---|---|---|---|---|---|
+| 5 | Os Que Ficaram | Chega à comunidade de Tomé e precisa ganhar confiança: aprende os chamados de alarme e fica de vigia uma noite | Parasaurolophus | Ninguém fala do Complexo. A enfermaria tem energia demais para um lugar tão pobre | Nova |
+| 6 | O Ninho | Tira um menino do meio da manada. A missão inteira sem correr | Triceratops | O menino foi até lá porque "a mãe chamou". A mãe dele morreu há anos | Nova (o animal está pronto) |
+| 7 | A Estrada Reta | Cruza a planície até a cidade, fazendo o caçador errar as curvas. Ganha o alicate de corte | Carnotauro | Marcas de caminhões recentes, com o símbolo da Gênesis | Nova |
+
+## Capítulo 3: Cidade Abandonada
+| # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
+|---|---|---|---|---|---|
+| 8 | Mesa Posta | Entra na cidade e procura um mapa da central telefônica. Os pequenos roubam comida e denunciam quem os assusta | Compsognathus | As casas foram trancadas com calma. Ninguém fugiu correndo | Nova |
+| 9 | O Dono da Avenida | Atravessa o centro por dentro dos prédios enquanto ele ronda a rua | T. rex | O caminho mais curto nunca é o mais seguro | Nova |
+| 10 | Quem Avisou | Religa a central e ouve as ligações daquela noite, na ordem certa | T. rex, do lado de fora | A cidade foi evacuada dois dias antes. Quem ligou para todos foi Lia | Nova |
+| 11 | A Sirene | A central dispara a sirene da cidade. Ele precisa calá-la e sair antes que tudo o que caça chegue | T. rex e Deinonychus | A sirene foi ligada de longe. Alguém sabe que ele está ali | Nova |
+
+## Capítulo 4: Pântano dos Esquecidos
+| # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
+|---|---|---|---|---|---|
+| 12 | Água Parada | Cruza o pântano lendo os sinais na água, de pedra em pedra | Espinossauro | A corrente leva a um prédio afundado | Nova |
+| 13 | O Laboratório Submerso | Explora salas meio alagadas e recupera as gravações de Lia | Espinossauro | A Gênesis queria animais que obedecessem à voz humana | Nova |
+| 14 | A Porta de Dentro | Atrai o animal encouraçado para que a cauda dele quebre a parede selada | Anquilossauro | O colapso foi uma escolha. Lia soltou os animais para esconder um só | Nova |
+
+## Capítulo 5: Montanhas do Silêncio
+| # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
+|---|---|---|---|---|---|
+| 15 | Acima das Nuvens | Sobe com o gancho, esperando a nuvem passar para se mover | Quetzalcoatlus | A torre da montanha só repete um sinal que vem de outro lugar | Nova |
+| 16 | De Onde Vem a Voz | Alinha as antenas para achar a origem da frequência 17 | Carnotauro | A voz vem de baixo da terra. Não é gravação: ela responde | Nova |
+| 17 | O Abrigo de Lia | Iara o leva a uma cabana escondida. Sem perigo: é o respiro antes do fim | Nenhum | O túmulo de Lia. Ela criou Iara e nunca parou de tentar falar com ele | Nova |
+
+## Capítulo 6: Complexo Gênesis
+| # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
+|---|---|---|---|---|---|
+| 18 | Três Cartões | Desce ao subsolo e abre três alas, em qualquer ordem, no escuro | A Imitadora | Tomé religou a energia para a enfermaria. A do Posto 3 não era a única | Nova (o Posto 3 já ensina a regra) |
+| 19 | A Voz de Davi | Ela passa a usar a voz dele. O gravador vira a única defesa | A Imitadora | Ela aprendeu a frase com Lia. Ela chama porque chamar funciona | Nova |
+| 20 | Silêncio | A escolha final, feita com uma ação: cortar a energia, abrir a porta ao mundo ou guiá-la para longe com a voz de Lia | A Imitadora | Um dos três finais | Nova |
+
+## Como as secundárias pesam na história
+- **Posto 3** e **Vozes na Frequência** preparam as missões 6, 16 e 18.
+- **O Último Aniversário** antecipa a missão 10. Quem a fez reconhece a voz de Lia na central.
+- **A Última Fotografia** antecipa a missão 17.
+- **O Ovo Perdido** prepara as marcas de caminhão da missão 7.
+- **Frequência 17** (três torres, ainda não feita) e a história de Iara liberam o terceiro final.
+- **O Ninho** era secundária e passou a ser a missão principal 6.
+
+## Ordem sugerida de produção
+1. **Missão 3.** Usa a floresta pronta e traz o primeiro personagem vivo.
+2. **Missões 5 e 6.** Usam o Vale e o Triceratops prontos.
+3. **Missão 1**, a travessia da cerca.
+4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
+5. Cidade, pântano, montanhas e Complexo, um capítulo por vez.
+
+**Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).
