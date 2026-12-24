@@ -242,3 +242,20 @@ d=1.7; x=t(d); save("asas",sum(np.roll(lp(nz(d),520)*env(d,.05,9)*(1.0-.2*i),int
 d=1.9; x=t(d); g=bp(nz(d),900,3500)*np.interp(x,[0,.1,.55,.7,1.9],[0,.35,.12,0,0]); m=sum(tone(np.full(len(x),q))*a for q,a in((1870,.6),(2790,.4),(4130,.3)))*np.where(x>.85,np.exp(-(x-.85)*13),0)+bp(nz(d),1200,6000)*np.where(x>.85,np.exp(-(x-.85)*45),0)
 save("gancho",rev(g+m*.9+np.where(x>1.15,np.exp(-(x-1.15)*20),0)*bp(nz(d),300,1500)*.4,1.4,.3),.75)
 save("torre_registro",radio(np.concatenate([fala("Repetidora três. Daqui não sai voz nenhuma.",28,128),np.zeros(int(.9*R)),fala("Ela só repete o que chega na dezessete.",27,124)])),.75)
+
+# ---- antenas ----
+rng=np.random.default_rng(16)
+x=t(8); save("estatica_loop",loop(bp(nz(8),500,4200)*(1+.5*lp(nz(8),3)*20)+tone(1500+500*np.sin(2*np.pi*x/4))*.05+bp((rng.random(len(x))>.9997)*rng.normal(0,30,len(x)),400,3000),1),.5,False)
+a=fala("Davi. Eu estou aqui embaixo. Vem me buscar.",62,112,"pt-br+f3"); a=np.tanh(bp(a/np.abs(a).max(),300,3400)*3); save("voz17_loop",np.pad(a,(0,int(.9*R))),.7)
+d=.62; x=t(d); f=np.interp(x,[0,.2,.62],[310,365,325])*(1+.02*np.sin(2*np.pi*27*x)); save("antena_gira",rev((np.tanh(2.5*(tone(f)+.6*tone(f*2.03)))*.35*(tone(np.full(len(x),19.))>-.2)+tone(np.full(len(x),58.))*.5+bp(nz(d),900,3800)*.18)*np.interp(x,[0,.04,.5,d],[0,1,.8,0]),1.2,.25),.8)
+d=1.6; x=t(d); g=np.zeros(len(x))
+for i in range(22):
+    k=int(rng.exponential(.22)*R); m=int(.12*R)
+    if k+m<len(g): g[k:k+m]+=(bp(rng.normal(0,1,m),1800,9000)+tone(np.full(m,rng.uniform(1700,4200)))*.6)*np.exp(-t(.12)[:m]*rng.uniform(25,70))*rng.uniform(.3,1)
+save("gelo_quebra",rev(g+lp(nz(d),400)*env(d,.002,14)*2,1.2,.25),.85)
+save("registro_linhas",radio(np.concatenate([fala("Uma antena só diz a direção.",30,126),np.zeros(int(1.1*R)),fala("Três antenas dizem o lugar.",29,122)])),.75)
+def poco(txt,p=62,v=104):   # a voz de Lia, subindo por um poco: grave demais no fim, com algo raspando junto
+    a=fala(txt,p,v,"pt-br+f3"); a=a/np.abs(a).max(); e=lp(np.abs(a),12); a=resample(a,int(len(a)*1.07)); e=resample(e,len(a)); return rev(lp(a,2300)+bp(rng.standard_normal(len(a)),120,700)*e*.8,2.8,.8)
+save("eco_cheguei",poco("Lia? Sou eu. Eu cheguei."),.85); save("eco_quem",poco("Quem é você?"),.85)
+save("iara_sai",sussurro("Sai daí. Devagar. Ela escuta."),.8)
+save("iara_contar",rev(lp(fala("Vem comigo. Eu devia ter contado antes.",66,126,"pt-br+f2"),6000),.6,.08),.75)

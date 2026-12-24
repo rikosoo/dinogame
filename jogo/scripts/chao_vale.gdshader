@@ -4,6 +4,7 @@ uniform sampler2D grama : source_color, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D rocha : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float laje = 0.0;
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
+uniform float neve = 0.0;         // neve velha nas partes planas, em manchas
 uniform float penhasco = 0.0;     // 1: rocha viva, com fendas em pe e quebras deitadas
 varying vec3 wp;
 varying vec3 wn;
@@ -45,6 +46,11 @@ void fragment() {
 	if (laje > 0.5) g = r;
 	g = mix(areia, g, smoothstep(-0.35, 0.25, wp.y + (texture(grama, wp.xz * 0.05).g - 0.15) * 1.5));
 	ALBEDO = mix(r, g, plano);
+	if (neve > 0.0) {
+		float m = texture(manchas, wp.xz * 0.018).g * 0.6 + texture(manchas, wp.xz * 0.11).b * 0.28 + texture(grama, wp.xz * 0.5).g * 0.25 + texture(grama, wp.xz * 1.7).g * 0.45;
+		float cai = neve * smoothstep(0.40, 0.52, m) * smoothstep(0.62, 0.86, nn.y);
+		ALBEDO = mix(ALBEDO, vec3(0.50, 0.57, 0.64) * (0.86 + 0.28 * texture(rocha, wp.xz * 0.6).g), cai);
+	}
 	ROUGHNESS = mix(1.0, 0.45, smoothstep(0.0, -0.5, wp.y));
 	SPECULAR = 0.25;
 }

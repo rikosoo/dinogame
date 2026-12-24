@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -3839,6 +3839,213 @@ func nuvens() -> void:
 		ok("desliga a torre", await _segurar(c, c.chave) and Missoes.passo[m] == 6 and not c._lampada.visible)
 		await _seg(23)
 		ok("termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "feridas %d, %.0f s no último trecho" % [d.ferimentos, c._t])
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 16. "" joga do comeco ao fim com o Carnotauro solto, usando os alto-falantes; "sinal" confere o prato, o eco,
+## o barulho e o gelo; "ataque" apanha com a manivela na mao, morre e volta; "passeio".
+func antenas() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var m := "antenas"
+	if como == "fim":
+		Missoes.achar(m)
+		Missoes.passo[m] = 3
+	if como in ["sinal", "ataque"]:
+		Missoes.achar(m)
+		Missoes.passo[m] = 1
+	var c := Antenas.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var b := c.bicho
+	var por := func(q: Vector2) -> void:
+		d.reviver(c._em(q, 0.05), 0.0)
+		await _seg(0.3)
+	# gira ate as cinco luzes, so olhando para elas: se piorou, volta
+	var acha := func(i: int, corre: bool) -> bool:
+		if not await _segurar(c, c.manivelas[i]):
+			return false
+		await _seg(0.5)
+		var lado := "direita"
+		if corre:
+			Input.action_press("correr")
+		var t := 0.0
+		while c.girando == i and t < 45:
+			if c._luzes(i) == 5:
+				Input.action_release(lado)
+				await _seg(1.4)
+				break
+			if c._luzes(i) == 4:
+				Input.action_release("correr")
+			Input.action_press(lado)
+			await _seg(0.05)
+			t += 0.05
+		Input.action_release(lado)
+		Input.action_release("correr")
+		return c.pronta(i)
+	if como == "sinal":
+		b.recolher()
+		await por.call(Antenas.LUGAR[1] + Vector2(0, 3.4))
+		await _segurar(c, c.manivelas[1])
+		await _seg(0.5)
+		ok("pega a manivela e fica no lugar", c.girando == 1 and not d.is_physics_processing())
+		c.grau[1] = Antenas.ECO
+		await _seg(3)
+		ok("o eco enche três luzes e não trava", c._luzes(1) == 3 and not c.pronta(1), "%d" % c._luzes(1))
+		var ultimas := 0
+		var sobe := true
+		for g in range(75, -1, -5):
+			c.grau[1] = float(g)
+			sobe = sobe and c._luzes(1) >= ultimas
+			ultimas = c._luzes(1)
+		ok("quanto mais perto, mais luzes", sobe and ultimas == 5)
+		c.grau[1] = 40.0
+		var ouviu := [0.0]
+		Ruido.ouvido.connect(func(_p: Vector3, al: float) -> void: ouviu[0] = maxf(ouviu[0], al))
+		Input.action_press("direita")
+		await _seg(1)
+		var baixo: float = ouviu[0]
+		var andou: float = 40.0 - c.grau[1]
+		Input.action_press("correr")
+		await _seg(1)
+		_soltar()
+		Input.action_release("direita")
+		ok("rápido faz mais barulho que devagar", baixo < 6 and ouviu[0] > 12 and absf(andou - 12) < 2, "%.0f %.0f %.1f" % [baixo, ouviu[0], andou])
+		Input.action_press("tras")
+		await _seg(0.1)
+		_soltar()
+		await _seg(0.3)
+		ok("S solta a manivela", c.girando == -1 and d.is_physics_processing() and c.manivelas[1].ativo)
+		var yaw: float = wrapf(c._certo(1), -PI, PI)
+		var v := Vector2(-sin(yaw), -cos(yaw)) * Antenas.LUGAR[1].distance_to(Antenas.ORIGEM)
+		ok("alinhada, ela aponta para o poço", (Antenas.LUGAR[1] + v).distance_to(Antenas.ORIGEM) < 0.1)
+		await por.call(Antenas.LUGAR[2] + Vector2(0, 3.6))
+		ok("a do norte está presa no gelo", c.gelo.ativo and not c.manivelas[2].ativo)
+		ok("a pedra quebra o gelo", await _segurar(c, c.gelo) and c.manivelas[2].ativo and not c._gelos.visible)
+		c.prontas = 0
+		c.repor()
+		b.recolher()
+		Ruido.distrair(c._em(Antenas.LUGAR[2] + Vector2(1, 5)), 16, "fogo")
+		ok("o fogo derrete", c.manivelas[2].ativo and not c.gelo.ativo)
+		# partida gravada: volta com a antena certa pronta
+		c.prontas = 0b1100
+		Missoes.passo[m] = 2
+		c.abrigar(Antenas.LUGAR[2] + Vector2(0, 3.4))
+		c.prontas = 0
+		c.continuar(Missoes.partida)
+		ok("continuar lembra qual antena está pronta", c.prontas == 0b1100 and c.falantes[2].ativo and c.manivelas[0].ativo and c._linhas[2].visible and not c._linhas[0].visible, "%d" % c.prontas)
+	elif como == "ataque":
+		await por.call(Antenas.LUGAR[0] + Vector2(0, 3.4))
+		b.ativar(c._em(Antenas.LUGAR[0] + Vector2(3, 26)), d.global_position)
+		await _segurar(c, c.manivelas[0])
+		Input.action_press("direita")
+		Input.action_press("correr")
+		var t := 0.0
+		while d.ferimentos == 0 and not d.morto and t < 30:
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		Input.action_release("direita")
+		await _seg(0.3)
+		ok("quem range a antena com ele perto apanha", d.ferimentos > 0 and c.girando == -1 and d.is_physics_processing(), "%.0f s" % t)
+		d.ferir(9, Vector3.ZERO, "x") if not d.morto else null
+		await _seg(1)
+		c.seguro = Antenas.LUGAR[0] + Vector2(0, 3.4)
+		c.renascer()
+		await _seg(1)
+		ok("renasce com ele longe", not d.morto and b.distancia(d.global_position) > 40 and not c.em_perigo(), "%.0f m" % b.distancia(d.global_position))
+		# a isca tira ele de uma perseguicao
+		Missoes.passo[m] = 2
+		c.prontas = 1
+		c.repor()
+		await por.call(Antenas.LUGAR[0] + Vector2(24, 16))
+		Input.action_press("agachar")
+		b.ativar(c._em(Antenas.LUGAR[0] + Vector2(34, -4)), d.global_position)
+		c.tocar(0, 22.0)
+		var perto := 999.0
+		for i in 80:
+			await _seg(0.25)
+			perto = minf(perto, b.distancia(c._em(Antenas.LUGAR[0])))
+		_soltar()
+		ok("o alto-falante leva ele até a antena", perto < 13, "%.0f m, %s" % [perto, Predador.NOMES[b.estado]])
+	else:
+		if como != "fim":
+			await _seg(5)
+			ok("começa no posto de escuta", Missoes.seguida == m and Missoes.passo[m] == 0 and not c.manivelas[0].ativo)
+			await _ate_ponto(c, Vector2(0, 11), false, 40)
+			await _ate_ponto(c, Vector2(0.4, 6.6), false, 12)
+			await _ate_ponto(c, Vector2(2.0, 6.0), false, 4)
+			ok("liga o receptor", await _segurar(c, c.receptor) and Missoes.passo[m] == 1, "%s" % d.global_position)
+		await _seg(2)
+		var mortes := [0]
+		# anda ate o ponto cuidando do bicho: se ele vem, espera de lado e sai da frente
+		var vai := func(l: Array) -> void:
+			for q: Vector2 in l:
+				var t := 0.0
+				var antes := Vector2.INF
+				var volta := 0.0
+				while Vector2(d.global_position.x, d.global_position.z).distance_to(q) > (0.8 if q == l[-1] else 1.4) and t < 90:
+					if d.morto:
+						mortes[0] += 1
+						await _seg(1)
+						c.renascer()
+						await _seg(0.5)
+					var p := Vector2(d.global_position.x, d.global_position.z)
+					var v := q - p
+					if b.estado == Predador.ATAQUE and b.distancia(d.global_position) < 11:
+						var f := Vector2(b.frente().x, b.frente().z).orthogonal()
+						v = f if f.dot(p - Vector2(b.global_position.x, b.global_position.z)) > 0 else -f
+						Input.action_press("correr")
+					elif b.estado == Predador.ATAQUE or b.distancia(d.global_position) > 45:
+						Input.action_press("correr")
+					else:
+						Input.action_release("correr")
+					if int(t * 60) % 30 == 0:           # uma pedra no caminho: da a volta
+						if p.distance_to(antes) < 0.3:
+							volta = 1.6
+						antes = p
+					volta -= 1.0 / 60
+					if volta > 0:
+						v = v.rotated(1.25)
+					d.cam.yaw = atan2(-v.x, -v.y)
+					Input.action_press("frente")
+					await get_tree().physics_frame
+					t += 1.0 / 60
+				_soltar()
+		if como != "fim":
+			await vai.call([Vector2(0.2, 7), Vector2(0, 11.5), Vector2(-14, 8), Vector2(-40, -4), Antenas.LUGAR[0] + Vector2(0, 2.6)])
+			ok("alinha a do oeste", await acha.call(0, false) and Missoes.passo[m] == 2 and c.toca[0] > 0, "%s grau %.0f, feridas %d" % [d.global_position, c.grau[0], d.ferimentos])
+			await _seg(1)
+			await vai.call([Vector2(-34, -30), Vector2(-24, -58), Antenas.LUGAR[2] + Vector2(-2, 8), Antenas.LUGAR[2] + Vector2(0, 2.6)])
+			ok("quebra o gelo da do norte", await _segurar(c, c.gelo), "%s" % d.global_position)
+			ok("alinha a do norte", await acha.call(2, false) and Missoes.passo[m] == 3, "feridas %d" % d.ferimentos)
+			c.queue_free()
+			Missoes.zerar()
+			Mochila.zerar()
+			Nivel.usar(2, false)
+			return
+		c.prontas = 0b1101
+		c.seguro = Antenas.LUGAR[2] + Vector2(0, 3.4)
+		c.renascer()
+		await vai.call([Vector2(4, -58), Vector2(26, -40), Vector2(40, -20), Antenas.LUGAR[1] + Vector2(0, 2.6)])
+		ok("alinha a do leste", await acha.call(1, true) and Missoes.passo[m] == 4 and c.quadro.ativo, "grau %.0f, feridas %d" % [c.grau[1], d.ferimentos])
+		await vai.call([Vector2(30, -8), Vector2(10, 11), Vector2(0, 11.5), Vector2(0, 7.4), Vector2(-1.6, 6)])
+		ok("vê o cruzamento no mapa", await _segurar(c, c.quadro) and Missoes.passo[m] == 5 and c._cruz.visible, "%s" % d.global_position)
+		await vai.call([Vector2(0, 7), Vector2(0, 11.5), Vector2(10, 10), Vector2(18, -20), Vector2(17, -60), Vector2(20, -78), Antenas.ORIGEM + Vector2(0, 2.8)])
+		ok("encosta o rádio na grade", await _segurar(c, c.grade) and Missoes.passo[m] == 6, "%s" % d.global_position)
+		await _seg(33)
+		ok("Iara aparece", c._iara.visible and c._iara.distancia(d.global_position) < 14, "%.0f m" % c._iara.distancia(d.global_position))
+		await _seg(18)
+		ok("ela respondeu, e termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "%d mortes, feridas %d, %.0f s" % [mortes[0], d.ferimentos, c._t])
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()

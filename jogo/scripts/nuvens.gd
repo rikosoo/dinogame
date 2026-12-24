@@ -541,6 +541,7 @@ func _desligar() -> void:
 	if esta != _cena or not is_inside_tree():
 		return
 	Missoes.avancar(missao, 6)
+	Missoes.achar("antenas")
 	eventos["fim"] = true
 	terminou.emit()
 

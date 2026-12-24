@@ -1114,3 +1114,56 @@ NO GRAVADOR,NO GRAVADOR,ON THE RECORDER,AU MAGNÉTOPHONE,EN LA GRABADORA
 O bico gravado não assusta ninguém.,O bico gravado não assusta ninguém.,Its recorded beak scares no one.,Son bec enregistré n'effraie personne.,Su pico grabado no asusta a nadie.
 O grito gravado atrai o T. rex.,O grito gravado atrai o T. rex.,Its recorded scream draws the T. rex.,Son cri enregistré attire le T. rex.,Su grito grabado atrae al T. rex.
 "Teme o fogo e o rugido do T. rex, mesmo gravado.","Teme o fogo e o rugido do T. rex, mesmo gravado.","It fears fire and the T. rex roar, even recorded.","Il craint le feu et le rugissement du T. rex, même enregistré.","Teme al fuego y al rugido del T. rex, incluso grabado."
+POSTO DE ESCUTA,POSTO DE ESCUTA,LISTENING POST,POSTE D'ÉCOUTE,PUESTO DE ESCUCHA
+OESTE,OESTE,WEST,OUEST,OESTE
+LESTE,LESTE,EAST,EST,ESTE
+NORTE,NORTE,NORTH,NORD,NORTE
+Ligar o receptor,Ligar o receptor,Turn on the receiver,Allumer le récepteur,Encender el receptor
+Ver onde as linhas se cruzam,Ver onde as linhas se cruzam,See where the lines cross,Voir où les lignes se croisent,Ver dónde se cruzan las líneas
+Girar a antena,Girar a antena,Turn the antenna,Tourner l'antenne,Girar la antena
+Ligar o alto-falante,Ligar o alto-falante,Turn on the loudspeaker,Allumer le haut-parleur,Encender el altavoz
+Quebrar o gelo,Quebrar o gelo,Break the ice,Briser la glace,Romper el hielo
+Encostar o rádio na grade,Encostar o rádio na grade,Hold the radio to the grate,Coller la radio à la grille,Acercar la radio a la reja
+De Onde Vem a Voz,De Onde Vem a Voz,Where the Voice Comes From,D'où vient la voix,De dónde viene la voz
+A voz vem de baixo da terra. Não é gravação: ela responde.,A voz vem de baixo da terra. Não é gravação: ela responde.,The voice comes from underground. It is no recording: it answers.,La voix vient de sous la terre. Ce n'est pas un enregistrement : elle répond.,La voz viene de bajo tierra. No es una grabación: responde.
+Entre no posto de escuta e ligue o receptor.,Entre no posto de escuta e ligue o receptor.,Enter the listening post and turn on the receiver.,Entrez dans le poste d'écoute et allumez le récepteur.,Entra en el puesto de escucha y enciende el receptor.
+Alinhe as três antenas: gire até a voz ficar limpa.,Alinhe as três antenas: gire até a voz ficar limpa.,Align the three antennas: turn until the voice is clear.,Alignez les trois antennes : tournez jusqu'à une voix nette.,Alinea las tres antenas: gira hasta que la voz sea clara.
+Faltam duas antenas. Use o alto-falante como isca.,Faltam duas antenas. Use o alto-falante como isca.,Two antennas left. Use the loudspeaker as bait.,Encore deux antennes. Le haut-parleur sert d'appât.,Faltan dos antenas. Usa el altavoz como cebo.
+Falta uma antena.,Falta uma antena.,One antenna left.,Encore une antenne.,Falta una antena.
+Volte ao posto e veja no mapa onde as linhas se cruzam.,Volte ao posto e veja no mapa onde as linhas se cruzam.,Go back to the post and see on the map where the lines cross.,Retournez au poste et voyez sur la carte où les lignes se croisent.,Vuelve al puesto y mira en el mapa dónde se cruzan las líneas.
+Vá até o lugar onde as três linhas se cruzam.,Vá até o lugar onde as três linhas se cruzam.,Go to the place where the three lines cross.,Allez là où les trois lignes se croisent.,Ve al lugar donde se cruzan las tres líneas.
+[registro] — Uma antena só diz a direção.,[registro] — Uma antena só diz a direção.,[log] — One antenna only gives the direction.,[journal] — Une antenne ne donne que la direction.,[registro] — Una antena solo da la dirección.
+[registro] — Três antenas dizem o lugar.,[registro] — Três antenas dizem o lugar.,[log] — Three antennas give the place.,[journal] — Trois antennes donnent le lieu.,[registro] — Tres antenas dan el lugar.
+"Lá fora tem um Carnotauro, e girar a antena faz barulho.","Lá fora tem um Carnotauro, e girar a antena faz barulho.","There is a Carnotaurus out there, and turning the antenna is noisy.","Il y a un Carnotaure dehors, et tourner l'antenne fait du bruit.","Afuera hay un Carnotauro, y girar la antena hace ruido."
+"{A} e {D} giram. Shift gira rápido, mas range.
+Pare quando as cinco luzes ficarem verdes. E solta.","{A} e {D} giram. Shift gira rápido, mas range.
+Pare quando as cinco luzes ficarem verdes. E solta.","{A} and {D} turn it. Shift turns fast, but it screeches.
+Stop when all five lights are green. E lets go.","{A} et {D} tournent. Shift va vite, mais ça grince.
+Arrêtez quand les cinq lumières sont vertes. E lâche.","{A} y {D} giran. Shift gira rápido, pero chirría.
+Para cuando las cinco luces estén verdes. E suelta."
+Três luzes e não passa disso. É só um eco no paredão.,Três luzes e não passa disso. É só um eco no paredão.,Three lights and no more. It is only an echo off the cliff.,"Trois lumières, pas plus. Ce n'est qu'un écho sur la falaise.",Tres luces y no pasa de ahí. Es solo un eco en el paredón.
+DAVI — O prato desceu sozinho. Está apontando para o chão.,DAVI — O prato desceu sozinho. Está apontando para o chão.,DAVI — The dish tilted by itself. It is pointing at the ground.,DAVI — La parabole s'est baissée seule. Elle vise le sol.,DAVI — El plato bajó solo. Está apuntando al suelo.
+"A voz saiu no alto-falante, e o Carnotauro vem atrás dela. Saia daí!","A voz saiu no alto-falante, e o Carnotauro vem atrás dela. Saia daí!","The voice is on the loudspeaker, and the Carnotaurus is coming for it. Get away!","La voix sort du haut-parleur, et le Carnotaure la suit. Partez !","La voz salió por el altavoz, y el Carnotauro viene tras ella. ¡Sal de ahí!"
+Os alto-falantes servem de isca. Ele sempre vai até a voz.,Os alto-falantes servem de isca. Ele sempre vai até a voz.,The loudspeakers work as bait. It always goes to the voice.,Les haut-parleurs servent d'appât. Il va toujours vers la voix.,Los altavoces sirven de cebo. Siempre va hacia la voz.
+Três linhas. Volte ao posto e olhe o mapa.,Três linhas. Volte ao posto e olhe o mapa.,Three lines. Go back to the post and look at the map.,Trois lignes. Retournez au poste et regardez la carte.,Tres líneas. Vuelve al puesto y mira el mapa.
+DAVI — As três se cruzam aqui. Mas aqui não tem nada.,DAVI — As três se cruzam aqui. Mas aqui não tem nada.,DAVI — All three cross here. But there is nothing here.,"DAVI — Les trois se croisent ici. Mais ici, il n'y a rien.",DAVI — Las tres se cruzan aquí. Pero aquí no hay nada.
+DAVI — Nada em cima da terra.,DAVI — Nada em cima da terra.,DAVI — Nothing above the ground.,DAVI — Rien au-dessus du sol.,DAVI — Nada sobre la tierra.
+— Davi. Eu estou aqui embaixo. Vem me buscar.,— Davi. Eu estou aqui embaixo. Vem me buscar.,— Davi. I'm down here. Come and get me.,"— Davi. Je suis ici, en bas. Viens me chercher.",— Davi. Estoy aquí abajo. Ven a buscarme.
+DAVI — Lia? Sou eu. Eu cheguei.,DAVI — Lia? Sou eu. Eu cheguei.,DAVI — Lia? It's me. I'm here.,DAVI — Lia ? C'est moi. Je suis arrivé.,DAVI — ¿Lia? Soy yo. Ya llegué.
+A voz para no meio da frase.,A voz para no meio da frase.,The voice stops mid-sentence.,La voix s'arrête au milieu de la phrase.,La voz se detiene a mitad de la frase.
+[lá embaixo] — Lia? Sou eu. Eu cheguei.,[lá embaixo] — Lia? Sou eu. Eu cheguei.,[down below] — Lia? It's me. I'm here.,[en bas] — Lia ? C'est moi. Je suis arrivé.,[allá abajo] — ¿Lia? Soy yo. Ya llegué.
+DAVI — Isso não é uma gravação.,DAVI — Isso não é uma gravação.,DAVI — That is not a recording.,DAVI — Ce n'est pas un enregistrement.,DAVI — Eso no es una grabación.
+DAVI — Quem é você?,DAVI — Quem é você?,DAVI — Who are you?,DAVI — Qui es-tu ?,DAVI — ¿Quién eres?
+[lá embaixo] — Quem é você?,[lá embaixo] — Quem é você?,[down below] — Who are you?,[en bas] — Qui es-tu ?,[allá abajo] — ¿Quién eres?
+"Alguma coisa respira, logo abaixo da grade.","Alguma coisa respira, logo abaixo da grade.","Something is breathing, just below the grate.","Quelque chose respire, juste sous la grille.","Algo respira, justo debajo de la reja."
+IARA — Sai daí. Devagar. Ela escuta.,IARA — Sai daí. Devagar. Ela escuta.,IARA — Get away from there. Slowly. It listens.,IARA — Éloigne-toi. Doucement. Elle écoute.,IARA — Sal de ahí. Despacio. Ella escucha.
+DAVI — Ela quem?,DAVI — Ela quem?,DAVI — What listens?,"DAVI — Qui ça, elle ?",DAVI — ¿Ella quién?
+IARA — Vem comigo. Eu devia ter contado antes.,IARA — Vem comigo. Eu devia ter contado antes.,IARA — Come with me. I should have told you before.,IARA — Viens avec moi. J'aurais dû te le dire avant.,IARA — Ven conmigo. Debí contártelo antes.
+Três antenas viradas cada uma para um lado. E uma luz acesa.,Três antenas viradas cada uma para um lado. E uma luz acesa.,"Three antennas, each facing a different way. And a light on.","Trois antennes, chacune tournée d'un côté. Et une lumière allumée.","Tres antenas, cada una mirando a un lado. Y una luz encendida."
+"O gelo prendeu esta antena. O fogo do sinalizador derrete.
+Na pedra também quebra, mas demora e faz barulho.","O gelo prendeu esta antena. O fogo do sinalizador derrete.
+Na pedra também quebra, mas demora e faz barulho.","Ice has locked this antenna. The fire of a flare melts it.
+A stone breaks it too, but it is slow and noisy.","La glace bloque cette antenne. Le feu d'une fusée la fait fondre.
+Une pierre la brise aussi, mais c'est long et bruyant.","El hielo trabó esta antena. El fuego de la bengala lo derrite.
+Con una piedra también se rompe, pero tarda y hace ruido."
+Um poço no meio das pedras. Sai ar quente de lá.,Um poço no meio das pedras. Sai ar quente de lá.,A shaft among the rocks. Warm air rises from it.,Un puits au milieu des rochers. Il en sort de l'air chaud.,Un pozo en medio de las rocas. Sale aire caliente de ahí.
