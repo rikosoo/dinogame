@@ -524,6 +524,8 @@ func _calar_torre() -> void:
 		return
 	davi._tocar(Kit.som("radio_genesis"), 0, 1)
 	legenda.emit("[rádio] — Ele cortou a última. É o irmão dela. Deixem que venha.", 6.0)
+	if dentro(davi.global_position) and dono.distancia(JANELA[0]) > 16.0:      # vem do fim da rua, que dali nao se ve
+		dono.ativar(_em(Vector2(-22, -46)), JANELA[0])
 	dono.espiar(JANELA, 22.0)
 	await _esperar(6.5)
 	if esta != _cena or not is_inside_tree() or davi.morto:
