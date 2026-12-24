@@ -639,8 +639,8 @@ func posto() -> void:
 	ok("guarda o estado do mundo", e.levados.is_empty() and c._n_itens > 15, "%d itens" % c._n_itens)
 
 ## Leva o jogador por um caminho livre. Para se ele morrer.
-func _andar_sala(c: Sala, ate: Vector3, agachado := true) -> void:
-	var d := c.davi
+func _andar_sala(c: Node3D, ate: Vector3, agachado := true) -> void:
+	var d: Davi = c.davi
 	if agachado:
 		Input.action_press("agachar")
 	for q in c.rota(d.global_position, ate):
@@ -731,7 +731,7 @@ func sala() -> void:
 			await _seg(0.5)
 	ok("dá para ligar o gerador e sair", c.eventos.has("saiu"), "%d tentativa(s), %s" % [tentativas, c.eventos])
 
-func _usar_ponto(c: Sala, p: Ponto) -> void:
+func _usar_ponto(c: Node3D, p: Ponto) -> void:
 	_virar(c.davi, p.global_position)
 	await _seg(0.2)
 	Input.action_press("pegar")
@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4149,6 +4149,160 @@ func abrigo() -> void:
 		ok("deixa uma pedra", await _segurar(c, c.pedra) and Missoes.passo[m] == 6 and c._posta.visible, "%s" % d.global_position)
 		await _seg(37)
 		ok("ganha o cartão e termina", fim[0] and Missoes.feita(m) and d.ferimentos == 0, "sol %.2f" % c._dia)
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 18. "" a porta de baixo e as regras; "energia", "vozes" e "bercario" jogam uma ala; "porta" abre a grande e passa; "passeio".
+func cartoes() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var m := "cartoes"
+	Missoes.achar(m)
+	if como in ["energia", "vozes", "bercario", "passeio"]:
+		Missoes.passo[m] = 1
+	elif como == "porta":
+		Missoes.passo[m] = 2
+	var c := Complexo.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	c.ela._rng.seed = 5
+	await _seg(0.5)
+	var entrar := func() -> void:
+		Input.action_press("agachar")
+		await _ate_ponto(c, Vector2(0, 23), false, 9)
+		Input.action_press("agachar")
+		await _ate_ponto(c, Vector2(0, 19.6), false, 9)
+	if como == "":
+		var ruins := c.pontos_ronda.filter(func(p: Vector3) -> bool: return c._solida(p) or c.rota(Complexo.COVIL, p).is_empty())
+		ok("ela alcança todas as alas", ruins.is_empty(), str(ruins))
+		ruins = c.outra.ronda.filter(func(p: Vector3) -> bool: return c._solida(p) or c.rota(Complexo.BERCO, p).is_empty())
+		ok("a outra alcança a ronda dela", ruins.is_empty(), str(ruins))
+		ok("ninguém entra no elevador", c._solida(Vector3(0, 0, 25)) and c._solida(Vector3(0, 0, 21.5)) and c._solida(Vector3(0, 0, 0)))
+		await _ate_ponto(c, Vector2(1.4, 22.6), false, 9)
+		ok("a porta pede o nome", await _segurar(c, c.leitor))
+		await _seg(14)
+		ok("a porta de baixo abre", Missoes.passo[m] == 1 and c._porta0.position.y > 2.4 and Missoes.partida.get("cena", -1) == 18)
+		c._abrir_a_grande()
+		ok("sem os cartões a grande não abre", Missoes.passo[m] == 1)
+		c._pegar(2)
+		await _seg(1)
+		c._pegar(0)
+		await _seg(0.2)
+		d._sem_dano = 0
+		d.ferir(3, Vector3.ZERO)
+		ok("os cartões ficam depois da morte", d.morto)
+		c.renascer()
+		ok("e ele volta ao elevador", c.cartoes == 5 and not d.morto and c.sala_de(d.global_position) == "poco" and c.ela.estado == Imitadora.DORME and not c.trava.ativo and c.fita.ativo)
+		var guardada: Dictionary = Missoes.partida.duplicate()
+		c.cartoes = 0
+		c.continuar(guardada)
+		ok("continuar lembra os cartões", c.cartoes == 5, str(guardada))
+		c.outra._distrair(Vector3(0, 0, 5), 48, "gerador")
+		c.outra.ouvir(c.outra.global_position + Vector3(3, 0, 0), 1.5)
+		ok("a outra não acorda com pouco", c.outra.estado == Imitadora.DORME)
+		c.outra.ouvir(c.outra.global_position + Vector3(3, 0, 0), 4.0)
+		ok("andar em pé perto dela acorda", c.outra.estado != Imitadora.DORME, Imitadora.NOMES[c.outra.estado])
+		Missoes.passo[m] = 3
+		c.repor()
+		ok("quem morre com a porta abrindo a encontra aberta", Missoes.passo[m] == 4 and c._folhas[1].position.x > 3)
+	elif como == "vida":                              # as duas soltas por 5 minutos, com ele quieto no elevador
+		Missoes.passo[m] = 1
+		c.repor()
+		c.outra.ouvir(c.outra.global_position, 20)
+		var dentro := 0
+		var parada := [0.0, 0.0]
+		var pior := 0.0
+		var antes := [Vector3.ZERO, Vector3.ZERO]
+		var alas := {}
+		for i in 3000:
+			await _seg(0.1)
+			for k in 2:
+				var e: Imitadora = [c.ela, c.outra][k]
+				var p := e.global_position
+				dentro += int(c._solida(p))
+				var anda := e.estado != Imitadora.FAREJA and e.estado != Imitadora.DORME and e._espera <= 0
+				parada[k] = parada[k] + 0.1 if anda and p.distance_to(antes[k]) < 0.02 else 0.0
+				pior = maxf(pior, parada[k])
+				antes[k] = p
+				alas[c.sala_de(p)] = true
+			if i % 250 == 249:
+				Ruido.emitir([Vector3(-26, 0, 1), Vector3(24, 0, 23), Vector3(12, 0, -15), Vector3(0, 0, 8)][(i / 250) % 4], 60)
+		ok("nunca entram em móveis nem paredes", dentro == 0, "%d de 6000" % dentro)
+		ok("nunca ficam presas", pior < 1.5, "%.1f s" % pior)
+		ok("passam pelas alas", alas.has("salao") and alas.has("energia") and alas.has("vozes") and alas.has("bercario") and alas.has("cabine"), str(alas.keys()))
+		ok("não entram no elevador", not alas.has("poco") and not alas.has("ante") and not d.morto)
+	elif como == "passeio":
+		d.global_position = Vector3(0, 0.05, 10)
+		c.ela.colocar(Vector3(0, 0, 9.5))
+		c.ela._mudar(Imitadora.CACA)
+		await _seg(6)
+		ok("no Passeio ela não ataca", not d.morto and c.ela.estado != Imitadora.MATA and d.ferimentos == 0)
+	elif como == "porta":
+		var vezes := 0
+		while not c.eventos.has("saida") and vezes < 4:
+			vezes += 1
+			if d.morto:
+				await _seg(1)
+				c.renascer()
+			await entrar.call()
+			if Missoes.passo[m] == 2:
+				await _andar_sala(c, Vector3(2.6, 0, 5.2))
+				await _usar_ponto(c, c.porta_grande)
+				ok("os três cartões abrem a porta", Missoes.passo[m] == 3)
+				await _andar_sala(c, Vector3(8.0, 0, 12.0))
+				await _seg(4)
+				ok("ela corre para a porta", c.ela.distancia(Vector3(0, 0, 5)) < 5, "%.1f" % c.ela.distancia(Vector3(0, 0, 5)))
+			for i in 400:                                 # espera ela sair de perto
+				if d.morto or Missoes.passo[m] == 4 and c.ela.distancia(Vector3(0, 0, 5)) > 7 and c.ela.distancia(d.global_position) > 3:
+					break
+				await _seg(0.2)
+			await _andar_sala(c, Vector3(0, 0, 5.0))
+			if not d.morto:
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, -0.8), false, 8)
+			_soltar()
+		ok("passa pela porta", c.eventos.has("saida"), "%d tentativas, %s" % [vezes, d.global_position])
+		await _seg(21)
+		ok("a voz dele responde e a missão termina", fim[0] and Missoes.feita(m))
+	else:
+		var k: int = {"energia": 0, "vozes": 1, "bercario": 2}[como]
+		var vezes := 0
+		while c.cartoes & (1 << k) == 0 and vezes < 4:
+			vezes += 1
+			if d.morto:
+				await _seg(1)
+				c.renascer()
+			await entrar.call()
+			match k:
+				0:
+					await _andar_sala(c, Vector3(-32.6, 0, 9.0))
+					await _usar_ponto(c, c.exaustor)
+					await _andar_sala(c, Vector3(-26.4, 0, 1.2))
+					await _seg(1.5)
+					if not d.morto:
+						await _segurar(c, c.trava)
+				1:
+					await _andar_sala(c, Vector3(20.0, 0, 11.0))
+					await _usar_ponto(c, c.mesa_som)
+					ok("a fita toca no salão", c._barulhos.has("salao"))
+					await _andar_sala(c, Vector3(23.2, 0, 23.8))
+					await _usar_ponto(c, c.fita)
+				2:
+					await _andar_sala(c, Vector3(12.4, 0, -17.2))
+					ok("passa por ela dormindo", c.outra.estado == Imitadora.DORME)
+					await _usar_ponto(c, c.bandeja)
+		ok("pega o cartão de %s" % como, c.cartoes & (1 << k) != 0 and vezes <= 3, "%d tentativas, em %s" % [vezes, d.global_position])
+		await _andar_sala(c, [Vector3(-20, 0, 2.5), Vector3(12, 0, 23.5), Vector3(19.5, 0, -2)][k])
+		ok("sai pela outra passagem", not d.morto, "%s, ela a %.1f m" % [d.global_position, c.ela.distancia(d.global_position)])
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()

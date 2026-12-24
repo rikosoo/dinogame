@@ -11,7 +11,11 @@ const NOMES := ["dorme", "ronda", "investiga", "CAÇA", "fareja", "mata"]
 const FALA := "— Socorro. Tem alguém aí? Eu estou aqui embaixo."
 
 var davi: Davi
-var sala: Sala
+var sala                        # a Sala ou o Complexo: rota, _solida, livre_centro e pontos_ronda
+var ronda: Array[Vector3] = []  # vazio: a ronda da sala inteira
+var profundo := false           # dorme ate alguem fazer barulho perto
+var sentido := 1.0
+var rapidez := 1.0
 var estado := DORME
 var susto := 0.0
 var alvo := Vector3.ZERO        # de onde veio o ultimo som
@@ -27,7 +31,7 @@ var _ruido_t := 4.0
 var _espera := 0.0
 var _rng := RandomNumberGenerator.new()
 
-func preparar(s: Sala) -> void:
+func preparar(s: Regiao) -> void:
 	sala = s
 	davi = s.davi
 	desviar = _contornar
@@ -46,7 +50,7 @@ func _contornar(p: Vector3, _r: float) -> Vector3:
 	var reto := _reto()
 	if not sala._solida(reto):
 		return reto
-	var c := sala.livre_centro(global_position)      # passou da quina: refaz o caminho a partir daqui
+	var c: Vector3 = sala.livre_centro(global_position)      # passou da quina: refaz o caminho a partir daqui
 	_rota = sala.rota(c, _fim)
 	destino = Vector3.INF
 	_na_linha = true
@@ -76,7 +80,7 @@ func acordada() -> bool:
 func ouvir(pos: Vector3, alcance: float) -> void:
 	if estado == MATA or davi.morto:
 		return
-	var a := alcance * (surdez if ensurdecida > 0 else 1.0)
+	var a := alcance * sentido * (surdez if ensurdecida > 0 else 1.0)
 	var d := distancia(pos)
 	if d > a:
 		return
@@ -86,6 +90,8 @@ func ouvir(pos: Vector3, alcance: float) -> void:
 ## Pedra, fita ou maquina. Um som que continua cobre os passos do jogador.
 func _distrair(pos: Vector3, alcance: float, som: String) -> void:
 	if estado == MATA or davi.morto or distancia(pos) > (10.0 if som == "fogo" else alcance):
+		return
+	if estado == DORME and profundo and distancia(pos) > 9.0:
 		return
 	if som not in ["pedra", "fogo"]:
 		ensurdecida = 2.6
@@ -135,7 +141,7 @@ func _physics_process(dt: float) -> void:
 	var chegou_la := destino == Vector3.INF and _rota.is_empty()
 	match estado:
 		DORME:
-			if t > 14:
+			if t > 14 and not profundo:
 				_rondar()
 		RONDA, INVESTIGA:
 			if chegou_la:
@@ -147,9 +153,16 @@ func _physics_process(dt: float) -> void:
 			if t > (5.0 if susto > 0.2 else 3.0):
 				_rondar()
 	if destino == Vector3.INF and not _rota.is_empty():
-		var v: float = {RONDA: 1.25, INVESTIGA: 2.3, CACA: 5.0}.get(estado, 1.25)
+		var v: float = {RONDA: 1.25, INVESTIGA: 2.3, CACA: 5.0}.get(estado, 1.25) * rapidez
 		ir(_rota[0], v)
 		_rota.remove_at(0)
+	if profundo:                                 # deitada no ninho, com a cabeca baixa
+		get_child(0).position.y = move_toward(get_child(0).position.y, -0.62 if estado == DORME else 0.0, dt * 0.9)
+		if estado == DORME:
+			if anim.current_animation != "Farejar":
+				anim.play("Farejar", 0.4)
+			anim.speed_scale = 0.22
+			return
 	if estado == FAREJA:
 		if anim.current_animation != "Farejar":
 			anim.speed_scale = 1.0
@@ -164,7 +177,7 @@ func _farejar() -> void:
 
 func _rondar() -> void:
 	_mudar(RONDA)
-	var l := sala.pontos_ronda
+	var l: Array[Vector3] = ronda if ronda.size() else sala.pontos_ronda
 	var p: Vector3 = l[_rng.randi() % l.size()]
 	if _rng.randf() < 0.35:                    # ronda perto dele de vez em quando, para manter a pressao
 		for q: Vector3 in l:
@@ -174,6 +187,12 @@ func _rondar() -> void:
 
 func _vozes(dt: float) -> void:
 	if estado == CACA or estado == MATA:
+		return
+	if estado == DORME and profundo:            # so a respiracao de quem dorme
+		_ruido_t -= dt
+		if _ruido_t < 0:
+			_ruido_t = 5.0
+			falar("respiro", -8)
 		return
 	_voz_t -= dt
 	_ruido_t -= dt
@@ -188,7 +207,7 @@ func _vozes(dt: float) -> void:
 
 ## Nao precisa ouvir quem esta encostado nela.
 func _tocar_nele() -> void:
-	if estado == DORME or davi.morto:
+	if estado == DORME or davi.morto or Nivel.paz():
 		return
 	var p := davi.global_position
 	var perto := minf(distancia(p) - 0.1, Vector2(cabeca().x - p.x, cabeca().z - p.z).length())

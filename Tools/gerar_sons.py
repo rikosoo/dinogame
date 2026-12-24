@@ -266,3 +266,13 @@ for n,f in dict(empe="Aqui em cima nada caça. Pode andar em pé.",menti="Eu men
 def velha(s):   # Lia catorze anos depois: mais grave e mais lenta, em uma fita que oscila
     a=fala(s,50,104,"pt-br+f3"); x=np.arange(len(a))/R; k=np.clip(np.arange(len(a))+R*.0016*np.sin(2*np.pi*.7*x)+R*.0003*np.sin(2*np.pi*6*x),0,len(a)-1); a=np.interp(k,np.arange(len(a)),a); a=np.pad(a,(int(.25*R),int(.3*R))); a=bp(np.tanh(a/np.abs(a).max()*2),160,4200); return a/np.abs(a).max()+lp(nz(len(a)/R+.01)[:len(a)],5000)*.022
 for k,f in enumerate(["Davi. Se você chegou aqui, continua teimoso.","Toda noite eu dizia: vem me buscar.","Hoje eu parei. Agora eu não quero que você venha.","Se ainda ouvir a minha voz no rádio, não sou eu.","Cuida da menina. Ela fala pouco e escuta tudo."]): save(f"lia_ult{k+1}",velha(f),.75)
+
+# ---- complexo ----
+rng=np.random.default_rng(18)
+save("porta_diga",radio(fala("Cartão aceito. Diga o nome de quem entra.",50,125,"pt-br+f1")),.6)
+save("porta_registro",radio(fala("Davi Moura. Voz registrada.",50,120,"pt-br+f1")),.6)
+save("davi_nome",rev(lp(fala("Davi Moura.",32,125,"pt-br+m3"),5200),.7,.12),.75)
+a=fala("Davi Moura.",32,125,"pt-br+m3"); a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R      # a mesma voz, na garganta dela
+e=lp(np.abs(a),12); a=a*(.76+.24*np.sign(np.sin(2*np.pi*27*x)))+.3*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1800)*e*.5
+save("davi_imitado",rev(lp(a,3200),2.2,.5),.85)
+save("teste31",radio(fala("Teste trinta e um. Ela repetiu a ordem. Os cinco animais deitaram. O cliente quer doze.",38,122,"pt-br+m1")),.75)
