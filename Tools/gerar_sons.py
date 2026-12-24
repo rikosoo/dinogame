@@ -222,3 +222,14 @@ g=np.zeros(int(R*12))
 for i in range(26):
     d=.22; x=t(d); f=rng.uniform(700,1700); b=np.sin(2*np.pi*(f*x+f*1.6*x*x))*np.exp(-x*26)*rng.uniform(.2,1); k=int(rng.uniform(0,11.5)*R); g[k:k+len(b)]+=b
 save("gotas_loop",loop(rev(g,2.2,.7)[:len(g)],1.0),.6,False)
+
+# ---- dentro ----
+rng=np.random.default_rng(311)
+save("vigia_jaulas",radio(fala("As jaulas abriram sozinhas. Todas. Com o cartão da doutora Lia.",26,132)),.75)
+save("lia_soltei",radio(fala("Fui eu. Soltei todos. Ninguém ia dar pela falta de um só.",62,118,"pt-br+f3")),.75)
+save("lia_casaco",radio(fala("Ela ainda cabia dentro do meu casaco.",60,108,"pt-br+f3")),.75)
+d=2.6; x=t(d); g=lp(rng.normal(0,1,len(x)),260)*np.exp(-x*3.0)*3+np.sin(2*np.pi*(46*x-6*x*x))*np.exp(-x*7)*1.6
+for i in range(34):
+    k=int((.06+rng.exponential(.42))*R); m=int(.07*R)
+    if k+m<len(g): g[k:k+m]+=lp(rng.normal(0,1,m),rng.uniform(700,2600))*np.exp(-t(.07)[:m]*60)*rng.uniform(.3,1.1)*np.exp(-k/R*.9)
+save("desaba",rev(g,1.6,.3),.9)

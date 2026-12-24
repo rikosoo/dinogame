@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -3420,6 +3420,160 @@ func submerso() -> void:
 			await _seg(20)
 			ok("termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "feridas %d, %.0f s de jogo" % [d.ferimentos, c._t])
 	ok("ele nunca atravessa a parede", fora[0] < 0.6, "%.2f m" % fora[0])
+	get_tree().physics_frame.disconnect(vigia)
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 14. "" ate a sala do vigia; "lia" dali ate o fim; "passeio lia" idem, sem perigo; "parado" fica atras dele e leva; "vazio" confere que so a parede da vez quebra; "passeio".
+func dentro() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	var metade := a.size() > 2 or como == "lia"
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var c := Dentro.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var b := c.bicho
+	var m := "dentro"
+	var fora := [0.0]
+	var vigia := func() -> void:                    # focinho e cauda nunca passam das paredes
+		if b.estado != Couraca.SOLTO:
+			for s: float in [Couraca.FOCINHO, -Couraca.CAUDA + 0.7]:
+				var q := b.global_position + b.frente() * s
+				var v := Vector2(q.x, q.z)
+				fora[0] = maxf(fora[0], v.distance_to(v.clamp(Dentro.CURRAL.position, Dentro.CURRAL.end)))
+	get_tree().physics_frame.connect(vigia)
+	var t := 0.0
+	if metade:
+		Missoes.passo[m] = 3
+		c.seguro = Vector2(-17.5, 0.6)
+		c.renascer()
+		await _seg(1)
+	else:
+		await _seg(3)
+		ok("ele bate do outro lado antes de se ver", c.eventos.has("batida") and Missoes.seguida == m and Missoes.passo[m] == 0)
+		await _ate_ponto(c, Vector2(-6, 14.6), false, 10)
+		await _ate_ponto(c, Vector2(-6, 11.0), false, 3)
+		ok("em pé não passa pelo rombo", d.global_position.z > 13.0 and Missoes.passo[m] == 0, "%s" % d.global_position)
+		Input.action_press("agachar")
+		await _seg(0.4)
+		Input.action_press("agachar")
+		t = 0.0
+		while d.global_position.z > 11.4 and t < 12:
+			_virar(d, Vector3(-6, 0, 5))
+			Input.action_press("frente")
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		ok("agachado passa", Missoes.passo[m] == 1 and c.chapas[0].ativo and not c.chapas[1].ativo, "%s" % d.global_position)
+	# espera a cauda subir e sai de lado, andando
+	var esquiva := func(para: Vector2) -> bool:
+		var s := 0.0
+		while b.estado != Couraca.AVISO and s < 45 and not d.morto:
+			await _seg(0.1)
+			s += 0.1
+		if b.estado != Couraca.AVISO:
+			return false
+		await _seg(0.5)
+		await _ate_ponto(c, para, false, 6)
+		while b.estado in [Couraca.AVISO, Couraca.GOLPE]:
+			await _seg(0.1)
+		return true
+	if not metade:
+		await _ate_ponto(c, Vector2(-9.5, 6.0), false, 20)
+		await _ate_ponto(c, Vector2(-12.6, 1.0), false, 20)
+	if como == "parado":
+		ok("bate na chapa", await _segurar(c, c.chapas[0]) and b.estado == Couraca.VEM, Couraca.NOMES[b.estado])
+		t = 0.0
+		while d.ferimentos == 0 and t < 45:
+			await _seg(0.2)
+			t += 0.2
+		ok("quem fica atrás leva a clava", d.ferimentos == 1 and not d.morto, "%.0f s, feridas %d" % [t, d.ferimentos])
+		ok("mesmo assim a parede quebra", Missoes.passo[m] == 2 and c.golpes[0] == 1)
+		d.ferir(9, Vector3.ZERO, "x")
+		await _seg(1)
+		c.renascer()
+		await _seg(1)
+		ok("renasce em paz, com a parede aberta", not d.morto and not c.em_perigo() and not c._paredes_soltas[0].tapa.visible and Missoes.passo[m] == 2)
+	elif como == "vazio":
+		await _ate_ponto(c, Vector2(0, 8), false, 20)
+		b.repor(Vector3(0, 0, -4), Vector3(0, 0, 9))
+		var antes := d.ferimentos
+		await _ate_ponto(c, Vector2(0, 6), false, 10)
+		ok("andar perto não o irrita", b.estado == Couraca.CALMO and b.raiva < 0.3, "%.2f" % b.raiva)
+		b.atingido.emit("pedra")
+		await _seg(0.3)
+		ok("uma pedrada irrita", b.bravo(), Couraca.NOMES[b.estado])
+		ok("no meio do curral ele ergue a cauda", await esquiva.call(Vector2(-6.5, 6)), Couraca.NOMES[b.estado])
+		ok("andar de lado basta", d.ferimentos == antes)
+		ok("nenhuma parede quebrou", c.golpes == [0, 0] and Missoes.passo[m] == 1)
+		await _ate_ponto(c, Vector2(6, -11.2), false, 40)
+		await _seg(3)
+		b.irritar(1.0)
+		await esquiva.call(Vector2(10.6, -11.2))
+		ok("a parede de Lia espera a vez dela", c.golpes == [0, 0] and Missoes.passo[m] == 1 and not d.morto)
+		await _seg(3)
+		b.repor(Vector3(0, 0, 0), Vector3(0, 0, -9))
+		Ruido.distrair(Vector3(8, 0, 6), 18, "pedra")
+		await _seg(6)
+		ok("a pedra no chão o leva para lá", b.distancia(Vector3(8, 0, 6)) < 5.5 and not b.bravo(), "%.1f m" % b.distancia(Vector3(8, 0, 6)))
+		var viu := false
+		for k in 6:                                  # correr em volta dele tambem chama
+			await _ate_ponto(c, [Vector2(-8, 6), Vector2(-8, -6)][k % 2], true, 6)
+			viu = viu or b.bravo()
+		ok("correr perto o irrita", viu)
+	elif not metade:
+		ok("bate na chapa", await _segurar(c, c.chapas[0]) and b.estado == Couraca.VEM, Couraca.NOMES[b.estado])
+		await _ate_ponto(c, Vector2(-12.4, 0), false, 5)
+		ok("ele vira as costas e ergue a cauda", await esquiva.call(Vector2(-12.4, 5.6)), Couraca.NOMES[b.estado])
+		ok("a primeira parede cai com um golpe", Missoes.passo[m] == 2 and d.ferimentos == 0, "golpes %s, feridas %d, impacto de %s" % [c.golpes, d.ferimentos, b.global_position])
+		await _ate_ponto(c, Vector2(-12.6, 1.4), false, 10)
+		await _ate_ponto(c, Vector2(-15.4, 0.6), false, 10)
+		await _ate_ponto(c, Vector2(-18.8, 0.3), false, 10)
+		ok("ouve o vigia", await _segurar(c, c.registro) and Missoes.passo[m] == 3 and c.chapas[1].ativo, "%s" % d.global_position)
+	else:
+		for q: Vector2 in [Vector2(-15.4, 0.4), Vector2(-12.2, -1.4), Vector2(-10.6, -8.6), Vector2(0, -11.0), Vector2(5.2, -11.6)]:
+			await _ate_ponto(c, q, false, 25)
+		ok("bate na outra chapa", await _segurar(c, c.chapas[1]), "%s" % d.global_position)
+		await _ate_ponto(c, Vector2(6, -11.4), false, 5)
+		await esquiva.call(Vector2(0.4, -11.2))
+		ok("o primeiro golpe só racha", c.golpes[1] == 1 and Missoes.passo[m] == 3 and c._paredes_soltas[1].racha.visible and not c.chapas[1].ativo, "golpes %s, feridas %d" % [c.golpes, d.ferimentos])
+		var voltas := 0
+		while c.golpes[1] < 2 and voltas < 4 and not d.morto:
+			voltas += 1
+			await _seg(3.2)
+			t = 0.0
+			while not b.bravo() and t < 30:           # corre de um lado para o outro ate ele vir
+				await _ate_ponto(c, Vector2(1.5, -11.0), true, 3)
+				await _ate_ponto(c, Vector2(9.0, -11.0), true, 3)
+				t += 3.0
+			await _ate_ponto(c, Vector2(6, -11.4), false, 5)
+			await esquiva.call(Vector2(0.4, -11.2))
+		ok("o segundo abre", c.golpes[1] == 2 and Missoes.passo[m] == 4 and not d.morto, "%d tentativas, feridas %d" % [voltas, d.ferimentos])
+		await _ate_ponto(c, Vector2(5.4, -11.4), false, 15)
+		await _ate_ponto(c, Vector2(5.6, -15.4), false, 10)
+		await _ate_ponto(c, Vector2(5.8, -18.8), false, 10)
+		ok("ouve a última gravação", await _segurar(c, c.gravacao) and Missoes.passo[m] == 5 and c.manivela.ativo, "%s" % d.global_position)
+		await _seg(13)
+		ok("ele espera diante do portão, calmo", b.distancia(Vector3(8.6, 0, 0)) < 1.0 and not c.em_perigo(), "%s" % b.global_position)
+		for q: Vector2 in [Vector2(6, -14.6), Vector2(3.4, -9.6), Vector2(2.6, 6.4), Vector2(11.4, 6.4), Vector2(12.4, 5.6)]:
+			await _ate_ponto(c, q, false, 25)
+		ok("abre o portão", await _segurar(c, c.manivela) and Missoes.passo[m] == 6, "%s" % d.global_position)
+		await _seg(11)
+		ok("ele sai", b.global_position.x > 17, "%s" % b.global_position)
+		for q: Vector2 in [Vector2(11.2, 1.6), Vector2(16, 1.0), Vector2(26.5, 1.0)]:
+			await _ate_ponto(c, q, false, 30)
+		await _seg(13)
+		ok("termina vivo", fim[0] and Missoes.feita(m) and not d.morto, "feridas %d, %.0f s de jogo, %s" % [d.ferimentos, c._t, d.global_position])
+	ok("ele nunca atravessa a parede", fora[0] < 0.25, "%.2f m" % fora[0])
 	get_tree().physics_frame.disconnect(vigia)
 	_soltar()
 	c.queue_free()

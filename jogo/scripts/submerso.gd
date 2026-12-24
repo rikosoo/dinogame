@@ -458,6 +458,7 @@ func _ouvir_tudo() -> void:
 	legenda.emit("[filme] — Desliguem o som. Tem uma aqui que já não obedece. Ela responde.", 6.0)
 	await _esperar(6.5)
 	Missoes.avancar(missao, 5)
+	Missoes.achar("dentro")
 	for k in 3:                                    # do outro lado da parede selada
 		davi._tocar(Kit.som("batida"), 4, 0.55)
 		davi.cam.tremor = maxf(davi.cam.tremor, 0.9)
