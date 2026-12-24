@@ -44,6 +44,19 @@ func sala(p: Vector3) -> int:
 func dentro(p: Vector3) -> bool:
 	return sala(p) >= 0
 
+## A vitrine por onde ele alcanca quem esta em p. qualquer: a mais perto, mesmo que ninguem esteja exposto.
+func _vao(p: Vector3, qualquer := false) -> Array:
+	if not dentro(p):
+		return []
+	var melhor := []
+	var menor := INF
+	for v in vitrines:
+		var d := absf(p.z - v.y)
+		if v.x * p.x > 0 and d < menor and (qualquer and d < 14.0 or d < v.z / 2 + 1.7 and absf(p.x) - 8.0 < FUNDO):
+			menor = d
+			melhor = [Vector3(v.x, 0, v.y), Vector3(signf(v.x), 0, 0), v.z]
+	return melhor
+
 ## Longe das vitrines, ou agachado debaixo do peitoril.
 func abrigado(p: Vector3) -> bool:
 	if not dentro(p):
@@ -77,6 +90,7 @@ func _ready() -> void:
 	dono = _novo("trex", _em(Vector2(0, -90)), 1.0, Dono.new())
 	dono.desviar = _na_rua_larga
 	dono.abrigado = abrigado
+	dono.vao = _vao
 	dono.coberto = _atras_de_carro
 	dono.longe_de = [[COMECO, 15.0]]
 	dono.preparar(davi)
@@ -113,13 +127,13 @@ func _salao(r: Rect2, andares: int, tom: Color, vaos: Dictionary, nome: String, 
 	var reb := _pele(nome, 1)
 	var meio := r.get_center()
 	l._bloco(l, Vector3(meio.x, -0.10, meio.y), Vector3(r.size.x, 0.24, r.size.y), _pele(nome, 2))
-	l._bloco(l, Vector3(meio.x, 3.44, meio.y), Vector3(r.size.x - 0.1, 0.08, r.size.y - 0.1), _pele(nome, 0))
+	l._bloco(l, Vector3(meio.x, TETO + 0.04, meio.y), Vector3(r.size.x - 0.1, 0.08, r.size.y - 0.1), _pele(nome, 0))
 	var viga := Sala.velho("concreto")
 	for k in range(1, int(r.size.y / 6.0) + 1):       # vigas e pilares no fundo
 		var z := a.y + k * r.size.y / (int(r.size.y / 6.0) + 1)
-		l._bloco(l, Vector3(meio.x, 3.24, z), Vector3(r.size.x - 0.2, 0.34, 0.30), viga, false)
+		l._bloco(l, Vector3(meio.x, TETO - 0.16, z), Vector3(r.size.x - 0.2, 0.34, 0.30), viga, false)
 		var lamp := Node3D.new()                      # sem energia ha vinte e dois anos
-		lamp.position = Vector3(meio.x - 1.5, 3.30, z + 2.2)
+		lamp.position = Vector3(meio.x - 1.5, TETO - 0.1, z + 2.2)
 		lamp.rotation = Vector3(0, PI / 2 * (k % 2), 0.10 * (k % 3))
 		l.add_child(lamp)
 		l._bloco(lamp, Vector3.ZERO, Vector3(1.3, 0.07, 0.22), Sala.velho("metal"), false)
@@ -132,26 +146,27 @@ func _salao(r: Rect2, andares: int, tom: Color, vaos: Dictionary, nome: String, 
 		lista.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 		var de: Vector2 = {"o": a, "l": Vector2(b.x, a.y), "n": a, "s": Vector2(a.x, b.y)}[lado]
 		var ate: Vector2 = {"o": Vector2(a.x, b.y), "l": b, "n": Vector2(b.x, a.y), "s": b}[lado]
-		l._muro(l, de, ate, 3.4, reb, lista)
-	var alto := 3.5 + 3.2 * andares
-	var cima := l._bloco(l, Vector3(meio.x, 3.5 + (alto - 3.5) / 2, meio.y), Vector3(r.size.x, alto - 3.5, r.size.y), _tijolo)
+		l._muro(l, de, ate, TETO, reb, lista)
+	var base := TETO + 0.1
+	var alto := base + 3.2 * andares
+	var cima := l._bloco(l, Vector3(meio.x, (base + alto) / 2, meio.y), Vector3(r.size.x, alto - base, r.size.y), _tijolo)
 	cima.set_instance_shader_parameter("tom", tom)
-	cima.set_instance_shader_parameter("caixa", Vector3(r.size.x, alto + 3.5, r.size.y))
+	cima.set_instance_shader_parameter("caixa", Vector3(r.size.x, alto + base, r.size.y))
 	cima.set_instance_shader_parameter("semente", r.position.y)
 	l._bloco(l, Vector3(meio.x, alto, meio.y), Vector3(r.size.x + 0.7, 0.32, r.size.y + 0.7), Sala.velho("concreto"), false)
-	l._bloco(l, Vector3(meio.x, 3.5, meio.y), Vector3(r.size.x + 1.6, 0.16, r.size.y + 0.3), Sala.velho("concreto"), false)
+	l._bloco(l, Vector3(meio.x, base, meio.y), Vector3(r.size.x + 1.6, 0.16, r.size.y + 0.3), Sala.velho("concreto"), false)
 	var s := signf(placa.x)
 	var g := l._grupo(placa, -s * PI / 2)
-	l._bloco(g, Vector3(0, 4.25, 0), Vector3(7.4, 1.0, 0.14), l._cor(tom.darkened(0.55)), false)
-	l._placa(g, tr(nome), Vector3(0, 4.25, 0.09), 0.010, Color(0.86, 0.82, 0.68))
+	l._bloco(g, Vector3(0, 5.15, 0), Vector3(7.4, 1.0, 0.14), l._cor(tom.darkened(0.55)), false)
+	l._placa(g, tr(nome), Vector3(0, 5.15, 0.09), 0.010, Color(0.86, 0.82, 0.68))
 
 ## Vitrine sem vidro: peitoril, cacos presos na moldura e uma fresta de luz da rua.
-func _vitrine(x: float, z: float, larg := 3.0) -> void:
+func _vitrine(x: float, z: float, larg := 3.4) -> void:
 	var s := signf(x)
 	vitrines.append(Vector3(x, z, larg))
-	l._bloco(l, Vector3(x, 0.92, z), Vector3(0.34, 0.06, larg), Sala.velho("madeira"), false)
+	l._bloco(l, Vector3(x, 0.82, z), Vector3(0.34, 0.06, larg), Sala.velho("madeira"), false)
 	for k in 5:
-		var c := l._bloco(l, Vector3(x, 0.98 + 0.06 * (k % 3), z - larg / 2 + 0.3 + k * larg / 5), Vector3(0.012, 0.16 + 0.08 * (k % 3), 0.22), l._cor(Color(0.30, 0.38, 0.40), 0, 0.08), false, Vector3(0.5 * (k % 2) + 0.3, 0, 0))
+		var c := l._bloco(l, Vector3(x, 0.88 + 0.06 * (k % 3), z - larg / 2 + 0.3 + k * larg / 5), Vector3(0.012, 0.16 + 0.08 * (k % 3), 0.22), l._cor(Color(0.30, 0.38, 0.40), 0, 0.08), false, Vector3(0.5 * (k % 2) + 0.3, 0, 0))
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	l._luz(l, Vector3(x + s * 1.6, 2.0, z), Color(0.50, 0.68, 0.92), 0.7, 5.5)
 
@@ -179,7 +194,7 @@ func _relogio(p: Vector3) -> void:
 	n.usado.connect(_dar_corda.bind(d))
 
 func _a_farmacia() -> void:
-	_salao(FARMACIA, 3, Color(0.44, 0.52, 0.46), {"l": [[26, 1.5, 0.04, 2.35], [20, 3.0, 0.9, 2.5], [11, 3.0, 0.9, 2.5], [-1, 1.5, 0.04, 2.35]]}, "FARMÁCIA", Vector2(-7.88, 15.5))
+	_salao(FARMACIA, 3, Color(0.44, 0.52, 0.46), {"l": [[26, 1.5, 0.04, 2.35], [20, 3.4, 0.8, VAO], [11, 3.4, 0.8, VAO], [-1, 1.5, 0.04, 2.35]]}, "FARMÁCIA", Vector2(-7.88, 15.5))
 	_vitrine(-8, 20)
 	_vitrine(-8, 11)
 	for z: float in [22.0, 13.5, 5.0]:
@@ -196,7 +211,7 @@ func _a_farmacia() -> void:
 	l._luz(l, Vector3(-11, 2.6, 26), Color(0.55, 0.68, 0.90), 0.7, 6.0)
 
 func _o_mercado() -> void:
-	_salao(MERCADO, 4, Color(0.56, 0.44, 0.30), {"o": [[-8, 1.5, 0.04, 2.35], [-15, 3.0, 0.9, 2.5], [-24, 3.0, 0.9, 2.5], [-33, 3.0, 0.9, 2.5]], "n": [[16, 1.6, 0.04, 2.35]]}, "MERCADO", Vector2(7.88, -20))
+	_salao(MERCADO, 4, Color(0.56, 0.44, 0.30), {"o": [[-8, 1.5, 0.04, 2.35], [-15, 3.4, 0.8, VAO], [-24, 3.4, 0.8, VAO], [-33, 3.4, 0.8, VAO]], "n": [[16, 1.6, 0.04, 2.35]]}, "MERCADO", Vector2(7.88, -20))
 	for z: float in [-15.0, -24.0, -33.0]:
 		_vitrine(8, z)
 	for x: float in [13.6, 17.0, 20.4]:
@@ -226,7 +241,7 @@ func _o_cinema() -> void:
 	var mad := Sala.velho("madeira")
 	l._bloco(l, Vector3(11.5, 0.6, -63.5), Vector3(4.0, 1.2, 0.8), mad)      # a bilheteria
 	for x: float in [9.0, 13.0, 19.0, 23.0]:          # a cortina entre a entrada e a sala
-		l._bloco(l, Vector3(x, 1.7, -68), Vector3(3.2 if x > 9 else 2.0, 3.3, 0.12), pano)
+		l._bloco(l, Vector3(x, 2.15, -68), Vector3(3.2 if x > 9 else 2.0, 4.3, 0.12), pano)
 	for fila in 6:
 		for k in 5:
 			for s: float in [0.0, 6.6]:
@@ -248,9 +263,9 @@ func _o_cinema() -> void:
 
 func _o_hotel() -> void:
 	var janelas := [-109.0, -115.5, -122.0, -128.5]
-	var vaos := [[-92, 3.0, 0.9, 2.5], [-100, 1.6, 0.04, 2.35], [-136, 1.5, 0.04, 2.35]]
+	var vaos := [[-92, 3.4, 0.8, VAO], [-100, 1.6, 0.04, 2.35], [-136, 1.5, 0.04, 2.35]]
 	for z: float in janelas:
-		vaos.append([z, 3.8, 0.9, 3.1])
+		vaos.append([z, 3.8, 0.8, VAO])
 		_vitrine(-8, z, 3.8)
 	_salao(HOTEL, 5, Color(0.46, 0.46, 0.52), {"l": vaos}, "HOTEL", Vector2(-7.88, -103.5))
 	_vitrine(-8, -92)
@@ -269,7 +284,7 @@ func _o_hotel() -> void:
 		l._bloco(l, Vector3(-13.6 - k * 0.55, 0.32, -89.0), Vector3(0.34, 0.56, 0.7), l._cor([Color(0.26, 0.15, 0.08), Color(0.14, 0.18, 0.22), Color(0.30, 0.24, 0.14)][k % 3]))
 		l._bloco(l, Vector3(-13.6 - k * 0.55, 0.45, -89.4), Vector3(0.10, 0.07, 0.01), l._cor(Color(0.70, 0.66, 0.54)), false)
 	# o teto do corredor desabou: so se passa rente as janelas
-	l._bloco(l, Vector3(-17.1, 1.7, -119), Vector3(9.6, 3.4, 25), Sala.velho("concreto"))
+	l._bloco(l, Vector3(-17.1, 2.2, -119), Vector3(9.6, 4.4, 25), Sala.velho("concreto"))
 	for k in 7:
 		l._modelo(l, "sala_entulho", Vector3(-11.9, 0.0, -107.5 - k * 3.8), Vector3(0, k * 1.3, 0), 0.7)
 	l._luz(l, Vector3(-15, 2.7, -96), Color(0.92, 0.74, 0.46), 0.7, 7.5, true)
@@ -312,8 +327,6 @@ func _na_rua() -> void:
 	volta.usado.connect(func() -> void:
 		eventos["volta"] = true
 		terminou.emit())
-
-var carros: Array[Vector2] = []
 
 ## Agachado junto de um carro, ele quase nao aparece.
 func _atras_de_carro(p: Vector3) -> bool:
@@ -461,11 +474,9 @@ func _physics_process(dt: float) -> void:
 		Ruido.distrair(Vector3(-8, 1, clampf(p.z - 9, -128, -110)), 60.0, "tabua")
 		if not Nivel.paz():
 			_dizer("tabua", "DAVI — Abaixa. Não levanta perto das janelas.", 4.5)
-	elif _cabeca == 1 and onde == 3 and dono.distancia(p) < 8.0 and not dono.ocupado and not dono.cacando():
+	elif _cabeca == 1 and onde == 3 and dono.distancia(p) < 14.0 and not dono.ocupado and not dono.cacando():
 		_cabeca = 2
-		dono.olhar_para(p, 6.0)
-		dono.agir("Golpe", "rugido", 8)               # enfia o focinho na janela
-		davi.cam.tremor = maxf(davi.cam.tremor, 1.0)
+		dono.espiar(_vao(p, true))                    # enfia o focinho na janela
 	_atras -= dt
 	if _atras < 0:
 		_atras = 45.0

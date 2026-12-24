@@ -52,13 +52,24 @@ func piso(p: Vector3) -> Array:
 func dentro(p: Vector3) -> bool:
 	return absf(p.x) < W and p.z < 0 and p.z > NORTE
 
-func _exposto(p: Vector3) -> bool:
-	return janelas.any(func(j: Dictionary) -> bool:
+## A janela aberta por onde ele alcanca quem esta em p.
+func _vao(p: Vector3) -> Array:
+	if not dentro(p):
+		return []
+	for j in janelas:
 		if j.fechada:
-			return false
+			continue
 		var d := Vector2(p.x, p.z) - (j.p as Vector2)
-		var fundo_: float = d.dot(j.n)
-		return fundo_ > -0.3 and fundo_ < FUNDO and absf(d.dot((j.n as Vector2).orthogonal())) < j.larg / 2 + 1.7)
+		var n: Vector2 = j.n
+		if d.dot(n) > -0.3 and d.dot(n) < FUNDO and absf(d.dot(n.orthogonal())) < j.larg / 2 + 1.7:
+			return _como_vao(j)
+	return []
+
+func _como_vao(j: Dictionary) -> Array:
+	return [Vector3(j.p.x, 0, j.p.y), Vector3(j.n.x, 0, j.n.y), j.larg]
+
+func _exposto(p: Vector3) -> bool:
+	return not _vao(p).is_empty()
 
 func abrigado(p: Vector3) -> bool:
 	return dentro(p) and (davi.mov.agachado or not _exposto(p))
@@ -70,7 +81,7 @@ func _ready() -> void:
 	z_sul = 60.0
 	z_norte = -70.0
 	seguro = COMECO
-	ruas = [Rect2(-25, 2.4, 50, 17), Rect2(-25, -32, 11.4, 45), Rect2(13.6, -32, 11.4, 45)]
+	ruas = [Rect2(-25, 1.8, 50, 17.6), Rect2(-25, -32, 11.4, 45), Rect2(13.6, -32, 11.4, 45)]
 	_rng.seed = 110
 	_entardecer(1.0)
 	_asfalto(11.0, Vector4(500, 500, 510, 510))
@@ -89,6 +100,7 @@ func _ready() -> void:
 	dono.desviar = _na_rua_larga
 	dono.rodear = _pela_rua
 	dono.abrigado = abrigado
+	dono.vao = _vao
 	dono.preparar(davi)
 	dono.usar_regra(REGRA)
 	dono.chega = 4.5
@@ -134,20 +146,20 @@ func _o_predio() -> void:
 	var par := _pele("CENTRAL", 1)
 	var meio := NORTE / 2
 	l._bloco(l, Vector3(0, -0.10, meio), Vector3(W * 2, 0.24, -NORTE), _pele("CENTRAL", 2))
-	l._bloco(l, Vector3(0, 3.44, meio), Vector3(W * 2 - 0.1, 0.08, -NORTE - 0.1), _pele("CENTRAL", 0))
-	l._bloco(l, Vector3(0, 22, meio), Vector3(W * 2, 37, -NORTE), Sala.velho("concreto"))
-	l._bloco(l, Vector3(0, 3.55, meio), Vector3(W * 2 + 1.4, 0.18, -NORTE + 1.4), Sala.velho("concreto"), false)
+	l._bloco(l, Vector3(0, TETO + 0.04, meio), Vector3(W * 2 - 0.1, 0.08, -NORTE - 0.1), _pele("CENTRAL", 0))
+	l._bloco(l, Vector3(0, 23, meio), Vector3(W * 2, 37, -NORTE), Sala.velho("concreto"))
+	l._bloco(l, Vector3(0, TETO + 0.1, meio), Vector3(W * 2 + 1.4, 0.18, -NORTE + 1.4), Sala.velho("concreto"), false)
 	# por fora: porta em x 0 e duas janelas na frente, duas de cada lado, porta de servico atras
-	l._muro(l, Vector2(-W, 0), Vector2(W, 0), 3.4, par, [[W - 7, 3.4, 0.9, 2.7], [W, 1.7, 0.04, 2.4], [W + 7, 3.4, 0.9, 2.7]])
+	l._muro(l, Vector2(-W, 0), Vector2(W, 0), TETO, par, [[W - 7, 3.4, 0.8, VAO], [W, 1.7, 0.04, 2.4], [W + 7, 3.4, 0.8, VAO]])
 	for s: float in [-1.0, 1.0]:
-		l._muro(l, Vector2(W * s, NORTE), Vector2(W * s, 0), 3.4, par, [[-17.2 - NORTE, 3.2, 0.9, 2.7], [-12.6 - NORTE, 3.2, 0.9, 2.7]])
-	l._muro(l, Vector2(-W, NORTE), Vector2(W, NORTE), 3.4, par, [[W + 8, 1.3, 0.04, 2.3]])
+		l._muro(l, Vector2(W * s, NORTE), Vector2(W * s, 0), TETO, par, [[-17.2 - NORTE, 3.2, 0.8, VAO], [-12.6 - NORTE, 3.2, 0.8, VAO]])
+	l._muro(l, Vector2(-W, NORTE), Vector2(W, NORTE), TETO, par, [[W + 8, 1.3, 0.04, 2.3]])
 	# por dentro
-	l._muro(l, Vector2(-W, SALAO), Vector2(W, SALAO), 3.4, par, [[W, 2.6, 0.04, 2.6]])
-	l._muro(l, Vector2(-W, FUNDOS), Vector2(W, FUNDOS), 3.4, par, [[W - 10.4, 1.4, 0.04, 2.35], [W + 10.4, 1.4, 0.04, 2.35]])
-	l._muro(l, Vector2(0, NORTE), Vector2(0, FUNDOS), 3.4, par)
+	l._muro(l, Vector2(-W, SALAO), Vector2(W, SALAO), TETO, par, [[W, 2.6, 0.04, 2.6]])
+	l._muro(l, Vector2(-W, FUNDOS), Vector2(W, FUNDOS), TETO, par, [[W - 10.4, 1.4, 0.04, 2.35], [W + 10.4, 1.4, 0.04, 2.35]])
+	l._muro(l, Vector2(0, NORTE), Vector2(0, FUNDOS), TETO, par)
 	for z: float in [-3.4, -12.0, -15.0, -18.0, -25.5]:
-		l._bloco(l, Vector3(0, 3.24, z), Vector3(W * 2 - 0.2, 0.32, 0.28), Sala.velho("concreto"), false)
+		l._bloco(l, Vector3(0, TETO - 0.16, z), Vector3(W * 2 - 0.2, 0.32, 0.28), Sala.velho("concreto"), false)
 	var met := Sala.velho("metal")
 	for s: float in [-0.43, 0.43]:                  # a porta da rua fecha atras dele
 		l._bloco(l, Vector3(s, 1.2, 0), Vector3(0.84, 2.36, 0.10), met)
@@ -159,19 +171,19 @@ func _o_predio() -> void:
 	for q: Array in [[Vector2(-7, 0), Vector2(0, -1), 3.4], [Vector2(7, 0), Vector2(0, -1), 3.4], [Vector2(-W, -12.6), Vector2(1, 0), 3.2], [Vector2(-W, -17.2), Vector2(1, 0), 3.2], [Vector2(W, -12.6), Vector2(-1, 0), 3.2], [Vector2(W, -17.2), Vector2(-1, 0), 3.2]]:
 		_janela(q[0], q[1], q[2])
 	for q: Array in [[-7, -4.6], [7, -4.6], [-8, -13.5], [-2.5, -13.5], [3, -13.5], [8.5, -13.5], [-7, -25.5], [7, -25.5], [-5, -18.6], [5, -18.6]]:
-		var tubo := l._bloco(l, Vector3(q[0], 3.02, q[1]), Vector3(1.2, 0.05, 0.14), _apagado, false)
-		l._bloco(l, Vector3(q[0], 3.10, q[1]), Vector3(1.3, 0.09, 0.24), met, false)
+		var tubo := l._bloco(l, Vector3(q[0], 3.92, q[1]), Vector3(1.2, 0.05, 0.14), _apagado, false)
+		l._bloco(l, Vector3(q[0], 4.0, q[1]), Vector3(1.3, 0.09, 0.24), met, false)
 		_tubos.append(tubo)
-		_lampadas.append(l._luz(l, Vector3(q[0], 2.7, q[1]), Color(1, 0.78, 0.50), 1.5, 8.5, q[1] == -13.5 and absf(q[0]) < 4))
+		_lampadas.append(l._luz(l, Vector3(q[0], 3.4, q[1]), Color(1, 0.78, 0.50), 1.7, 9.0, q[1] == -13.5 and absf(q[0]) < 4))
 
 func _janela(p: Vector2, n: Vector2, larg: float) -> void:
 	var g := Node3D.new()                             # +z local aponta para dentro
 	g.position = Vector3(p.x, 0, p.y)
 	g.rotation.y = atan2(n.x, n.y)
 	l.add_child(g)
-	l._bloco(g, Vector3(0, 0.92, 0), Vector3(larg, 0.06, 0.34), Sala.velho("madeira"), false)
+	l._bloco(g, Vector3(0, 0.82, 0), Vector3(larg, 0.06, 0.34), Sala.velho("madeira"), false)
 	for k in 5:
-		var c := l._bloco(g, Vector3(-larg / 2 + 0.3 + k * larg / 5, 0.98 + 0.06 * (k % 3), 0), Vector3(0.22, 0.16 + 0.08 * (k % 3), 0.012), l._cor(Color(0.30, 0.38, 0.40), 0, 0.08), false, Vector3(0, 0, 0.5 * (k % 2) + 0.3))
+		var c := l._bloco(g, Vector3(-larg / 2 + 0.3 + k * larg / 5, 0.88 + 0.06 * (k % 3), 0), Vector3(0.22, 0.16 + 0.08 * (k % 3), 0.012), l._cor(Color(0.30, 0.38, 0.40), 0, 0.08), false, Vector3(0, 0, 0.5 * (k % 2) + 0.3))
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var clara := l._luz(g, Vector3(0, 2.0, 1.4), Color(0.50, 0.68, 0.92), 0.8, 6.0)
 	var d := {"p": p, "n": n, "larg": larg, "fechada": false, "luz": clara, "no": g}
@@ -179,17 +191,17 @@ func _janela(p: Vector2, n: Vector2, larg: float) -> void:
 	if n.y != 0:
 		return                                          # as da frente nao tem cortina
 	var met := Sala.velho("metal")
-	l._bloco(g, Vector3(0, 2.92, 0.22), Vector3(larg + 0.3, 0.36, 0.36), met, false)
+	l._bloco(g, Vector3(0, 4.22, 0.22), Vector3(larg + 0.3, 0.36, 0.36), met, false)
 	var pano := Node3D.new()
 	g.add_child(pano)
-	for k in 9:
-		l._bloco(pano, Vector3(0, 0.98 + k * 0.205, 0.16), Vector3(larg + 0.1, 0.19, 0.05), met, false)
+	for k in 16:
+		l._bloco(pano, Vector3(0, 0.90 + k * 0.205, 0.16), Vector3(larg + 0.1, 0.19, 0.05), met, false)
 	var corpo := StaticBody3D.new()
 	var f := CollisionShape3D.new()
 	var caixa := BoxShape3D.new()
-	caixa.size = Vector3(larg + 0.1, 1.9, 0.10)
+	caixa.size = Vector3(larg + 0.1, 3.4, 0.10)
 	f.shape = caixa
-	f.position = Vector3(0, 1.8, 0.16)
+	f.position = Vector3(0, 2.4, 0.16)
 	corpo.add_child(f)
 	g.add_child(corpo)
 	l._bloco(g, Vector3(larg / 2 + 0.45, 1.25, 0.16), Vector3(0.22, 0.34, 0.14), Sala.velho("escuro"), false)
@@ -544,7 +556,8 @@ func _quebrar() -> void:
 	davi._tocar(Kit.som("batida"), 2, 0.8)
 	davi._tocar(Kit.som("vidro"), 0, 0.7)
 	davi.cam.tremor = 1.6
-	dono.agir("Golpe", "rugido", 8)
+	dono.colocar(_em(Vector2(13 + Dono.LONGE, -17.2)), _em(Vector2(8, -17.2)))
+	dono.bote(_como_vao(janelas[5]))
 	dono.atencao = 0.5
 	dono.ultimo = _em(Vector2(13, -17.2))
 	legenda.emit("Ele arrancou uma cortina! Desligue as baterias, e agachado.", 5.0)
@@ -557,6 +570,7 @@ func _sair() -> void:
 	davi.controle = false
 	dono.sossego = true
 	Missoes.avancar(missao, 8)
+	Missoes.achar("sirene")
 	davi._tocar(Kit.som("porta"), -2, 0.8)
 	create_tween().tween_property(_porta, "rotation:y", -1.5, 1.4)
 	await _esperar(1.8)

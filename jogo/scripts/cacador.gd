@@ -5,7 +5,7 @@ extends Predador
 
 signal avisou(especie: String)
 
-const VOZ := {"carnotaurus": "urro", "dilophosaurus": "chiado", "trex": "rugido"}
+const VOZ := {"carnotaurus": "urro", "dilophosaurus": "chiado", "trex": "rugido", "deinonychus": "assobio"}
 
 var rota: Array = []            # [x, z] ou [x, z, "come"]
 var i := 0
@@ -151,8 +151,15 @@ func _rondar(dt: float) -> void:
 		if randf() < 0.6:
 			return
 	elif randf() < 0.5:
-		agir("Alerta" if anim.has_animation("Alerta") else "Rugir", VOZ[especie], 2)
+		agir(_gesto(["Alerta", "Rugir"]), VOZ[especie], 2)
 	i = (i + 1) % rota.size()
+
+## O primeiro gesto que o modelo tem.
+func _gesto(nomes: Array) -> String:
+	for n: String in nomes:
+		if anim.has_animation(n):
+			return n
+	return "Farejar" if anim.has_animation("Farejar") else "Parado"
 
 func _alertar() -> void:
 	parar()
@@ -160,7 +167,7 @@ func _alertar() -> void:
 	mudar(ALERTA)
 	if especie == "carnotaurus":
 		davi.cam.tremor = maxf(davi.cam.tremor, 0.7)
-	agir("Rugir", VOZ[especie], 12)
+	agir(_gesto(["Rugir", "Alerta"]), VOZ[especie], 12)
 	avisou.emit(especie)
 
 func _cacar(dt: float) -> void:
@@ -171,7 +178,7 @@ func _cacar(dt: float) -> void:
 	_cego = 0.0 if vendo or d < 6 else _cego + dt
 	if _cego < 1.0:
 		ultimo = p
-	if especie == "dilophosaurus":            # encarado com luz, perde a coragem
+	if especie in ["dilophosaurus", "deinonychus"]:            # encarado com luz, perde a coragem
 		var olho := davi.cam.global_position
 		var mira := -davi.cam.global_basis.z.dot((global_position + Vector3.UP * centro() - olho).normalized())
 		_encarado = _encarado + dt if davi.lanterna() and mira > 0.93 and d < 16 else maxf(0.0, _encarado - dt * 0.5)

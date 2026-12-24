@@ -199,3 +199,8 @@ save("lig_genesis",np.concatenate([radio(fala("Quem está nessa linha? A ordem e
 d=1.6; x=t(d); save("sineta",sum(a*np.sin(2*np.pi*f*x) for f,a in((1720,1),(2310,.7),(3650,.4)))*(.4+.6*np.abs(np.sin(2*np.pi*11*x)))*np.minimum(1,(d-x)/.4),.75)
 x=t(6); save("central_loop",loop(sum(np.sin(2*np.pi*60*k*x)/k**1.3 for k in(1,2,3,5))+lp(nz(6),1500)*.15),.4,False)
 d=9.0; x=t(d); f=np.interp(x,[0,2.6,4.6,7,9],[170,560,590,430,380]); save("sirene_longe",rev(lp(np.tanh(2*(tone(f)+.6*tone(f*1.5))),1500)*np.interp(x,[0,1.5,7.5,9],[0,1,.9,0]),3.0,.8),.6)
+
+# ---- sirene ----
+rng=np.random.default_rng(257)
+x=t(9); f=430+165*np.sin(2*np.pi*x/8-np.pi/2); save("sirene_loop",loop(lp(np.tanh(2.2*(tone(f)+.6*tone(f*1.5)+.25*tone(f*2.01))),2600),1.0),.7,False)
+save("radio_genesis",radio(fala("Ele cortou a última. É o irmão dela. Deixem que venha.",25,125)),.75)

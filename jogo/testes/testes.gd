@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -3089,6 +3089,122 @@ func central() -> void:
 		ok("sai pelos fundos", await _segurar(c, c.saida) and Missoes.feita(m), "%s" % d.global_position)
 		await _seg(9)
 		ok("termina ileso", fim[0] and not d.morto and d.ferimentos == 0)
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Missao 11. "" escolhe a hora de cada poste; "reto" para no meio da rua, em pe; "barulho" corre no patio depois do silencio; "passeio".
+func sirene() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "passeio" else 2, false)
+	var c := Sirene.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var d := c.davi
+	var m := "sirene"
+	var esperou := [0.0]
+	# espera no beco ate nenhum deles estar perto do trecho
+	var espera := func(q: Vector2, longe: float, limite := 120.0) -> bool:
+		var t := 0.0
+		while t < limite and not d.morto:
+			var v: Vector3 = c._em(q)
+			if c.dono.distancia(v) > longe and not c.em_perigo() and c.raptores.all(func(r: Cacador) -> bool: return not r.ativo or r.distancia(v) > 22 or r.global_position.z < -66):
+				esperou[0] += t
+				return true
+			await _seg(0.2)
+			t += 0.2
+		print("  dono %s estado %d, raptores %s" % [c.dono.global_position, c.dono.estado, c.raptores.map(func(r: Cacador) -> String: return "%s %s %d" % [r.ativo, r.global_position, r.estado])])
+		return false
+	await _seg(1)
+	ok("começa com três alto-falantes e o T. rex longe", Missoes.seguida == m and Missoes.passo[m] == 0 and c._sons.all(func(x: AudioStreamPlayer3D) -> bool: return x.playing) and c.dono.distancia(d.global_position) > 40)
+	if como == "reto":
+		await _ate_ponto(c, Vector2(0, 50), false, 20)
+		await _ate_ponto(c, Vector2(0, 8), false, 60)
+		await _ate_ponto(c, Vector2(6, 4), false, 20)
+		var t := 0.0
+		while t < 120 and not d.morto:
+			await _seg(0.5)
+			t += 0.5
+		ok("quem fica de pé no meio da rua é pego", d.morto, "%.0f s" % t)
+		await _seg(1)
+		c.renascer()
+		await _seg(15)
+		ok("renasce em paz", not d.morto and d.ferimentos == 0)
+		var antes: float = c.dono.atencao
+		Ruido.emitir(c.dono.global_position + Vector3(20, 0, 0), 14.0)
+		ok("com a sirene ele não escuta um grito a 20 m", c.dono.atencao <= antes + 0.001)
+	elif como == "barulho":
+		Missoes.passo[m] = 4
+		c.abrigar(Vector2(2, -66.5))
+		c.renascer()
+		await _seg(1)
+		ok("dois Deinonychus no pátio, e silêncio", c.raptores[0].ativo and c.raptores[1].ativo and c.raptores[0].global_position.z < -69 and not c.tocando() and not c._sons[2].playing)
+		await _ate_ponto(c, Vector2(-8, -67), false, 20)
+		await _ate_ponto(c, Vector2(-8, -72), true, 10)
+		await _ate_ponto(c, Vector2(4, -80), true, 10)
+		var t := 0.0
+		while t < 20 and d.ferimentos == 0 and not d.morto:
+			await _seg(0.25)
+			t += 0.25
+		ok("quem corre no pátio é mordido", d.ferimentos > 0 or d.morto, "%.0f s" % t)
+		c.renascer()
+		await _seg(0.5)
+		ok("renasce no quartel", c.dentro(d.global_position) and d.ferimentos == 0)
+	else:
+		await _ate_ponto(c, Vector2(0, 56), false, 20)
+		ok("hora de sair", await espera.call(Vector2(0, 50), 34.0))
+		await _ate_ponto(c, Vector2(0, 40), true, 20)
+		await _ate_ponto(c, Vector2(0, 14), false, 40)
+		if como == "":
+			await _ate_ponto(c, Vector2(0, 12), false, 10)
+		ok("hora do poste oeste", await espera.call(Vector2(-22, 5), 42.0))
+		await _ate_ponto(c, Vector2(-4, 7), true, 10)
+		await _ate_ponto(c, Vector2(-24.6, 6), true, 20)
+		await _ate_ponto(c, Vector2(-26.2, 13.2), false, 20)
+		ok("corta o cabo oeste", await _segurar(c, c.cabos[0]) and Missoes.passo[m] == 1 and not c._sons[0].playing, "%s" % d.global_position)
+		ok("o segundo Deinonychus chega", c.raptores[1].ativo)
+		await _ate_ponto(c, Vector2(-24, 5), true, 10)
+		await _ate_ponto(c, Vector2(-14, 1), true, 20)
+		await _ate_ponto(c, Vector2(-14, -20), true, 20)
+		await _seg(8)
+		ok("hora do poste leste", await espera.call(Vector2(20, 2), 36.0))
+		await _ate_ponto(c, Vector2(-14, 1), true, 20)
+		await _ate_ponto(c, Vector2(-11, 4.4), true, 20)
+		await _ate_ponto(c, Vector2(24.5, 3.6), true, 30)
+		await _ate_ponto(c, Vector2(26.2, -3.6), false, 20)
+		ok("corta o cabo leste", await _segurar(c, c.cabos[1]) and Missoes.passo[m] == 2, "%s" % d.global_position)
+		await _ate_ponto(c, Vector2(24, 2), true, 10)
+		await _ate_ponto(c, Vector2(14, 0), true, 20)
+		await _ate_ponto(c, Vector2(14, -22), false, 60)
+		ok("hora de entrar no quartel", await espera.call(Vector2(0, -50), 36.0))
+		await _ate_ponto(c, Vector2(13, -44), true, 20)
+		await _ate_ponto(c, Vector2(-0.6, -51.8), true, 20)
+		ok("abre o quartel", await _segurar(c, c.porta) and Missoes.passo[m] == 3, "%s" % d.global_position)
+		await _ate_ponto(c, Vector2(-1, -56), true, 20)
+		await _ate_ponto(c, Vector2(1.5, -66.4), false, 20)
+		await _ate_ponto(c, Vector2(8.4, -67.2), false, 20)
+		ok("cala a torre", await _segurar(c, c.caixa) and Missoes.passo[m] == 4 and not c._sons[2].playing, "%s" % d.global_position)
+		var mordeu := false
+		for i in 100:
+			await _seg(0.25)
+			mordeu = mordeu or c.dono.na_janela()
+		ok("ele enfia a cabeça na janela", mordeu)
+		Input.action_press("agachar")
+		for q: Vector2 in [Vector2(1, -66.6), Vector2(-9.0, -66.8), Vector2(-8, -72.6), Vector2(-9, -78), Vector2(-7, -83), Vector2(-3, -87), Vector2(1.5, -89.4), Vector2(6.0, -88.6)]:
+			Input.action_press("agachar")
+			await _ate_ponto(c, q, false, 40)
+		Input.action_press("agachar")
+		ok("chega à galeria", not d.morto and Vector2(d.global_position.x, d.global_position.z).distance_to(c.BUEIRO) < 2.4, "%s, feridas %d" % [d.global_position, d.ferimentos])
+		ok("abre a galeria", await _segurar(c, c.bueiro) and Missoes.feita(m))
+		Input.action_release("agachar")
+		await _seg(7)
+		ok("termina vivo", fim[0] and not d.morto, "feridas %d, esperou %.0f s" % [d.ferimentos, esperou[0]])
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()

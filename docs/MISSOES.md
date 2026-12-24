@@ -25,7 +25,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | 8 | Mesa Posta | Entra na cidade e procura um mapa da central telefônica. Os pequenos roubam comida e denunciam quem os assusta | Compsognathus | As casas foram trancadas com calma. Ninguém fugiu correndo | Feita |
 | 9 | O Dono da Avenida | Atravessa o centro por dentro dos prédios enquanto ele ronda a rua | T. rex | O caminho mais curto nunca é o mais seguro | Feita |
 | 10 | Quem Avisou | Religa a central e ouve as ligações daquela noite, na ordem certa | T. rex, do lado de fora | A cidade foi evacuada dois dias antes. Quem ligou para todos foi Lia | Feita |
-| 11 | A Sirene | A central dispara a sirene da cidade. Ele precisa calá-la e sair antes que tudo o que caça chegue | T. rex e Deinonychus | A sirene foi ligada de longe. Alguém sabe que ele está ali | Nova |
+| 11 | A Sirene | A central dispara a sirene da cidade. Ele precisa calá-la e sair antes que tudo o que caça chegue | T. rex e Deinonychus | A sirene foi ligada de longe. Alguém sabe que ele está ali | Feita |
 
 ## Capítulo 4: Pântano dos Esquecidos
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
@@ -61,7 +61,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 |---|---|---|
 | Floresta dos Sussurros | Vegetação densa, neblina constante, torres de observação e predadores escondidos | Pronta |
 | Vale dos Gigantes | Grandes campos, manadas de herbívoros e tranquilidade | Pronta |
-| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | Entrada, centro e central telefônica prontos. Falta a sirene, missão 11. O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
+| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
 | Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | A fazer |
 | Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | A fazer |
 | Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | A fazer |
@@ -74,7 +74,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
    **Missões 1 e 7.** Feitas: a cerca vem logo depois do treino, e a planície começa na placa da cidade, ao lado do portão da aldeia.
 3. **Missão 1**, a travessia da cerca.
 4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
-   **Missões 8, 9 e 10.** Feitas: a cidade começa no fim da planície, o centro no fim da avenida, e a central no fim do centro.
+   **Missões 8 a 11.** Feitas: a cidade começa no fim da planície, depois vêm o centro, a central e o quartel da sirene. A galeria do pátio leva ao pântano.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).

@@ -61,7 +61,7 @@ func _criar_davi(p: Vector2, yaw: float) -> void:
 	davi.cam.make_current()
 	davi.reset_physics_interpolation()
 
-func _parede(centro: Vector3, tam: Vector3, giro := 0.0) -> void:
+func _parede(centro: Vector3, tam: Vector3, giro := 0.0) -> StaticBody3D:
 	var c := StaticBody3D.new()
 	var f := CollisionShape3D.new()
 	var b := BoxShape3D.new()
@@ -71,6 +71,7 @@ func _parede(centro: Vector3, tam: Vector3, giro := 0.0) -> void:
 	c.position = centro
 	c.rotation.y = giro
 	add_child(c)
+	return c
 
 ## Cordilheiras em anel: cada item e [raio, altura, altura da nevoa]. As mais longe ficam mais apagadas.
 func _montanhas(lista: Array, nevoa: Color, rocha: Color, semente := 21) -> Array[ShaderMaterial]:

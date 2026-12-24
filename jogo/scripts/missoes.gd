@@ -36,6 +36,9 @@ const LISTA := {
 	"avisou": {"nome": "Quem Avisou", "pista": Vector2.INF,
 		"historia": 10, "fim": "Lia ligou para a cidade inteira dois dias antes do acidente. Ninguém morreu aqui.",
 		"passos": ["Um telefone toca no salão. Atenda, longe das janelas.", "Ligue as baterias, na sala dos fundos à esquerda.", "Baixe as quatro cortinas de aço do salão.", "Leia o registro no arquivo, nos fundos à direita.", "Ouça as cinco ligações na mesa das telefonistas.", "Ligue as cinco linhas na ordem em que foram feitas.", "Uma sexta linha acendeu. Ouça.", "Ele arrancou uma cortina. Desligue as baterias.", "Passe agachado e saia pela porta do arquivo."]},
+	"sirene": {"nome": "A Sirene", "pista": Vector2.INF,
+		"historia": 11, "fim": "A sirene foi ligada por rádio, de fora da cidade. Alguém sabe que ele está aqui.",
+		"passos": ["Três alto-falantes chamam tudo o que caça. Corte o cabo de um poste.", "Corte o cabo do outro poste, quando o T. rex sair de lá.", "Entre no quartel dos bombeiros, embaixo da torre.", "Corte o cabo da torre, no fundo do quartel.", "Atravesse o pátio e desça pela galeria."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -174,7 +177,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

@@ -41,7 +41,7 @@ func _ready() -> void:
 		DirAccess.remove_absolute(Partidas._arquivo(0))
 		get_tree().quit()
 		return
-	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_") or a[1].begins_with("centro_") or a[1].begins_with("central_"):
+	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_") or a[1].begins_with("centro_") or a[1].begins_with("central_") or a[1].begins_with("sirene_"):
 		await _passagem(a)
 		return
 	campo = Campo.new()
@@ -585,7 +585,7 @@ func _treino(a: PackedStringArray) -> void:
 func _passagem(a: PackedStringArray) -> void:
 	Missoes.zerar()
 	Mochila.zerar()
-	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else (Central.new() if a[1].begins_with("central_") else Centro.new() if a[1].begins_with("centro_") else Cidade.new() if a[1].begins_with("cidade_") else Planicie.new())
+	var c: Passagem = Cerca.new() if a[1].begins_with("cerca_") else (Sirene.new() if a[1].begins_with("sirene_") else Central.new() if a[1].begins_with("central_") else Centro.new() if a[1].begins_with("centro_") else Cidade.new() if a[1].begins_with("cidade_") else Planicie.new())
 	add_child(c)
 	c.qualidade(2)
 	var ui := Interface.new()
@@ -600,7 +600,7 @@ func _passagem(a: PackedStringArray) -> void:
 		# x, z, yaw, pitch, lanterna
 		var q: Array = {"cerca_inicio": [0, 26, 0.3, 0.0, 0], "cerca_portao": [1.5, -30, 0.05, 0.08, 0], "cerca_caixa": [7.0, -34.0, -0.6, -0.05, 0], "cerca_rombo": [35.0, -34.0, -0.35, 0.0, 0], "cerca_roubo": [30, -58, 0.6, -0.08, 1], "cerca_encara": [28, -60, 0.6, -0.05, 1],
 			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0],
-			"cidade_inicio": [0.5, 72, 0.03, 0.03, 0], "cidade_casa": [-10.6, 47.6, 0.75, -0.18, 0], "cidade_porta": [-4.5, 50, 0.9, 0.03, 0], "cidade_praca": [12.4, 20.4, -0.95, -0.22, 0], "cidade_ninho": [27.0, 8.6, -0.35, -0.42, 0], "cidade_rex": [-2.0, 26, 0.02, 0.06, 0], "cidade_correio": [-11.5, -5.6, 1.45, -0.02, 0], "cidade_norte": [0.4, -62, 0.0, 0.06, 0], "cidade_fachada": [1, 6, 0.75, 0.10, 0], "central_entrada": [-1.5, -8.0, 2.45, 0.05, 0], "central_salao": [6.5, -10.2, 0.75, -0.06, 0], "central_mesa": [6.9, -17.0, 0.62, 0.02, 0], "central_baterias": [-10.5, -22.4, -0.9, -0.06, 0], "central_arquivo": [11.2, -22.0, 0.35, -0.05, 0], "central_quebra": [8.6, -13.2, -0.85, 0.06, 0], "central_escuro": [5.0, -11.0, 0.2, -0.02, 0], "centro_inicio": [0.5, 38, 0.1, 0.05, 0], "centro_farmacia": [-10.6, 27.5, 0.35, -0.08, 0], "centro_relogio": [-11.6, 21.6, -1.0, -0.1, 0], "centro_mercado": [11.4, -5, -0.35, -0.06, 0], "centro_cinema": [16.2, -69.5, 0.05, 0.02, 0], "centro_recepcao": [-12.5, -92, 0.75, -0.05, 0], "centro_janelas": [-11.6, -106.4, -0.35, 0.10, 0], "centro_central": [1.5, -138, 0.06, 0.14, 0], "centro_avenida": [-4, -64, 0.0, 0.05, 0], "cidade_hospital": [-40, -20, 1.57, 0.10, 0], "cidade_escola": [40, -20, -1.57, 0.10, 0], "cidade_capa": [-1.2, 29, 0.10, 0.13, 0], "cidade_fuga": [-9.4, 44.9, -1.75, 0.05, 0]}[n]
+			"cidade_inicio": [0.5, 72, 0.03, 0.03, 0], "cidade_casa": [-10.6, 47.6, 0.75, -0.18, 0], "cidade_porta": [-4.5, 50, 0.9, 0.03, 0], "cidade_praca": [12.4, 20.4, -0.95, -0.22, 0], "cidade_ninho": [27.0, 8.6, -0.35, -0.42, 0], "cidade_rex": [-2.0, 26, 0.02, 0.06, 0], "cidade_correio": [-11.5, -5.6, 1.45, -0.02, 0], "cidade_norte": [0.4, -62, 0.0, 0.06, 0], "cidade_fachada": [1, 6, 0.75, 0.10, 0], "sirene_poste": [-13, 3.5, 2.22, 0.14, 0], "sirene_rex": [-1.0, 7.5, -1.25, 0.10, 0], "sirene_quartel": [-8, -41, -0.5, 0.22, 0], "sirene_dentro": [-6, -64.5, -1.45, 0.02, 0], "sirene_patio": [-9.0, -72.5, -0.55, -0.08, 0], "sirene_janela": [-1.5, -60.5, 2.45, 0.08, 0], "central_entrada": [-1.5, -8.0, 2.45, 0.05, 0], "central_salao": [6.5, -10.2, 0.75, -0.06, 0], "central_mesa": [6.9, -17.0, 0.62, 0.02, 0], "central_baterias": [-10.5, -22.4, -0.9, -0.06, 0], "central_arquivo": [11.2, -22.0, 0.35, -0.05, 0], "central_quebra": [8.6, -13.2, -0.85, 0.06, 0], "central_escuro": [5.0, -11.0, 0.2, -0.02, 0], "centro_inicio": [0.5, 38, 0.1, 0.05, 0], "centro_farmacia": [-10.6, 27.5, 0.35, -0.08, 0], "centro_relogio": [-11.6, 21.6, -1.0, -0.1, 0], "centro_mercado": [11.4, -5, -0.35, -0.06, 0], "centro_cinema": [16.2, -69.5, 0.05, 0.02, 0], "centro_recepcao": [-12.5, -92, 0.75, -0.05, 0], "centro_janelas": [-11.6, -106.4, -0.35, 0.10, 0], "centro_central": [1.5, -138, 0.06, 0.14, 0], "centro_avenida": [-4, -64, 0.0, 0.05, 0], "cidade_hospital": [-40, -20, 1.57, 0.10, 0], "cidade_escola": [40, -20, -1.57, 0.10, 0], "cidade_capa": [-1.2, 29, 0.10, 0.13, 0], "cidade_fuga": [-9.4, 44.9, -1.75, 0.05, 0]}[n]
 		d.global_position = c._em(Vector2(q[0], q[1]), 0.05)
 		d.rotation.y = q[2]
 		d.cam.yaw = q[2]
@@ -611,9 +611,22 @@ func _passagem(a: PackedStringArray) -> void:
 		d._facho.visible = q[4] == 1
 		d.ferramentas._ergue_e = 1.0 if d._facho.visible else 0.0
 		d.reset_physics_interpolation()
-		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4, "cidade_casa": 2, "cidade_praca": 4, "cidade_ninho": 5, "cidade_rex": 6, "cidade_correio": 7, "cidade_norte": 8, "central_salao": 3, "central_mesa": 6, "central_baterias": 2, "central_arquivo": 4, "central_quebra": 7, "centro_relogio": 1, "centro_mercado": 3, "centro_cinema": 5, "centro_recepcao": 7, "centro_janelas": 7, "centro_central": 8, "centro_avenida": 6}.get(n, 0 if c is Cerca else 1)
+		Missoes.passo[c.missao] = {"cerca_caixa": 1, "cerca_rombo": 2, "cerca_roubo": 3, "cerca_encara": 4, "plan_caminhao": 2, "plan_carga": 2, "plan_bate": 3, "plan_alicate": 3, "plan_portao": 4, "cidade_casa": 2, "cidade_praca": 4, "cidade_ninho": 5, "cidade_rex": 6, "cidade_correio": 7, "cidade_norte": 8, "sirene_quartel": 2, "sirene_dentro": 3, "sirene_janela": 4, "sirene_patio": 4, "central_salao": 3, "central_mesa": 6, "central_baterias": 2, "central_arquivo": 4, "central_quebra": 7, "centro_relogio": 1, "centro_mercado": 3, "centro_cinema": 5, "centro_recepcao": 7, "centro_janelas": 7, "centro_central": 8, "centro_avenida": 6}.get(n, 0 if c is Cerca else 1)
 		var f := Vector2(-sin(q[2]), -cos(q[2]))
 		var p := Vector2(q[0], q[1])
+		if c is Sirene:
+			c.repor()
+			c.dono.recolher()
+			for r: Cacador in c.raptores:
+				r.recolher()
+			for q2: Array in {"sirene_rex": [[c.dono, Vector2(19, 3), Vector2(4, 8), "Rugir", 0.9]], "sirene_poste": [[c.raptores[0], Vector2(-20.0, 8.6), Vector2(-13, 5), "Andar", 0.4]], "sirene_patio": [[c.raptores[0], Vector2(-5.0, -76.4), Vector2(-9, -72), "Andar", 0.4], [c.raptores[1], Vector2(2.6, -78), Vector2(-3, -70), "Andar", 0.7]], "sirene_janela": [[c.dono, Vector2(-7, -49.6), Vector2(-7, -60), "Golpe", 0.62]]}.get(n, []):
+				q2[0].ativar(c._em(q2[1]), c._em(q2[2]))
+				q2[0].set_physics_process(false)
+				q2[0].anim.play(q2[3])
+				q2[0].anim.seek(q2[4], true)
+				q2[0].anim.pause()
+				if q2[3] == "Golpe":
+					q2[0]._inclinar(1.0, 1.0)
 		if c is Central:
 			c.repor()
 			c.dono.recolher()
@@ -624,14 +637,18 @@ func _passagem(a: PackedStringArray) -> void:
 				c.dono.anim.play(la[2])
 				c.dono.anim.seek(0.62, true)
 				c.dono.anim.pause()
+				if la[2] == "Golpe":
+					c.dono._inclinar(1.0, 1.0)
 		if c is Centro:
 			c.dono.recolher()
-			var onde: Array = {"centro_relogio": [Vector2(-1.0, 20.5), Vector2(-9, 20.5), "Golpe"], "centro_janelas": [Vector2(-4.0, -109.5), Vector2(-9.0, -109), "Golpe"], "centro_avenida": [Vector2(1, -86), Vector2(-3, -60), "Andar"], "centro_inicio": [Vector2(1.5, -4), Vector2(3, 40), "Andar"]}.get(n, [])
+			var onde: Array = {"centro_relogio": [Vector2(-3.3, 20), Vector2(-9, 20), "Golpe"], "centro_janelas": [Vector2(-4.6, -109), Vector2(-9.0, -109), "Golpe"], "centro_avenida": [Vector2(1, -86), Vector2(-3, -60), "Andar"], "centro_inicio": [Vector2(1.5, -4), Vector2(3, 40), "Andar"]}.get(n, [])
 			if onde.size():
 				c.dono.ativar(c._em(onde[0]), c._em(onde[1]))
 				c.dono.set_physics_process(false)
 				c.dono.anim.play(onde[2])
 				c.dono.anim.seek(0.62 if onde[2] == "Golpe" else 0.9, true)
+				if onde[2] == "Golpe":
+					c.dono._inclinar(1.0, 1.0)
 				c.dono.anim.pause()
 		if c is Cidade:
 			c.repor()
