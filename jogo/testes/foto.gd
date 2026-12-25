@@ -230,6 +230,36 @@ func _foto(n: String) -> void:
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false
 			_por(Mundo.GIGANTE.x - 8.0, Mundo.GIGANTE.y - 0.6, 0.15, -0.35, true)
+		"hel_cracha", "hel_abrigo", "hel_dentro", "hel_pedra", "hel_toca", "hel_cheira", "hel_carcaca":
+			var k := campo.lugares.cinco
+			campo.fauna.ligados = false
+			Missoes.passo["helena"] = {"hel_cracha": -1, "hel_abrigo": 0, "hel_dentro": 1, "hel_pedra": 4, "hel_toca": 7, "hel_cheira": 5, "hel_carcaca": 1}[n]
+			Missoes.seguida = "helena"
+			var v: Array = {"hel_cracha": [-186.6, -47.8, 1.0, -0.1], "hel_abrigo": [-198.6, -44.2, 1.15, -0.02], "hel_dentro": [-202.4, -45.2, 0.785, -0.12], "hel_pedra": [-208.2, -51.4, 0.81, -0.14], "hel_toca": [-219.9, -67.4, 0.42, -0.55], "hel_cheira": [-220.4, -67.6, 2.7, -0.06], "hel_carcaca": [-195.0, -36.0, 2.3, -0.2]}[n]
+			_por(v[0], v[1], v[2], v[3], true)
+			if n == "hel_cheira":
+				Input.action_press("agachar")
+			if n in ["hel_pedra", "hel_toca", "hel_cheira"]:
+				k._acordar()
+				Missoes.passo["helena"] = {"hel_pedra": 4, "hel_toca": 7, "hel_cheira": 5}[n]
+				k.acertar()
+				for i in 5:
+					var b := k.bando[i]
+					b.set_physics_process(false)
+					var a := TAU * i / 5 + 0.4
+					if n == "hel_pedra":
+						b.colocar(k._chao(Cinco.PEDRA + Vector2(cos(a), sin(a)) * 1.75), k._chao(Cinco.PEDRA))
+						b.rotation.x = -0.42 + 0.1 * sin(i * 2.0)
+					elif n == "hel_cheira":
+						var d: Vector3 = campo.davi.global_position + Vector3([-0.95, 1.6, -3.0, 3.4, -1.9][i], 0, [2.15, 4.2, 4.0, 5.6, 5.4][i])
+						b.colocar(d, campo.davi.global_position)
+						b.ericar(0.3)
+						if i == 0:
+							b.rotation.x = -0.16
+				k.estado = Cinco.ACEITA if n == "hel_toca" else Cinco.CASA
+				k.set_process(false)
+				k._tregua = 99
+				campo.lugares.cinco.t = 0
 		"c_acampamento": _por(-106.5, 28.5, 0.75, -0.06, true)
 		"c_ovo":
 			Missoes.passo["ovo"] = 2

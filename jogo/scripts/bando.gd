@@ -78,6 +78,9 @@ func iniciar() -> void:
 		r.set_meta("t", 0.0)
 		r.set_meta("olhado", 0.0)
 	comecou.emit()
+	if Missoes.matraca == "levou":                # o som de Helena deixa qualquer bando em duvida
+		davi._tocar(Kit.som("matraca_madeira"), -2, 1.0)
+		_vez = 11.0
 	membros[1].falar("assobio", 13)              # um lado chama, o outro responde
 	await get_tree().create_timer(1.3, false, true).timeout
 	if ativo:
@@ -128,7 +131,7 @@ func _physics_process(dt: float) -> void:
 				r.parar()
 		return
 	_t += dt
-	if repelidos >= 6 or _t > 75 or p.z < limite_z or p.z > limite_sul:
+	if repelidos >= (3.0 if Missoes.matraca == "levou" else 6.0) or _t > 75 or p.z < limite_z or p.z > limite_sul:
 		terminar()
 		return
 	_isca_t -= dt

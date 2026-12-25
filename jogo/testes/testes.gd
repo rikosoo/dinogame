@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -5173,7 +5173,7 @@ func homem() -> void:
 			await _seg(0.1)
 			ok("cobre-se de lama", cobriu and d.lama > 100 and Missoes.passo[m] == 3 and d._manchas.next_pass == d._barro)
 			await _tirar_dardo(c, e)
-			ok("tira o dardo sem acordar a Velha", Missoes.passo[m] == 4 and e.vezes == 0 and d.ferimentos == 0, "sono %.2f, acordou %d" % [e.sono, e.vezes])
+			ok("tira o dardo sem acordar a Velha", Missoes.passo[m] == 4 and e.vezes == 0 and d.ferimentos == 0, "sono %.2f, acordou %d, escuta %.1f, estado %d, em %s, ponto %s, puxou %.2f" % [e.sono, e.vezes, e.escuta, e.estado, d.global_position, d.ferramentas.ponto.texto if d.ferramentas.ponto else "", e.dardo.progresso])
 			await _seg(4.5)
 			Input.action_press("agachar")
 			await _ate_ponto(c, Vector2(125, 74), false, 20)
@@ -5961,6 +5961,155 @@ func licoes() -> void:
 		if id == "l_parado":
 			await _seg(25)
 			ok("a cena de verdade ainda vai acontecer", not c.eventos.has("rex") and c._rex.dados == k._bicho.dados and k._nariz == null, str(c.eventos))
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+## Os Cinco de Helena. "" faz tudo certo e deixa a matraca; "erros": em pe, luz, tempo, morte e levar a matraca; "paz".
+func cinco() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	var m := Cinco.MISSAO
+	var c := Campo.new()
+	add_child(c)
+	var falas := []
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	c.fauna.ligados = false
+	var k := c.lugares.cinco
+	var d := c.davi
+	await _seg(0.5)
+	c._tregua = 9999
+	var por := func(q: Vector2) -> void:
+		d.reviver(k._chao(q, 0.1), 0)
+	var agachado := func(l: Array) -> bool:
+		var chegou := true
+		for q: Vector2 in l:
+			Input.action_press("agachar")
+			chegou = await _ate_ponto(c, q, false, 40)
+		Input.action_press("agachar")
+		return chegou
+	if como == "erros":
+		Missoes.passo[m] = 2
+		Missoes.itens = {"matraca": true, "carne": true}
+		por.call(Vector2(-206, -49))
+		await _seg(1)
+		k.acertar()
+		await _ate_ponto(c, Cinco.PEDRA + Vector2(-1.5, -2.5), false, 14)
+		var t := 0.0
+		while t < 25 and d.ferimentos == 0:
+			await _seg(0.2)
+			t += 0.2
+		ok("em pé perto deles: avisam e depois atacam", disse.call("Eles notaram você") and d.ferimentos == 1 and not d.morto, "%.0f s" % t)
+		t = 0.0
+		while t < 60 and not d.morto:
+			await _seg(0.2)
+			t += 0.2
+		ok("insistir mata", d.morto)
+		c.renascer()
+		await _seg(1)
+		ok("volta ao esconderijo, com a carne", not d.morto and Vector2(d.global_position.x, d.global_position.z).distance_to(Cinco.ESCONDERIJO) < 6 and Missoes.passo[m] == 2 and Missoes.tem("carne") and not c.em_perigo(), str(d.global_position))
+		Missoes.itens.erase("carne")
+		Missoes.passo[m] = 3
+		k.acertar()
+		por.call(Cinco.ESCONDERIJO + Vector2(0.2, 0.2))
+		await _segurar(c, k.bater)
+		await _seg(16)
+		ok("eles comem", k.estado == Cinco.COME and Missoes.passo[m] == 4)
+		await _seg(5)
+		ok("dentro do esconderijo ninguém o vê, nem em pé", k.susto == 0.0)
+		await _seg(58)
+		ok("a carne acaba: precisa de outra", Missoes.passo[m] == 1 and disse.call("A carne acabou") and k.carne.ativo and not k.matraca.ativo)
+		await _seg(12)
+		ok("e eles voltam para a toca", k.estado == Cinco.CASA and k.bando.all(func(v: Vulto) -> bool: return Vector2(v.global_position.x, v.global_position.z).distance_to(Cinco.TOCA) < 7))
+		# luz na hora em que cheiram
+		Missoes.passo[m] = 4
+		por.call(Cinco.TOCA + Vector2(0.6, 0.6))
+		k._mudar(Cinco.COME)
+		k._tregua = 3
+		k.acertar()
+		Input.action_press("agachar")
+		await _segurar(c, k.ultima)
+		ok("afasta as folhas", Missoes.passo[m] == 5, str(d.global_position))
+		d._facho.visible = true
+		await _seg(9)
+		ok("com a lanterna acesa ele não é aceito", Missoes.passo[m] == 5 and (d.ferimentos > 0 or k.susto > 0.3 or k.bravo != null), "%d %.1f" % [d.ferimentos, k.susto])
+		d._facho.visible = false
+		c.renascer()
+		await _seg(0.5)
+		ok("e a morte ali volta à matraca", Missoes.passo[m] == 3 and k._na_pedra.visible)
+		Missoes.passo[m] = 7
+		k.repor()
+		por.call(Cinco.TOCA + Vector2(2.3, 0.4))
+		await _seg(0.3)
+		ok("leva a matraca", await _segurar(c, k.levar) and Missoes.feita(m) and Missoes.matraca == "levou" and c.levando().has("Matraca de madeira"), str(d.global_position))
+		await _seg(9)
+		ok("os cinco vão embora", not k.acordado and not k.bando[0].visible)
+		var guardado := bytes_to_var(var_to_bytes(Missoes.dados())) as Dictionary
+		Missoes.zerar()
+		ok("jogo novo não lembra", Missoes.matraca == "")
+		Missoes.aplicar(guardado)
+		k.repor()
+		por.call(Cinco.TOCA + Vector2(0.6, 1.4))
+		await _seg(1)
+		ok("quem volta acha as folhas secas", Missoes.matraca == "levou" and disse.call("As folhas secaram") and not k.acordado)
+		c.bando.limite_z = -999.0
+		c.bando.iniciar()
+		await _seg(1)
+		ok("e outro bando demora mais a atacar", c.bando._vez > 9)
+		c.bando.repelidos = 3.0
+		await _seg(0.2)
+		ok("e desiste antes", not c.bando.ativo)
+	else:
+		por.call(Vector2(-182, -47))
+		await _seg(0.4)
+		await _ate_ponto(c, Cinco.CRACHA + Vector2(0.9, 0.3), false, 10)
+		ok("acha o crachá", await _segurar(c, k.cracha) and Missoes.passo[m] == 0 and Missoes.seguida == "principal", str(d.global_position))
+		await _ate_ponto(c, Cinco.ESCONDERIJO + Vector2(3.6, 3.0), false, 20)
+		ok("entra no esconderijo", await _ate_ponto(c, Cinco.ESCONDERIJO + Vector2(0.3, 0.3), false, 8), str(d.global_position))
+		ok("ouve a fita", await _segurar(c, k.fita) and Missoes.passo[m] == 1)
+		ok("pega a matraca", await _segurar(c, k.matraca) and Missoes.tem("matraca") and Missoes.passo[m] == 1)
+		await _seg(9)
+		ok("a fita inteira", disse.call("São cinco") and disse.call("Nunca com luz"))
+		await _ate_ponto(c, Cinco.ESCONDERIJO + Vector2(3.2, 3.2), false, 8)
+		await _ate_ponto(c, Cinco.PRESA + Vector2(1.8, -2.9), false, 14)
+		ok("corta a carne", await _segurar(c, k.carne) and Missoes.passo[m] == 2 and c.levando().size() == 2, str(d.global_position))
+		ok("de pé até ali eles não ligam", k.susto == 0.0 and d.ferimentos == 0)
+		await agachado.call([Vector2(-206.5, -41.5), Vector2(-208.4, -48), Cinco.PEDRA + Vector2(1.0, 0.8)])
+		ok("deixa a carne", await _segurar(c, k.pedra) and Missoes.passo[m] == 3 and not Missoes.tem("carne") and k._na_pedra.visible, str(d.global_position))
+		ok("agachado, ninguém nota", d.ferimentos == 0 and not disse.call("Eles notaram"), "%.1f" % k.susto)
+		await agachado.call([Vector2(-208.4, -48), Vector2(-206.5, -41.5), Cinco.ESCONDERIJO + Vector2(2.6, 3.2), Cinco.ESCONDERIJO + Vector2(0.3, 0.2)])
+		ok("bate a matraca", await _segurar(c, k.bater) and k.estado == Cinco.VEM, str(d.global_position))
+		var t := 0.0
+		while t < 20 and Missoes.passo[m] == 3:
+			await _seg(0.2)
+			t += 0.2
+		ok("os cinco vêm comer", Missoes.passo[m] == 4 and k.bando.all(func(v: Vulto) -> bool: return Vector2(v.global_position.x, v.global_position.z).distance_to(Cinco.PEDRA) < 3.2), "%.0f s" % t)
+		await agachado.call([Cinco.ESCONDERIJO + Vector2(2.8, 2.6), Vector2(-199.5, -48), Cinco.DESVIO, Vector2(-214, -67.5), Cinco.TOCA + Vector2(1.0, 0.2)])
+		ok("chega à toca a tempo", Missoes.passo[m] == 4 and d.ferimentos == 0, "%.0f s de %.0f, susto %.1f" % [k.t, Cinco.COMEM, k.susto])
+		ok("acha Helena", await _segurar(c, k.ultima) and Missoes.passo[m] == 5 and disse.call("estão verdes"), str(d.global_position))
+		Input.action_press("agachar")
+		t = 0.0
+		while t < 40 and Missoes.passo[m] == 5:
+			await _seg(0.2)
+			t += 0.2
+		ok("quem não se mexe é aceito", Missoes.passo[m] == 6 and d.ferimentos == 0 and disse.call("cheira as suas mãos") and k._folha.visible, "%.0f s, feridas %d" % [t, d.ferimentos])
+		_soltar()
+		await _seg(1)
+		ok("ouve a última fita", await _segurar(c, k.gravador))
+		await _seg(23)
+		ok("e ela conta tudo", Missoes.passo[m] == 7 and disse.call("não foram eles"))
+		ok("de pé no meio deles, em paz", k.susto == 0.0 and not c.em_perigo() and d.ferimentos == 0)
+		await _ate_ponto(c, Cinco.TOCA + Vector2(-0.4, 0.3), false, 5)
+		ok("deixa a matraca", await _segurar(c, k.deixar) and Missoes.feita(m) and Missoes.matraca == "deixou" and k._na_mao.visible and c.levando().is_empty(), str(d.global_position))
+		ok("o caderno fica completo", Caderno.visto["deinonychus"] >= 1.0)
+		await _seg(5)
+		ok("os cinco ficam", k.acordado and k.bando[0].visible)
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()

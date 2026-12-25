@@ -35,6 +35,7 @@ const LUGARES := {
 	"acampamento": ["Acampamento dos Caçadores", ACAMPAMENTO], "ninho": ["Ninho", NINHO], "bebedouro": ["Bebedouro", BEBEDOURO], "campina": ["Campina dos Chifres", CAMPINA], "refugio": ["Abrigo de Iara", REFUGIO],
 	"torre_o": ["Torre Oeste", TORRES[0]], "torre_l": ["Torre Leste", TORRES[1]], "torre_s": ["Torre Sul", TORRES[2]],
 	"homem": ["Toca da Velha", ELIAS],
+	"helena": ["Esconderijo de Helena", Cinco.ESCONDERIJO],
 }
 
 static func trilha(z: float) -> float:

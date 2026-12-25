@@ -114,7 +114,7 @@ func _onde_nasce() -> Vector2:
 func _comecar() -> void:
 	_sorte.randomize()
 	l.campo = self
-	for q: Node in [l.crias, l.chifres, l.guia, l.torres, l.eremita, l.promessa]:      # aqui so servem as pecas de montar
+	for q: Node in [l.crias, l.chifres, l.guia, l.torres, l.eremita, l.promessa, l.cinco]:      # aqui so servem as pecas de montar
 		q.free()
 	add_child(l)
 	_lua.light_color = Color(0.62, 0.78, 0.95)

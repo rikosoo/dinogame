@@ -361,3 +361,12 @@ for k in range(16):                                                             
     q=rng.uniform(0,.55); f=rng.uniform(900,2600); s=s+np.where(x>q,np.exp(-np.maximum(0,x-q)*rng.uniform(55,110))*(np.sin(2*np.pi*f*(x-q))+.5*np.sin(2*np.pi*f*2.41*(x-q))),0)*rng.uniform(.4,1)
 save("chocalho",rev(s+bp(nz(d),2500,7000)*np.exp(-x*7)*.10,.9,.2),.6)
 save("iara_desenhos",rev(lp(fala("Esses desenhos são meus. Eu tinha nove anos.",66,132,"pt-br+f2"),6000),.6,.08),.78)
+
+# ---- cinco ----
+rng=np.random.default_rng(28)
+d=.55; x=t(d); s=0*x
+for q in (.0,.13,.26,.33):                                                       # tabua contra tabua
+    y=np.maximum(0,x-q); s=s+np.where(x>q,np.exp(-y*46)*(np.sin(2*np.pi*620*y)+.6*np.sin(2*np.pi*1130*y)+.4*np.sin(2*np.pi*1910*y)),0)+np.where(x>q,np.exp(-y*160),0)*bp(nz(d),900,6000)*.5
+save("matraca_madeira",rev(s,.7,.18),.85)
+for n,f in (("hel_cinco","São cinco. Eu bato a matraca, deixo a carne na pedra chata."),("hel_regra","E saio abaixada. Nunca de pé. Nunca com luz."),("hel_febre","A febre não passa. Eles não saem daqui."),("hel_folha","O menor trouxe uma folha, e pôs na minha mão."),("hel_radio","A Gênesis quer a matraca, para chamar os cinco. Eu desliguei o rádio."),("hel_eles","Se alguém achar isto: não foram eles.")):
+    save(n,radio(fala(f,46,128 if n in("hel_cinco","hel_regra") else 108,"pt-br+f4")),.72)

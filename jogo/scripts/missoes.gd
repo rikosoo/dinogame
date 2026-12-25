@@ -106,6 +106,9 @@ const LISTA := {
 	"antes": {"nome": "Antes do Silêncio", "pista": Vector2.INF,
 		"fim": "A cidade sabia, e escolheu não avisar. O silêncio começou antes do acidente.",
 		"passos": ["Pegue o lampião, na traseira da ambulância.", "Leve o lampião ao hospital e deixe-o no balcão.", "Ouça a fita da doutora, no balcão.", "As pilhas acabaram. Ache outras na ala dos leitos.", "Volte ao balcão e ouça o resto da fita, perto da luz.", "Pegue a chave da sala 3 no casaco da doutora.", "Leve o lampião até a escola, apagado na rua.", "Abra a sala 3 e deixe o lampião na mesa.", "Ouça a votação. Repare em quem levanta a mão.", "Ache a cadeira de quem não levantou a mão.", "Ouça a fita que ele escondeu.", "Decida: leve a fita a Tomé ou deixe-a na cadeira dele.", "Fale com Tomé, na aldeia."]},
+	"helena": {"nome": "Os Cinco de Helena", "pista": Cinco.CRACHA,
+		"fim": "Helena morreu de febre, no meio deles. Não foram eles.",
+		"passos": ["Siga as fitas amarelas até o esconderijo e ouça a fita.", "Pegue a matraca no esconderijo e corte carne da carcaça, ao sul.", "Leve a carne até a pedra chata. Vá agachado e sem luz: eles dormem perto.", "Volte ao esconderijo e bata a matraca.", "Eles estão comendo. Vá agachado, por fora, até a toca.", "Agache, apague a luz e não se mexa.", "Ouça a última fita de Helena.", "Decida: deixe a matraca com Helena ou leve-a com você."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -145,6 +148,7 @@ var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
 var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
 var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou "levaram"
 var fita := ""                   # Antes do Silencio: "levou" a fita a Tome ou "deixou" na cadeira
+var matraca := ""                # Os Cinco de Helena: "deixou" com ela ou "levou"
 var itens := {}                  # coisas achadas para uma tarefa: "volante", "alicate_torre"...
 var carta := ""                  # A Promessa: "aberta" se ele leu a carta de Anselmo
 var rex_no_mapa := Vector2.INF   # onde anda o T. rex da charneca, para quem ficou com o rastreador
@@ -170,6 +174,7 @@ func zerar() -> void:
 	rastreador = ""
 	carta = ""
 	fita = ""
+	matraca = ""
 	itens = {}
 	rex_no_mapa = Vector2.INF
 	rede = ""
@@ -204,6 +209,7 @@ func aplicar(v: Dictionary) -> void:
 	rastreador = v.get("rastreador", "")
 	carta = v.get("carta", "")
 	fita = v.get("fita", "")
+	matraca = v.get("matraca", "")
 	itens = v.get("itens", {}).duplicate()
 
 func salvar() -> void:
@@ -214,7 +220,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "itens": itens.duplicate(), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "itens": itens.duplicate(), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -313,6 +319,7 @@ func alvo(id: String) -> Vector2:
 		"homem": return [Mundo.ELIAS, Mundo.ELIAS, Eremita.POCAS[0], Eremita.CAMA + Vector2(-2.2, -2.5), Mundo.ELIAS, Mundo.ELIAS][p]
 		"promessa": return [Promessa.CORPO, Promessa.CORPO, Mundo.torre() + Vector2(0, -20)][mini(p, 2)]
 		"l_luz", "l_pedra", "l_parado", "l_agua", "l_lado": return Licoes.alvo(id, p)
+		"helena": return [Cinco.ESCONDERIJO, Cinco.PRESA if tem("matraca") else Cinco.ESCONDERIJO, Cinco.PEDRA, Cinco.ESCONDERIJO, Cinco.TOCA, Cinco.TOCA, Cinco.TOCA, Cinco.TOCA][p]
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

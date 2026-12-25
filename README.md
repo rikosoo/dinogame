@@ -98,6 +98,8 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **Itens das missões**: o alicate (O Gigante Ferido), o cabo de bateria (missão 10), o volante (missão 12), a correia e as pilhas (missão 17). Sem o item, `E` só conta o que falta. O que está na mão aparece na tela e é salvo com o jogo.
 
+**Os Cinco de Helena** (secundária): a oeste da Clareira dos Cabos há um crachá preso numa estaca com fitas amarelas. Elas levam ao esconderijo de Helena, que estudava cinco Deinonychus. Pegue a matraca, corte carne da carcaça ao sul e deixe na pedra chata, agachado e sem luz. Bata a matraca dentro do esconderijo e, enquanto eles comem (um minuto), dê a volta por fora até a toca. Quando voltarem, fique agachado, no escuro e parado. No fim, a matraca fica com ela (os cinco aceitam você na toca) ou vai com você (os outros bandos demoram mais a atacar e desistem antes, mas os cinco vão embora). Testes: `cinco`, `cinco erros` e `cinco paz`.
+
 **A Travessia** (secundária): suba no mirante velho, a oeste da floresta, e espere o amanhecer. Sem objetivo, sem perigo e sem relógio: a manada atravessa o vale com os filhotes, e você fica o quanto quiser. Parado na pedra, a tela fica limpa.
 
 **100%**: história, secundárias e caderno completos dão os parabéns, com tempo e mortes, e um carimbo no mapa. O mundo continua aberto.

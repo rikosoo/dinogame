@@ -5,7 +5,7 @@ extends Node3D
 
 const ABRIGOS := {"vila": Vector2(-146, 48), "gigante": Vector2(-184, -22), "mirante": Vector2(-95, -69.5), "estacao": Vector2(178, 6), "ossada": Vector2(158, -51),
 	"acampamento": Vector2(-108, 27), "ninho": Vector2(-193.5, 0), "bebedouro": Vector2(84, -72), "campina": Vector2(-84, 72.3),
-	"torre_o": Vector2(-220.5, 45), "torre_l": Vector2(212, -37), "torre_s": Vector2(214, 53), "homem": Vector2(112.5, 66)}
+	"torre_o": Vector2(-220.5, 45), "torre_l": Vector2(212, -37), "torre_s": Vector2(214, 53), "homem": Vector2(112.5, 66), "helena": Cinco.ESCONDERIJO + Vector2(3.6, 1.6)}
 const ENTRADA_LESTE := Vector2(76, 68)       # ultimo ponto seguro antes da charneca
 const CORES_FESTA := [Color(0.9, 0.25, 0.2), Color(0.95, 0.75, 0.25), Color(0.25, 0.6, 0.85), Color(0.35, 0.75, 0.4)]
 
@@ -25,6 +25,7 @@ var torres := Torres.new()
 var eremita := Eremita.new()
 var alicate: Ponto
 var promessa := Promessa.new()
+var cinco := Cinco.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -630,6 +631,9 @@ func animais() -> void:
 	promessa.l = self
 	add_child(promessa)
 	promessa.montar()
+	cinco.l = self
+	add_child(cinco)
+	cinco.montar()
 
 # ---------- andamento ----------
 
@@ -698,6 +702,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 	torres.vigiar(dt, p)
 	eremita.vigiar(dt, p)
 	promessa.vigiar(dt, p)
+	cinco.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0

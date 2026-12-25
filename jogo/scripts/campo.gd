@@ -413,7 +413,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -637,6 +637,7 @@ func levando() -> Array:
 		t.append(tr("Bolsa de Anselmo"))
 	if p in [2, 3]:
 		t.append(tr("Relógio de bolso"))
+	t.append_array(lugares.cinco.levando())
 	return t
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
@@ -696,6 +697,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.torres.repor()
 	lugares.eremita.repor()
 	lugares.promessa.repor()
+	lugares.cinco.repor()
 	cabecas.repor()
 	licoes.repor()
 
@@ -732,7 +734,7 @@ func abrigar(p: Vector2, estaca := false) -> void:
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -949,6 +951,7 @@ func renascer() -> void:
 	lugares.torres.repor()
 	lugares.eremita.repor()
 	lugares.promessa.repor()
+	lugares.cinco.repor()
 	cabecas.repor()
 	licoes.repor()
 	_rex.recolher()
@@ -987,7 +990,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or licoes.atacando() or cabecas.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
