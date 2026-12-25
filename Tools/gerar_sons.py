@@ -376,3 +376,7 @@ RUI=dict(aqui="Ei! Tem alguém andando aí? Por favor!",perna="A minha perna. Al
 for n,f in RUI.items(): save("rui_"+n,rev(lp(fala(f,44,128,"pt-br+m3"),5200),.6,.09),.78)      # gente: sem radio e sem chiado, ao contrario das caixas
 save("rui_calmo",radio(fala("Aqui é o Rui. Achei a estrada. Está tudo calmo.",44,122,"pt-br+m3")),.72)
 save("rui_volta",radio(fala("Nei, volta. É só a caixa.",30,126,"pt-br+m1")),.72)
+# ---- balsa ----
+rng=np.random.default_rng(30)
+d=3.4; x=t(d); save("sino_boia",rev(sum(a*np.sin(2*np.pi*f*x+i)*np.exp(-x*k) for i,(f,a,k) in enumerate(((412,1,1.1),(497,.5,1.5),(824,.7,1.9),(1236,.45,2.8),(1702,.3,4.2),(2260,.2,6))))*np.minimum(1,x/.002)+bp(nz(d),1500,5000)*np.exp(-x*60)*.5,1.8,.3),.85)
+d=.55; x=t(d); g=np.cumsum(38+16*np.sin(2*np.pi*2.3*x)+rng.standard_normal(len(x)).cumsum()*.02)/R; p=(np.mod(g,1)<.12)*1.; save("balsa_range",rev((bp(p*(.6+.4*nz(d)),260,1500)*1.6+bp(nz(d),300,900)*.10)*np.sin(np.pi*x/d)**.7,.5,.12),.6)

@@ -30,6 +30,7 @@ var _ptero: Predador
 var _espino: Espino
 var _filhotes: Array[Vulto] = []
 var _pasto := 0.0
+var cerca_lago: StaticBody3D       # quem esta na balsa passa
 var agua := NAN                  # altura da superficie do lago
 var _tensao: AudioStreamPlayer
 var _obst := {}                  # troncos e pedras em celulas de 4 m, para os animais desviarem
@@ -132,6 +133,7 @@ func _encher_lago() -> void:
 	add_child(mi)
 	# daqui para o fundo ninguem passa a pe
 	var c := StaticBody3D.new()
+	cerca_lago = c
 	c.collision_layer = 8
 	add_child(c)
 	var borda: Array[Vector2] = []
@@ -413,7 +415,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -639,6 +641,7 @@ func levando() -> Array:
 		t.append(tr("Relógio de bolso"))
 	t.append_array(lugares.cinco.levando())
 	t.append_array(lugares.rui.levando())
+	t.append_array(lugares.balsa.levando())
 	return t
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
@@ -700,6 +703,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.promessa.repor()
 	lugares.cinco.repor()
 	lugares.rui.repor()
+	lugares.balsa.repor()
 	cabecas.repor()
 	licoes.repor()
 
@@ -955,6 +959,7 @@ func renascer() -> void:
 	lugares.promessa.repor()
 	lugares.cinco.repor()
 	lugares.rui.repor()
+	lugares.balsa.repor()
 	cabecas.repor()
 	licoes.repor()
 	_rex.recolher()

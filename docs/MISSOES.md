@@ -54,6 +54,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | 10 | Cabo de bateria | Na mesa do salão da central |
 | 12 | Volante da comporta | Dentro da casa de bombas |
 | 17 | Correia e pilhas | Na cabana de Lia |
+| O Balseiro | Roldana e caderno de Damião | Ao lado do bote virado e na boia do sino |
 | Quem Responde | Rádio do caçador e pé de cabra | Com o morto junto da estrada e na caixa a leste |
 | Os Cinco de Helena | Matraca e carne | No esconderijo e na carcaça ao sul dele |
 | O Gigante Ferido | Alicate de corte | Na caixa de ferramentas, junto da torre caída |
@@ -68,6 +69,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
 - **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 20.
 - **As cinco lições** (Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente) ficam no caminho da missão 2. Os desenhos são de Iara criança, e ela fala deles na missão 17 se Davi os tiver achado.
+- **O Balseiro** mostra a noite do colapso pelo lado de quem fugiu a pé, e que um som pode salvar gente: o contrário das caixas dos caçadores.
 - **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 19.
 - **Os Cinco de Helena** mostra o Deinonychus sem medo dele, e que a Gênesis queria chamar os animais por um som, como na missão 13.
 - **O Ninho** era secundária e passou a ser a missão principal 6.

@@ -10,6 +10,7 @@ func ok(n: String, v: bool, d := "") -> void:
 func _ready() -> void:
 	Idioma.usar("pt", false)
 	Nivel.usar(2, false)
+	Caderno.gravar = false                      # os testes nao mexem no caderno de ninguem
 	var qual := OS.get_cmdline_user_args()[0]
 	await call(qual)
 	print("%s: %s" % [qual, "TUDO OK" if falhas == 0 else "%d FALHAS" % falhas])
@@ -993,7 +994,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4601,7 +4602,9 @@ func elite() -> void:
 	Missoes.zerar()
 	for id in Missoes.LISTA:
 		Missoes.passo[id] = Missoes.total(id)
-	ok("sem o caderno ainda não é 100%", Missoes.porcento() < 100 or Caderno.visto.values().min() >= 1.0, str(Missoes.porcento()))
+	for e in Caderno.visto:                     # o de casa pode estar completo
+		Caderno.visto[e] = 0.0
+	ok("sem o caderno ainda não é 100%", Missoes.porcento() < 100, str(Missoes.porcento()))
 	await _seg(1.5)
 	ok("e não há parabéns", not Missoes.elite)
 	for e in Caderno.visto:
@@ -5965,6 +5968,139 @@ func licoes() -> void:
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## O Balseiro. "" pesa o cabo com calma e deixa a corda no sino; "erros": puxa sem parar, morre e solta a corda; "paz".
+func balsa() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	var m := Balsa.MISSAO
+	var c := Campo.new()
+	add_child(c)
+	var falas := []
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	c.fauna.ligados = false
+	var k := c.lugares.balsa
+	var d := c.davi
+	var e := c._espino
+	await _seg(0.5)
+	c._tregua = 9999
+	var por := func(q: Vector2) -> void:
+		d.reviver(k._chao(q, 0.1), 0)
+	# puxa ate la; com calma, solta quando a vela vira
+	var puxa := func(ate: float, calma: bool, limite: float) -> float:
+		var t := 0.0
+		var para := false
+		var v: Vector3 = k.puxar.global_position - d.global_position
+		d.cam.yaw = atan2(-v.x, -v.z)
+		while t < limite and not d.morto and absf(k.andou - ate) > 0.03:
+			para = calma and (e.atencao > 0.62 or para and e.atencao > 0.15)
+			if para:
+				Input.action_release("pegar")
+			else:
+				Input.action_press("pegar")
+			await _seg(0.1)
+			t += 0.1
+		Input.action_release("pegar")
+		await _seg(0.1)
+		return t
+	if como == "erros":
+		Missoes.passo[m] = 2
+		k.repor()
+		por.call(Balsa.A - Balsa.rumo() * 4.2)
+		await _seg(0.5)
+		c.abrigar(Balsa.SEGURO, true)
+		await _ate_ponto(c, Balsa.A + Balsa.rumo() * 0.2, false, 10)
+		ok("sobe na balsa pela prancha", k.a_bordo and c.cerca_lago.collision_layer == 0, str(d.global_position))
+		var t: float = await puxa.call(Balsa.MEIO, false, 40.0)
+		ok("puxar sem parar traz o Espinossauro", disse.call("A vela virou") and (e.estado in [Predador.ALERTA, Predador.ATAQUE] or d.ferimentos > 0 or d.morto), "%.0f s, %s, feridas %d" % [t, Predador.NOMES[e.estado], d.ferimentos])
+		await _seg(8)
+		ok("e ele morde quem está na balsa", d.ferimentos > 0 or d.morto)
+		if not d.morto:
+			d.ferir(9, d.global_position, "")
+		await _seg(2)
+		c.renascer()
+		await _seg(1)
+		ok("a morte volta à margem, com a balsa", not d.morto and k.andou == 0.0 and Missoes.passo[m] == 2 and Vector2(d.global_position.x, d.global_position.z).distance_to(Balsa.SEGURO) < 4 and c.cerca_lago.collision_layer == 8, str(d.global_position))
+		await _ate_ponto(c, Balsa.A - Balsa.rumo() * 4.0, false, 10)
+		await _ate_ponto(c, Balsa.A + Balsa.rumo() * 0.2, false, 10)
+		# uma pedra longe segura ele
+		k.andou = 5.0
+		k._mover(0.0)
+		d.global_position = k.casco.to_global(Vector3(0, 0.3, 0))
+		await _seg(0.5)
+		e.ativar(Vector3(18, 0, -28), Vector3(6, 0, -30))
+		await _seg(0.5)
+		Ruido.distrair(Vector3(20, c.agua, -28), 16, "agua")
+		var antes: float = e.atencao
+		await puxa.call(8.5, false, 7.5)
+		ok("uma pedra longe deixa puxar em paz", e.distraido > 0 and e.atencao <= antes + 0.05 and k.andou > 8, "%.2f, %.1f m" % [e.atencao, k.andou])
+		for z: float in [3.0, -3.0]:                              # tenta sair no meio do lago
+			var q := k.casco.to_global(Vector3(0, 0, z))
+			await _ate_ponto(c, Vector2(q.x, q.z), true, 3)
+		ok("ninguém cai da balsa no meio do lago", k.a_bordo and d.agua < 0.1, str(k.casco.to_local(d.global_position)))
+		Missoes.passo[m] = 6
+		k.repor()
+		por.call(Balsa.B + Balsa.rumo() * 4.4)
+		await _ate_ponto(c, Balsa.B - Balsa.rumo() * 0.4, false, 10)
+		ok("solta a corda", await _segurar(c, k.soltar) and Missoes.feita(m) and Missoes.balsa == "soltou" and not k._corda.visible, str(d.global_position))
+		await _ate_ponto(c, Balsa.B - Balsa.rumo() * 0.1, false, 3)
+		e.atencao = 0.0
+		await puxa.call(0.0, false, 40.0)
+		ok("e a balsa volta em paz, sem parar", k.andou < 0.1 and d.ferimentos == 0 and not e.estado in [Predador.ALERTA, Predador.ATAQUE], "%.1f m" % k.andou)
+		ok("com a vela ao lado", e.estado == Predador.CURIOSO and e.distancia(k.casco.global_position) < 20, "%.0f m" % e.distancia(k.casco.global_position))
+		var guardado := bytes_to_var(var_to_bytes(Missoes.dados())) as Dictionary
+		Missoes.zerar()
+		ok("jogo novo não lembra", Missoes.balsa == "")
+		Missoes.aplicar(guardado)
+		ok("a partida guardada lembra", Missoes.balsa == "soltou" and Missoes.feita(m))
+	else:
+		por.call(Balsa.PLACA + Vector2(-1.0, -3.0))
+		await _seg(0.4)
+		await _ate_ponto(c, Balsa.PLACA + Vector2(0.7, -1.4), false, 6)
+		var li: bool = await _segurar(c, k.placa)
+		if not li:
+			await _ate_ponto(c, Balsa.PLACA + Vector2(0.9, 1.3), false, 6)
+			li = await _segurar(c, k.placa)
+		ok("lê a tábua", li and Missoes.passo[m] == 0 and Missoes.seguida == "principal" and disse.call("Puxe devagar"), str(d.global_position))
+		await _ate_ponto(c, k_plano(k.roldana) + Vector2(0.6, 0.9), false, 15)
+		ok("pega a roldana", await _segurar(c, k.roldana) and Missoes.passo[m] == 1 and c.levando().has("Roldana"), str(d.global_position))
+		await _ate_ponto(c, Balsa.A - Balsa.rumo() * 4.4, false, 15)
+		await _ate_ponto(c, Balsa.A + Balsa.rumo() * 0.2, false, 8)
+		ok("sobe na balsa e põe a roldana", await _segurar(c, k.por) and Missoes.passo[m] == 2 and k.a_bordo and k._polia.visible, str(d.global_position))
+		var t: float = await puxa.call(Balsa.MEIO, true, 110.0)
+		ok("com calma, chega à boia sem ser atacado", Missoes.passo[m] == 3 and d.ferimentos == 0, "%.0f s, %.1f m" % [t, k.andou])
+		ok("ele andou junto com a balsa", k.a_bordo and d.agua < 0.1, str(k.casco.to_local(d.global_position)))
+		while e.atencao > 0.15 and t < 200:
+			await _seg(0.2)
+			t += 0.2
+		ok("puxa a caixa", await _segurar(c, k.caixa) and Missoes.passo[m] == 4 and c.levando().has("Caderno de Damião") and k._corda.visible)
+		t = await puxa.call(22.03, false, 40.0)
+		ok("e atravessa sem parar, com o sino tocando", Missoes.passo[m] == 5 and d.ferimentos == 0 and disse.call("Ele vai para o sino"), "%.0f s, %.1f m" % [t, k.andou])
+		await _seg(4)
+		ok("o caderno conta as quatro viagens", disse.call("seis pessoas") and disse.call("Fiquei na boia") and disse.call("tocar para mim"))
+		await _ate_ponto(c, Balsa.B + Balsa.rumo() * 3.6, false, 8)
+		await _ate_ponto(c, Balsa.NOMES + Vector2(-0.4, -0.3), false, 6)
+		ok("lê a tábua dos vinte e três", await _segurar(c, k.nomes) and Missoes.passo[m] == 6, str(d.global_position))
+		await _ate_ponto(c, Balsa.B + Balsa.rumo() * 3.4, false, 8)
+		await _ate_ponto(c, Balsa.B - Balsa.rumo() * 0.4, false, 8)
+		ok("deixa a corda no sino", await _segurar(c, k.deixar) and Missoes.feita(m) and Missoes.balsa == "amarrou", str(d.global_position))
+		ok("o caderno dos animais fica completo", Caderno.visto["spinosaurus"] >= 1.0)
+		por.call(Vector2(-9.5, -13))
+		await _seg(16)
+		await _ate_ponto(c, Vector2(-9.8, -33), false, 20)
+		ok("com o sino, a trilha alagada fica em paz", d.ferimentos == 0 and not e.estado in [Predador.ALERTA, Predador.ATAQUE] and d.global_position.z < -30, "%s, %.2f" % [d.global_position, e.atencao])
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+func k_plano(n: Node3D) -> Vector2:
+	return Vector2(n.global_position.x, n.global_position.z)
 
 ## Quem Responde. "" faz tudo e deixa Rui de vigia; "erros": pergunta as caixas, morre no meio e manda Rui para casa; "paz".
 func rui() -> void:

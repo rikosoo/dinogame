@@ -112,6 +112,9 @@ const LISTA := {
 	"rui": {"nome": "Quem Responde", "pista": Rui.MORTO,
 		"fim": "Rui pediu socorro a noite toda. Os colegas acharam que era a caixa.",
 		"passos": ["Três vozes pedem socorro, ao norte. Duas só repetem. Pergunte o nome a cada uma.", "Pegue o pé de cabra, junto da caixa a leste.", "Force a porta da jaula. Se o Dilofossauro estiver perto, ligue uma caixa para chamá-lo.", "Leve Rui até a estrada, ao sul. Ele manca, e o sangue deixa rastro.", "Decida: peça a Rui que fique de vigia ou mande-o para casa."]},
+	"balsa": {"nome": "O Balseiro", "pista": Balsa.PLACA,
+		"fim": "Vinte e três pessoas atravessaram o lago. Damião ficou tocando o sino.",
+		"passos": ["A balsa está presa: falta a roldana. Procure no bote virado, na margem.", "Ponha a roldana no poste da balsa.", "Puxe o cabo até a boia, no meio do lago. Se a vela vier para você, pare.", "Puxe a caixa que está presa na boia.", "Siga até a outra margem. A corda da balsa toca o sino.", "Veja o que há na outra margem.", "Decida, na balsa: deixe a corda no sino ou solte-a."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -153,6 +156,7 @@ var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou 
 var fita := ""                   # Antes do Silencio: "levou" a fita a Tome ou "deixou" na cadeira
 var matraca := ""                # Os Cinco de Helena: "deixou" com ela ou "levou"
 var rui := ""                    # Quem Responde: "vigia" ou "casa"
+var balsa := ""                  # O Balseiro: "amarrou" a corda no sino ou "soltou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
 var itens := {}                  # coisas achadas para uma tarefa: "volante", "alicate_torre"...
 var carta := ""                  # A Promessa: "aberta" se ele leu a carta de Anselmo
@@ -181,6 +185,7 @@ func zerar() -> void:
 	fita = ""
 	matraca = ""
 	rui = ""
+	balsa = ""
 	cacadores_no_mapa = []
 	itens = {}
 	rex_no_mapa = Vector2.INF
@@ -218,6 +223,7 @@ func aplicar(v: Dictionary) -> void:
 	fita = v.get("fita", "")
 	matraca = v.get("matraca", "")
 	rui = v.get("rui", "")
+	balsa = v.get("balsa", "")
 	itens = v.get("itens", {}).duplicate()
 
 func salvar() -> void:
@@ -228,7 +234,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "itens": itens.duplicate(), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "itens": itens.duplicate(), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -329,6 +335,7 @@ func alvo(id: String) -> Vector2:
 		"l_luz", "l_pedra", "l_parado", "l_agua", "l_lado": return Licoes.alvo(id, p)
 		"helena": return [Cinco.ESCONDERIJO, Cinco.PRESA if tem("matraca") else Cinco.ESCONDERIJO, Cinco.PEDRA, Cinco.ESCONDERIJO, Cinco.TOCA, Cinco.TOCA, Cinco.TOCA, Cinco.TOCA][p]
 		"rui": return [Vector2(180, -67), Rui.CAIXAS[1], Rui.JAULA, Rui.ESTRADA, Rui.ESTRADA][p]
+		"balsa": return [Balsa.BOTE, Balsa.A, Balsa.boia(), Balsa.boia(), Balsa.B, Balsa.NOMES, Balsa.B][p]
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

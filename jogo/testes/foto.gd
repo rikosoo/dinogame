@@ -230,6 +230,34 @@ func _foto(n: String) -> void:
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false
 			_por(Mundo.GIGANTE.x - 8.0, Mundo.GIGANTE.y - 0.6, 0.15, -0.35, true)
+		"bal_placa", "bal_bote", "bal_meio", "bal_show", "bal_nomes":
+			var k := campo.lugares.balsa
+			Missoes.passo["balsa"] = {"bal_placa": -1, "bal_bote": 0, "bal_meio": 3, "bal_show": 4, "bal_nomes": 5}[n]
+			Missoes.seguida = "balsa"
+			k.repor()
+			var an: float = {"bal_meio": 10.2, "bal_show": 18.5, "bal_nomes": 22.0}.get(n, 0.0)
+			k.andou = an
+			k._mover(0.0)
+			k.acertar()
+			var q: Vector2 = k.onde()
+			var v: Array = {"bal_placa": [-1.7, -38.6, -2.55, -0.10], "bal_bote": [9.6, -36.8, 0.62, -0.26], "bal_meio": [q.x - 0.5, q.y - 1.1, -2.0, -0.10], "bal_show": [q.x + 0.5, q.y + 0.6, 1.02, 0.0], "bal_nomes": [22.4, -20.6, -2.2, -0.14]}[n]
+			if n in ["bal_meio", "bal_show"]:
+				campo.cerca_lago.collision_layer = 0
+			_por(v[0], v[1], v[2], v[3], true)
+			if n in ["bal_meio", "bal_show"]:
+				campo.davi.global_position = Vector3(v[0], campo.agua + 0.28, v[1])
+				var e: Espino = campo._espino
+				var o: Vector2 = Vector2(19.0, -28.5) if n == "bal_meio" else Balsa.boia() + Vector2(-0.5, -4.0)
+				e.ativar(Vector3(o.x, 0, o.y), Vector3(q.x, 0, q.y) if n == "bal_show" else Vector3(q.x, 0, q.y + 4))
+				if n == "bal_show":
+					e.nadando = false
+					e.passo = ""
+				e.global_position.y = e.altura.call(o.x, o.y)
+				e.set_physics_process(false)
+				if n == "bal_show":
+					e.anim.play("Rugir")
+					e.anim.seek(1.2, true)
+					e.anim.pause()
 		"rui_nei", "rui_caixa", "rui_jaula", "rui_leva", "rui_fim":
 			var k := campo.lugares.rui
 			var pp: int = {"rui_nei": -1, "rui_caixa": 1, "rui_jaula": 2, "rui_leva": 3, "rui_fim": 4}[n]
