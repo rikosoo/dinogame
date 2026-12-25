@@ -9,7 +9,6 @@ const VEM := [Vector2(100, 80), Vector2(111, 79.5), Vector2(124, 79.5)]        #
 const PEGADAS := [Vector2(101, 52.5), Vector2(106, 57.5), Vector2(110, 63), Vector2(112.6, 70.5)]
 const POCAS: Array[Vector2] = [Vector2(113.6, 74.6), Vector2(-78.2, 70.6), Vector2(-150, 44), Vector2(-190.9, 14.5), Vector2(-155.2, -45), Vector2(-18.5, 55.3), Vector2(9.3, -12.5),
 	Vector2(-3.1, -37.1), Vector2(98.7, 56.1), Vector2(146.8, 13.3), Vector2(194.3, -14.3), Vector2(136.5, -63.3), Vector2(59.6, 77.7)]
-const AFUNDA := 2.2                          # deitada, com as pernas dobradas embaixo do corpo
 const FOLEGO := 2.8                          # segundos em que ela prende a respiracao para escutar
 const REGRA := "Ela dorme de ouvido aberto.\nQuando parar de respirar, pare também."
 
@@ -31,6 +30,8 @@ var vezes := 0                               # quantas vezes acordou
 var em_cena := false
 var _ciclo := 6.0
 var _de_olho := true
+var _pose: Deitar
+var _tw: Tween
 var _deixa := 0.0                            # tirado o dardo, ela deixa voce ir embora
 var _palpebra := StandardMaterial3D.new()
 var _t := 0.0
@@ -77,6 +78,7 @@ func montar() -> void:
 	velha.remove_from_group("animais")
 	_palpebra.albedo_color = Color(0.045, 0.05, 0.045)
 	_palpebra.roughness = 0.9
+	_pose = Deitar.new(velha)
 	_corpo = AnimatableBody3D.new()
 	_corpo.sync_to_physics = false
 	for q: Array in [[Vector3(2.3, 3.0, 5.2), Vector3(0, 3.2, 0.2)], [Vector3(1.3, 2.4, 2.4), Vector3(0, 3.4, -3.0)]]:
@@ -89,7 +91,10 @@ func montar() -> void:
 	velha.add_child(_corpo)
 	_no_dardo = Node3D.new()
 	add_child(_no_dardo)
-	_no_dardo.global_position = _chao(CAMA + Vector2(-0.80, -2.35), 1.85)
+	velha.global_position = _chao(CAMA)
+	velha.rotation = Vector3.ZERO
+	_pose.por(1.0)
+	_no_dardo.global_position = _pose.onde("pescoco2") + Vector3(-0.60, 0.32, 0.22)        # espetado no pescoco
 	l._bloco(_no_dardo, Vector3.ZERO, Vector3(0.34, 0.07, 0.07), l._cor(Color(0.55, 0.56, 0.58), 0, 0.3), false, Vector3(0, 0.2, 0.3))
 	l._bola(_no_dardo, Vector3(-0.18, -0.05, 0), 0.045, l._cor(Color(0.2, 0.75, 1.0), 5.0))
 	l._luz(_no_dardo, Vector3(-0.4, 0, 0), Color(0.3, 0.75, 1.0), 0.7, 2.4)
@@ -206,6 +211,7 @@ func repor() -> void:
 	velha.parar()
 	if Missoes.passo[MISSAO] < 2 or levaram():
 		estado = FORA
+		_levantar(0.0)
 		velha.visible = false
 		velha.colocar(_chao(VEM[0]), _chao(VEM[1]))
 		velha.set_physics_process(false)
@@ -239,18 +245,34 @@ func _deitar(s: float) -> void:
 	velha.ocupado = false
 	velha.parar()
 	velha.set_physics_process(false)
-	velha.anim.play("Parado", 0.8)
-	velha.anim.speed_scale = 0.35
-	var y: float = campo.altura(CAMA.x, CAMA.y) - AFUNDA
+	velha.anim.play("Parado")
+	velha.anim.speed_scale = 1.0
+	_corpo.position.y = -2.2                     # as caixas descem com o tronco
+	var y: float = campo.altura(CAMA.x, CAMA.y)
+	if _tw:
+		_tw.kill()
 	if s <= 0:
 		velha.global_position = Vector3(CAMA.x, y, CAMA.y)
 		velha.rotation = Vector3.ZERO
+		_pose.por(1.0)
 		velha.reset_physics_interpolation()
 	else:
-		var tw := create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		tw.tween_property(velha, "global_position", Vector3(CAMA.x, y, CAMA.y), s).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(velha, "rotation:y", velha.rotation.y + wrapf(-velha.rotation.y, -PI, PI), s)
+		_tw = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		_tw.tween_property(velha, "global_position", Vector3(CAMA.x, y, CAMA.y), s).set_trans(Tween.TRANS_SINE)
+		_tw.tween_method(_pose.por, 0.0, 1.0, s).set_trans(Tween.TRANS_SINE)
+		_tw.tween_property(velha, "rotation:y", velha.rotation.y + wrapf(-velha.rotation.y, -PI, PI), s)
 	acertar()
+
+## Das pernas dobradas ate ficar de pe.
+func _levantar(s: float) -> void:
+	if _tw:
+		_tw.kill()
+	_corpo.position.y = 0.0
+	if s <= 0:
+		_pose.por(0.0)
+		return
+	_tw = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tw.tween_method(_pose.por, 1.0, 0.0, s).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN_OUT)
 
 # ---------- andamento ----------
 
@@ -296,6 +318,7 @@ func _dormindo(dt: float, p: Vector3) -> void:
 	if d > 40:
 		return
 	_olhos(escuta > 0)
+	_pose.respirar(dt, 0.0 if escuta > 0 else 1.0)
 	_t += dt
 	_t_sopro -= dt
 	if escuta <= 0:
@@ -352,9 +375,12 @@ func _acordar() -> void:
 	dardo.progresso = 0.0
 	acertar()
 	_sopro.stop()
-	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tw.tween_property(velha, "global_position:y", campo.altura(CAMA.x, CAMA.y), 0.9).set_trans(Tween.TRANS_BACK)
-	velha.agir("Rugir", "rugido", 10)
+	_levantar(0.8)
+	velha.falar("rugido", 10)
+	var esta := _cena
+	get_tree().create_timer(0.8, false, true).timeout.connect(func() -> void:
+		if esta == _cena and estado == ACORDADA:
+			velha.agir("Rugir"))
 	campo.davi.cam.tremor = 1.3
 	campo._calado = 12
 	campo.legenda.emit("Ela acordou. Afaste-se!", 3.0)
@@ -421,6 +447,7 @@ func _chegada() -> void:
 	_dizer("ELIAS — Não corre. Não fala. Ela está chegando.", 3.6, "elias_naocorre")
 	estado = CHEGA
 	_olhos(true)
+	_levantar(0.0)
 	velha.colocar(_chao(VEM[0]), _chao(VEM[1]))
 	velha.set_physics_process(true)
 	velha.anim.speed_scale = 1.0
@@ -440,8 +467,8 @@ func _chegada() -> void:
 			await get_tree().physics_frame
 			if esta != _cena or not is_inside_tree():
 				return
-	_deitar(2.0)
-	await campo._esperar(2.2)
+	_deitar(2.4)
+	await campo._esperar(2.6)
 	if esta != _cena or not is_inside_tree():
 		return
 	d.controle = true

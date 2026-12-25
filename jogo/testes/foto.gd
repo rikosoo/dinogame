@@ -260,12 +260,12 @@ func _foto(n: String) -> void:
 				er._virar(Vector3(117.7, 0, 73.9))
 				_por(117.7, 73.9, -0.45, -0.02, true)
 			elif n == "h_velha":
-				_por(123.5, 74.5, -2.15, 0.02, true)
+				_por(126.6, 77.6, -1.95, -0.05, true)
 			elif n == "h_dardo":
 				er.escuta = 2.0
 				er._olhos(false)
 				campo.davi.enlamear()
-				_por(131.0, 76.2, -2.25, 0.05, true)
+				_por(130.4, 77.0, -2.3, -0.13, true)
 			else:
 				_por(114.5, 75.0, -0.75, -0.10, true)
 		"h_lama":

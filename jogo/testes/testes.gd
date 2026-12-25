@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -5179,6 +5179,8 @@ func homem() -> void:
 					break
 				await _seg(0.2)
 			ok("de pé e sem lama, ela acorda", e.vezes == 1 and e.estado == Eremita.ACORDADA and not e.dardo.ativo)
+			await _seg(1.0)
+			ok("e fica de pé", e._pose.k <= 0 and e.velha.anim.active and e._pose.onde("quadril").y - e.velha.global_position.y > 3.0)
 			for i in 30:
 				if d.ferimentos > 0:
 					break
@@ -5189,7 +5191,7 @@ func homem() -> void:
 			ok("quem fica perto apanha, e não morre de uma vez", d.ferimentos == 1 and not d.morto, str(d.ferimentos))
 			await _ate_ponto(c, Vector2(118, 74), true, 12)
 			await _seg(12)
-			ok("Elias a acalma e ela deita de novo", disse.call("Quieta, Velha") and e.estado == Eremita.DORME and e.dardo.ativo and absf(e.velha.global_position.y - c.altura(134, 80) + Eremita.AFUNDA) < 0.1)
+			ok("Elias a acalma e ela deita de novo", disse.call("Quieta, Velha") and e.estado == Eremita.DORME and e.dardo.ativo and absf(e.velha.global_position.y - c.altura(134, 80)) < 0.1 and e._pose.k > 0.99)
 			d.curar()
 			d.enlamear()
 			por.call(Eremita.CAMA + Vector2(-9, -3))
@@ -5259,7 +5261,7 @@ func homem() -> void:
 ## Vai agachado, para quando ela prende a respiracao e puxa aos poucos.
 func _tirar_dardo(c: Node3D, e: Eremita) -> void:
 	var d: Davi = c.davi
-	var onde := Eremita.CAMA + Vector2(-2.5, -2.6)
+	var onde := Eremita.CAMA + Vector2(-2.4, -2.1)
 	for i in 1500:
 		if e.escuta > 0 or e.estado != Eremita.DORME:
 			Input.action_release("frente")
