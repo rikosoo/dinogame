@@ -188,6 +188,14 @@ func _ponto(pai: Node3D, p: Vector3, t: String, tempo := 0.0, alcance := 1.7) ->
 
 # ---------- montagem ----------
 
+## A tabuleta que leva a travessa do hospital, para a secundaria Antes do Silencio.
+func tabuleta(p: Vector2, giro: float) -> Ponto:
+	var g := _grupo(p, giro)
+	_bloco(g, Vector3(0, 1.0, 0), Vector3(0.12, 2.2, 0.12), Sala.velho("madeira"))
+	_bloco(g, Vector3(0, 1.85, 0.08), Vector3(1.5, 0.40, 0.06), Sala.velho("madeira"), false)
+	_placa(g, tr("HOSPITAL"), Vector3(0, 1.85, 0.12), 0.0034, Color(0.80, 0.30, 0.22))
+	return _ponto(g, Vector3(0, 1.2, 0.2), "Segure para ir à travessa do hospital", 1.2, 2.0)
+
 func montar() -> void:
 	_vila()
 	_clareira()

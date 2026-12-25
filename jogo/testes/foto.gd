@@ -44,6 +44,9 @@ func _ready() -> void:
 		DirAccess.remove_absolute(Partidas._arquivo(0))
 		get_tree().quit()
 		return
+	if a[1].begins_with("ves_"):
+		await _vespera(a)
+		return
 	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_") or a[1].begins_with("centro_") or a[1].begins_with("central_") or a[1].begins_with("sirene_") or a[1].begins_with("pantano_") or a[1].begins_with("sub_") or a[1].begins_with("den_") or a[1].begins_with("nuv_") or a[1].begins_with("ant_") or a[1].begins_with("abr_") or a[1].begins_with("com_") or a[1].begins_with("voz_") or a[1].begins_with("sil_") or a[1].begins_with("epi_"):
 		await _passagem(a)
 		return
@@ -974,3 +977,62 @@ func _passagem(a: PackedStringArray) -> void:
 func _epilogo(n: String) -> Epilogo:
 	Missoes.final = n.trim_prefix("epi_")
 	return Epilogo.new()
+
+func _vespera(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Vespera.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	for n in a[1].split(","):
+		# x, z, yaw, pitch, passo, na mao, fita
+		var q: Array = {"ves_ambulancia": [-1.2, 21.5, 0.25, -0.12, 0, 0, ""], "ves_rua": [-8, 1.0, 1.35, 0.03, 1, 1, ""], "ves_balcao": [-39.4, 3.4, 1.35, -0.12, 2, 0, "febre"], "ves_ala": [-47.6, -5.0, 1.75, -0.08, 3, 1, ""],
+			"ves_sala": [-52, 8.2, 2.2, -0.02, 5, 1, ""], "ves_corredor": [40.5, -2.5, 3.0, -0.03, 7, 1, ""], "ves_voto": [48.0, 9.6, -1.05, -0.05, 8, 0, "voto"], "ves_cadeira": [51.4, 3.2, 3.9, -0.42, 9, 0, ""], "ves_fone": [51.0, 5.6, 1.2, 0.0, 10, 0, "tome"]}[n]
+		Missoes.passo["antes"] = q[4]
+		c.seguro = Vector2(q[0], q[1])
+		c.repor()
+		c.na_mao = q[5] == 1
+		c.aceso = n != "ves_rua"
+		d.reviver(c._em(Vector2(q[0], q[1]), 0.05), q[2])
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.reset_physics_interpolation()
+		c.acertar()
+		for b in c.bichos:
+			b.set_physics_process(false)
+		c.dono.set_physics_process(false)
+		if n == "ves_rua":
+			c.dono.colocar(c._em(Vector2(-27, 0.5)), d.global_position)
+		if n == "ves_ala":
+			c.bichos[0].colocar(c._em(Vector2(-54.5, -3.6)), d.global_position)
+		if n == "ves_corredor":
+			c.bichos[1].colocar(c._em(Vector2(41.6, 6.0)), d.global_position)
+		c.tocando = q[6]
+		if q[6] != "":
+			c._por_em_cena(q[6])
+			c._quem = {"voto": 1, "febre": 0, "tome": 5}[q[6]]
+			c._erguem = q[6] == "voto"
+		for i in 200:
+			c._levar_lampiao()
+			c._queimar(0.02)
+			c._mover_ecos(0.02)
+		c.oleo = 0.86
+		c._amb.ambient_light_energy = 0.36 if c.dentro(d.global_position) else 1.05
+		for i in 14:
+			c._mover_ecos(0.01)
+			c._levar_lampiao()
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()

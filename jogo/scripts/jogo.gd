@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio)
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -77,7 +77,7 @@ func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
 
 func _lugar_guardado() -> String:
-	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia"][Missoes.partida.get("cena", 0)]
+	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia", "Antes do Silêncio"][Missoes.partida.get("cena", 0)]
 
 func _guardar_antes() -> void:
 	if not _demo and _tem_partida():
@@ -158,7 +158,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	_acender()
@@ -222,6 +222,7 @@ func abrir() -> void:
 		20: ui.abrir("", "A Travessia", "", false)
 		21: ui.abrir("", "Silêncio", "Cortar, contar ou levar. Escolha com a mão.", false)
 		22: ui.abrir("", "O Abrigo de Lia", "", false)
+		23: ui.abrir("", "Antes do Silêncio", "Dentro, a luz protege. Na rua, ela chama.", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -296,6 +297,12 @@ func _fim() -> void:
 		await ui.escurecer()
 		Missoes.guardar_partida({})
 		qual_cena = 5
+		abrir()
+	elif cena.eventos.has("travessa"):        # da aldeia ou da rua da sirene, para a travessa do hospital
+		Mochila.guardar()
+		await ui.escurecer(1.5)
+		Missoes.guardar_partida({})
+		qual_cena = 23
 		abrir()
 	elif qual_cena == 5 and cena.eventos.has("floresta"):
 		_para_floresta()

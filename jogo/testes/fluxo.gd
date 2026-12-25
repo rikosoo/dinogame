@@ -275,6 +275,29 @@ func _ready() -> void:
 	await _tecla(KEY_R)
 	await _seg(3)
 	ok("R volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
+	Missoes.passo["avisou"] = Missoes.total("avisou")
+	Missoes.passo["antes"] = 0
+	j.cena.repor()
+	j.cena.travessa.usado.emit()
+	await _seg(6)
+	ok("a tabuleta leva à travessa do hospital", j.cena is Vespera and Missoes.partida.get("cena", -1) == 23 and Missoes.seguida == "antes")
+	Missoes.passo["antes"] = 12
+	j.cena.volta.usado.emit()
+	await _seg(6)
+	ok("e a travessa volta à aldeia, com a fita", j.cena is Aldeia and j.cena.falar_tome.ativo and Missoes.seguida == "antes")
+	Missoes.passo["antes"] = 0
+	j.qual_cena = 11
+	j.abrir()
+	await _seg(2)
+	ok("na rua da sirene também há tabuleta", j.cena is Sirene and j.cena.travessa.ativo)
+	j.cena.travessa.usado.emit()
+	await _seg(6)
+	ok("que leva ao mesmo lugar", j.cena is Vespera)
+	Missoes.passo["antes"] = 13
+	Missoes.passo["avisou"] = 0
+	j.qual_cena = 5
+	j.abrir()
+	await _seg(2)
 	j.cena.eventos["floresta"] = true
 	j.cena.terminou.emit()
 	await _seg(6)

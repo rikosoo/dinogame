@@ -56,6 +56,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **Frequência 17** libera o terceiro final: sem as três torres, o sinal não chega na porta de carga. Com a rede aberta, o final da transmissão pede só um amplificador, mas a Imitadora passa a usar as torres da floresta.
 - **O Homem da Floresta** ensina a lama, que serve contra todos os predadores da floresta, e conta quem não abriu o portão na noite do acidente.
 - **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
+- **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 20.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
 ## As seis regiões
@@ -63,7 +64,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 |---|---|---|
 | Floresta dos Sussurros | Vegetação densa, neblina constante, torres de observação e predadores escondidos | Pronta |
 | Vale dos Gigantes | Grandes campos, manadas de herbívoros e tranquilidade | Pronta |
-| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital (oeste) e a escola (leste) só têm a fachada, e esperam secundárias |
+| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital e a escola têm uma travessa própria, com interiores, na secundária Antes do Silêncio |
 | Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | Pronta (missões 12 a 14) |
 | Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | Pronta (missões 15 a 17) |
 | Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | Pronto (missões 18, 19 e 20) |

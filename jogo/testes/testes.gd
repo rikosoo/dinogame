@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -5473,6 +5473,214 @@ func promessa() -> void:
 			ok("morrer volta ao descanso", Missoes.passo[m] == 4 and not v.noite and c.descanso.ativo and c._escuro == 0.0)
 			ok("a partida guarda a carta", Missoes.dados().get("carta") == "")
 		c.queue_free()
+	_soltar()
+	Missoes.zerar()
+	Mochila.zerar()
+
+## Antes do Silencio. "": o hospital; "escola": a votacao, ate decidir; "rua": o lampiao e o T. rex; "tome": o fim na aldeia.
+func vespera() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := "antes"
+	var falas := []
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	var nota := func(x: String, _s: float) -> void: falas.append(x)
+	if como == "tome":
+		for id in ["ficaram", "caio", "estrada", "mesa", "avenida", "avisou"]:
+			Missoes.passo[id] = Missoes.total(id)
+		var v := Aldeia.new()
+		add_child(v)
+		v.legenda.connect(nota)
+		await _seg(0.5)
+		ok("a aldeia mostra a tabuleta", Missoes.passo[m] == 0 and v.travessa.ativo and v.alvo(m).distance_to(Aldeia.PLACA) < 4 and not v.falar_tome.ativo and Missoes.seguida != m)
+		Missoes.passo[m] = 12
+		Missoes.fita = "levou"
+		v.repor()
+		var pt := Vector2(v.tome.global_position.x, v.tome.global_position.z)
+		v.davi.reviver(v._em(pt + Vector2(0.2, 3.4), 0.05), 0)
+		await _seg(0.4)
+		ok("com a fita, Tomé quer falar", v.falar_tome.ativo and not v.travessa.ativo and v.levando() == ["Fita de Tomé"])
+		await _ate_ponto(v, pt + Vector2(0.1, 1.2), false, 4)
+		await _segurar(v, v.falar_tome)
+		for i in 200:
+			if Missoes.feita(m):
+				break
+			await _seg(0.2)
+		ok("e ouve a fita", Missoes.feita(m) and disse.call("irmão estava de turno") and disse.call("direito de ouvir") and not v.falar_tome.ativo)
+		var g := Missoes.dados()
+		Missoes.zerar()
+		Missoes.aplicar(g)
+		ok("a partida lembra", Missoes.fita == "levou" and Missoes.feita(m))
+		v.queue_free()
+		Missoes.zerar()
+		return
+	if como in ["escola", "deixa", "mordida"]:
+		Missoes.passo[m] = {"escola": 7, "deixa": 11, "mordida": 7}[como]
+	elif como == "rua":
+		Missoes.passo[m] = 6
+	var c := Vespera.new()
+	add_child(c)
+	c.legenda.connect(nota)
+	var d := c.davi
+	var ouve := func() -> void:
+		for i in 600:
+			if c.tocando == "":
+				break
+			await _seg(0.2)
+	var tecla := func() -> void:
+		var e := InputEventAction.new()
+		e.action = "lanterna"
+		e.pressed = true
+		Input.parse_input_event(e)
+		await _seg(0.2)
+	await _seg(0.6)
+	if como == "":
+		ok("começa no beco, sem o lampião", Missoes.seguida == m and Missoes.passo[m] == 0 and not c.na_mao and c.levando().is_empty() and c.dono.ativo)
+		await _ate_ponto(c, Vector2(0.8, 20), false, 15)
+		await _ate_ponto(c, Vector2(-2.6, 18.6), false, 10)
+		ok("pega o lampião na ambulância", await _segurar(c, c.lampiao) and c.na_mao and not c.aceso and Missoes.passo[m] == 1 and "Lampião" in c.levando()[0], str(d.global_position))
+		c.dono.recolher()                                 # a rua tem teste proprio
+		await _ate_ponto(c, Vector2(0.6, 17.5), false, 10)
+		await _ate_ponto(c, Vector2(0.6, 0.6), false, 20)
+		await _ate_ponto(c, Vector2(-33, 1.0), false, 40)
+		await _ate_ponto(c, Vector2(-35, 4), false, 10)
+		ok("entra no hospital", await _ate_ponto(c, Vector2(-39.6, 4.2), false, 10), str(d.global_position))
+		await tecla.call()
+		ok("F acende o lampião, não a lanterna", c.aceso and not d._facho.visible and c._luz.light_energy > 0.5)
+		await _ate_ponto(c, Vector2(-41.4, 1.6), false, 10)
+		await _ate_ponto(c, Vector2(-42.2, 1.6), false, 3)
+		ok("deixa no balcão", await _segurar(c, c.apoios[0]) and Missoes.passo[m] == 2 and not c.na_mao and c.aceso)
+		ok("ouve a fita", await _segurar(c, c.toca) and c.tocando == "febre")
+		await _seg(3)
+		ok("a doutora aparece na luz", c.ecos[0].visible and c._peles[0].get_shader_parameter("forca") > 0.6)
+		await ouve.call()
+		await _seg(6)
+		ok("as pilhas acabam e o bicho acorda", Missoes.passo[m] == 3 and c.bichos[0].ativo and c.pilhas.ativo and disse.call("não gosta de luz"))
+		await _seg(20)
+		ok("ele não entra na luz", c.bichos[0].distancia(c.lampiao.global_position) > 4.6 and not d.morto and d.ferimentos == 0, "%.1f m" % c.bichos[0].distancia(c.lampiao.global_position))
+		ok("volta a pegar o lampião", await _segurar(c, c.lampiao) and c.na_mao and c.aceso)
+		await _ate_ponto(c, Vector2(-41, -5.8), false, 15)
+		await _ate_ponto(c, Vector2(-48, -6), false, 15)
+		await _ate_ponto(c, Vector2(-57.0, -8.6), false, 20)
+		await _ate_ponto(c, Vector2(-59.2, -10.3), false, 8)
+		ok("tira as pilhas do rádio", await _segurar(c, c.pilhas) and Missoes.passo[m] == 4 and "Pilhas novas" in c.levando(), str(d.global_position))
+		await _ate_ponto(c, Vector2(-57.0, -7), false, 10)
+		await _ate_ponto(c, Vector2(-48, -6), false, 15)
+		await _ate_ponto(c, Vector2(-41, -5.8), false, 15)
+		await _ate_ponto(c, Vector2(-41.4, 1.6), false, 15)
+		await _ate_ponto(c, Vector2(-42.2, 1.6), false, 3)
+		await _segurar(c, c.apoios[0])
+		await _seg(0.2)
+		ok("ouve o resto", await _segurar(c, c.toca) and c.tocando == "resto")
+		await ouve.call()
+		await _seg(0.4)
+		ok("e sabe que não foi acidente", Missoes.passo[m] == 5 and disse.call("disse que não") and d.ferimentos == 0, "ferimentos %d" % d.ferimentos)
+		await _segurar(c, c.lampiao)
+		await _ate_ponto(c, Vector2(-41, 8.8), false, 15)
+		await _ate_ponto(c, Vector2(-49, 9), false, 15)
+		await _ate_ponto(c, Vector2(-59.4, 9.8), false, 20)
+		ok("acha a chave no casaco", await _segurar(c, c.casaco) and Missoes.passo[m] == 6 and "Chave da sala 3" in c.levando(), str(d.global_position))
+		c.oleo = 0.004
+		await _seg(4)
+		ok("o querosene acaba", not c.aceso and disse.call("querosene acabou"))
+		await _ate_ponto(c, Vector2(-49.4, 11.6), false, 20)
+		ok("e o galão enche de novo", await _segurar(c, c.galoes[1]) and c.oleo > 0.95 and c.aceso, str(d.global_position))
+		d.ferir(9, d.global_position + Vector3.RIGHT)
+		await _seg(1)
+		c.renascer()
+		await _seg(0.5)
+		ok("renasce ali, com o lampião", not d.morto and c.na_mao and Missoes.passo[m] == 6 and c.alvo(m) == Vespera.PORTA_H)
+	elif como == "rua":
+		c.dono.recolher()
+		c.dono.comecar([[0, -52], [0, -40]], 0)
+		c.dono.acordar(c._em(Vector2(0, 0)))
+		d.reviver(c._em(Vector2(-20, 0), 0.05), -PI / 2)
+		await _seg(6)
+		ok("apagado, ele não vem", not c.aceso and not c.dono.cacando() and c.dono.atencao < 0.35, "%.2f" % c.dono.atencao)
+		await tecla.call()
+		var t := 0.0
+		while t < 14 and c.dono.distancia(d.global_position) > 32:
+			await _seg(0.2)
+			t += 0.2
+		ok("aceso na rua, ele vem", c.aceso and c.dono.atencao > 0.9 and c.dono.distancia(d.global_position) <= 32 and disse.call("cidade inteira"), "%.1f s" % t)
+		while t < 60 and not d.morto:
+			await _seg(0.5)
+			t += 0.5
+		ok("e pega quem fica", d.morto, "%.0f s" % t)
+		c.renascer()
+		await _seg(0.5)
+		c.dono.recolher()
+		d.reviver(c._em(Vector2(20, 1), 0.05), -PI / 2)
+		await _seg(0.3)
+		await _ate_ponto(c, Vector2(33, -3.8), false, 20)
+		await _ate_ponto(c, Vector2(39, -4), false, 12)
+		await _seg(0.4)
+		ok("chega à escola", Missoes.passo[m] == 7 and c.bichos[1].ativo and disse.call("no corredor"), str(d.global_position))
+	elif como == "mordida":
+		d.reviver(c._em(Vector2(41, 3), 0.05), 0)
+		c.aceso = false
+		var t := 0.0
+		while t < 80 and d.ferimentos == 0 and not d.morto:
+			await _seg(0.5)
+			t += 0.5
+		ok("no escuro, o do corredor morde", d.ferimentos > 0 or d.morto, "%.0f s" % t)
+	elif como == "deixa":
+		d.reviver(c._em(c._lugar(4, 3.1), 0.05), 0)
+		await _seg(0.4)
+		ok("há duas escolhas", c.levar.ativo and c.cadeiras[4].ativo and not c.cadeiras[0].ativo)
+		ok("deixa a fita na cadeira", await _segurar(c, c.cadeiras[4]) and Missoes.fita == "deixou" and Missoes.feita(m) and disse.call("Fica aqui"), Missoes.fita)
+		await _seg(0.3)
+		ok("e nada fica pendente", not c.levar.ativo and not c.cadeiras[4].ativo and not c.toca2.ativo and c.volta.ativo)
+	else:
+		ok("começa na escola com a chave", c.na_mao and "Chave da sala 3" in c.levando() and c.bichos[1].ativo)
+		d.reviver(c._em(Vector2(40, 0), 0.05), 0)
+		c.aceso = true
+		await _seg(0.3)
+		await _ate_ponto(c, Vector2(43.6, 7), false, 20)
+		await _ate_ponto(c, Vector2(45.2, 7), false, 4)
+		ok("abre a sala 3", await _segurar(c, c.porta) and c._tranca.collision_layer == 0, str(d.global_position))
+		await _seg(1.2)
+		await _ate_ponto(c, Vector2(48.6, 7), false, 15)
+		ok("entra", await _ate_ponto(c, Vector2(51.8, 7.6), false, 10), str(d.global_position))
+		await _ate_ponto(c, Vector2(52.6, 7.0), false, 4)
+		ok("deixa o lampião na mesa", await _segurar(c, c.apoios[1]) and Missoes.passo[m] == 8 and c.aceso)
+		await _segurar(c, c.toca2)
+		ok("a votação começa, com cinco sombras", c.tocando == "voto" and c.ecos.slice(0, 5).all(func(v: Vulto) -> bool: return v.visible) and not c.ecos[5].visible)
+		var alto := 0.0
+		for i in 600:
+			if c.tocando == "":
+				break
+			if c._maos >= 1.0 and alto == 0.0:
+				alto = 1.0
+				var mao := []
+				for v in c.ecos.slice(0, 5):
+					var s: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
+					mao.append((s.global_transform * s.get_bone_global_pose(s.find_bone("maoD"))).origin.y > (s.global_transform * s.get_bone_global_pose(s.find_bone("cabeca"))).origin.y)
+				ok("quatro levantam a mão, um não", mao == [true, true, true, true, false], str(mao))
+			await _seg(0.1)
+		await _seg(0.4)
+		ok("agora é achar a cadeira", alto == 1.0 and Missoes.passo[m] == 9 and disse.call("De quem era") and d.ferimentos == 0, "ferimentos %d" % d.ferimentos)
+		c.cadeiras[2].usado.emit()
+		ok("cadeira errada só conta de quem é", Missoes.passo[m] == 9 and disse.call("chaves de um ônibus"))
+		var volta_: Vector2 = c._lugar(4, 3.0)
+		await _ate_ponto(c, Vector2(volta_.x - 1.5, volta_.y), false, 6)
+		await _ate_ponto(c, volta_, false, 6)
+		ok("a do alicate tem a fita", await _segurar(c, c.cadeiras[4]) and Missoes.passo[m] == 10 and disse.call("alicate"), str(d.global_position))
+		c.toca2.usado.emit()
+		await _seg(3)
+		ok("Tomé, sozinho no telefone", c.tocando == "tome" and c.ecos[5].visible)
+		await ouve.call()
+		await _seg(0.4)
+		ok("Davi conhece a voz", Missoes.passo[m] == 11 and disse.call("É o Tomé") and c.levar.ativo)
+		await _ate_ponto(c, Vector2(54.2, 2.6), false, 6)
+		await _ate_ponto(c, Vector2(55.4, 3.4), false, 6)
+		await _ate_ponto(c, Vector2(54.9, 5.1), false, 5)
+		ok("leva a fita", await _segurar(c, c.levar) and Missoes.passo[m] == 12 and Missoes.fita == "levou" and c.levando() == ["Fita de Tomé"], str(d.global_position))
+	c.queue_free()
 	_soltar()
 	Missoes.zerar()
 	Mochila.zerar()

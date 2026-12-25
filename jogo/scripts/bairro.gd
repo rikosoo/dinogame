@@ -108,6 +108,47 @@ func _fileira(a: Vector2, b: Vector2, lado: Vector2, fundo: float, baixo: int, a
 		x += w
 		falta -= w
 
+## Terreo aberto, com paredes de verdade, e o predio inteiro por cima.
+## vaos: lado ("o", "l", "n", "s") -> [[posicao no mundo, largura, baixo, alto]]
+func _salao(r: Rect2, andares: int, tom: Color, vaos: Dictionary, nome: String, placa: Vector2) -> void:
+	var a := r.position
+	var b := r.end
+	var reb := _pele(nome, 1)
+	var meio := r.get_center()
+	l._bloco(l, Vector3(meio.x, -0.10, meio.y), Vector3(r.size.x, 0.24, r.size.y), _pele(nome, 2))
+	l._bloco(l, Vector3(meio.x, TETO + 0.04, meio.y), Vector3(r.size.x - 0.1, 0.08, r.size.y - 0.1), _pele(nome, 0))
+	var viga := Sala.velho("concreto")
+	for k in range(1, int(r.size.y / 6.0) + 1):       # vigas e pilares no fundo
+		var z := a.y + k * r.size.y / (int(r.size.y / 6.0) + 1)
+		l._bloco(l, Vector3(meio.x, TETO - 0.16, z), Vector3(r.size.x - 0.2, 0.34, 0.30), viga, false)
+		var lamp := Node3D.new()                      # sem energia ha vinte e dois anos
+		lamp.position = Vector3(meio.x - 1.5, TETO - 0.1, z + 2.2)
+		lamp.rotation = Vector3(0, PI / 2 * (k % 2), 0.10 * (k % 3))
+		l.add_child(lamp)
+		l._bloco(lamp, Vector3.ZERO, Vector3(1.3, 0.07, 0.22), Sala.velho("metal"), false)
+		for s: float in [-0.055, 0.055]:
+			l._bloco(lamp, Vector3(0, -0.05, s), Vector3(1.2, 0.03, 0.03), l._cor(Color(0.34, 0.36, 0.34), 0, 0.3), false)
+	for lado: String in ["o", "l", "n", "s"]:
+		var lista := []
+		for v: Array in vaos.get(lado, []):
+			lista.append([v[0] - (a.y if lado in "ol" else a.x), v[1], v[2], v[3]])
+		lista.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+		var de: Vector2 = {"o": a, "l": Vector2(b.x, a.y), "n": a, "s": Vector2(a.x, b.y)}[lado]
+		var ate: Vector2 = {"o": Vector2(a.x, b.y), "l": b, "n": Vector2(b.x, a.y), "s": b}[lado]
+		l._muro(l, de, ate, TETO, reb, lista)
+	var base := TETO + 0.1
+	var alto := base + 3.2 * andares
+	var cima := l._bloco(l, Vector3(meio.x, (base + alto) / 2, meio.y), Vector3(r.size.x, alto - base, r.size.y), _tijolo)
+	cima.set_instance_shader_parameter("tom", tom)
+	cima.set_instance_shader_parameter("caixa", Vector3(r.size.x, alto + base, r.size.y))
+	cima.set_instance_shader_parameter("semente", r.position.y)
+	l._bloco(l, Vector3(meio.x, alto, meio.y), Vector3(r.size.x + 0.7, 0.32, r.size.y + 0.7), Sala.velho("concreto"), false)
+	l._bloco(l, Vector3(meio.x, base, meio.y), Vector3(r.size.x + 1.6, 0.16, r.size.y + 0.3), Sala.velho("concreto"), false)
+	var s := signf(placa.x)
+	var g := l._grupo(placa, -s * PI / 2)
+	l._bloco(g, Vector3(0, 5.15, 0), Vector3(7.4, 1.0, 0.14), l._cor(tom.darkened(0.55)), false)
+	l._placa(g, tr(nome), Vector3(0, 5.15, 0.09), 0.010, Color(0.86, 0.82, 0.68))
+
 func _nas_ruas(p: Vector3, folga: float) -> Vector3:
 	var q := Vector2(p.x, p.z)
 	var melhor := q
@@ -148,7 +189,7 @@ func _onibus(p: Vector2, giro: float) -> void:
 ## Cada predio com a sua parede, o seu piso e o seu teto: 0 teto, 1 parede, 2 piso.
 func _pele(nome: String, parte: int) -> ShaderMaterial:
 	var q: Array = {"FARMÁCIA": ["azulejo", Color(0.42, 0.62, 0.52), "azulejo", Color(0.80, 0.90, 0.84)], "MERCADO": ["azulejo", Color(0.74, 0.62, 0.36), "concreto", Color(0.62, 0.60, 0.54)],
-		"CINEMA": ["madeira", Color(0.34, 0.09, 0.08), "madeira", Color(0.62, 0.36, 0.30)], "CENTRAL": ["madeira", Color(0.42, 0.50, 0.40), "madeira", Color(0.80, 0.70, 0.56)], "LABORATORIO": ["azulejo", Color(0.34, 0.50, 0.46), "azulejo", Color(0.55, 0.66, 0.60)], "BOMBEIROS": ["azulejo", Color(0.50, 0.20, 0.15), "concreto", Color(0.60, 0.56, 0.52)], "HOTEL": ["madeira", Color(0.30, 0.38, 0.46), "madeira", Color(1.0, 0.82, 0.62)]}[nome]
+		"CINEMA": ["madeira", Color(0.34, 0.09, 0.08), "madeira", Color(0.62, 0.36, 0.30)], "CENTRAL": ["madeira", Color(0.42, 0.50, 0.40), "madeira", Color(0.80, 0.70, 0.56)], "LABORATORIO": ["azulejo", Color(0.34, 0.50, 0.46), "azulejo", Color(0.55, 0.66, 0.60)], "BOMBEIROS": ["azulejo", Color(0.50, 0.20, 0.15), "concreto", Color(0.60, 0.56, 0.52)], "HOSPITAL": ["azulejo", Color(0.50, 0.60, 0.55), "azulejo", Color(0.62, 0.68, 0.64)], "ESCOLA": ["madeira", Color(0.46, 0.44, 0.30), "madeira", Color(0.80, 0.68, 0.52)], "HOTEL": ["madeira", Color(0.30, 0.38, 0.46), "madeira", Color(1.0, 0.82, 0.62)]}[nome]
 	var m := Sala.velho("concreto" if parte == 0 else q[0 if parte == 1 else 2]).duplicate() as ShaderMaterial
 	m.set_shader_parameter("musgo", [0.05, 0.30, 0.40][parte])
 	m.set_shader_parameter("tipo", parte)

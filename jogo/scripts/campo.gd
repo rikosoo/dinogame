@@ -605,6 +605,20 @@ func _mata_nova() -> void:
 				_estaca(q.x, q.y, i)
 	_rng = antes
 
+## O que ele leva para uma tarefa.
+func levando() -> Array:
+	var t := []
+	if davi.carregando:
+		t.append(tr("Ovo de dinossauro"))
+	var p: int = Missoes.passo[Promessa.MISSAO]
+	if p >= 0 and p < 4:
+		t.append(tr("Lamparina"))
+	if p in [1, 2, 3]:
+		t.append(tr("Bolsa de Anselmo"))
+	if p in [2, 3]:
+		t.append(tr("Relógio de bolso"))
+	return t
+
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
 func _erguer_posto() -> void:
 	posto.position = Vector3(POSTO.x, _patamar, POSTO.y)

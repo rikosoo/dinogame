@@ -42,6 +42,7 @@ var lamparina: Ponto
 var mao_caio: Ponto
 var volta: Ponto
 var saida: Ponto
+var travessa: Ponto
 var cordas := {}                                # lado -> Ponto
 var fogueiras := {}                             # lado -> {luz, chama, t}
 var no_alto := false
@@ -155,6 +156,15 @@ func _comecar() -> void:
 			return
 		eventos["cidade"] = true
 		terminou.emit())
+	travessa = l.tabuleta(PLACA + Vector2(2.4, 0.4), -0.25)
+	travessa.usado.connect(func() -> void:
+		if em_cena or vigiando or vigilia.noite or de_mao:
+			travessa.progresso = 0
+			return
+		eventos["travessa"] = true
+		terminou.emit())
+	if Missoes.feita("avisou"):
+		Missoes.achar("antes")
 	if not Missoes.achada("ficaram"):
 		Missoes.achar("ficaram")
 	elif Missoes.feita("ficaram") and not Missoes.feita("caio"):
@@ -162,6 +172,8 @@ func _comecar() -> void:
 	elif Missoes.feita("caio"):
 		Missoes.achar("estrada")
 	Missoes.seguida = "silencio" if Missoes.achada("silencio") and not Missoes.feita("silencio") else "voz" if Missoes.achada("voz") and not Missoes.feita("voz") else "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
+	if Missoes.passo["antes"] == 12:                     # veio da cidade com a fita
+		Missoes.seguida = "antes"
 	repor()
 
 func _obstaculo(x: float, z: float, r: float) -> void:
@@ -468,7 +480,9 @@ func repor() -> void:
 	descanso.ativo = p == 2
 	curativos.ativo = p == 4
 	curativos.visible = p <= 4
-	falar_tome.ativo = p in [0, 5] or c == 3 or _depois_do_fim()
+	falar_tome.ativo = p in [0, 5] or c == 3 or _depois_do_fim() or Missoes.passo["antes"] == 12
+	travessa.ativo = Missoes.feita("avisou") and Missoes.passo["antes"] < 12
+	travessa.get_parent().visible = travessa.ativo
 	falar_nilda.ativo = p == 1
 	for g in l.get_children():
 		if g.has_meta("pista"):
@@ -503,6 +517,8 @@ func alvo(id: String) -> Vector2:
 		return [_pista(4), Vector2(caio.global_position.x, caio.global_position.z), pt if de_mao else Vector2(caio.global_position.x, caio.global_position.z), pt][p]
 	if id == "promessa" and p >= 0 and p < 7:
 		return vigilia.alvo()
+	if id == "antes" and Missoes.passo[id] >= 0 and not Missoes.feita(id):
+		return pt if Missoes.passo[id] == 12 else PLACA + Vector2(2.4, 0.4)
 	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio"]:
 		return PLACA
 	return Vector2.INF
@@ -659,8 +675,35 @@ func _manada(dt: float) -> void:
 func _depois_do_fim() -> bool:
 	return not Missoes.finais.is_empty() and Missoes.feita("ficaram") and Missoes.feita("caio")
 
+## O que Davi leva para uma tarefa.
+func levando() -> Array:
+	var t := vigilia.levando()
+	if Missoes.passo["ficaram"] == 5:
+		t.append(tr("Curativos"))
+	if Missoes.passo["antes"] == 12:
+		t.append(tr("Fita de Tomé"))
+	return t
+
+## O fim de Antes do Silencio: a fita volta para quem a gravou.
+func _a_fita() -> void:
+	falar_tome.ativo = false
+	if not await _conversa([
+			[null, "", "DAVI — Achei a sua cadeira, Tomé. Na sala três.", 3.6],
+			[tome, "anos", "TOMÉ — Vinte e dois anos. E você foi sentar lá.", 3.8],
+			[tome, "irmao", "TOMÉ — Meu irmão estava de turno. Eu disse a todos que foi acidente.", 5.0],
+			[null, "", "DAVI — A minha irmã também estava.", 3.0],
+			[tome, "toque", "TOMÉ — Toque a fita aqui, perto do fogo. Eles têm o direito de ouvir.", 5.0]]):
+		falar_tome.ativo = true
+		return
+	Missoes.avancar("antes", 12)
+	guardar()
+	falar_tome.ativo = _depois_do_fim()
+
 func _com_tome() -> void:
 	if em_cena:
+		return
+	if Missoes.passo["antes"] == 12:
+		_a_fita()
 		return
 	if _depois_do_fim():
 		falar_tome.ativo = false

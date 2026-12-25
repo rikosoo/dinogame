@@ -348,6 +348,13 @@ func _acertar() -> void:
 		_cartao[k].visible = not tem
 		_lampadas[k].material_override = l._cor(CORES[k], 4.0) if tem else l._cor(Color(0.05, 0.05, 0.05))
 
+func levando() -> Array:
+	var t := []
+	for k in 3:
+		if missao == "cartoes" and Missoes.passo[missao] in [1, 2] and cartoes & (1 << k):
+			t.append(tr(["Cartão da energia", "Cartão das vozes", "Cartão do berçário"][k]))
+	return t
+
 func alvo(id: String) -> Vector2:
 	if id != missao or Missoes.feita(id):
 		return Vector2.INF

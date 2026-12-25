@@ -120,47 +120,6 @@ func _quarteiroes() -> void:
 		_fileira(Vector2(15 * s, -160), Vector2(74 * s, -160), Vector2.UP, 14, 4, 7)
 		_predio(Rect2(s * 80 - 7, -66, 14, 28), 16.7, TONS[2])
 
-## Terreo aberto, com paredes de verdade, e o predio inteiro por cima.
-## vaos: lado ("o", "l", "n", "s") -> [[posicao no mundo, largura, baixo, alto]]
-func _salao(r: Rect2, andares: int, tom: Color, vaos: Dictionary, nome: String, placa: Vector2) -> void:
-	var a := r.position
-	var b := r.end
-	var reb := _pele(nome, 1)
-	var meio := r.get_center()
-	l._bloco(l, Vector3(meio.x, -0.10, meio.y), Vector3(r.size.x, 0.24, r.size.y), _pele(nome, 2))
-	l._bloco(l, Vector3(meio.x, TETO + 0.04, meio.y), Vector3(r.size.x - 0.1, 0.08, r.size.y - 0.1), _pele(nome, 0))
-	var viga := Sala.velho("concreto")
-	for k in range(1, int(r.size.y / 6.0) + 1):       # vigas e pilares no fundo
-		var z := a.y + k * r.size.y / (int(r.size.y / 6.0) + 1)
-		l._bloco(l, Vector3(meio.x, TETO - 0.16, z), Vector3(r.size.x - 0.2, 0.34, 0.30), viga, false)
-		var lamp := Node3D.new()                      # sem energia ha vinte e dois anos
-		lamp.position = Vector3(meio.x - 1.5, TETO - 0.1, z + 2.2)
-		lamp.rotation = Vector3(0, PI / 2 * (k % 2), 0.10 * (k % 3))
-		l.add_child(lamp)
-		l._bloco(lamp, Vector3.ZERO, Vector3(1.3, 0.07, 0.22), Sala.velho("metal"), false)
-		for s: float in [-0.055, 0.055]:
-			l._bloco(lamp, Vector3(0, -0.05, s), Vector3(1.2, 0.03, 0.03), l._cor(Color(0.34, 0.36, 0.34), 0, 0.3), false)
-	for lado: String in ["o", "l", "n", "s"]:
-		var lista := []
-		for v: Array in vaos.get(lado, []):
-			lista.append([v[0] - (a.y if lado in "ol" else a.x), v[1], v[2], v[3]])
-		lista.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
-		var de: Vector2 = {"o": a, "l": Vector2(b.x, a.y), "n": a, "s": Vector2(a.x, b.y)}[lado]
-		var ate: Vector2 = {"o": Vector2(a.x, b.y), "l": b, "n": Vector2(b.x, a.y), "s": b}[lado]
-		l._muro(l, de, ate, TETO, reb, lista)
-	var base := TETO + 0.1
-	var alto := base + 3.2 * andares
-	var cima := l._bloco(l, Vector3(meio.x, (base + alto) / 2, meio.y), Vector3(r.size.x, alto - base, r.size.y), _tijolo)
-	cima.set_instance_shader_parameter("tom", tom)
-	cima.set_instance_shader_parameter("caixa", Vector3(r.size.x, alto + base, r.size.y))
-	cima.set_instance_shader_parameter("semente", r.position.y)
-	l._bloco(l, Vector3(meio.x, alto, meio.y), Vector3(r.size.x + 0.7, 0.32, r.size.y + 0.7), Sala.velho("concreto"), false)
-	l._bloco(l, Vector3(meio.x, base, meio.y), Vector3(r.size.x + 1.6, 0.16, r.size.y + 0.3), Sala.velho("concreto"), false)
-	var s := signf(placa.x)
-	var g := l._grupo(placa, -s * PI / 2)
-	l._bloco(g, Vector3(0, 5.15, 0), Vector3(7.4, 1.0, 0.14), l._cor(tom.darkened(0.55)), false)
-	l._placa(g, tr(nome), Vector3(0, 5.15, 0.09), 0.010, Color(0.86, 0.82, 0.68))
-
 ## Vitrine sem vidro: peitoril, cacos presos na moldura e uma fresta de luz da rua.
 func _vitrine(x: float, z: float, larg := 3.4) -> void:
 	var s := signf(x)

@@ -72,6 +72,9 @@ func repor() -> void:
 		a.nilda.colocar(a._em(CRUZ + Vector2(-1.3, 1.0)), a._em(CRUZ))
 	acertar()
 
+func levando() -> Array:
+	return [tr("Bolsa de Anselmo"), tr("Relógio de bolso"), tr("Lamparina")] if Missoes.passo[MISSAO] in [2, 3] else []
+
 func acertar() -> void:
 	var p: int = Missoes.passo[MISSAO]
 	var livre: bool = Missoes.feita("caio") and not a.em_cena

@@ -88,6 +88,9 @@ const LISTA := {
 	"promessa": {"nome": "A Promessa", "pista": Promessa.LAMPARINA,
 		"fim": "Anselmo morreu de dia, a caminho de casa. Nilda não deixou ninguém no portão.",
 		"passos": ["Siga o rastro de sangue, a oeste da lamparina.", "Um bicho pequeno levou o relógio. Chegue agachado, ou jogue uma pedra perto dele.", "Leve as coisas a Nilda, na aldeia do fim do vale.", "Mostre a Nilda as coisas que provam a que horas ele morreu.", "Descanse junto do fogo até a noite.", "Fique no portão com Nilda, sem luz. Se ela andar para fora, segure a mão dela.", "Fale com Nilda, ao lado do portão."]},
+	"antes": {"nome": "Antes do Silêncio", "pista": Vector2.INF,
+		"fim": "A cidade sabia, e escolheu não avisar. O silêncio começou antes do acidente.",
+		"passos": ["Pegue o lampião, na traseira da ambulância.", "Leve o lampião ao hospital e deixe-o no balcão.", "Ouça a fita da doutora, no balcão.", "As pilhas acabaram. Ache outras na ala dos leitos.", "Volte ao balcão e ouça o resto da fita, perto da luz.", "Pegue a chave da sala 3 no casaco da doutora.", "Leve o lampião até a escola, apagado na rua.", "Abra a sala 3 e deixe o lampião na mesa.", "Ouça a votação. Repare em quem levanta a mão.", "Ache a cadeira de quem não levantou a mão.", "Ouça a fita que ele escondeu.", "Decida: leve a fita a Tomé ou deixe-a na cadeira dele.", "Fale com Tomé, na aldeia."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -126,6 +129,7 @@ var finais := {}                 # os finais ja vistos
 var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
 var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
 var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou "levaram"
+var fita := ""                   # Antes do Silencio: "levou" a fita a Tome ou "deixou" na cadeira
 var carta := ""                  # A Promessa: "aberta" se ele leu a carta de Anselmo
 var rex_no_mapa := Vector2.INF   # onde anda o T. rex da charneca, para quem ficou com o rastreador
 var onde_torre := Mundo.TORRES[0]  # a torre apagada mais perto, para o mapa
@@ -149,6 +153,7 @@ func zerar() -> void:
 	torres = 0
 	rastreador = ""
 	carta = ""
+	fita = ""
 	rex_no_mapa = Vector2.INF
 	rede = ""
 	onde_torre = Mundo.TORRES[0]
@@ -181,6 +186,7 @@ func aplicar(v: Dictionary) -> void:
 	rede = v.get("rede", "")
 	rastreador = v.get("rastreador", "")
 	carta = v.get("carta", "")
+	fita = v.get("fita", "")
 
 func salvar() -> void:
 	if not gravar:
@@ -190,7 +196,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -268,7 +274,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "antes", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

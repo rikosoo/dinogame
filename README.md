@@ -89,6 +89,10 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **A Promessa** (secundária): há uma lamparina caída na mata, a oeste da trilha, ao norte do charco. O rastro leva a Anselmo. Um Compsognathus levou o relógio dele: chegue agachado, ou jogue uma pedra perto. A carta pode ser aberta ou não, e a filha repara. Leve tudo a Nilda, na aldeia (depois de O Ninho). Ela recusa: mostre na mesa as coisas que provam a hora da morte; uma só não basta. À noite, fique com ela no portão, sem luz, e segure a mão dela quando ela andar para fora. O apito de Anselmo serve duas vezes em cada subida da missão 15: quando o Quetzalcoatlus vir você, aperte `E`. Testes: `promessa`, `promessa aldeia`, `promessa portao`, `promessa apito`.
 
+**Antes do Silêncio** (secundária): depois de Quem Avisou (missão 10), segure `E` na tabuleta "Hospital", na estrada ao norte da aldeia ou no começo da rua da sirene. Pegue o lampião na ambulância; `F` acende e apaga enquanto ele está na mão. **Dentro dos prédios** o Dilofossauro não entra na luz; **na rua** ela chama o T. rex. O querosene acaba, e os galões vermelhos enchem de novo. Deixe o lampião no balcão do hospital e na mesa da sala 3 da escola, e as pessoas daquela noite aparecem em volta da luz enquanto a fita toca. Repare em quem não levanta a mão, ache a cadeira dessa pessoa e decida o que fazer com a fita escondida. Testes: `vespera`, `vespera escola`, `vespera rua`, `vespera mordida`, `vespera deixa`, `vespera tome`.
+
+**O que você leva**: os itens das tarefas (lampião, pilhas, chaves, fitas, cartões, ovo, curativos) aparecem no canto esquerdo da tela.
+
 **A Travessia** (secundária): suba no mirante velho, a oeste da floresta, e espere o amanhecer. Sem objetivo, sem perigo e sem relógio: a manada atravessa o vale com os filhotes, e você fica o quanto quiser. Parado na pedra, a tela fica limpa.
 
 **100%**: história, secundárias e caderno completos dão os parabéns, com tempo e mortes, e um carimbo no mapa. O mundo continua aberto.

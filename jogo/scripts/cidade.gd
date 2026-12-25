@@ -386,6 +386,9 @@ func alvo(id: String) -> Vector2:
 		8: return Vector2(0, NORTE) if not fora else CORREIO + Vector2(7.4, -1.2)
 	return Vector2.INF
 
+func levando() -> Array:
+	return {4: [tr("Lata de comida")], 6: [tr("Chave do correio")], 8: [tr("Mapa da cidade")]}.get(Missoes.passo[missao], [])
+
 func em_perigo() -> bool:
 	return dono.ativo
 

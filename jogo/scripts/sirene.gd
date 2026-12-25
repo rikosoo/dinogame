@@ -28,6 +28,7 @@ var cabos: Array[Ponto] = []                      # oeste, leste
 var porta: Ponto
 var caixa: Ponto
 var bueiro: Ponto
+var travessa: Ponto                              # para a secundaria Antes do Silencio
 var cortados := [false, false]
 var foco := 1
 var _troca := 30.0
@@ -79,6 +80,11 @@ func _ready() -> void:
 	_poste_da_sirene(POSTE_O, 0)
 	_poste_da_sirene(POSTE_L, 1)
 	_a_torre()
+	travessa = l.tabuleta(COMECO + Vector2(-4.4, -2.0), 0.7)
+	travessa.usado.connect(func() -> void:
+		if not eventos.has("saida") and not davi.morto:
+			eventos["travessa"] = true
+			terminou.emit())
 	_criar_davi(seguro, 0)
 	Rugidos.criar(self, davi, ["urro", "bramido"], 60, 120)
 	dono = _novo("trex", _em(Vector2(32, 12)), 1.0, Dono.new())
@@ -109,6 +115,8 @@ func _ready() -> void:
 		predadores.append(r)
 	_coracao = Kit.fonte(self, "coracao", -20)
 	Kit.fonte(self, "vento_loop", -12).play()
+	if Missoes.feita("avisou"):
+		Missoes.achar("antes")
 	Missoes.achar(missao)
 	Missoes.seguida = missao
 	repor()
@@ -377,6 +385,8 @@ func repor() -> void:
 	var s: int = Missoes.passo[missao]
 	eventos.erase("saida")
 	davi.controle = true
+	travessa.ativo = Missoes.feita("avisou") and not Missoes.feita("antes")
+	travessa.get_parent().visible = travessa.ativo
 	if s == 0:
 		cortados = [false, false]
 	elif s == 1 and cortados[0] == cortados[1]:         # partida continuada: ele parou do lado do poste que cortou
@@ -455,6 +465,8 @@ func _abrir_porta(sim: bool) -> void:
 	_tranca.collision_layer = 0 if sim else 1
 
 func alvo(id: String) -> Vector2:
+	if id == "antes" and Missoes.achada(id) and not Missoes.feita(id):
+		return COMECO + Vector2(-4.4, -2.0)
 	if id != missao or Missoes.feita(id):
 		return Vector2.INF
 	var p := davi.global_position

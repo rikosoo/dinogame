@@ -336,3 +336,15 @@ for n,f in dict(onde="Essa bolsa. Onde você achou?",leva="Leva embora. Eu não 
 for n,f in dict(voz_pai1="Nilda. Sou eu, filha. Abre.",voz_pai2="Eu voltei, como prometi. Está frio aqui fora.",voz_pai3="Nilda. Por que você não responde?").items():      # a voz dele, certa demais
     a=fala(f,24,104,"pt-br+m4"); x=np.arange(len(a))/R; save(n,rev(lp(a*(1+.10*np.sin(2*np.pi*31*x)),3000)+.25*lp(resample(resample(a,int(len(a)*.94)),len(a)),1400),3.4,.65),.74)
 d=1.7; x=t(d); e=np.interp(x,[0,.04,.55,.65,.80,.84,1.5,1.7],[0,1,.9,0,0,1,.8,0]); f=np.interp(x,[0,.1,.6,.8,.95,1.7],[1750,2050,2000,1900,2350,2200])*(1+.012*np.sin(2*np.pi*26*x)); save("apito_osso",rev((tone(f)+.35*tone(f*2.01)+bp(nz(d),1500,5200)*.35)*e,2.4,.4),.8)
+
+# ---- antes ----
+rng=np.random.default_rng(25)
+def gravada(a): return rev(np.tanh(bp(a/np.abs(a).max(),220,3600)*2.2)+bp(nz(len(a)/R+.01)[:len(a)],900,5200)*.05,.5,.06)      # fita velha, dentro de uma sala
+for q,(v,p,s,fs) in dict(
+    celina=("pt-br+f4",40,122,["Dia onze, nove da noite. Doze leitos, a mesma febre. A Gênesis mandou escrever gripe.","Uma moça de lá me ligou. Daqui a três dias as luzes vão cair. Perguntei se seria acidente. Ela disse que","Ela disse que não.","Se eu contar à Gênesis, eles impedem. E os meus doze ficam aqui para sempre.","Não decido isso sozinha. Reunião às onze, na escola, sala três. A chave está no meu casaco.","E tem doze no meu hospital que eles adoeceram."]),
+    abel=("pt-br+m1",30,116,["Onze e dez da noite. Somos cinco. Amanhã a moça liga para todos, e às duas a cidade sai.","Falta decidir uma coisa. Alguém avisa a Gênesis?","Quem vota por calar, levante a mão.","Quatro bastam. Ninguém avisa. Apague a fita, Celina."]),
+    rute=("pt-br+f2",28,128,["Tem gente nossa trabalhando lá dentro, Abel."]), dalva=("pt-br+f5",56,124,["E você? A sua mão está na mesa."]),
+    tome=("pt-br+m3",36,118,["Meu irmão está de turno na Gênesis esta semana.","O telefone fica na parede, do lado da porta. Eu tirei do gancho.","Tocou três vezes. Quando atenderam, eu desliguei.","Eles votaram com a mão. Eu votei assim."])).items():
+    for i,f in enumerate(fs): save(f"ves_{q}"+(str(i+1) if len(fs)>1 else ""),gravada(fala(f,p,s,v)),.8)
+for n,f in dict(anos="Vinte e dois anos. E você foi sentar lá.",irmao="Meu irmão estava de turno. Eu disse a todos que foi acidente.",toque="Toque a fita aqui, perto do fogo. Eles têm o direito de ouvir.").items(): save("tome_"+n,rev(lp(fala(f,22,116,"pt-br+m3"),5200),.6,.08),.78)
+save("davi_v5",rev(lp(fala("E houve uma cidade que sabia, e calou. Tenho a fita.",32,125,"pt-br+m3"),5200),.7,.12),.75)

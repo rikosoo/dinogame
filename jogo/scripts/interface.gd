@@ -504,6 +504,14 @@ func _desenhar_itens() -> void:
 			var e := fe.observado
 			_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.90), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else tr("Observando..."), Caderno.visto[e] * 100], 17, osso)
 		return
+	if cena.has_method("levando"):                 # o que ele leva para a tarefa, no canto esquerdo
+		var coisas: Array = cena.levando()
+		for i in coisas.size():
+			var o := Vector2(28, tela.y - 50 - (coisas.size() - 1 - i) * 30)
+			var larg := ThemeDB.fallback_font.get_string_size(coisas[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 24
+			_itens.draw_rect(Rect2(o, Vector2(larg, 25)), Color(0, 0, 0, 0.42))
+			_itens.draw_rect(Rect2(o, Vector2(3, 25)), Color(0.95, 0.72, 0.36, 0.9))
+			_itens.draw_string(ThemeDB.fallback_font, o + Vector2(13, 18), coisas[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(osso, 0.88))
 	var a := clampf(_aceso, 0.0, 1.0) * 0.65 + 0.3
 	for i in 4:
 		var q: String = Mochila.ORDEM[i]

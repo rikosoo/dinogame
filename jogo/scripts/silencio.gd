@@ -567,11 +567,12 @@ func _contar() -> void:
 	eventos["contando"] = true
 	_falando = true
 	_acertar()
+	var fita := [["davi_v5", "DAVI — E houve uma cidade que sabia, e calou. Tenho a fita.", 5.0]] if Missoes.fita == "levou" else []
 	var tudo := await _conversa([
 		["davi_v1", "DAVI — Aqui é Davi Moura, no Vale. Frequência 17.", 4.6],
 		["davi_v2", "DAVI — Não houve acidente químico. Houve um animal que aprendeu a falar.", 5.8],
 		["davi_v3", "DAVI — Queriam vender. Minha irmã trancou ele aqui e ficou.", 5.2],
-		["davi_v4", "DAVI — O nome dela era Lia Moura. Escrevam isso.", 4.4],
+		["davi_v4", "DAVI — O nome dela era Lia Moura. Escrevam isso.", 4.4]] + fita + [
 		["mundo_1", "[rádio] — Vale, aqui é a guarda costeira. Repita a sua posição.", 5.2],
 		["mundo_2", "[rádio] — Aqui é a Gênesis. Não toquem no animal. Estamos a caminho.", 5.6],
 		["", "DAVI — Agora todos sabem. Os bons e os outros.", 4.2]])
