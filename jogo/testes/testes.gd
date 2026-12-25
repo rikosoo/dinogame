@@ -4636,7 +4636,7 @@ func placas() -> void:
 	var lingua := Idioma.atual
 	Missoes.zerar()
 	var a := OS.get_cmdline_user_args()
-	var iguais := ["LIA", "HOSPITAL", "CINEMA", "HOTEL"]        # nomes e palavras que nao mudam
+	var iguais := ["DAMIÃO", "LIA", "HOSPITAL", "CINEMA", "HOTEL"]        # nomes e palavras que nao mudam
 	for cl in ([Campo, Cidade, Centro, Central, Sirene, Pantano, Planicie] if a.size() < 2 else [Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Sala, Treino, Cerca]):
 		Idioma.usar("pt", false)
 		var c: Node = cl.new()
