@@ -5,7 +5,7 @@ extends Node3D
 
 const ABRIGOS := {"vila": Vector2(-146, 48), "gigante": Vector2(-184, -22), "mirante": Vector2(-95, -69.5), "estacao": Vector2(178, 6), "ossada": Vector2(158, -51),
 	"acampamento": Vector2(-108, 27), "ninho": Vector2(-193.5, 0), "bebedouro": Vector2(84, -72), "campina": Vector2(-84, 72.3),
-	"torre_o": Vector2(-220.5, 45), "torre_l": Vector2(212, -37), "torre_s": Vector2(214, 53), "homem": Vector2(112.5, 66), "helena": Cinco.ESCONDERIJO + Vector2(3.6, 1.6)}
+	"torre_o": Vector2(-220.5, 45), "torre_l": Vector2(212, -37), "torre_s": Vector2(214, 53), "homem": Vector2(112.5, 66), "helena": Cinco.ESCONDERIJO + Vector2(3.6, 1.6), "rui": Vector2(172, -49.5)}
 const ENTRADA_LESTE := Vector2(76, 68)       # ultimo ponto seguro antes da charneca
 const CORES_FESTA := [Color(0.9, 0.25, 0.2), Color(0.95, 0.75, 0.25), Color(0.25, 0.6, 0.85), Color(0.35, 0.75, 0.4)]
 
@@ -26,6 +26,7 @@ var eremita := Eremita.new()
 var alicate: Ponto
 var promessa := Promessa.new()
 var cinco := Cinco.new()
+var rui := Rui.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -634,6 +635,9 @@ func animais() -> void:
 	cinco.l = self
 	add_child(cinco)
 	cinco.montar()
+	rui.l = self
+	add_child(rui)
+	rui.montar()
 
 # ---------- andamento ----------
 
@@ -657,13 +661,16 @@ func _dentro(p: Vector3, centro: Vector2, meio: Vector2) -> bool:
 ## Chamado a cada passo de fisica com a posicao do jogador.
 func vigiar(dt: float, p: Vector3) -> void:
 	var q := Vector2(p.x, p.z)
-	for l in ABRIGOS:
-		if guia.guiando() or q.distance_to(Mundo.REFUGIO) < 11:               # os pontos seguros sao os dela
-			break
-		if q.distance_to(Mundo.LUGARES[l][1]) < (22.0 if l == "campina" else 26.0) and campo.abrigo != ABRIGOS[l] and not campo.em_perigo():
-			campo.abrigar(ABRIGOS[l])
-			if Missoes.visitar(l):
-				campo.lugar.emit(Mundo.LUGARES[l][0])
+	var aqui := ""                                 # so o mais perto: dois lugares vizinhos nao disputam o ponto seguro
+	for l: String in ABRIGOS:
+		var longe := q.distance_to(Mundo.LUGARES[l][1])
+		if longe < (22.0 if l == "campina" else 26.0) and (aqui == "" or longe < q.distance_to(Mundo.LUGARES[aqui][1])):
+			aqui = l
+	if aqui != "" and not guia.guiando() and q.distance_to(Mundo.REFUGIO) >= 11:              # la os pontos seguros sao os dela
+		if campo.abrigo != ABRIGOS[aqui] and not campo.em_perigo():
+			campo.abrigar(ABRIGOS[aqui])
+			if Missoes.visitar(aqui):
+				campo.lugar.emit(Mundo.LUGARES[aqui][0])
 	if q.distance_to(ENTRADA_LESTE) < 9 and campo.abrigo != ENTRADA_LESTE and not campo.em_perigo():
 		campo.abrigar(ENTRADA_LESTE)
 	if q.distance_to(Mundo.CASA) < 55:
@@ -703,6 +710,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 	eremita.vigiar(dt, p)
 	promessa.vigiar(dt, p)
 	cinco.vigiar(dt, p)
+	rui.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0

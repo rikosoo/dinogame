@@ -230,6 +230,28 @@ func _foto(n: String) -> void:
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false
 			_por(Mundo.GIGANTE.x - 8.0, Mundo.GIGANTE.y - 0.6, 0.15, -0.35, true)
+		"rui_nei", "rui_caixa", "rui_jaula", "rui_leva", "rui_fim":
+			var k := campo.lugares.rui
+			var pp: int = {"rui_nei": -1, "rui_caixa": 1, "rui_jaula": 2, "rui_leva": 3, "rui_fim": 4}[n]
+			Missoes.passo["rui"] = pp
+			Missoes.seguida = "rui"
+			var v: Array = {"rui_nei": [173.6, -52.7, 0.62, -0.42], "rui_caixa": [193.4, -75.4, -2.3, -0.12], "rui_jaula": [181.6, -72.6, 0.27, -0.06], "rui_leva": [175.9, -66.0, 2.88, -0.08], "rui_fim": [175.6, -48.0, 0.0, -0.16]}[n]
+			_por(v[0], v[1], v[2], v[3], true)
+			k.acordado = true
+			k.rui.process_mode = Node.PROCESS_MODE_INHERIT
+			k.repor()
+			if n == "rui_caixa":
+				k.ligada[1] = 40.0
+			if n == "rui_leva":
+				k.rui.colocar(k._chao(Vector2(175.2, -62.0)), k._chao(Vector2(174, -50)))
+				k.rui.passo = "AgachadoParado"
+			k.acertar()
+			if n != "rui_nei":
+				var o: Vector2 = {"rui_caixa": Vector2(197.6, -70.6), "rui_jaula": Vector2(184.4, -80.5), "rui_leva": Vector2(173.2, -56.0), "rui_fim": Vector2(150, -90)}[n]
+				k.dilo.ativar(k._chao(o), k._chao(Vector2(v[0], v[1])))
+				k.dilo.set_physics_process(false)
+			k.set_process(false)
+			k.acordado = true
 		"hel_cracha", "hel_abrigo", "hel_dentro", "hel_pedra", "hel_toca", "hel_cheira", "hel_carcaca":
 			var k := campo.lugares.cinco
 			campo.fauna.ligados = false

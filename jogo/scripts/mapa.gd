@@ -174,6 +174,10 @@ func _marcas() -> void:
 		draw_circle(q, 5, SANGUE)
 		draw_arc(q, 9, 0, TAU, 20, SANGUE, 1.6, true)
 		_escrito(q + Vector2(0, -14), "T. rex", 13, SANGUE)
+	for x: Array in Missoes.cacadores_no_mapa:        # o que Rui avisa pelo radio
+		var q := _em(x[0])
+		draw_circle(q, 4, SANGUE)
+		_escrito(q + Vector2(0, -10), tr((load("res://dados/" + x[1] + ".tres") as Especie).nome), 12, SANGUE)
 	if Missoes.lugares.has("homem"):                  # uma lona
 		var q := _em(Mundo.ELIAS)
 		draw_line(q + Vector2(-7, -5), q + Vector2(7, -5), c, 1.8, true)

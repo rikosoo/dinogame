@@ -370,3 +370,9 @@ for q in (.0,.13,.26,.33):                                                      
 save("matraca_madeira",rev(s,.7,.18),.85)
 for n,f in (("hel_cinco","São cinco. Eu bato a matraca, deixo a carne na pedra chata."),("hel_regra","E saio abaixada. Nunca de pé. Nunca com luz."),("hel_febre","A febre não passa. Eles não saem daqui."),("hel_folha","O menor trouxe uma folha, e pôs na minha mão."),("hel_radio","A Gênesis quer a matraca, para chamar os cinco. Eu desliguei o rádio."),("hel_eles","Se alguém achar isto: não foram eles.")):
     save(n,radio(fala(f,46,128 if n in("hel_cinco","hel_regra") else 108,"pt-br+f4")),.72)
+# ---- rui ----
+rng=np.random.default_rng(29)
+RUI=dict(aqui="Ei! Tem alguém andando aí? Por favor!",perna="A minha perna. Alguém? Eu ouvi um galho.",gente="Eu sou gente. Juro que sou gente.",nome="Rui! O meu nome é Rui. Não vá embora.",caixas="As caixas são nossas. Uma voz pede socorro, e os bichos vêm ouvir.",porta="Eu me tranquei e a porta entortou. Tem um pé de cabra na caixa a leste.",noite="Chamei a noite toda. Eles responderam: alguém desliga essa caixa.",estrada="A estrada fica ao sul. Devagar, a perna não ajuda.",espera="Espera! Eu não consigo correr.",sangue="Ele sentiu o meu sangue! A luz, nos olhos dele!",nei="Esse é o Nei. Foi o único que voltou para ver.",perguntou="Você perguntou o meu nome. Ninguém mais perguntou.",fico="Eu fico. Sei por onde eles andam. Vou marcando no seu mapa.",vou="Leva os sinalizadores. Quando eu achar a estrada, eu chamo.")
+for n,f in RUI.items(): save("rui_"+n,rev(lp(fala(f,44,128,"pt-br+m3"),5200),.6,.09),.78)      # gente: sem radio e sem chiado, ao contrario das caixas
+save("rui_calmo",radio(fala("Aqui é o Rui. Achei a estrada. Está tudo calmo.",44,122,"pt-br+m3")),.72)
+save("rui_volta",radio(fala("Nei, volta. É só a caixa.",30,126,"pt-br+m1")),.72)

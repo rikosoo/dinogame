@@ -258,7 +258,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 		_carregar(dt, q)
 	if guarda.ativo and carga < 0 and guarda.lugar().distance_to(q) > 95:
 		guarda.recolher()
-	guarda.sossego = campo._tregua > 0 or campo.bando.ativo
+	guarda.sossego = campo._tregua > 0 or campo.bando.ativo or l.rui.em_cena() and carga < 0
 	if embaixo > 0:
 		_esperando(dt)
 	if Missoes.rede == "aberta" and perto < 70:

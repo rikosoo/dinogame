@@ -36,6 +36,7 @@ const LUGARES := {
 	"torre_o": ["Torre Oeste", TORRES[0]], "torre_l": ["Torre Leste", TORRES[1]], "torre_s": ["Torre Sul", TORRES[2]],
 	"homem": ["Toca da Velha", ELIAS],
 	"helena": ["Esconderijo de Helena", Cinco.ESCONDERIJO],
+	"rui": ["Mata das Vozes", Vector2(179, -70)],
 }
 
 static func trilha(z: float) -> float:

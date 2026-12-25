@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -5961,6 +5961,184 @@ func licoes() -> void:
 		if id == "l_parado":
 			await _seg(25)
 			ok("a cena de verdade ainda vai acontecer", not c.eventos.has("rex") and c._rex.dados == k._bicho.dados and k._nariz == null, str(c.eventos))
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+## Quem Responde. "" faz tudo e deixa Rui de vigia; "erros": pergunta as caixas, morre no meio e manda Rui para casa; "paz".
+func rui() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	var m := Rui.MISSAO
+	var c := Campo.new()
+	add_child(c)
+	var falas := []
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	c.fauna.ligados = false
+	var k := c.lugares.rui
+	var d := c.davi
+	await _seg(0.5)
+	c._tregua = 0
+	var por := func(q: Vector2) -> void:
+		d.reviver(k._chao(q, 0.1), 0)
+	# com o Dilofossauro por perto: luz nos olhos dele ate ele fugir
+	var encarar := func(ate: float) -> void:
+		var t := 0.0
+		d._facho.visible = true
+		while t < ate and (k.dilo.cacando() or t < 0.5) and not d.morto:
+			var v: Vector3 = k.dilo.global_position + Vector3.UP * k.dilo.centro() - d.cam.global_position
+			d.cam.yaw = atan2(-v.x, -v.z)
+			d.cam.pitch = asin(v.normalized().y)
+			await get_tree().physics_frame
+			t += 1.0 / 60
+		d.cam.pitch = 0.0
+		d._facho.visible = false
+	# anda ate la; se ele atacar, para e usa a luz
+	var andar := func(alvo: Vector2, limite: float) -> void:
+		var t := 0.0
+		while t < limite and not d.morto:
+			var p := Vector2(d.global_position.x, d.global_position.z)
+			if p.distance_to(alvo) < 0.8:
+				break
+			if k.dilo.cacando():
+				_soltar()
+				await encarar.call(12.0)
+			d.cam.yaw = atan2(-(alvo - p).x, -(alvo - p).y)
+			Input.action_press("frente")
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		await get_tree().physics_frame
+	var na_caixa: Vector2 = Rui.CAIXAS[1] + (Rui.JAULA - Rui.CAIXAS[1]).normalized() * 1.9
+	por.call(Vector2(172, -48))
+	await _seg(0.4)
+	ok("chega perto do morto", await _ate_ponto(c, Rui.MORTO + Vector2(0.9, 1.6), false, 12), str(d.global_position))
+	ok("pega o rádio do caçador", await _segurar(c, k.radio) and Missoes.passo[m] == 0 and Missoes.seguida == "principal" and disse.call("É só a caixa") and c.levando().has("Rádio do caçador"), str(d.global_position))
+	if como == "erros":
+		k.dilo.set_physics_process(false)
+		for i in 2:
+			por.call(Rui.CAIXAS[i] + (Rui.JAULA - Rui.CAIXAS[i]).normalized() * 3.0)
+			await _seg(0.4)
+			falas.clear()
+			ok("pergunta o nome à caixa %d" % (i + 1), await _segurar(c, k.perguntas[i]) and disse.call("Eu estou aqui embaixo") and Missoes.passo[m] == 0)
+			await _seg(5)
+			ok("e ela só repete", disse.call("As mesmas palavras") and k.ouvidas[i] and not k.perguntas[i].ativo and not k._luzes[i].visible)
+		falas.clear()
+		await _seg(24)
+		ok("caladas as caixas, só sobra a voz dele", not disse.call("Eu estou aqui embaixo") and falas.any(func(f: String) -> bool: return Rui.CHAMA.any(func(x: Array) -> bool: return x[1] == f)), str(falas))
+		Missoes.passo[m] = 3
+		Missoes.itens.erase("pe_de_cabra")
+		k.repor()
+		por.call(Rui.JAULA + Vector2(-1, 7))
+		k.dilo.set_physics_process(true)
+		await _ate_ponto(c, Vector2(176.5, -65), false, 14)
+		var t := 0.0
+		while t < 60 and d.ferimentos == 0:
+			await _seg(0.2)
+			t += 0.2
+		ok("sem luz, o Dilofossauro acha os dois", disse.call("sentiu o meu sangue") and d.ferimentos > 0, "%.0f s" % t)
+		ok("Rui se encolhe enquanto ele ataca", k.rui.passo == "AgachadoParado" or not k.dilo.cacando())
+		d.ferir(9, d.global_position, "")
+		await _seg(1)
+		c.renascer()
+		await _seg(1)
+		ok("a morte volta à estrada, e Rui espera na jaula", not d.morto and Missoes.passo[m] == 3 and Vector2(k.rui.global_position.x, k.rui.global_position.z).distance_to(Rui.JAULA) < 4 and Vector2(d.global_position.x, d.global_position.z).distance_to(Rui.ESTRADA) < 8, str(d.global_position))
+		Missoes.passo[m] = 4
+		k.repor()
+		por.call(Rui.ESTRADA + Vector2(1.2, 1.4))
+		await _seg(0.4)
+		ok("manda Rui para casa", await _segurar(c, k.casa) and Missoes.feita(m) and Missoes.rui == "casa" and Mochila.itens.sinalizador == 2 and Mochila.itens.curativo == 1)
+		var guardado := bytes_to_var(var_to_bytes(Missoes.dados())) as Dictionary
+		await _seg(20)
+		ok("ele vai embora", not k.rui.visible or k.rui.distancia(k._chao(Rui.ESTRADA)) > 12)
+		falas.clear()
+		k._t_radio = 0.5
+		await _seg(9)
+		ok("e chama pelo rádio", disse.call("Achei a estrada") and not disse.call("As mesmas palavras"))
+		k._t_radio = 0.5
+		await _seg(9)
+		ok("da segunda vez, com as mesmas palavras", disse.call("A mesma pausa"))
+		k._t_radio = 0.5
+		await _seg(9)
+		ok("da terceira, não sabe dizer o nome", disse.call("pergunta o nome dele"))
+		falas.clear()
+		k._t_radio = 0.5
+		await _seg(9)
+		ok("e depois se cala", not disse.call("Achei a estrada"))
+		Missoes.zerar()
+		ok("jogo novo não lembra", Missoes.rui == "")
+		Missoes.aplicar(guardado)
+		ok("a partida guardada lembra", Missoes.rui == "casa" and Missoes.feita(m))
+		# dois lugares vizinhos nao disputam o ponto seguro
+		por.call(Vector2(-187.5, -45.0))
+		await _seg(1)
+		var trocas := 0
+		var antes: Vector2 = c.abrigo
+		for i in 120:
+			await get_tree().physics_frame
+			trocas += int(c.abrigo != antes)
+			antes = c.abrigo
+		ok("entre dois lugares, o ponto seguro fica quieto", trocas == 0, str(trocas))
+	else:
+		ok("de longe ouvem-se as três", k._fala_agora(0) and k._fala_agora(1))
+		await _ate_ponto(c, Vector2(178.5, -73.2), false, 25)
+		if k.dilo.cacando():
+			await encarar.call(12.0)
+		ok("quem responde é gente", await _segurar(c, k.perguntas[2]) and Missoes.passo[m] == 1 and disse.call("O meu nome é Rui"), str(d.global_position))
+		await _seg(15)
+		ok("ele conta das caixas e do pé de cabra", disse.call("As caixas são nossas") and disse.call("pé de cabra na caixa"))
+		await andar.call(Vector2(184.5, -75.6), 20.0)
+		await andar.call(na_caixa, 20.0)
+		ok("pega o pé de cabra", await _segurar(c, k.cabra) and Missoes.passo[m] == 2 and c.levando().has("Pé de cabra"), str(d.global_position))
+		ok("liga a caixa", await _segurar(c, k.chaves[1]) and k.ligada[1] > 0 and k._luzes[1].visible, str(d.global_position))
+		# sai pelo sul, e o bicho vem
+		await andar.call(Vector2(190, -62), 20.0)
+		await andar.call(Vector2(181, -64), 20.0)
+		var t := 0.0
+		while t < 25 and k.dilo.lugar().distance_to(Rui.CAIXAS[1]) > 5:
+			await _seg(0.2)
+			t += 0.2
+		ok("o Dilofossauro vai até a caixa", k.dilo.lugar().distance_to(Rui.CAIXAS[1]) <= 5, "%.0f s, a %.0f m" % [t, k.dilo.lugar().distance_to(Rui.CAIXAS[1])])
+		await andar.call(Rui.JAULA + Vector2(0.9, 2.9), 20.0)
+		var abriu: bool = await _segurar(c, k.abrir)
+		if not abriu:
+			await encarar.call(12.0)
+			await andar.call(Rui.JAULA + Vector2(0.9, 2.9), 20.0)
+			abriu = await _segurar(c, k.abrir)
+		ok("força a porta", abriu and Missoes.passo[m] == 3 and not Missoes.tem("pe_de_cabra"), str(d.global_position))
+		await _ate_ponto(c, Vector2(179.5, -71), false, 8)
+		await _seg(10)
+		ok("Rui sai e conta da noite", d.ferimentos < 3 and disse.call("alguém desliga essa caixa") and Vector2(k.rui.global_position.x, k.rui.global_position.z).distance_to(Rui.JAULA) > 2.5)
+		t = 0.0
+		while t < 90 and Missoes.passo[m] == 3 and not d.morto:
+			if k.dilo.cacando():
+				_soltar()
+				await encarar.call(12.0)
+			var alvo := Rui.ESTRADA + Vector2(0.4, 0.6)
+			var p := Vector2(d.global_position.x, d.global_position.z)
+			if k.rui.distancia(d.global_position) > 5 or p.distance_to(alvo) < 1.2:
+				Input.action_release("frente")
+			else:
+				d.cam.yaw = atan2(-(alvo - p).x, -(alvo - p).y)
+				Input.action_press("frente")
+			await _seg(0.1)
+			t += 0.1
+		_soltar()
+		ok("chega à estrada com Rui", Missoes.passo[m] == 4 and not d.morto, "%.0f s, feridas %d, Rui em %s" % [t, d.ferimentos, k.rui.global_position])
+		ok("o Dilofossauro sentiu o sangue no caminho", disse.call("sentiu o meu sangue") and k._gotas.size() > 5, str(k._gotas.size()))
+		await _seg(11)
+		ok("ele fala de Nei", disse.call("Esse é o Nei") and disse.call("perguntou o meu nome") and k.vigia.ativo)
+		await _ate_ponto(c, Rui.ESTRADA + Vector2(-0.8, 1.6), false, 5)
+		ok("Rui fica de vigia", await _segurar(c, k.vigia) and Missoes.feita(m) and Missoes.rui == "vigia" and k.rui.visible, str(d.global_position))
+		await _seg(2)
+		ok("e os caçadores aparecem no mapa", Missoes.cacadores_no_mapa.size() == c.fauna.cacadores.size() and Missoes.cacadores_no_mapa.size() > 3)
+		ok("o caderno fica completo", Caderno.visto["dilophosaurus"] >= 1.0)
 	_soltar()
 	c.queue_free()
 	Missoes.zerar()
