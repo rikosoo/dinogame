@@ -452,9 +452,9 @@ func _puxar(i: int) -> void:
 	alavancas[i].progresso = 0.0
 	if _falando or Missoes.passo[missao] != 0:
 		return
-	if i == 2 and not Missoes.feita("vozes"):
+	if i == 2 and not Missoes.feita("frequencia"):
 		davi._tocar(Kit.som("clique"), 0, 0.6)
-		legenda.emit("DAVI — Trancada por rádio. Falta a frequência da porta.\nA estação de escuta, na floresta, deve ter: tarefa Vozes na Frequência.", 8.0)
+		legenda.emit("DAVI — Trancada por rádio. O sinal daqui não chega na porta.\nFaltam as três torres da floresta: tarefa Frequência 17.", 8.0)
 		return
 	Missoes.final = ORDEM[i]
 	davi._tocar(Kit.som("batida"), -6, 1.3)
@@ -487,6 +487,9 @@ func _comecar_porta() -> void:
 		return
 	_abrir_folhas(true)
 	_lamina2.position.y = 2.55
+	if Missoes.rede == "aberta" and Missoes.passo[missao] == 5:       # as torres da floresta ja levam metade do sinal
+		_ligar(0)
+		_dizer("rede17", "As torres da floresta já levam o sinal para fora. Falta um amplificador só.", 6.0)
 	ela.profundo = false
 	ela._rondar()
 	_dizer("chiado", "O chiado dos rádios dói nela: aqui no Núcleo ela não entra.", 5.0)

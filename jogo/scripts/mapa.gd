@@ -169,6 +169,15 @@ func _marcas() -> void:
 		var q := _em(Mundo.REFUGIO)
 		draw_polyline(PackedVector2Array([q + Vector2(-8, 4), q + Vector2(5, -7), q + Vector2(5, 4)]), c, 1.8, true)
 		draw_circle(q + Vector2(-1, 2), 2.0, SANGUE)
+	if Missoes.achada("frequencia"):                  # apagadas so no traco, acesas com a luz
+		for i in 3:
+			var q := _em(Mundo.TORRES[i])
+			for x in [-4, 4]:
+				draw_line(q + Vector2(x, 4), q + Vector2(0, -12), c, 1.6, true)
+			if Torres.acesa(i):
+				draw_circle(q + Vector2(0, -13), 3, SANGUE)
+			else:
+				draw_arc(q + Vector2(0, -13), 3, 0, TAU, 12, c, 1.2, true)
 	var t := _em(Mundo.torre())
 	draw_line(t + Vector2(-4, 4), t + Vector2(0, -13), c, 1.6, true)
 	draw_line(t + Vector2(4, 4), t + Vector2(0, -13), c, 1.6, true)

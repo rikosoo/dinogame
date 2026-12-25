@@ -530,7 +530,7 @@ func _olhou(k: int) -> void:
 		[["", "DAVI — Três pessoas, de mãos dadas.", 3.2], ["iara_duas", "IARA — Duas pessoas. E ela.", 3.2], ["iara_grade", "IARA — A Lia me levava até a grade.\nEla gostava de ouvir criança.", 4.8]],
 		[["", "DAVI — Este casaco era da nossa mãe.", 3.4], ["iara_casaco", "IARA — A Lia nunca usou. Guardava para quando você viesse.", 4.6]],
 		[["", "DAVI — Um risco por ano. É você?", 3.2], ["iara_onze", "IARA — Parou nos onze. Depois não tinha quem medisse.", 4.6]],
-		[["", "[caderno] — Noite 5.110. Frequência 17. Ninguém respondeu.", 4.6], ["", "DAVI — Catorze anos chamando. Eu nunca ouvi.", 3.8], ["iara_serra", "IARA — O sinal não passava da serra.\nQuem ouvia era ela, lá embaixo.", 5.0]]][k]
+		[["", "[caderno] — Noite 5.110. Frequência 17. Ninguém respondeu.", 4.6], ["", "DAVI — Catorze anos chamando. As torres guardaram tudo." if Missoes.feita("frequencia") else "DAVI — Catorze anos chamando. Eu nunca ouvi.", 3.8], ["iara_serra", "IARA — O sinal não passava da serra.\nQuem ouvia era ela, lá embaixo.", 5.0]]][k]
 	if not await _conversa(falas):
 		return
 	if vistos == TUDO and Missoes.avancar(missao, 2):

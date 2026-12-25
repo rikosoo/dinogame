@@ -53,7 +53,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **O Último Aniversário** antecipa a missão 10. Quem a fez reconhece a voz de Lia na central.
 - **A Última Fotografia** antecipa a missão 17.
 - **O Ovo Perdido** prepara as marcas de caminhão da missão 7.
-- **Vozes na Frequência** libera o terceiro final: a frequência da porta de carga está na estação de escuta. (O plano era a secundária "Frequência 17", de três torres, que ainda não existe.)
+- **Frequência 17** libera o terceiro final: sem as três torres, o sinal não chega na porta de carga. Com a rede aberta, o final da transmissão pede só um amplificador, mas a Imitadora passa a usar as torres da floresta.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
 ## As seis regiões

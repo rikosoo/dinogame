@@ -1384,12 +1384,6 @@ Deixar o gravador com a voz de Lia,Deixar o gravador com a voz de Lia,Leave the 
 Voltar à aldeia e pensar,Voltar à aldeia e pensar,Go back to the village and think,Retourner au village et réfléchir,Volver a la aldea y pensar
 Subir,Subir,Go up,Monter,Subir
 "Aqui embaixo, quem chama é encontrado.","Aqui embaixo, quem chama é encontrado.","Down here, whoever calls gets found.","Ici en bas, celui qui appelle est trouvé.","Aquí abajo, a quien llama lo encuentran."
-"DAVI — Trancada por rádio. Falta a frequência da porta.
-A estação de escuta, na floresta, deve ter: tarefa Vozes na Frequência.","DAVI — Trancada por rádio. Falta a frequência da porta.
-A estação de escuta, na floresta, deve ter: tarefa Vozes na Frequência.","DAVI — Locked by radio. I need the door's frequency.
-The listening station in the forest should have it: task Voices on the Frequency.","DAVI — Verrouillée par radio. Il me manque la fréquence.
-La station d'écoute, en forêt, doit l'avoir : tâche Des voix sur la fréquence.","DAVI — Cerrada por radio. Falta la frecuencia de la puerta.
-La estación de escucha, en el bosque, debe tenerla: tarea Voces en la frecuencia."
 "DAVI — Desculpa, Tomé.","DAVI — Desculpa, Tomé.","DAVI — I'm sorry, Tomé.","DAVI — Pardon, Tomé.","DAVI — Perdón, Tomé."
 "Sem energia, nada fica trancado. Ela também não.
 Lanterna: ela não vê luz. Fita: ela ainda ouve.","Sem energia, nada fica trancado. Ela também não.
@@ -1481,3 +1475,58 @@ El letrero de la aldea lleva al Núcleo para elegir otro.
 TOMÉ — A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.,TOMÉ — A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.,TOMÉ — The infirmary went dark. But tonight everyone slept.,"TOMÉ — L'infirmerie est dans le noir. Mais cette nuit, tout le monde a dormi.",TOMÉ — La enfermería quedó a oscuras. Pero hoy todos durmieron.
 TOMÉ — O rádio não para. Vem médico. Vem soldado também.,TOMÉ — O rádio não para. Vem médico. Vem soldado também.,TOMÉ — The radio won't stop. Doctors are coming. Soldiers too.,TOMÉ — La radio n'arrête pas. Des médecins arrivent. Des soldats aussi.,TOMÉ — La radio no para. Vienen médicos. También soldados.
 "TOMÉ — A luz continua, e ninguém chama lá fora. Obrigado.","TOMÉ — A luz continua, e ninguém chama lá fora. Obrigado.","TOMÉ — The light is still on, and no one calls out there. Thank you.","TOMÉ — La lumière est toujours là, et plus personne n'appelle dehors. Merci.","TOMÉ — La luz sigue, y nadie llama allá afuera. Gracias."
+Frequência 17,Frequência 17,Frequency 17,Fréquence 17,Frecuencia 17
+Torre Oeste,Torre Oeste,West Tower,Tour Ouest,Torre Oeste
+Torre Leste,Torre Leste,East Tower,Tour Est,Torre Este
+Torre Sul,Torre Sul,South Tower,Tour Sud,Torre Sur
+TORRE OESTE,TORRE OESTE,WEST TOWER,TOUR OUEST,TORRE OESTE
+TORRE LESTE,TORRE LESTE,EAST TOWER,TOUR EST,TORRE ESTE
+TORRE SUL,TORRE SUL,SOUTH TOWER,TOUR SUD,TORRE SUR
+"As três torres falam de novo. O que Lia mandou, noite após noite, enfim chegou.","As três torres falam de novo. O que Lia mandou, noite após noite, enfim chegou.","The three towers speak again. What Lia sent, night after night, finally got through.","Les trois tours parlent à nouveau. Ce que Lia envoyait, nuit après nuit, est enfin arrivé.","Las tres torres hablan de nuevo. Lo que Lia mandó, noche tras noche, por fin llegó."
+"Três torres de rádio estão apagadas: a oeste, a leste e ao sul. Ligue a primeira.","Três torres de rádio estão apagadas: a oeste, a leste e ao sul. Ligue a primeira.","Three radio towers are dark: west, east and south. Turn on the first one.","Trois tours radio sont éteintes : à l'ouest, à l'est et au sud. Allumez la première.","Tres torres de radio están apagadas: al oeste, al este y al sur. Enciende la primera."
+Uma torre está ligada. Ligue a segunda.,Uma torre está ligada. Ligue a segunda.,One tower is on. Turn on the second.,Une tour est allumée. Allumez la deuxième.,Una torre está encendida. Enciende la segunda.
+Falta uma torre.,Falta uma torre.,One tower left.,Il reste une tour.,Falta una torre.
+"Decida, no quadro de qualquer torre: abrir a rede para fora ou fechá-la no vale.","Decida, no quadro de qualquer torre: abrir a rede para fora ou fechá-la no vale.","Decide, at any tower's panel: open the network to the outside or keep it inside the valley.","Décidez, au tableau de n'importe quelle tour : ouvrir le réseau vers l'extérieur ou le garder dans la vallée.","Decide, en el tablero de cualquier torre: abrir la red al exterior o cerrarla en el valle."
+Ligar a torre,Ligar a torre,Turn on the tower,Allumer la tour,Encender la torre
+Segure para abrir a rede para fora do vale,Segure para abrir a rede para fora do vale,Hold to open the network,Maintenez pour ouvrir le réseau,Mantén para abrir la red fuera del valle
+Segure para fechar a rede no vale,Segure para fechar a rede no vale,Hold to seal the network in,Maintenez pour isoler la vallée,Mantén para cerrar la red en el valle
+Segure para dar partida no gerador,Segure para dar partida no gerador,Hold to start the generator,Maintenez pour démarrer le générateur,Mantén para arrancar el generador
+Descer,Descer,Climb down,Descendre,Bajar
+Segure para prender o cabo,Segure para prender o cabo,Hold to fasten the cable,Maintenez pour fixer le câble,Mantén para sujetar el cable
+"DAVI — Uma torre de rádio, apagada. O quadro ainda tem luz.","DAVI — Uma torre de rádio, apagada. O quadro ainda tem luz.","DAVI — A radio tower, dark. The panel still has a light.","DAVI — Une tour radio, éteinte. Le tableau a encore une lumière.","DAVI — Una torre de radio, apagada. El tablero aún tiene luz."
+"Falta o fusível. Há sangue no chão, e vai para dentro da mata.","Falta o fusível. Há sangue no chão, e vai para dentro da mata.","The fuse is missing. There is blood on the ground, leading into the woods.","Il manque le fusible. Il y a du sang par terre, qui mène dans la forêt.","Falta el fusible. Hay sangre en el suelo, y va hacia el bosque."
+"Sem energia. O gerador ao lado carrega a torre, mas faz barulho.
+Há uma cabine de concreto para se esconder.","Sem energia. O gerador ao lado carrega a torre, mas faz barulho.
+Há uma cabine de concreto para se esconder.","No power. The generator next to it charges the tower, but it's loud.
+There is a concrete hut to hide in.","Pas de courant. Le générateur à côté charge la tour, mais il est bruyant.
+Il y a une cabine en béton pour se cacher.","Sin energía. El generador de al lado carga la torre, pero hace ruido.
+Hay una caseta de concreto para esconderse."
+"Tem energia, mas não tem sinal. O cabo está solto lá em cima.","Tem energia, mas não tem sinal. O cabo está solto lá em cima.","There's power, but no signal. The cable is loose up there.","Il y a du courant, mais pas de signal. Le câble est détaché là-haut.","Hay energía, pero no señal. El cable está suelto allá arriba."
+[rádio do morto] — Achei a torre. Já volto.,[rádio do morto] — Achei a torre. Já volto.,[dead man's radio] — Found the tower. I'll be right back.,[radio du mort] — J'ai trouvé la tour. Je reviens.,[radio del muerto] — Encontré la torre. Ya vuelvo.
+DAVI — Ele está aqui. Quem está falando?,DAVI — Ele está aqui. Quem está falando?,DAVI — He's right here. Who's talking?,DAVI — Il est ici. Qui parle ?,DAVI — Él está aquí. ¿Quién habla?
+Isso se ouve de longe. Espere escondido até a quinta luz acender.,Isso se ouve de longe. Espere escondido até a quinta luz acender.,That can be heard from far away. Hide and wait for the fifth light.,Ça s'entend de loin. Cachez-vous jusqu'à la cinquième lumière.,Eso se oye de lejos. Espera escondido hasta la quinta luz.
+O gerador morreu lá atrás.,O gerador morreu lá atrás.,The generator died back there.,Le générateur s'est arrêté derrière.,El generador se apagó allá atrás.
+O gerador parou. A torre tem carga: ligue no quadro.,O gerador parou. A torre tem carga: ligue no quadro.,The generator stopped. The tower is charged: turn it on at the panel.,Le générateur s'est arrêté. La tour est chargée : allumez-la au tableau.,El generador se detuvo. La torre tiene carga: enciéndela en el tablero.
+Daqui de cima só se vê mata. Nenhuma luz acesa.,Daqui de cima só se vê mata. Nenhuma luz acesa.,From up here there is only forest. Not one light.,"D'ici, on ne voit que la forêt. Pas une lumière.",Desde aquí arriba solo se ve bosque. Ninguna luz.
+— Davi. Desce. Já passou.,— Davi. Desce. Já passou.,— Davi. Come down. It's over now.,— Davi. Descends. C'est fini.,— Davi. Baja. Ya pasó.
+"Alguma coisa pesada sai andando pela mata. Depois, nada.","Alguma coisa pesada sai andando pela mata. Depois, nada.",Something heavy walks off through the woods. Then nothing.,Quelque chose de lourd s'éloigne dans la forêt. Puis plus rien.,"Algo pesado se aleja por el bosque. Después, nada."
+Alguma coisa agarrou a escada. Não desça enquanto ela chama.,Alguma coisa agarrou a escada. Não desça enquanto ela chama.,Something grabbed the ladder. Don't climb down while it's calling.,Quelque chose a saisi l'échelle. Ne descendez pas tant qu'elle appelle.,Algo agarró la escalera. No bajes mientras ella llama.
+"Quando a voz chama do escuro, espere ela ir embora.","Quando a voz chama do escuro, espere ela ir embora.","When the voice calls from the dark, wait for it to leave.","Quand la voix appelle dans le noir, attendez qu'elle s'en aille.","Cuando la voz llame desde la oscuridad, espera a que se vaya."
+"[gravação] — Noite 41. Davi, aqui é a Lia. Estou viva.","[gravação] — Noite 41. Davi, aqui é a Lia. Estou viva.","[recording] — Night 41. Davi, this is Lia. I'm alive.","[enregistrement] — Nuit 41. Davi, c'est Lia. Je suis vivante.","[grabación] — Noche 41. Davi, soy Lia. Estoy viva."
+DAVI — A torre guardou o que nunca conseguiu mandar.,DAVI — A torre guardou o que nunca conseguiu mandar.,DAVI — The tower kept what it could never send.,DAVI — La tour a gardé ce qu'elle n'a jamais pu envoyer.,DAVI — La torre guardó lo que nunca pudo enviar.
+[gravação] — Noite 900. Tem uma coisa aqui que fala como eu.,[gravação] — Noite 900. Tem uma coisa aqui que fala como eu.,[recording] — Night 900. There's something here that talks like me.,[enregistrement] — Nuit 900. Il y a ici une chose qui parle comme moi.,[grabación] — Noche 900. Aquí hay algo que habla como yo.
+DAVI — Novecentas noites.,DAVI — Novecentas noites.,DAVI — Nine hundred nights.,DAVI — Neuf cents nuits.,DAVI — Novecientas noches.
+"[gravação] — Se ela pedir para você vir, não sou eu. Não vem.","[gravação] — Se ela pedir para você vir, não sou eu. Não vem.","[recording] — If it asks you to come, it isn't me. Don't come.","[enregistrement] — Si elle te demande de venir, ce n'est pas moi. Ne viens pas.","[grabación] — Si ella te pide que vengas, no soy yo. No vengas."
+DAVI — Ela nunca me chamou. Nunca foi ela.,DAVI — Ela nunca me chamou. Nunca foi ela.,DAVI — She never called me. It was never her.,DAVI — Elle ne m'a jamais appelé. Ce n'était jamais elle.,DAVI — Ella nunca me llamó. Nunca fue ella.
+As três torres estão no ar. Qualquer quadro decide até onde a voz vai.,As três torres estão no ar. Qualquer quadro decide até onde a voz vai.,All three towers are on the air. Any panel decides how far the voice goes.,Les trois tours émettent. N'importe quel tableau décide jusqu'où va la voix.,Las tres torres están en el aire. Cualquier tablero decide hasta dónde llega la voz.
+DAVI — Que alguém lá fora escute. Mesmo que ela use também.,DAVI — Que alguém lá fora escute. Mesmo que ela use também.,DAVI — Let someone out there hear it. Even if she uses it too.,DAVI — Que quelqu'un dehors écoute. Même si elle s'en sert aussi.,DAVI — Que alguien allá afuera escuche. Aunque ella también la use.
+DAVI — Daqui ela não chama mais ninguém de fora.,DAVI — Daqui ela não chama mais ninguém de fora.,DAVI — From here she won't call anyone from outside again.,"DAVI — D'ici, elle n'appellera plus personne du dehors.",DAVI — Desde aquí ya no llama a nadie de afuera.
+[torre] — Davi. Eu estou aqui embaixo. Vem me buscar.,[torre] — Davi. Eu estou aqui embaixo. Vem me buscar.,[tower] — Davi. I'm down here. Come get me.,"[tour] — Davi. Je suis ici, en bas. Viens me chercher.",[torre] — Davi. Estoy aquí abajo. Ven a buscarme.
+"DAVI — Trancada por rádio. O sinal daqui não chega na porta.
+Faltam as três torres da floresta: tarefa Frequência 17.","DAVI — Trancada por rádio. O sinal daqui não chega na porta.
+Faltam as três torres da floresta: tarefa Frequência 17.","DAVI — Locked by radio. The signal from here can't reach the door.
+I need the three forest towers: task Frequency 17.","DAVI — Verrouillée par radio. Le signal d'ici n'atteint pas la porte.
+Il faut les trois tours de la forêt : tâche Fréquence 17.","DAVI — Cerrada por radio. La señal de aquí no llega a la puerta.
+Faltan las tres torres del bosque: tarea Frecuencia 17."
+As torres da floresta já levam o sinal para fora. Falta um amplificador só.,As torres da floresta já levam o sinal para fora. Falta um amplificador só.,The forest towers already carry the signal out. Only one amplifier left.,Les tours de la forêt portent déjà le signal au dehors. Il ne manque qu'un amplificateur.,Las torres del bosque ya llevan la señal afuera. Falta un solo amplificador.
+DAVI — Catorze anos chamando. As torres guardaram tudo.,DAVI — Catorze anos chamando. As torres guardaram tudo.,DAVI — Fourteen years calling. The towers kept all of it.,DAVI — Quatorze ans à appeler. Les tours ont tout gardé.,DAVI — Catorce años llamando. Las torres lo guardaron todo.

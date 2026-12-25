@@ -79,6 +79,9 @@ const LISTA := {
 	"vozes": {"nome": "Vozes na Frequência", "pista": Mundo.ESTACAO,
 		"fim": "O transmissor está desligado, e a voz continua lá fora.",
 		"passos": ["Uma transmissão pede ajuda. Entre na estação de escuta.", "Procure quem está falando.", "Desligue o transmissor."]},
+	"frequencia": {"nome": "Frequência 17", "pista": Mundo.TORRES[0],
+		"fim": "As três torres falam de novo. O que Lia mandou, noite após noite, enfim chegou.",
+		"passos": ["Três torres de rádio estão apagadas: a oeste, a leste e ao sul. Ligue a primeira.", "Uma torre está ligada. Ligue a segunda.", "Falta uma torre.", "Decida, no quadro de qualquer torre: abrir a rede para fora ou fechá-la no vale."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -114,6 +117,9 @@ var mortes := 0
 var elite := false               # ja viu os parabens pelos 100%
 var final := ""                  # o ultimo controle que ele puxou
 var finais := {}                 # os finais ja vistos
+var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
+var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
+var onde_torre := Mundo.TORRES[0]  # a torre apagada mais perto, para o mapa
 
 func _ready() -> void:
 	zerar()
@@ -131,6 +137,9 @@ func zerar() -> void:
 	elite = false
 	final = ""
 	finais = {}
+	torres = 0
+	rede = ""
+	onde_torre = Mundo.TORRES[0]
 
 func ler() -> void:
 	var f := FileAccess.open(arquivo, FileAccess.READ)
@@ -156,6 +165,8 @@ func aplicar(v: Dictionary) -> void:
 	elite = v.get("elite", false)
 	final = v.get("final", "")
 	finais = v.get("finais", {})
+	torres = v.get("torres", 0)
+	rede = v.get("rede", "")
 
 func salvar() -> void:
 	if not gravar:
@@ -165,7 +176,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -248,6 +259,7 @@ func alvo(id: String) -> Vector2:
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
 		"gigante": return Mundo.GIGANTE
+		"frequencia": return onde_torre
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

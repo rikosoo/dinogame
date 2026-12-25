@@ -214,6 +214,45 @@ func _foto(n: String) -> void:
 			Missoes.avancar("filhote", 1)
 			Missoes.seguir("filhote")
 			_ui.mapa.abrir(Vector2(50, -70), -1.2)
+		"f_oeste": _por(-219.0, 49.5, 0.60, 0.20, true)
+		"f_morto":
+			_por(-213.4, 56.4, -0.62, -0.32, true)
+			campo.davi._facho.visible = true
+		"f_gerador", "f_cabine":
+			var t17 := campo.lugares.torres
+			t17.carga = 20.0
+			t17._mostrar_carga(1, 3)
+			_por(224.55, -50.2, 3.0, 0.03, true)
+			if n == "f_gerador":
+				_por(219.5, -44.0, 0.25, 0.02, true)
+			var q17 := Vector3(221.6, 0, -41.5) if n == "f_cabine" else Vector3(211.5, 0, -58)
+			t17.guarda.ativar(q17, Vector3(216, 0, -50))
+			t17.guarda.set_physics_process(false)
+			t17.guarda.agir("Farejar" if t17.guarda.anim.has_animation("Farejar") else "Alerta")
+		"f_sul": _por(209.5, 70.4, 0.22, 0.42, true)
+		"f_alto", "f_acesa":
+			var t17 := campo.lugares.torres
+			Missoes.torres = 3 if n == "f_alto" else 7
+			t17.no_alto = n == "f_alto"
+			t17.acertar()
+			for k in 3:
+				t17._luzes[k].light_energy = 9.0 if t17._luzes[k].visible else 0.0
+			_por(208, 65, 1.2, 0.02, true)
+			if n == "f_alto":
+				campo.davi.global_position.y += Torres.ALTO
+				campo.davi.set_physics_process(false)
+			else:
+				_por(212.5, 71.0, 0.50, 0.95, true)
+		"f_mapa":
+			for id in ["principal", "frequencia", "vozes"]:
+				Missoes.achar(id)
+			for l in Mundo.LUGARES:
+				Missoes.visitar(l)
+			Missoes.torres = 1
+			Missoes.passo["frequencia"] = 1
+			Missoes.onde_torre = Mundo.TORRES[1]
+			Missoes.seguir("frequencia")
+			_ui.mapa.abrir(Vector2(170, 10), -1.2)
 		"n_vila": _por(-150, 48.5, 1.30, 0.03, true)
 		"n_casa": _por(-163.4, 44.0, 0.42, 0.06, true)
 		"n_festa": _por(-164.6, 38.2, 0.62, -0.16, true)

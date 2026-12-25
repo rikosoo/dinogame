@@ -311,3 +311,14 @@ d=3.2; x=t(d); f=np.interp(x,[0,.15,2.6,3.2],[118,112,20,14]); save("energia_cai
 x=t(4); g=(np.sin(2*np.pi*11*x)*.5+.5)**5; save("helice_loop",loop(np.tanh(2*(lp(nz(4),420)*3*g+tone(np.full(len(x),44.))*.5*g))+bp(nz(4),900,3200)*.12*(.4+.6*g)+tone(np.full(len(x),310.))*.03,.5),.8,False)
 for n,f in dict(apagou="A enfermaria apagou de noite. O Tomé acendeu velas.",velas="A gente cuida com o que tem. Como antes.",nada="Escuta. Nada.",longe="Estão vindo. Eu nunca vi nada tão alto.",quais="Como a gente sabe quais?",ouviu="Ouviu? Não é socorro. Ela está dizendo vem cá.",respondeu="E a manada respondeu.",esperando="Vem. Tem gente esperando você.").items(): save("iara_"+n,rev(lp(fala(f,66,126,"pt-br+f2"),6000),.6,.08),.75)
 for n,f in dict(velas="A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.",medico="O rádio não para. Vem médico. Vem soldado também.",calou="A luz continua, e ninguém chama lá fora. Obrigado.").items(): save("tome_"+n,rev(lp(fala(f,22,122,"pt-br+m3"),5200),.6,.08),.78)
+
+# ---- torres ----
+rng=np.random.default_rng(22)
+save("lia_noite41",radio(fala("Noite quarenta e um. Davi, aqui é a Lia. Estou viva.",62,116,"pt-br+f3")),.75)
+save("lia_noite900",radio(fala("Noite nove centos. Tem uma coisa aqui que fala como eu.",61,112,"pt-br+f3")),.75)
+save("lia_naovem",radio(fala("Se ela pedir para você vir, não sou eu. Não vem.",60,108,"pt-br+f3")),.75)
+save("tecnico_volta",radio(fala("Achei a torre. Já volto.",36,122,"pt-br+m1")),.7)
+a=fala("Davi. Desce. Já passou.",58,96,"pt-br+f3"); a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R; e=lp(np.abs(a),12)
+save("ela_desce",rev(lp(a*(.8+.2*np.sin(2*np.pi*27*x))+.27*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1600)*e*.4,3000),2.4,.5),.8)
+d=3.4; x=t(d); f=np.interp(x,[0,.3,1.6,3.4],[20,60,118,120])                # rele, transformador que acorda e o apito do canal
+save("torre_liga",rev((np.tanh(2*tone(f))*.4+.3*tone(f*2.01))*np.interp(x,[0,.3,1.4,2.6,3.4],[0,.3,.9,.6,0])+sum(np.where(x>k,np.exp(-np.maximum(0,x-k)*30),0)*bp(nz(d),200,3200)*g for k,g in((.02,1.2),(.5,.7),(1.1,.9)))+tone(np.full(len(x),1000.))*.06*((x>1.9)&(x<2.5)),1.6,.3),.85)

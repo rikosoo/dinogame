@@ -41,6 +41,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | Vila dos Funcionários (oeste) | O Último Aniversário | Lia avisou as famílias antes do acidente |
 | Clareira dos Cabos (oeste) | O Gigante Ferido: solte os três cabos enquanto o bando ronda | Ele reaparece no Vale, com a cicatriz |
 | Estação de Escuta (leste, depois da charneca do T. rex) | Vozes na Frequência | A primeira pista da Imitadora |
+| Três torres de rádio (oeste, leste e sul) | Frequência 17 | O que a Lia de verdade mandava, noite após noite |
 | Ossada, margem do lago e Mirante Velho | A Última Fotografia, que começa na placa | Lia mais velha |
 | Acampamento dos Caçadores e Ninho (oeste) | O Ovo Perdido: leve o ovo ao ninho sem correr, com o bando no rastro | Alguém ainda compra em nome da Gênesis |
 | Mata a leste da torre e Bebedouro | Água para o Filhote: guie o filhote com folhas, ou com a voz da manada no gravador, e feche a porteira | A manada responde |
@@ -80,7 +81,9 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **A Voz de Davi** (história, missão 19): a quarta Imitadora chama com a voz dele. Pedra e motor não a enganam; ela só vai atrás de voz. Grave a fala dela [G], largue a fita longe e passe. A mesma voz engana por menos tempo a cada vez. A porta do Núcleo só aceita a voz de Davi: a fita dela serve, e falar também abre, mas ela vem correndo.
 
-**Silêncio** (história, missão 20, a última): três alavancas no Núcleo, três finais. **Cortar a energia**: atravesse o reator no escuro, tranque a porta e não responda. **Abrir a transmissão**: ligue os dois amplificadores e conte tudo no microfone. **Abrir a saída de carga** (pede a secundária Vozes na Frequência): chame a criatura com a voz de Lia e vá na frente dela até a gruta. Depois do epílogo o mundo continua aberto, e a placa da aldeia leva de volta para escolher outro final.
+**Silêncio** (história, missão 20, a última): três alavancas no Núcleo, três finais. **Cortar a energia**: atravesse o reator no escuro, tranque a porta e não responda. **Abrir a transmissão**: ligue os dois amplificadores e conte tudo no microfone. **Abrir a saída de carga** (pede a secundária Frequência 17): chame a criatura com a voz de Lia e vá na frente dela até a gruta. Depois do epílogo o mundo continua aberto, e a placa da aldeia leva de volta para escolher outro final.
+
+**Frequência 17** (secundária): três torres apagadas na floresta, em qualquer ordem. **Oeste**: falta o fusível, e o rastro de sangue leva a quem o tirou. **Leste**: o gerador leva 36 segundos para carregar e chama o Carnotauro; espere na cabine de concreto. **Sul**: suba 12 metros, prenda o cabo e não desça enquanto a voz chamar do pé da escada. No fim, abra a rede para fora ou feche-a no vale. Libera o terceiro final. Testes: `frequencia`, `frequencia gerador`, `frequencia escada`, `frequencia rede`.
 
 **A Travessia** (secundária): suba no mirante velho, a oeste da floresta, e espere o amanhecer. Sem objetivo, sem perigo e sem relógio: a manada atravessa o vale com os filhotes, e você fica o quanto quiser. Parado na pedra, a tela fica limpa.
 

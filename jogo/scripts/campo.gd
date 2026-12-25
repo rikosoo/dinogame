@@ -46,6 +46,7 @@ var _volta_rex := 75.0
 var _salva_vidas: Vulto
 var abrigo := Vector2.INF       # ponto seguro fora da trilha
 var _niveis: Array[float] = []  # altura de cada terreno aplainado
+var _niveis_t: Array[float] = []             # o chao das tres torres
 var _alturas := PackedFloat32Array()
 var _na_vila := false           # a cacada em curso e fora da trilha
 var _bando_antes := false
@@ -86,6 +87,11 @@ func altura(x: float, z: float) -> float:
 			var d2 := Vector2(x, z).distance_to(pl[0])
 			if d2 < pl[1] + 14.0:
 				h = lerpf(_niveis[i], h, smoothstep(pl[1], pl[1] + 14.0, d2))
+	if absf(x) > 185:
+		for i in _niveis_t.size():
+			var d3 := Vector2(x, z).distance_to(Mundo.TORRES[i])
+			if d3 < 18.0:
+				h = lerpf(_niveis_t[i], h, smoothstep(8.0, 18.0, d3))
 	return h
 
 ## O lago: [distancia ao centro, em raios; metros de agua]. Um braco raso alaga a trilha.
@@ -228,6 +234,10 @@ func _ready() -> void:
 	for pl: Array in Mundo.PLANOS:
 		nv.append(altura(pl[0].x, pl[0].y))
 	_niveis = nv
+	var nt: Array[float] = []
+	for q: Vector2 in Mundo.TORRES:
+		nt.append(altura(q.x, q.y))
+	_niveis_t = nt
 	_noite()
 	_volume_nevoa(Vector3(96, 22, 112), Vector3(129, 7, 2), 0.075, 4.6, -0.5, Color(0.50, 0.80, 0.80))
 	_terreno()
@@ -531,7 +541,11 @@ func _mata_nova() -> void:
 		ocupado[c] = q
 		var e := _rng.randf_range(0.8, 1.35)
 		var tipo: String = "arvore3" if _rng.randf() < (0.5 if x > 90 else 0.12) else ["arvore1", "arvore2"][_rng.randi() % 2]
-		arv[tipo].append(planta.call(x, z, e, 0.1, 0.05))
+		var onde: Transform3D = planta.call(x, z, e, 0.1, 0.05)
+		if Torres.limpo(q):                        # some, mas continua na conta: _espalhar tambem sorteia
+			arv[tipo].append(onde.scaled_local(Vector3.ONE * 0.001))
+			continue
+		arv[tipo].append(onde)
 		_obstaculo(x, z, 0.3)
 		_tronco_fisico(corpo, x, z, e)
 	for a in arv:
@@ -543,7 +557,8 @@ func _mata_nova() -> void:
 		var z := _rng.randf_range(-97, 97)
 		if _r1.get_noise_2d(x * 5, z * 5) < -0.12 or Mundo.CHARNECA.has_point(Vector2(x, z)) and _rng.randf() > 0.08 or not vaga.call(x, z, 1.7):
 			continue
-		sam.append(planta.call(x, z, _rng.randf_range(0.7, 1.75), 0.04, 0.15))
+		var s: Transform3D = planta.call(x, z, _rng.randf_range(0.7, 1.75), 0.04, 0.15)
+		sam.append(s.scaled_local(Vector3.ONE * 0.001) if Torres.limpo(Vector2(x, z)) else s)
 	for i in 30000:
 		var x := _rng.randf_range(62, 244) * (1 if _rng.randf() < 0.5 else -1)
 		var z := _rng.randf_range(-97, 97)
@@ -551,7 +566,9 @@ func _mata_nova() -> void:
 			x = _rng.randf_range(Mundo.CHARNECA.position.x - 4, Mundo.CHARNECA.end.x + 6)
 			z = _rng.randf_range(Mundo.CHARNECA.position.y - 4, Mundo.CHARNECA.end.y + 4)
 		if vaga.call(x, z, 1.4):
-			cap.append(planta.call(x, z, _rng.randf_range(0.8, 1.7), 0.0, 0.0))
+			var s: Transform3D = planta.call(x, z, _rng.randf_range(0.8, 1.7), 0.0, 0.0)
+			var fora := Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
+			cap.append(s if fora else s.scaled_local(Vector3.ONE * 0.001))
 	_espalhar("samambaia", sam, 60.0, false)
 	_espalhar("capim", cap, 38.0, false)
 	for nome in ["pedra1", "pedra2"]:
@@ -562,7 +579,7 @@ func _mata_nova() -> void:
 			if not vaga.call(x, z, 4.6) or Vector2(x, z).distance_to(Mundo.GIGANTE) < 9:
 				continue
 			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
-			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)):
+			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)) or Torres.limpo(Vector2(x, z)):
 				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
@@ -633,6 +650,7 @@ func _repor_mundo(e: Dictionary) -> void:
 			p.queue_free()
 	lugares.crias.repor(e.get("filhote", Vector2.INF))
 	lugares.guia.repor(e.get("guia", 0))
+	lugares.torres.repor()
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
 func continuar(e: Dictionary) -> void:
@@ -667,7 +685,7 @@ func abrigar(p: Vector2, estaca := false) -> void:
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or lugares.chifres.atacando() or fauna.em_perigo() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -877,6 +895,7 @@ func renascer() -> void:
 	lugares.crias.repor(lugares.crias.onde_filhote())
 	lugares.chifres.repor()
 	lugares.guia.repor()
+	lugares.torres.repor()
 	_rex.recolher()
 	_caindo = false
 	_espino.recolher()
@@ -913,7 +932,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or fauna.em_perigo() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
@@ -938,7 +957,8 @@ func _physics_process(dt: float) -> void:
 		if _volta_rex < 0:
 			_volta_rex = 80.0
 			_por_rex(false, Vector3(-50, 0, 12), [Vector3(-14, 0, 22), Vector3(16, 0, 6), Vector3(60, 0, 8)])
-	_resgatar(dt, p)
+	if not lugares.torres.na_escada:
+		_resgatar(dt, p)
 	if _caindo:
 		return
 	var perto := na_trilha(p)

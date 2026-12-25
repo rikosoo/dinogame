@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4660,7 +4660,7 @@ func silencio() -> void:
 		await _epilogos()
 		return
 	if como == "caverna":
-		Missoes.passo["vozes"] = Missoes.total("vozes")
+		Missoes.passo["frequencia"] = Missoes.total("frequencia")
 	var c := Silencio.new()
 	add_child(c)
 	var fim := [false]
@@ -4679,7 +4679,7 @@ func silencio() -> void:
 			ok("com a porta fechada ela não chega ao Núcleo", c.rota(Nucleo.FUNDO, Vector3(0, 0, -31)).size() == 0 or c.rota(Nucleo.FUNDO, Vector3(0, 0, -31))[-1].z > -28)
 			await _ate_ponto(c, Vector2(3, -36.9), false, 9)
 			await _segurar(c, c.alavancas[2])
-			ok("sem as Vozes na Frequência, a saída de carga explica o que falta", Missoes.passo[m] == 0 and "Vozes na Frequência" in falas[-1] and c.alavancas[2].ativo)
+			ok("sem a Frequência 17, a saída de carga explica o que falta", Missoes.passo[m] == 0 and "Frequência 17" in falas[-1] and c.alavancas[2].ativo)
 			c._trancar_nucleo(false)
 			for q: Vector3 in [Silencio.BOCAS[0], Silencio.BOCAS[1], Silencio.BOCAS[2], Silencio.PEDRA + Vector3(0, 0, 2)]:
 				var r := c.rota(Nucleo.FUNDO, q)
@@ -4870,3 +4870,223 @@ func _epilogos() -> void:
 		c.queue_free()
 		await c.tree_exited
 	ok("os três finais contam", Missoes.finais.size() == 3)
+
+## Secundaria Frequencia 17. "" a torre do fusivel e a gravacao; "gerador" e "escada" as outras duas; "rede" a escolha e o que ela muda.
+func frequencia() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Torres.MISSAO
+	if como == "rede":
+		Missoes.passo["frequencia"] = 2
+		Missoes.torres = 3
+	var c := Campo.new()
+	add_child(c)
+	c.fauna.ligados = como == "gerador"
+	var t := c.lugares.torres
+	var d := c.davi
+	var falas := []
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	var por := func(i: int, q: Vector2) -> void:
+		var o: Vector2 = Mundo.TORRES[i] + q
+		d.reviver(Vector3(o.x, c.altura(o.x, o.y) + 0.1, o.y), 0)
+	await _seg(0.5)
+	match como:
+		"":
+			for i in 3:
+				var o: Vector2 = Mundo.TORRES[i]
+				var pior := 0.0
+				for k in 16:
+					var q := o + Vector2.from_angle(k * TAU / 16) * 6.0
+					pior = maxf(pior, absf(c.altura(q.x, q.y) - c.altura(o.x, o.y)))
+				var s: Vector2 = Lugares.ABRIGOS[Torres.LUGAR[i]]
+				ok("%s: chão plano, longe da água e ponto seguro perto" % Torres.LUGAR[i], pior < 0.15 and s.distance_to(o) < 26 and s.distance_to(o) > 6, "%.2f" % pior)
+			ok("começa sem ninguém saber", not Missoes.achada(m) and Torres.quantas() == 0 and not t.subir.ativo)
+			d.reviver(Vector3(-190, c.altura(-190, 34) + 0.1, 34), 0)      # vem pela estrada
+			ok("anda da estrada até a torre", await _ate_ponto(c, Vector2(-214, 44.5), false, 40) and await _ate_ponto(c, Lugares.ABRIGOS.torre_o, false, 20) and await _ate_ponto(c, Mundo.TORRES[0] + Vector2(0, 2.1), false, 20), str(d.global_position))
+			ok("acha a torre e o lugar vira ponto seguro", Missoes.achada(m) and Missoes.lugares.has("torre_o") and c.abrigo == Lugares.ABRIGOS.torre_o)
+			await _segurar(c, t.chaves[0])
+			ok("o quadro diz o que falta", disse.call("Falta o fusível") and Torres.quantas() == 0)
+			await _seg(0.3)
+			ok("e o mapa aponta para o rastro", Missoes.alvo(m) == Torres.MORTO, str(Missoes.alvo(m)))
+			ok("segue o sangue até o técnico", await _ate_ponto(c, Torres.MORTO + Vector2(0.6, 1.4), false, 40), str(d.global_position))
+			ok("pega o fusível", await _segurar(c, t.fusivel) and c.eventos.has("fusivel17") and not t.fusivel.ativo)
+			await _seg(2.5)
+			ok("o rádio do morto fala", disse.call("Já volto"))
+			var e := c.estado()
+			c._repor_mundo(e)
+			ok("continuar a partida não devolve o fusível", not t.fusivel.ativo and not t._no_fusivel.visible)
+			await _ate_ponto(c, Mundo.TORRES[0] + Vector2(0, 2.1), false, 40)
+			await _segurar(c, t.chaves[0])
+			ok("liga a torre", Missoes.torres == 1 and Missoes.passo[m] == 1 and t._luzes[0].visible and not t._luzes[1].visible)
+			await _seg(9)
+			ok("ouve a noite 41", disse.call("Noite 41"))
+			var g := Missoes.dados()
+			Missoes.zerar()
+			Missoes.aplicar(g)
+			await _seg(0.2)
+			ok("a partida guarda qual torre", Missoes.torres == 1 and Torres.acesa(0) and not Torres.acesa(2))
+			ok("e o mapa passa para outra", Missoes.alvo(m) != Mundo.TORRES[0])
+		"gerador":
+			por.call(1, Vector2(1, 3.2))
+			await _seg(1)
+			await _segurar(c, t.chaves[1])
+			ok("sem carga não liga", disse.call("Sem energia") and Torres.quantas() == 0)
+			var vezes := 0
+			var viu := false
+			while not Torres.acesa(1) and vezes < 5:
+				vezes += 1
+				if d.morto:
+					await _seg(1)
+					c.renascer()
+					c._tregua = 0.0
+				d._sem_dano = 0.0
+				c._tregua = 0.0
+				if t.carga < 0:
+					await _ate_ponto(c, Mundo.TORRES[1] + Vector2(-1.5, 4.6), false, 20)
+					await _ate_ponto(c, Mundo.TORRES[1] + Vector2(-3.6, 3.2), false, 10)
+					await _segurar(c, t.motor)
+				for q: Vector2 in [Vector2(1.5, 4.8), Vector2(4.55, 4.2), Vector2(4.55, 2.0), Vector2(6.4, 1.4)]:       # a cabine
+					await _ate_ponto(c, Mundo.TORRES[1] + q, false, 8)
+				Input.action_press("agachar")
+				for i in 460:
+					viu = viu or t.guarda.ativo and t.guarda.distancia(t._som.global_position) < 22
+					if d.morto or t.carga >= Torres.CARGA and t.guarda.distancia(d.global_position) > 14 and not t.guarda.cacando():
+						break
+					await _seg(0.2)
+				if OS.has_environment("VER"):
+					print("  volta ", vezes, " carga ", snappedf(t.carga, 0.1), " motor ", t.motor.ativo, " davi ", d.global_position - t.grupos[1].global_position, " bicho ", t.guarda.ativo, " ", Predador.NOMES[t.guarda.estado], " ", snappedf(t.guarda.distancia(d.global_position), 0.1))
+				if not d.morto:
+					for q: Vector2 in [Vector2(4.55, 2.0), Vector2(4.55, 4.2), Vector2(0.3, 2.2)]:
+						Input.action_press("agachar")
+						await _ate_ponto(c, Mundo.TORRES[1] + q, false, 8)
+					await _segurar(c, t.chaves[1])
+				_soltar()
+			ok("o barulho traz o Carnotauro", viu)
+			ok("espera na cabine e liga a torre", Torres.acesa(1) and vezes <= 3, "%d tentativas, %d feridas" % [vezes, d.ferimentos])
+			ok("e o motor cala", not t._som.playing)
+			c._tregua = 99.0
+			Missoes.torres = 0
+			Missoes.passo[m] = 0
+			t.repor()
+			por.call(1, Vector2(-3.6, 3.2))
+			await _seg(0.3)
+			await _segurar(c, t.motor)
+			ok("dá partida de novo", t.carga >= 0)
+			por.call(1, Vector2(-70, 3))
+			await _seg(0.5)
+			ok("longe demais, o motor morre", t.carga < 0 and t.motor.ativo and disse.call("morreu lá atrás"))
+		"escada":
+			por.call(2, Vector2(0, 5.5))
+			await _seg(1)
+			await _segurar(c, t.chaves[2])
+			await _subir_torre(c, t)
+			ok("sobe até a plataforma", t.no_alto and d.global_position.y > t.grupos[2].global_position.y + Torres.ALTO - 0.3, str(d.global_position))
+			for dir: String in ["frente", "tras", "esquerda", "direita"]:
+				Input.action_press(dir)
+				Input.action_press("correr")
+				await _seg(1.2)
+				_soltar()
+			ok("a grade não deixa cair", d.global_position.y > t.grupos[2].global_position.y + Torres.ALTO - 0.3, str(d.global_position))
+			ok("lá em cima ninguém caça", c.fauna.cacadores.all(func(x: Cacador) -> bool: return x.sossego) or not c.fauna.ligados)
+			await _ate_ponto(c, Mundo.TORRES[2] + Vector2(0.6, 1.4), false, 4)
+			ok("prende o cabo", await _segurar(c, t.cabo) and Torres.acesa(2))
+			ok("não desce antes de ouvir", not t.descer.ativo)
+			for i in 100:
+				if t.embaixo > 0:
+					break
+				await _seg(0.2)
+			await _seg(1)
+			ok("ela chama do pé da escada", t.embaixo > 0 and disse.call("Desce. Já passou"))
+			await _segurar(c, t.descer)
+			Input.action_press("tras")
+			await _seg(4.5)
+			Input.action_release("tras")
+			ok("quem desce se machuca e volta para cima", d.ferimentos == 1 and t.na_escada and t.u >= 3.9 and not d.morto, "%d %.1f" % [d.ferimentos, t.u])
+			Input.action_press("frente")
+			await _seg(5)
+			_soltar()
+			for i in 100:
+				if t.embaixo <= 0:
+					break
+				await _seg(0.2)
+			await _seg(1)
+			ok("quem espera ouve ela ir embora", t.no_alto and disse.call("sai andando pela mata"))
+			await _segurar(c, t.descer)
+			Input.action_press("tras")
+			await _seg(7)
+			_soltar()
+			ok("desce inteiro", d.ferimentos <= 1 and not t.na_escada and not t.no_alto and d.global_position.y < t.grupos[2].global_position.y + 1.0 and d.is_on_floor(), str(d.global_position))
+			await _seg(0.5)
+			ok("e anda", await _ate_ponto(c, Mundo.TORRES[2] + Vector2(3, 9), false, 10))
+		"rede":
+			por.call(2, Vector2(0, 5.5))
+			await _seg(1)
+			ok("duas torres já acesas", Torres.quantas() == 2 and Missoes.alvo(m) == Mundo.TORRES[2])
+			await _subir_torre(c, t)
+			await _ate_ponto(c, Mundo.TORRES[2] + Vector2(0.6, 1.4), false, 4)
+			await _segurar(c, t.cabo)
+			ok("a terceira pede a decisão", Missoes.passo[m] == 3 and not Missoes.feita(m) and not t.abrir[2].ativo)
+			await _seg(42)
+			ok("a última gravação e o aviso", disse.call("não sou eu. Não vem") and disse.call("três torres estão no ar"))
+			await _segurar(c, t.descer)
+			Input.action_press("tras")
+			for i in 90:
+				if not t.na_escada and not t.no_alto:
+					break
+				await _seg(0.1)
+			_soltar()
+			await _seg(0.3)
+			ok("os quadros deixam escolher", t.abrir.all(func(p: Ponto) -> bool: return p.ativo) and t.fechar.all(func(p: Ponto) -> bool: return p.ativo))
+			await _ate_ponto(c, Mundo.TORRES[2] + Vector2(-2.4, 3.6), false, 12)
+			await _ate_ponto(c, Mundo.TORRES[2] + Vector2(-0.8, 2.1), false, 4)
+			ok("abre a rede", await _segurar(c, t.abrir[2]) and Missoes.rede == "aberta" and Missoes.feita(m), "%s %s %s" % [Missoes.rede, d.global_position - t.grupos[2].global_position, d.ferramentas.ponto.texto if d.ferramentas.ponto else "nada"])
+			var ouviu := []
+			var f := func(_p: Vector3, _a: float, som: String) -> void: ouviu.append(som)
+			Ruido.distracao.connect(f)
+			await _seg(12)
+			ok("e ela usa a torre também", disse.call("[torre] — Davi") and "voz" in ouviu)
+			Ruido.distracao.disconnect(f)
+			var g := Missoes.dados()
+			Missoes.zerar()
+			Missoes.aplicar(g)
+			ok("a escolha fica na partida", Missoes.rede == "aberta" and Missoes.torres == 7)
+			Missoes.rede = "fechada"
+			falas.clear()
+			t._t_chama = 1.0
+			await _seg(4)
+			ok("fechada, a torre cala e a luz fica fixa", not disse.call("[torre]") and t._luzes[0].light_energy < 2 and t._luzes[0].light_energy > 1)
+			c.queue_free()
+			await _seg(0.5)
+			for rede: String in ["fechada", "aberta"]:
+				Missoes.zerar()
+				Missoes.passo[m] = 4
+				Missoes.rede = rede
+				var n := Silencio.new()
+				add_child(n)
+				await _seg(0.5)
+				n._puxar(1)
+				await _seg(12)
+				ok("rede %s: %s amplificador(es) no Núcleo" % [rede, "um" if rede == "aberta" else "dois"], n.amplis.filter(func(p: Ponto) -> bool: return p.ativo).size() == (1 if rede == "aberta" else 2) and Missoes.passo["silencio"] == (6 if rede == "aberta" else 5), str(Missoes.passo["silencio"]))
+				n.queue_free()
+				await _seg(0.5)
+	_soltar()
+	if is_instance_valid(c):
+		c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+func _subir_torre(c: Node3D, t: Torres) -> void:
+	await _ate_ponto(c, Mundo.TORRES[2] + Vector2(0, 3.6), false, 8)
+	await _segurar(c, t.subir)
+	Input.action_press("frente")
+	for i in 90:
+		if t.no_alto:
+			break
+		await _seg(0.1)
+	_soltar()
+	await _seg(0.3)
