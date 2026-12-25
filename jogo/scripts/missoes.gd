@@ -85,6 +85,9 @@ const LISTA := {
 	"homem": {"nome": "O Homem da Floresta", "pista": Eremita.PEGADAS[0],
 		"fim": "Elias guardou um portão fechado por ordem dos outros. Agora só guarda quem ele escolheu.",
 		"passos": ["Há pegadas de gente ao lado das pegadas de um T. rex. Siga-as.", "Fale com o homem.", "Cubra-se de lama na poça ao lado da lona.", "Vá agachado até a Velha e tire o dardo do pescoço dela. Quando ela parar de respirar, pare.", "Mostre o dardo a Elias.", "Decida: quebre o rastreador no cepo ou guarde-o na bolsa, junto do barril."]},
+	"promessa": {"nome": "A Promessa", "pista": Promessa.LAMPARINA,
+		"fim": "Anselmo morreu de dia, a caminho de casa. Nilda não deixou ninguém no portão.",
+		"passos": ["Siga o rastro de sangue, a oeste da lamparina.", "Um bicho pequeno levou o relógio. Chegue agachado, ou jogue uma pedra perto dele.", "Leve as coisas a Nilda, na aldeia do fim do vale.", "Mostre a Nilda as coisas que provam a que horas ele morreu.", "Descanse junto do fogo até a noite.", "Fique no portão com Nilda, sem luz. Se ela andar para fora, segure a mão dela.", "Fale com Nilda, ao lado do portão."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -123,6 +126,7 @@ var finais := {}                 # os finais ja vistos
 var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
 var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
 var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou "levaram"
+var carta := ""                  # A Promessa: "aberta" se ele leu a carta de Anselmo
 var rex_no_mapa := Vector2.INF   # onde anda o T. rex da charneca, para quem ficou com o rastreador
 var onde_torre := Mundo.TORRES[0]  # a torre apagada mais perto, para o mapa
 
@@ -144,6 +148,7 @@ func zerar() -> void:
 	finais = {}
 	torres = 0
 	rastreador = ""
+	carta = ""
 	rex_no_mapa = Vector2.INF
 	rede = ""
 	onde_torre = Mundo.TORRES[0]
@@ -175,6 +180,7 @@ func aplicar(v: Dictionary) -> void:
 	torres = v.get("torres", 0)
 	rede = v.get("rede", "")
 	rastreador = v.get("rastreador", "")
+	carta = v.get("carta", "")
 
 func salvar() -> void:
 	if not gravar:
@@ -184,7 +190,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -269,6 +275,7 @@ func alvo(id: String) -> Vector2:
 		"gigante": return Mundo.GIGANTE
 		"frequencia": return onde_torre
 		"homem": return [Mundo.ELIAS, Mundo.ELIAS, Eremita.POCAS[0], Eremita.CAMA + Vector2(-2.2, -2.5), Mundo.ELIAS, Mundo.ELIAS][p]
+		"promessa": return [Promessa.CORPO, Promessa.CORPO, Mundo.torre() + Vector2(0, -20)][mini(p, 2)]
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

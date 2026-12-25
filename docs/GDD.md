@@ -147,7 +147,7 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 | O Gigante Ferido (feita) | Brachiosaurus preso em uma estrutura; o sangue atrai predadores | Ele reaparece no Vale, com a cicatriz |
 | O Ovo Perdido (feita) | Caçadores roubaram um ovo por encomenda. Devolver ao ninho | A encomenda é assinada pela Gênesis, com data deste mês |
 | Água para o Filhote (feita) | Guiar um filhote com comida até um bebedouro seguro | A manada responde ao longe |
-| A Promessa | Levar os pertences de um morto à filha, que não quer recebê-los | A filha pode ajudar no capítulo 5 |
+| A Promessa (feita) | Levar os pertences de Anselmo à filha, Nilda, que não quer recebê-los: ela ouviu a voz dele no portão e não respondeu | O relógio e a lamparina juntos provam que ele morreu de dia, e que a voz era a Imitadora. O apito dele espanta o Quetzalcoatlus no capítulo 5 |
 | Frequência 17 (feita) | Religar três torres: uma sem fusível, uma com gerador barulhento, uma com o cabo solto no alto | As gravações da Lia verdadeira dizem "não vem". Abrir ou fechar a rede muda a floresta e o final Porta Aberta. Necessária para o final Coexistência |
 | A Última Fotografia (feita) | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
 | O Homem da Floresta (feita) | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis, e não abriu o portão para uma moça que tinha um irmão esperando. Quebrar o rastreador protege os dois; guardá-lo mostra o T. rex da charneca no mapa, mas a Gênesis vem buscá-los |

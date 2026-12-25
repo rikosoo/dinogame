@@ -26,6 +26,7 @@ const SEGUE := 6.0                              # a que distancia Caio solta a m
 signal salvar
 
 var l := Lugares.new()
+var vigilia := Vigilia.new()
 var tome: Vulto
 var nilda: Vulto
 var caio: Vulto
@@ -112,7 +113,7 @@ func _onde_nasce() -> Vector2:
 func _comecar() -> void:
 	_sorte.randomize()
 	l.campo = self
-	for q: Node in [l.crias, l.chifres, l.guia]:      # aqui so servem as pecas de montar
+	for q: Node in [l.crias, l.chifres, l.guia, l.torres, l.eremita, l.promessa]:      # aqui so servem as pecas de montar
 		q.free()
 	add_child(l)
 	_lua.light_color = Color(0.62, 0.78, 0.95)
@@ -126,6 +127,10 @@ func _comecar() -> void:
 	_casas()
 	_fogueiras()
 	_gente()
+	vigilia.a = self
+	vigilia.l = l
+	add_child(vigilia)
+	vigilia.montar()
 	_insetos = Kit.fonte(self, "insetos_loop", -60)
 	_insetos.play()
 	_aves.volume_db = -17
@@ -134,7 +139,7 @@ func _comecar() -> void:
 	l._bloco(volta, Vector3(0, -0.2, 0), Vector3(0.12, 1.8, 0.12), Sala.velho("madeira"))
 	l._bloco(volta, Vector3(0.02, 0.5, 0), Vector3(0.18, 0.15, 0.18), Kit.material("iara_pano"), false)
 	volta.usado.connect(func() -> void:
-		if em_cena or vigiando or de_mao:
+		if em_cena or vigiando or vigilia.noite or de_mao:
 			volta.progresso = 0
 			return
 		eventos["floresta"] = true
@@ -145,7 +150,7 @@ func _comecar() -> void:
 	l._placa(placa, tr("CIDADE"), Vector3(0, 1.85, 0.12), 0.0034, Color(0.88, 0.84, 0.70))
 	saida = l._ponto(placa, Vector3(0, 1.2, 0.2), "Segure para ir à cidade", 1.2, 2.2)
 	saida.usado.connect(func() -> void:
-		if em_cena or vigiando or de_mao:
+		if em_cena or vigiando or vigilia.noite or de_mao:
 			saida.progresso = 0
 			return
 		eventos["cidade"] = true
@@ -339,7 +344,7 @@ func _casas() -> void:
 	l._luz(caixa, Vector3(0, 0.7, 0), Color(1, 0.66, 0.32), 0.7, 4.0)
 	caixa.usado.connect(func() -> void:
 		caixa.progresso = 0
-		if em_cena or vigiando:
+		if em_cena or vigiando or vigilia.noite:
 			return
 		abrigar(CENTRO + Vector2(0, 8))
 		salvar.emit())
@@ -485,6 +490,7 @@ func repor() -> void:
 	saida.ativo = Missoes.feita("caio")
 	chifres.repor()
 	_noite_em(0.0)
+	vigilia.repor()
 
 func alvo(id: String) -> Vector2:
 	var p: int = Missoes.passo[id]
@@ -495,6 +501,8 @@ func alvo(id: String) -> Vector2:
 		return [pt, TORRE + Vector2(0, 2.4) if not no_alto else Vector2.INF, FOGO + Vector2(1.2, 1.6), Vector2.INF, ENFERMARIA, pt][p]
 	if id == "caio" and p >= 0 and p < 4:
 		return [_pista(4), Vector2(caio.global_position.x, caio.global_position.z), pt if de_mao else Vector2(caio.global_position.x, caio.global_position.z), pt][p]
+	if id == "promessa" and p >= 0 and p < 7:
+		return vigilia.alvo()
 	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio"]:
 		return PLACA
 	return Vector2.INF
@@ -521,7 +529,7 @@ func renascer() -> void:
 	davi.reviver(_em(seguro, 0.05), PI if Missoes.passo["caio"] in [0, 1, 2] else 0.0)
 
 func em_perigo() -> bool:
-	return vigiando or chifres.atacando()
+	return vigiando or vigilia.noite or chifres.atacando()
 
 ## 0 manha, 1 noite fechada.
 func _noite_em(k: float) -> void:
@@ -582,6 +590,7 @@ func _physics_process(dt: float) -> void:
 		_vigia(dt)
 	elif treinando:
 		recarga -= dt
+	vigilia.vigiar(dt)
 	if Missoes.passo["caio"] in [0, 1, 2]:
 		_levar_caio(dt, p)
 	var longe := Vector2(p.x, p.z).distance_to(CENTRO)
@@ -808,6 +817,10 @@ func _aprendeu() -> void:
 
 ## O dia passa em poucos segundos, e ele ja esta na torre.
 func _anoitecer() -> void:
+	if Missoes.feita("ficaram"):
+		descanso.progresso = 0
+		vigilia.anoitecer()
+		return
 	if em_cena or Missoes.passo["ficaram"] != 2:
 		return
 	_cena += 1

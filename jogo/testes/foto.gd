@@ -243,6 +243,18 @@ func _foto(n: String) -> void:
 				campo.davi.set_physics_process(false)
 			else:
 				_por(212.5, 71.0, 0.50, 0.95, true)
+		"p_corpo", "p_ladrao", "p_lampada":
+			var pr := campo.lugares.promessa
+			Missoes.passo["promessa"] = {"p_lampada": -1, "p_corpo": 0, "p_ladrao": 1}[n]
+			pr.repor()
+			if n == "p_ladrao":
+				pr.ladrao.colocar(pr._chao(Vector2(-34, -44)), pr._chao(Vector2(-31, -40)))
+				pr._brilho.global_position = pr.ladrao.global_position + pr.ladrao.frente() * 0.42 + Vector3.UP * 0.36
+				_por(-32.6, -42.0, 0.6, -0.42, true)
+			elif n == "p_corpo":
+				_por(-29.6, -46.4, 0.95, -0.42, true)
+			else:
+				_por(-18.0, -52.6, 1.7, -0.30, true)
 		"h_pegadas": _por(100.4, 50.5, -2.35, -0.42, true)
 		"h_elias", "h_chega", "h_velha", "h_dardo", "h_levaram":
 			var er := campo.lugares.eremita
@@ -557,7 +569,7 @@ func _aldeia(a: PackedStringArray) -> void:
 		# x, z, yaw, pitch, noite, no alto
 		var q: Array = {"a_portao": [c.x + 1, c.y + 40, 0.03, 0.0, 0, 0], "a_centro": [c.x + 3, c.y + 16, 0.35, -0.02, 0, 0], "a_tome": [v.tome.global_position.x + 0.2, v.tome.global_position.z + 2.3, 0.10, -0.03, 0, 0],
 			"a_torre": [v.TORRE.x, v.TORRE.y, -PI / 2 + 0.35, -0.22, 0, 1], "a_noite": [v.TORRE.x, v.TORRE.y, -PI / 2 + 0.25, -0.18, 1, 1], "a_ela": [v.TORRE.x, v.TORRE.y, -0.15, -0.05, 1, 1], "a_enfermaria": [v.ENFERMARIA.x + 3.5, v.ENFERMARIA.y + 8, 0.35, 0.02, 1, 0],
-			"a_caio": [v._ninho().x - 3.4, v._ninho().y - 3.4, -2.45, -0.10, 0, 0], "a_mae": [v._pista(1).x, v._pista(1).y, -1.45, 0.0, 0, 0], "a_nilda": [v.nilda.global_position.x + 0.3, v.nilda.global_position.z + 2.2, 0.15, -0.03, 0, 0], "a_dentro": [v.ENFERMARIA.x, v.ENFERMARIA.y + 1.9, 0.15, -0.15, 0, 0]}[n]
+			"a_caio": [v._ninho().x - 3.4, v._ninho().y - 3.4, -2.45, -0.10, 0, 0], "a_mae": [v._pista(1).x, v._pista(1).y, -1.45, 0.0, 0, 0], "a_mesa": [v.vigilia.MESA.x - 0.6, v.vigilia.MESA.y - 1.5, 3.45, -0.30, 0, 0], "a_vigia_portao": [v.vigilia.DAVI.x - 1.0, v.vigilia.DAVI.y - 2.6, 3.62, 0.0, 1, 0], "a_cruz": [v.vigilia.CRUZ.x + 0.2, v.vigilia.CRUZ.y + 2.7, 0.0, -0.22, 0, 0], "a_nilda": [v.nilda.global_position.x + 0.3, v.nilda.global_position.z + 2.2, 0.15, -0.03, 0, 0], "a_dentro": [v.ENFERMARIA.x, v.ENFERMARIA.y + 1.9, 0.15, -0.15, 0, 0]}[n]
 		v._noite_em(q[4])
 		v.no_alto = q[5] == 1
 		var d := v.davi
@@ -568,6 +580,15 @@ func _aldeia(a: PackedStringArray) -> void:
 		d.reset_physics_interpolation()
 		v.caio.visible = n in ["a_caio", "a_mae"]
 		v._vulto_branco.visible = n in ["a_ela", "a_mae"]
+		if n in ["a_mesa", "a_cruz", "a_vigia_portao"]:
+			for id in ["ficaram", "caio"]:
+				Missoes.passo[id] = Missoes.total(id)
+			Missoes.passo["promessa"] = {"a_mesa": 3, "a_vigia_portao": 4, "a_cruz": 7}[n]
+			v.vigilia.repor()
+			if n == "a_vigia_portao":
+				v.nilda.colocar(v._em(Vector2(17.0, -177.5)), v._em(v.vigilia.LONGE))
+				v._vulto_branco.colocar(v._em(Vector2(20.5, -160)), v.nilda.global_position)
+				v._vulto_branco.visible = true
 		if n == "a_ela":
 			v._acender(false)
 			v._vulto_branco.colocar(v._em(c + Vector2(3, -45)), v._em(c))

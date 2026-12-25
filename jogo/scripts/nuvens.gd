@@ -10,6 +10,7 @@ const TORRE := Vector2(0, -86)
 const NINHO := Vector2(8.6, -66)
 const CLARO := [11.0, 14.0, 17.0, 20.0]               # segundos de ceu limpo, por dificuldade
 const COBRE := [32.0, 27.0, 23.0, 20.0]               # e dentro da nuvem
+const SOPROS := 2                                     # vezes que o apito de Anselmo funciona, por subida
 const AVISO := 5.0                                    # o vento chega antes dela
 const SOBE := 1.75                                    # m/s na corda
 const PEDRAS := [Vector2(2.4, 7.6), Vector2(-4.6, 0.6), Vector2(3.6, -6.2), Vector2(-1.5, -22.4), Vector2(5.4, -28.0), Vector2(-5.0, -33.6), Vector2(2.6, -39.4), Vector2(-2.4, -45.4)]
@@ -34,8 +35,32 @@ var _zumbe: AudioStreamPlayer3D
 var _lampada: OmniLight3D
 var _no_gancho: Node3D
 var _volta_ave := 0.0
+var apito: Ponto                                      # de Anselmo, que Nilda deu: manda o bicho embora
+var sopros := 0
+var _volta_apito := 0.0
 var _soprou := false
 var _longe: Array[ShaderMaterial] = []                # serras e mar de nuvens: a nevoa da cena nao chega neles
+
+## So aparece quando ele ja viu Davi.
+func _soprar() -> void:
+	if sopros <= 0 or not apito.ativo:
+		return
+	sopros -= 1
+	apito.ativo = false
+	davi._tocar(Kit.som("apito_osso"), 0, 1)
+	ave.atencao = 0.0
+	ave.partir()
+	_volta_apito = 30.0
+	legenda.emit("O apito de Anselmo. Ele vai embora por um tempo.", 4.0)
+
+func _apito(dt: float) -> void:
+	if sopros > 0 and not apito.ativo and (ave.modo in [Planador.MERGULHO, Planador.CACA] or ave.modo == Planador.RONDA and ave.atencao > 0.45):
+		_dizer("apito", "Sopre o apito de Anselmo.", 3.0)
+	apito.ativo = sopros > 0 and na_corda < 0 and (ave.modo in [Planador.MERGULHO, Planador.CACA] or ave.modo == Planador.RONDA and ave.atencao > 0.45)
+	if _volta_apito > 0:
+		_volta_apito -= dt
+		if _volta_apito <= 0 and ave.modo == Planador.FORA and Missoes.passo[missao] != 3:
+			_por_ave(Missoes.passo[missao])
 
 ## O paredao avanca e recua fora do lugar da corda.
 func _quina(x: float, i: int) -> float:
@@ -97,6 +122,9 @@ func _ready() -> void:
 	ave = _novo("quetzalcoatlus", Vector3.ZERO, 1.2, Planador.new())
 	ave.nuvem = func() -> float: return nuvem
 	ave.preparar(davi)
+	apito = l._ponto(davi, Vector3(0, 1.0, 0), "Soprar o apito de Anselmo", 0.0, 3.0)
+	apito.cede = true
+	apito.usado.connect(_soprar)
 	ave.desviar = desviar
 	ave.sumir()
 	predadores.append(ave)
@@ -362,6 +390,9 @@ func repor() -> void:
 	_soprou = false
 	_volta_ave = 0.0
 	eventos.erase("saida")
+	sopros = SOPROS if Missoes.feita("promessa") else 0
+	_volta_apito = 0.0
+	apito.ativo = false
 	gancho.ativo = s == 0
 	_no_gancho.visible = s == 0
 	for i in 3:
@@ -590,6 +621,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if na_corda >= 0:
 		_escalar(dt)
+	_apito(dt)
 	var s: int = Missoes.passo[missao]
 	if _volta_ave > 0:
 		_volta_ave -= dt

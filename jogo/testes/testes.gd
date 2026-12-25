@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -5282,3 +5282,197 @@ func _tirar_dardo(c: Node3D, e: Eremita) -> void:
 			break
 	Input.action_release("pegar")
 	_soltar()
+
+## Secundaria A Promessa. "" a mata; "aldeia" a mesa, a noite no portao e o fim; "portao" fazendo errado; "apito" o presente, na montanha.
+func promessa() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Promessa.MISSAO
+	var falas := []
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	var nota := func(x: String, _s: float) -> void: falas.append(x)
+	if como == "":
+		var c := Campo.new()
+		add_child(c)
+		c.legenda.connect(nota)
+		c.fauna.ligados = false
+		var e := c.lugares.promessa
+		var d := c.davi
+		await _seg(0.5)
+		c._tregua = 9999
+		d.reviver(Vector3(-13, c.altura(-13, -53) + 0.1, -53), 0)
+		await _seg(0.3)
+		ok("antes, a missão é um ponto no mapa", Missoes.passo[m] == -1 and e.lampada.ativo and not e.bolsa.ativo)
+		await _ate_ponto(c, Promessa.LAMPARINA, false, 15)
+		ok("pega a lamparina", await _segurar(c, e.lampada) and Missoes.passo[m] == 0 and disse.call("pavio é novo"))
+		ok("o rastro leva ao corpo, sem árvore no meio", await _ate_ponto(c, Promessa.CORPO + Vector2(1.6, 0.2), false, 20), str(d.global_position))
+		ok("pega a bolsa", await _segurar(c, e.bolsa) and Missoes.passo[m] == 1 and e.ladrao.visible)
+		await _seg(6)
+		ok("a carta pode ficar fechada", e.carta.ativo and Missoes.carta == "" and disse.call("Para Nilda"))
+		# em pe ele foge
+		var antes := e.ladrao.global_position
+		await _ate_ponto(c, Vector2(-31, -43.5), false, 6)
+		await _ate_ponto(c, Vector2(antes.x, antes.z), false, 4)
+		await _seg(3)
+		ok("em pé, ele foge com o relógio", e.fugas >= 1 and e.ladrao.distancia(antes) > 4 and Missoes.passo[m] == 1 and disse.call("Vá agachado"), "%d" % e.fugas)
+		# agachado ele deixa chegar
+		var fugas := e.fugas
+		for i in 40:
+			if e.ladrao.destino == Vector3.INF:
+				break
+			await _seg(0.2)
+		if e.ladrao.global_position.z < -50:                 # da a volta no tronco
+			await _ate_ponto(c, Vector2(-29.5, -48.5), false, 8)
+			await _seg(3)
+			fugas = e.fugas
+		Input.action_press("agachar")
+		var onde := e.ladrao.global_position
+		for i in 60:
+			if d.global_position.distance_to(onde) < 1.6 or e.ladrao.destino != Vector3.INF:
+				break
+			_virar(d, onde)
+			Input.action_press("agachar")
+			Input.action_press("frente")
+			await _seg(0.3)
+		Input.action_release("frente")
+		ok("agachado, ele deixa chegar", e.fugas == fugas and e.relogio.ativo, "a %.1f" % e.ladrao.distancia(d.global_position))
+		ok("e o relógio parou às quatro e dez", await _segurar(c, e.relogio) and Missoes.passo[m] == 2 and disse.call("quatro e dez"))
+		_soltar()
+		ok("a aldeia vira o destino", Missoes.alvo(m) != Vector2.INF and not e.ladrao.visible)
+		# a pedra tambem resolve
+		Missoes.passo[m] = 1
+		e.repor()
+		Ruido.distrair(e.ladrao.global_position + Vector3(2, 0, 0), 20, "pedra")
+		await _seg(2)
+		ok("com o susto da pedra ele larga o relógio", e.largou and e.relogio.ativo and e._brilho.global_position.distance_to(e.ladrao.global_position) > 3)
+		await _ate_ponto(c, Promessa.CORPO + Vector2(1.6, 0.2), false, 20)
+		ok("abre a carta", await _segurar(c, e.carta) and Missoes.carta == "aberta" and disse.call("não me espere no portão") and not e.carta.ativo)
+		c.queue_free()
+	elif como == "apito":
+		Missoes.passo[m] = Missoes.total(m)
+		Missoes.achar("nuvens")
+		Missoes.passo["nuvens"] = 2
+		var c := Nuvens.new()
+		add_child(c)
+		c.legenda.connect(nota)
+		var d := c.davi
+		c.seguro = Vector2(3, 12)
+		c.renascer()
+		await _seg(0.3)
+		ok("sem perigo, o apito não aparece", c.sopros == 2 and not c.apito.ativo)
+		var t := 0.0
+		while not c.apito.ativo and t < 60:
+			c.fase = minf(c.fase, 5.0)
+			await _ate_ponto(c, [Vector2(-7, 10), Vector2(-7.5, 5)][int(t) % 2], false, 0.5)
+			t += 0.5
+		ok("quando ele vê Davi, dá para soprar", c.apito.ativo and d.ferimentos == 0)
+		ok("e o bicho vai embora", await _segurar(c, c.apito) and c.ave.modo == Planador.PARTE and c.sopros == 1 and disse.call("apito de Anselmo"))
+		await _seg(8)
+		ok("some do céu", c.ave.modo == Planador.FORA and d.ferimentos == 0)
+		c._volta_apito = 0.2
+		await _seg(0.5)
+		ok("e um dia volta", c.ave.modo == Planador.RONDA)
+		Missoes.passo[m] = 0
+		c.renascer()
+		ok("sem a missão feita, não há apito", c.sopros == 0)
+		c.queue_free()
+	else:
+		for id in ["ficaram", "caio"]:
+			Missoes.passo[id] = Missoes.total(id)
+		Missoes.passo[m] = 4 if como == "portao" else 2
+		var c := Aldeia.new()
+		add_child(c)
+		c.legenda.connect(nota)
+		var d := c.davi
+		var v := c.vigilia
+		var cala := func() -> void:
+			for i in 400:
+				if not c.em_cena:
+					break
+				await _seg(0.2)
+		var por := func(q: Vector2) -> void:
+			d.reviver(c._em(q, 0.05), 0)
+			await _seg(0.4)
+		await _seg(0.5)
+		if como == "aldeia":
+			await por.call(Vector2(9.2, -191))
+			ok("Nilda é o destino, e a mesa está vazia", v.falar.ativo and c.alvo(m) != Vector2.INF and not v.coisas.carta.visible)
+			await _ate_ponto(c, Vector2(c.nilda.global_position.x, c.nilda.global_position.z), false, 8)
+			await _segurar(c, v.falar)
+			await _seg(0.5)
+			await cala.call()
+			ok("ela não quer", Missoes.passo[m] == 3 and disse.call("Eu não quero") and disse.call("Eu não respondi") and v.coisas.carta.ativo)
+			for q: String in ["carta", "relogio"]:
+				await por.call(Vector2(v.coisas[q].global_position.x, v.coisas[q].global_position.z - 1.0))
+				await _segurar(c, v.coisas[q])
+				await _seg(0.5)
+				await cala.call()
+			ok("a carta e o relógio, sozinhos, não provam", Missoes.passo[m] == 3 and disse.call("O relógio não diz") and not disse.call("Você leu") and not v.coisas.relogio.ativo)
+			await por.call(Vector2(v.coisas.lamparina.global_position.x, v.coisas.lamparina.global_position.z - 1.0))
+			await _segurar(c, v.coisas.lamparina)
+			await _seg(0.5)
+			await cala.call()
+			await _seg(0.3)
+			ok("com a lamparina, ela entende", Missoes.passo[m] == 4 and disse.call("Ainda era dia") and c.descanso.ativo)
+			await por.call(Aldeia.FOGO + Vector2(1.6, 3.4))
+			ok("descansa até a noite", await _segurar(c, c.descanso))
+			await cala.call()
+			await _seg(0.3)
+			ok("e a noite é no portão", Missoes.passo[m] == 5 and v.noite and c._escuro > 0.95 and c.em_perigo() and c.nilda.distancia(d.global_position) < 4)
+			for i in 2:
+				for k in 200:
+					if v.indo:
+						break
+					await _seg(0.1)
+				ok("a voz chama e ela anda", v.indo and v.mao.ativo and c._vulto_branco.visible)
+				await _ate_ponto(c, Vector2(c.nilda.global_position.x, c.nilda.global_position.z), false, 6)
+				ok("segura a mão dela", await _segurar(c, v.mao) and not v.indo, "z %.1f" % c.nilda.global_position.z)
+			for k in 300:
+				if not v.noite:
+					break
+				await _seg(0.1)
+			ok("na terceira ela para sozinha", not v.noite and v.quedas == 0 and v.vez == 3 and c.nilda.global_position.z < Vigilia.LINHA)
+			for k in 200:
+				if Missoes.passo[m] == 6:
+					break
+				await _seg(0.2)
+			ok("e responde com o apito", Missoes.passo[m] == 6 and disse.call("morreu de dia") and disse.call("ninguém responde") and not c._vulto_branco.visible and c._escuro < 0.05)
+			await _seg(8)
+			await _ate_ponto(c, Vigilia.CRUZ + Vector2(-2.6, 1.6), false, 12)
+			await _segurar(c, v.falar)
+			await _seg(0.5)
+			await cala.call()
+			await _seg(0.3)
+			ok("ela dá o apito", Missoes.feita(m) and disse.call("me trouxe fechada") and v._tumulo.visible and not v.falar.ativo)
+			c.repor()
+			ok("e o lugar dele fica", v._tumulo.visible and not c.em_perigo() and not c.descanso.ativo)
+		else:
+			await por.call(Aldeia.FOGO + Vector2(1.6, 3.4))
+			await _segurar(c, c.descanso)
+			await cala.call()
+			for k in 400:
+				if v.quedas > 0:
+					break
+				await _seg(0.1)
+			ok("sem a mão, ela sai e a noite recomeça", v.quedas == 1 and v.vez == 0 and v.noite and disse.call("saiu pelo portão") and c.nilda.global_position.z < -179)
+			if not d.lanterna():
+				d._facho.visible = true
+			for k in 400:
+				if v.quedas > 1:
+					break
+				if v.indo:
+					v._segurar()
+				await _seg(0.1)
+			ok("com luz, ela avisa e depois a criatura vê", v.quedas == 2 and disse.call("Apague!") and disse.call("viu a luz"))
+			c.renascer()
+			await _seg(0.3)
+			ok("morrer volta ao descanso", Missoes.passo[m] == 4 and not v.noite and c.descanso.ativo and c._escuro == 0.0)
+			ok("a partida guarda a carta", Missoes.dados().get("carta") == "")
+		c.queue_free()
+	_soltar()
+	Missoes.zerar()
+	Mochila.zerar()

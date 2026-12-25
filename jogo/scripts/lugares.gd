@@ -23,6 +23,7 @@ var chifres := Chifres.new()
 var guia := Guia.new()
 var torres := Torres.new()
 var eremita := Eremita.new()
+var promessa := Promessa.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -581,6 +582,9 @@ func animais() -> void:
 	eremita.l = self
 	add_child(eremita)
 	eremita.montar()
+	promessa.l = self
+	add_child(promessa)
+	promessa.montar()
 
 # ---------- andamento ----------
 
@@ -648,6 +652,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 	guia.vigiar(dt, p)
 	torres.vigiar(dt, p)
 	eremita.vigiar(dt, p)
+	promessa.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0

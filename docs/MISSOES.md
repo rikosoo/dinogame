@@ -55,6 +55,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **O Ovo Perdido** prepara as marcas de caminhão da missão 7.
 - **Frequência 17** libera o terceiro final: sem as três torres, o sinal não chega na porta de carga. Com a rede aberta, o final da transmissão pede só um amplificador, mas a Imitadora passa a usar as torres da floresta.
 - **O Homem da Floresta** ensina a lama, que serve contra todos os predadores da floresta, e conta quem não abriu o portão na noite do acidente.
+- **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
 ## As seis regiões
