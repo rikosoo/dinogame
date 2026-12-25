@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho)
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2, 0]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -77,7 +77,7 @@ func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
 
 func _lugar_guardado() -> String:
-	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia"][Missoes.partida.get("cena", 0)]
+	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia"][Missoes.partida.get("cena", 0)]
 
 func _guardar_antes() -> void:
 	if not _demo and _tem_partida():
@@ -158,7 +158,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	_acender()
@@ -220,6 +220,8 @@ func abrir() -> void:
 		18: ui.abrir("", "Três Cartões", "Ela não enxerga. Ela escuta.", false)
 		19: ui.abrir("", "A Voz de Davi", "Não responda com a boca. Use o gravador.", false)
 		20: ui.abrir("", "A Travessia", "", false)
+		21: ui.abrir("", "Silêncio", "Cortar, contar ou levar. Escolha com a mão.", false)
+		22: ui.abrir("", "O Abrigo de Lia", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -303,7 +305,7 @@ func _fim() -> void:
 		Mochila.guardar()
 		await ui.escurecer(1.5)
 		Missoes.guardar_partida({})
-		qual_cena = 19 if Missoes.feita("cartoes") else 18 if Missoes.feita("abrigo") else 17 if Missoes.feita("antenas") else 16 if Missoes.feita("nuvens") else 15 if Missoes.feita("dentro") else 14 if Missoes.feita("submerso") else 13 if Missoes.feita("pantano") else 12 if Missoes.feita("sirene") else 11 if Missoes.feita("avisou") else 10 if Missoes.feita("avenida") else 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
+		qual_cena = (22 if Missoes.passo["silencio"] == Epilogo.ULTIMO else 21) if Missoes.feita("voz") else 19 if Missoes.feita("cartoes") else 18 if Missoes.feita("abrigo") else 17 if Missoes.feita("antenas") else 16 if Missoes.feita("nuvens") else 15 if Missoes.feita("dentro") else 14 if Missoes.feita("submerso") else 13 if Missoes.feita("pantano") else 12 if Missoes.feita("sirene") else 11 if Missoes.feita("avisou") else 10 if Missoes.feita("avenida") else 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
 		abrir()
 	elif qual_cena == 7:                      # pela estrada, para a cidade
 		Mochila.guardar()
@@ -317,17 +319,21 @@ func _fim() -> void:
 		Missoes.guardar_partida({})
 		qual_cena = 5
 		abrir()
-	elif qual_cena in [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]:                 # entrada da cidade, centro, central; do centro tambem se volta
+	elif qual_cena in [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21]:                 # entrada da cidade, centro, central; do centro tambem se volta
 		Mochila.guardar()
 		await ui.escurecer(2.0)
 		Missoes.guardar_partida({})
-		qual_cena = 9 if qual_cena == 8 else 8 if cena.eventos.has("volta") else qual_cena + 1
+		qual_cena = 9 if qual_cena == 8 else 8 if cena.eventos.has("volta") else 21 if qual_cena == 19 else qual_cena + 1
 		abrir()
 	else:
 		Mochila.guardar()
 		Missoes.guardar_partida({"cena": 5, "mochila": Mochila.copia()})      # dali se volta a aldeia
 		qual_cena = 5
-		ui.encerrar("FIM DA DEMONSTRAÇÃO", Idioma.t("Lia desapareceu há 22 anos. A voz não envelheceu.\nJogo completado: %d%%\n\n[R] voltar à aldeia     [F2] voltar à floresta     [I] tela inicial     [{Q}] sair") % Missoes.porcento())
+		var qual_fim: Array = {
+			"silencio": ["SILÊNCIO", "Ela ficou no escuro, atrás da porta de aço.\nNa aldeia, as noites voltaram a ter velas."],
+			"porta": ["PORTA ABERTA", "O mundo sabe o que a Gênesis fez no Vale.\nTambém sabe que existe um animal que fala."],
+			"coexistencia": ["COEXISTÊNCIA", "Ela vive longe de todos, com a voz de quem cuidou dela.\nNinguém mais desceu atrás de um chamado."]}[Missoes.final]
+		ui.encerrar(qual_fim[0], tr(qual_fim[1]) + "\n\n" + Idioma.t("Finais vistos: %d de 3    Jogo completado: %d%%\nPela placa da aldeia dá para voltar ao Núcleo e escolher outro.\n\n[R] continuar explorando     [I] tela inicial     [{Q}] sair") % [Missoes.finais.size(), Missoes.porcento()])
 
 ## Tudo feito e tudo visto: os parabens, uma vez so, numa hora calma. O mundo continua aberto.
 func _process(dt: float) -> void:

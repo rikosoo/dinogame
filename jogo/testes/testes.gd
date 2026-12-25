@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4646,3 +4646,227 @@ func placas() -> void:
 		await _seg(0.2)
 	Idioma.usar(lingua, false)
 	Missoes.zerar()
+
+## Missao 20. "" confere o lugar e as regras da escolha; "escuro", "porta" e "caverna" jogam um final cada; "epilogo" os tres fins.
+func silencio() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := "silencio"
+	if como == "epilogo":
+		await _epilogos()
+		return
+	if como == "caverna":
+		Missoes.passo["vozes"] = Missoes.total("vozes")
+	var c := Silencio.new()
+	add_child(c)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	var falas := []
+	c.legenda.connect(func(t: String, _s: float) -> void: falas.append(t))
+	var d := c.davi
+	c.ela._rng.seed = 5
+	await _seg(0.5)
+	if como != "":
+		await _ate_ponto(c, Vector2({"escuro": -3.0, "porta": 0.0, "caverna": 3.0}[como], -36.9), false, 9)
+		ok("puxa a alavanca", await _segurar(c, c.alavancas[["escuro", "porta", "caverna"].find(como)]))
+	match como:
+		"":
+			ok("começa no Núcleo, com ela dormindo longe", c.sala_de(d.global_position) == "nucleo" and c.ela.estado == Imitadora.DORME and c.ela.profundo and c.elevador.ativo)
+			ok("com a porta fechada ela não chega ao Núcleo", c.rota(Nucleo.FUNDO, Vector3(0, 0, -31)).size() == 0 or c.rota(Nucleo.FUNDO, Vector3(0, 0, -31))[-1].z > -28)
+			await _ate_ponto(c, Vector2(3, -36.9), false, 9)
+			await _segurar(c, c.alavancas[2])
+			ok("sem as Vozes na Frequência, a saída de carga explica o que falta", Missoes.passo[m] == 0 and "Vozes na Frequência" in falas[-1] and c.alavancas[2].ativo)
+			c._trancar_nucleo(false)
+			for q: Vector3 in [Silencio.BOCAS[0], Silencio.BOCAS[1], Silencio.BOCAS[2], Silencio.PEDRA + Vector3(0, 0, 2)]:
+				var r := c.rota(Nucleo.FUNDO, q)
+				ok("ela tem caminho até %s" % q, r.size() > 0 and r[-1].distance_to(q) < 1.6, str(r[-1]) if r.size() else "sem rota")
+			ok("os nichos são só dele", c._solida(Vector3(18.5, 0, -45.5)) and c._solida(Vector3(18.5, 0, -61.5)) and not c._solida(Vector3(12.5, 0, -45.5)))
+			var acesas := func() -> int: return c.l.find_children("*", "OmniLight3D", true, false).filter(func(n: Node) -> bool: return n.visible).size()
+			var antes: int = acesas.call()
+			Missoes.final = "silencio"
+			Missoes.passo[m] = 1
+			c.repor()
+			ok("sem energia nenhuma luz fica acesa", antes > 20 and acesas.call() == 0)
+			Missoes.passo[m] = 0
+			c.repor()
+			ok("e voltam se a escolha recomeça", acesas.call() == antes)
+			Missoes.passo[m] = 6
+			Missoes.final = "porta"
+			c.amp = 2
+			c.guardar()
+			c.amp = 0
+			c.continuar(Missoes.partida.duplicate(true))
+			ok("a partida lembra qual amplificador já foi", c.amp == 2 and c.amplis[0].ativo and not c.amplis[1].ativo)
+			ok("o mapa conta só os passos deste final", Missoes.caminho(m) == [0, 5, 6, 7, 8, 9, 15])
+			var pc := Missoes.porcento()
+			Missoes.finais["porta"] = true
+			Missoes.passo[m] = 0
+			ok("escolher de novo não tira porcentagem", Missoes.porcento() >= pc)
+			var g := Missoes.dados()
+			Missoes.zerar()
+			ok("zerar esquece os finais", Missoes.finais.is_empty() and Missoes.final == "")
+			Missoes.aplicar(g)
+			ok("a gravação guarda os finais", Missoes.finais.has("porta") and Missoes.final == "porta")
+		"escuro":
+			ok("tudo apaga", Missoes.passo[m] == 1 and Missoes.final == "silencio" and c._escuro)
+			await _seg(6)
+			ok("as portas soltam", c._folhas[1].position.x > 2.9 and c._lamina2.position.y > 2.4 and c.ela.estado != Imitadora.DORME)
+			var vezes := 0
+			while Missoes.passo[m] == 1 and vezes < 6:
+				vezes += 1
+				if d.morto:
+					await _seg(1)
+					c.renascer()
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, -29.4), false, 12)
+				for i in 120:                      # espera ela ir para longe da porta
+					if d.morto or c.ela.global_position.distance_to(d.global_position) > 14:
+						break
+					await _seg(0.2)
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, -26.0), false, 6)
+				await _andar_sala(c, Vector3(-6.4 if c.ela.global_position.x > 0 else 6.4, 0, -15))
+				await _andar_sala(c, Vector3(0, 0, -5))
+				Input.action_press("agachar")
+				await _ate_ponto(c, Vector2(0, 0.4), false, 8)
+				_soltar()
+			ok("atravessa o reator no escuro", Missoes.passo[m] == 2, "%d tentativas" % vezes)
+			await _ate_ponto(c, Vector2(1.2, -0.2), false, 4)
+			ok("solta o contrapeso", await _segurar(c, c.contrapeso))
+			await _seg(9)
+			ok("ela fica do outro lado", c._lamina2.position.y < 0.05 and c.ela.global_position.z < -3 and Missoes.passo[m] == 3 and not d.morto)
+			ok("dá para responder", c.responder.ativo)
+			c.responder.usado.emit()
+			await _seg(12)
+			ok("responder só faz ela chamar mais", Missoes.passo[m] == 3 and c._quieto < 4)
+			await _seg(22)
+			ok("quem fica quieto pode ir", Missoes.passo[m] == 4 and c._lamina1.position.y > 2.4)
+			await _ate_ponto(c, Vector2(2.9, 4.6), false, 6)
+			await _ate_ponto(c, Vector2(0, 7.4), false, 6)
+			await _ate_ponto(c, Vector2(1.9, 14.0), true, 6)
+			await _ate_ponto(c, Vector2(1.9, 26.0), true, 8)
+			await _ate_ponto(c, Vector2(0, 28.2), true, 5)
+			await _ate_ponto(c, Vector2(0, 33.4), true, 6)
+			await _seg(0.5)
+			ok("termina na saída", fim[0] and Missoes.passo[m] == Silencio.FIM, str(d.global_position))
+		"porta":
+			await _seg(11)
+			ok("a porta abre e ela acorda", Missoes.passo[m] == 5 and c._folhas[1].position.x > 2.9 and c.ela.estado != Imitadora.DORME)
+			var vezes := 0
+			while Missoes.passo[m] < 8 and vezes < 9:
+				vezes += 1
+				if d.morto:
+					await _seg(1)
+					c.renascer()
+				var k := 1 if c.amp & 1 else 0
+				if c.sala_de(d.global_position) == "nucleo":
+					for i in 120:
+						if d.morto or c.ela.global_position.z > -14 and c.ela.global_position.x * Silencio.AMPS[k].x < 20:
+							break
+						await _seg(0.2)
+					Input.action_press("agachar")
+					await _ate_ponto(c, Vector2(0, -29.6), false, 6)
+					Input.action_press("agachar")
+					await _ate_ponto(c, Vector2(0, -26.0), false, 6)
+				if c.amp != 3 and not d.morto:
+					await _andar_sala(c, Silencio.AMPS[k] - Vector3(signf(Silencio.AMPS[k].x) * 1.6, 0, 0))
+					if not d.morto:
+						await _segurar(c, c.amplis[k])
+				if c.amp == 3 and not d.morto:
+					await _andar_sala(c, Vector3(0, 0, -26.0))
+					Input.action_press("agachar")
+					await _ate_ponto(c, Vector2(0, -31.2), false, 8)
+				_soltar()
+			ok("liga os dois amplificadores e volta", Missoes.passo[m] == 8 and c.amp == 3, "%d tentativas" % vezes)
+			await _seg(2)
+			ok("a porta fecha com ela do lado de fora", c._folhas[1].position.x < 1.1 and c.ela.global_position.z > -27)
+			await _ate_ponto(c, Vector2(0, -36.6), false, 8)
+			ok("fala no microfone", await _segurar(c, c.painel))
+			await _seg(38)
+			ok("o mundo responde", Missoes.passo[m] == 9 and falas.any(func(t: String) -> bool: return "guarda costeira" in t) and c.elevador.ativo and not d.morto)
+			await _ate_ponto(c, Vector2(-5.6, -32.5), false, 8)
+			ok("sobe", await _segurar(c, c.elevador))
+			ok("termina no elevador", fim[0] and Missoes.passo[m] == Silencio.FIM)
+		"caverna":
+			await _seg(13)
+			ok("as duas portas abrem e ela continua dormindo", Missoes.passo[m] == 10 and c._porta_carga.position.y > 2.4 and c._folhas[1].position.x > 2.9 and c.ela.estado == Imitadora.DORME)
+			var vezes := 0
+			while Missoes.passo[m] < 15 and vezes < 9:
+				vezes += 1
+				if d.morto:
+					await _seg(1)
+					c.renascer()
+				var s: int = Missoes.passo[m]
+				if s == 10:
+					Input.action_press("agachar")
+					await _ate_ponto(c, Vector2(7.0, -32.6), false, 9)
+					await _segurar(c, c.bocas[0])
+					await _ate_ponto(c, Vector2(7.0, -35.5), false, 5)
+				if s <= 11 and not d.morto:
+					await _ate_ponto(c, Vector2(12.4, -36.5), false, 6)
+					await _ate_ponto(c, Vector2(10.2, -50.0), false, 14)
+					for i in 80:
+						if Missoes.passo[m] != 10 or d.morto:
+							break
+						await _seg(0.2)
+					await _segurar(c, c.bocas[1])
+				if s <= 12 and not d.morto:
+					if c.sala_de(d.global_position) == "nicho2":
+						await _ate_ponto(c, Vector2(14.4, -61.2), false, 6)
+					await _ate_ponto(c, Vector2(15.0, -67.2), false, 14)
+					for i in 80:
+						if Missoes.passo[m] != 11 or d.morto:
+							break
+						await _seg(0.2)
+					await _segurar(c, c.bocas[2])
+				if s <= 13 and not d.morto:
+					await _ate_ponto(c, Vector2(12.5, -73.5), false, 7)
+					await _ate_ponto(c, Vector2(13.0, -89.2), false, 12)
+					for i in 80:
+						if Missoes.passo[m] != 12 or d.morto:
+							break
+						await _seg(0.2)
+					ok("deixa o gravador na pedra", await _segurar(c, c.oferta) and Missoes.passo[m] == 14 and c._gravador.visible)
+				if Missoes.passo[m] == 14 and not d.morto:
+					Input.action_press("agachar")
+					await _andar_sala(c, Vector3(4.0, 0, -86))
+					for i in 80:
+						if d.morto or c.ela.global_position.z < -84:
+							break
+						await _seg(0.2)
+					await _andar_sala(c, Vector3(3.6, 0, -77))
+					await _andar_sala(c, Vector3(12.5, 0, -69.0))
+					Input.action_press("agachar")
+					await _ate_ponto(c, Vector2(10.4, -69.0), false, 4)
+					await _segurar(c, c.manivela)
+					await _seg(24)
+				_soltar()
+			ok("ela segue a voz até a caverna e fica", fim[0] and Missoes.passo[m] == Silencio.FIM and c._grade.position.y < 0.05 and c.ela.global_position.z < -85, "%d tentativas, passo %d, ela em %s" % [vezes, Missoes.passo[m], c.ela.global_position])
+
+func _epilogos() -> void:
+	for qual: String in Silencio.ORDEM:
+		Missoes.passo["silencio"] = Silencio.FIM
+		Missoes.final = qual
+		Missoes.partida = {}
+		var c := Epilogo.new()
+		add_child(c)
+		var fim := [false]
+		c.terminou.connect(func() -> void: fim[0] = true)
+		await _seg(0.5)
+		ok("%s: começa perto da cabana, sem perigo" % qual, Vector2(c.davi.global_position.x, c.davi.global_position.z).distance_to(Epilogo.CHEGADA) < 2 and not c.pedra.ativo)
+		await _ate_ponto(c, Vector2(14, -40), true, 14)
+		ok("%s: o vale muda" % qual, c._passou and c._voo.size() == (3 if qual == "porta" else 0))
+		await _ate_ponto(c, Vector2(16.4, -57.4), true, 14)
+		await _seg(30)
+		ok("%s: Iara conta o que mudou" % qual, c._conversou and c.pedra.ativo and (qual != "silencio" or not c._luzes[4].visible))
+		await _ate_ponto(c, Vector2(17.4, -59.2), false, 5)
+		ok("%s: deixa o rádio" % qual, await _segurar(c, c.pedra) and c.radio.visible)
+		await _seg(12)
+		ok("%s: acaba e fica registrado" % qual, fim[0] and Missoes.feita("silencio") and Missoes.finais.has(qual))
+		c.queue_free()
+		await c.tree_exited
+	ok("os três finais contam", Missoes.finais.size() == 3)

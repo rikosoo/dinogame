@@ -63,6 +63,13 @@ const LISTA := {
 	"voz": {"nome": "A Voz de Davi", "pista": Vector2.INF,
 		"historia": 19, "fim": "Ela aprendeu a frase com Lia. Ela chama porque chamar funciona.",
 		"passos": ["Pegue o gravador, perto do corpo.", "Ela chama com a sua voz. Grave quando ela falar: [G].", "Largue a fita longe da porta e passe quando ela for atrás.", "Ouça a bobina de Lia, no arquivo.", "Abra a porta do Núcleo: ela só aceita a sua voz.", "Entre no Núcleo.", "Olhe os controles."]},
+	"silencio": {"nome": "Silêncio", "pista": Vector2.INF,
+		"historia": 20, "fim": "Ninguém mais desce atrás de uma voz.",
+		"passos": ["Os três controles do Núcleo decidem tudo. Puxe um.",
+			"Tudo apagou e as travas soltaram. Atravesse o reator até o arquivo.", "Solte o contrapeso: a porta de aço cai e ela fica presa.", "Não responda.", "Suba pela galeria até a saída.",
+			"O sinal está fraco. Ligue os dois amplificadores, nas salas dos lados do reator.", "Falta um amplificador.", "Volte ao Núcleo.", "Conte ao mundo, no microfone. Em voz alta.", "Suba pelo elevador de serviço.",
+			"Chame ela com a voz de Lia, no alto-falante do Núcleo.", "Vá na frente dela. Toque o alto-falante no meio do túnel.", "Toque o último alto-falante, na boca da caverna.", "Deixe a voz de Lia na pedra, no fundo da caverna.", "Volte pelas beiradas, em silêncio, e feche a grade.",
+			"Vá até o túmulo de Lia."]},
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
@@ -89,6 +96,8 @@ const LISTA := {
 		"passos": ["Suba no mirante velho e espere o amanhecer.", "Fique o quanto quiser. Quando quiser, volte pela mata."]},
 }
 # quanto vale cada parte na porcentagem do jogo; as secundarias dividem a fatia delas
+## Os tres finais: o passo em que cada um comeca. O ultimo passo da missao e o mesmo para todos.
+const FINAIS := {"silencio": 1, "porta": 5, "coexistencia": 10}
 const PESO_PRINCIPAL := 40.0
 const PESO_LADO := 50.0
 const PESO_CADERNO := 10.0
@@ -103,6 +112,8 @@ var partida := {}                # onde continuar
 var tempo := 0.0                 # segundos jogados
 var mortes := 0
 var elite := false               # ja viu os parabens pelos 100%
+var final := ""                  # o ultimo controle que ele puxou
+var finais := {}                 # os finais ja vistos
 
 func _ready() -> void:
 	zerar()
@@ -118,6 +129,8 @@ func zerar() -> void:
 	tempo = 0.0
 	mortes = 0
 	elite = false
+	final = ""
+	finais = {}
 
 func ler() -> void:
 	var f := FileAccess.open(arquivo, FileAccess.READ)
@@ -141,6 +154,8 @@ func aplicar(v: Dictionary) -> void:
 	tempo = v.get("tempo", 0.0)
 	mortes = v.get("mortes", 0)
 	elite = v.get("elite", false)
+	final = v.get("final", "")
+	finais = v.get("finais", {})
 
 func salvar() -> void:
 	if not gravar:
@@ -150,7 +165,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -189,6 +204,21 @@ func avancar(id: String, de: int) -> bool:
 	mudou.emit(id, "Tarefa concluída: %s" if feita(id) else "")
 	return true
 
+## A missao 20 se divide: cada final pula para os passos dele.
+func saltar(id: String, para: int) -> void:
+	passo[id] = para
+	salvar()
+	mudou.emit(id, "")
+
+## Os passos que valem para esta partida, na ordem em que aparecem no mapa.
+func caminho(id: String) -> Array:
+	if id != "silencio":
+		return range(total(id))
+	if passo[id] <= 0:
+		return [0]
+	var de: int = FINAIS.get(final, 1)
+	return [0] + range(de, {1: 5, 5: 10, 10: 15}[de]) + [15]
+
 func visitar(lugar: String) -> bool:
 	if lugares.has(lugar):
 		return false
@@ -213,7 +243,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
 		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz": return Mundo.torre() + Vector2(0, -20)
+		"amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return Mundo.torre() + Vector2(0, -20)
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
@@ -228,6 +258,9 @@ func porcento() -> int:
 	var soma := 0.0
 	var historia := LISTA.values().filter(func(m: Dictionary) -> bool: return m.has("historia")).size()
 	for id in LISTA:
+		if id == "silencio" and not finais.is_empty():      # refazer a escolha nao tira o que ja foi feito
+			soma += PESO_PRINCIPAL / historia
+			continue
 		soma += (PESO_PRINCIPAL / historia if LISTA[id].has("historia") else PESO_LADO / (LISTA.size() - historia)) * clampf(float(passo[id]) / total(id), 0, 1)
 	for e in Caderno.ORDEM:
 		soma += PESO_CADERNO * Caderno.visto[e] / Caderno.ORDEM.size()

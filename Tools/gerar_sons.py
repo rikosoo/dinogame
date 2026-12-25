@@ -299,3 +299,15 @@ ir=rng.standard_normal((int(4.2*Rm),2))*np.exp(-tm(4.2)*1.2)[:,None]; n=len(MU)+
 wavfile.write(OUT+"/musica_travessia.wav",Rm,(MU/np.abs(MU).max()*.8*32767).astype("int16"))
 # 100%: um acorde que se abre
 d=5; x=t(d); save("elite",rev(sum(np.sin(2*np.pi*f*x)*np.exp(-np.maximum(0,x-i*.16)*1.1)*(x>i*.16)*np.minimum(1,np.maximum(0,x-i*.16)/.01) for i,f in enumerate([196,293.7,392,493.9,587.3,784])),3.5,.6),.7)
+
+# ---- silencio ----
+rng=np.random.default_rng(21)
+for k,f in enumerate(["Aqui é Davi Moura, no Vale. Frequência dezessete.","Não houve acidente químico. Houve um animal que aprendeu a falar.","Queriam vender. Minha irmã trancou ele aqui e ficou.","O nome dela era Lia Moura. Escrevam isso."]): save(f"davi_v{k+1}",rev(lp(fala(f,32,125,"pt-br+m3"),5200),.7,.12),.8)
+save("mundo_1",radio(fala("Vale, aqui é a guarda costeira. Repita a sua posição.",44,130,"pt-br+f4")),.72)
+save("mundo_2",radio(fala("Aqui é a Gênesis. Não toquem no animal. Estamos a caminho.",25,125)),.75)
+a=fala("Vem cá. Devagar. Isso.",58,98,"pt-br+f3"); a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R; e=lp(np.abs(a),12)      # ela, com a voz de Lia, sem pressa
+save("ela_vem",rev(lp(a*(.84+.16*np.sin(2*np.pi*27*x))+.25*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1600)*e*.35,3000),2.6,.6),.8)
+d=3.2; x=t(d); f=np.interp(x,[0,.15,2.6,3.2],[118,112,20,14]); save("energia_cai",rev((np.tanh(2*tone(f))*.6+.4*tone(f*2.01)+bp(nz(d),200,2400)*.25)*np.interp(x,[0,.02,.3,2.8,3.2],[0,1,.8,.12,0])+sum(np.where(x>k,np.exp(-np.maximum(0,x-k)*26),0)*bp(nz(d),200,3000)*.9 for k in(.05,.7,1.25,1.7)),2.0,.35),.9)
+x=t(4); g=(np.sin(2*np.pi*11*x)*.5+.5)**5; save("helice_loop",loop(np.tanh(2*(lp(nz(4),420)*3*g+tone(np.full(len(x),44.))*.5*g))+bp(nz(4),900,3200)*.12*(.4+.6*g)+tone(np.full(len(x),310.))*.03,.5),.8,False)
+for n,f in dict(apagou="A enfermaria apagou de noite. O Tomé acendeu velas.",velas="A gente cuida com o que tem. Como antes.",nada="Escuta. Nada.",longe="Estão vindo. Eu nunca vi nada tão alto.",quais="Como a gente sabe quais?",ouviu="Ouviu? Não é socorro. Ela está dizendo vem cá.",respondeu="E a manada respondeu.",esperando="Vem. Tem gente esperando você.").items(): save("iara_"+n,rev(lp(fala(f,66,126,"pt-br+f2"),6000),.6,.08),.75)
+for n,f in dict(velas="A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.",medico="O rádio não para. Vem médico. Vem soldado também.",calou="A luz continua, e ninguém chama lá fora. Obrigado.").items(): save("tome_"+n,rev(lp(fala(f,22,122,"pt-br+m3"),5200),.6,.08),.78)

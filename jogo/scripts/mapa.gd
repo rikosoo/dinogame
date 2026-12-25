@@ -248,7 +248,7 @@ func _textos() -> void:
 		if feita:
 			draw_polyline(PackedVector2Array([Vector2(x + larg - 24, y - 6), Vector2(x + larg - 17, y + 1), Vector2(x + larg - 4, y - 14)]), Color(0.20, 0.36, 0.16), 3, true)
 		else:
-			draw_string(f, Vector2(x, y - 1), "%d/%d" % [Missoes.passo[id], Missoes.total(id)], HORIZONTAL_ALIGNMENT_RIGHT, larg, 16, cor)
+			draw_string(f, Vector2(x, y - 1), "%d/%d" % [Missoes.caminho(id).find(Missoes.passo[id]), Missoes.caminho(id).size()], HORIZONTAL_ALIGNMENT_RIGHT, larg, 16, cor)
 		draw_string(f, Vector2(x + 6, y + 15), tr("concluída") if feita else (tr("história: siga esta") if Missoes.LISTA[id].has("historia") else tr("secundária, opcional")), HORIZONTAL_ALIGNMENT_LEFT, larg - 44, 12, Color(cor, 0.65))
 		y += 47
 	var faltam := Missoes.LISTA.keys().filter(func(id: String) -> bool: return not Missoes.achada(id)).size()
@@ -258,7 +258,9 @@ func _textos() -> void:
 	var s: String = Missoes.seguida
 	draw_string(f, Vector2(-592, 108), tr(Missoes.LISTA[s].nome), HORIZONTAL_ALIGNMENT_LEFT, 780, 23, SANGUE)
 	y = 138.0
-	for i in clampi(Missoes.passo[s] + 1, 0, Missoes.total(s)):
+	for i: int in Missoes.caminho(s):
+		if i > Missoes.passo[s]:
+			break
 		var ja: bool = i < Missoes.passo[s]
 		var cor := Color(TINTA, 0.45 if ja else 1.0)
 		if ja:

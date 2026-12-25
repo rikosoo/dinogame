@@ -156,7 +156,7 @@ func _comecar() -> void:
 		Missoes.achar("caio")
 	elif Missoes.feita("caio"):
 		Missoes.achar("estrada")
-	Missoes.seguida = "voz" if Missoes.achada("voz") and not Missoes.feita("voz") else "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
+	Missoes.seguida = "silencio" if Missoes.achada("silencio") and not Missoes.feita("silencio") else "voz" if Missoes.achada("voz") and not Missoes.feita("voz") else "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
 	repor()
 
 func _obstaculo(x: float, z: float, r: float) -> void:
@@ -285,7 +285,8 @@ func _casas() -> void:
 		_casa(g, q[2], q[3], mad)
 	# a enfermaria: parede de painel velho, luz branca demais, cabo grosso que entra no chao
 	var g := l._grupo(ENFERMARIA)
-	_casa(g, 8.4, 5.0, Sala.velho("azulejo"), Color(0.80, 0.93, 1.0), 2.0)
+	var apagada: bool = Missoes.final == "silencio" and Missoes.finais.has("silencio")      # ele cortou a energia
+	_casa(g, 8.4, 5.0, Sala.velho("azulejo"), Color(1.0, 0.62, 0.28) if apagada else Color(0.80, 0.93, 1.0), 0.45 if apagada else 2.0)
 	l._bloco(g, Vector3(0, 2.75, 2.62), Vector3(0.9, 0.9, 0.05), l._cor(Color(0.75, 0.75, 0.72)), false)
 	l._bloco(g, Vector3(0, 2.75, 2.66), Vector3(0.62, 0.18, 0.03), l._cor(Color(0.7, 0.10, 0.08), 0.3), false)
 	l._bloco(g, Vector3(0, 2.75, 2.66), Vector3(0.18, 0.62, 0.03), l._cor(Color(0.7, 0.10, 0.08), 0.3), false)
@@ -294,7 +295,8 @@ func _casas() -> void:
 		l._bloco(g, Vector3(5.1, 0.1, 0.4 + k * 0.22), Vector3(1.6, 0.13, 0.13), Sala.velho("escuro"), false, Vector3(0, 0, -0.12))
 	var z := Kit.fonte3d(g, 26, -13)
 	z.stream = Kit.som("gerador_loop")
-	z.play()
+	if not apagada:
+		z.play()
 	l._modelo(g, "Mesa", Vector3(-2.6, 0, -1.0), Vector3(0, 0.2, 0))
 	l._modelo(g, "Armario", Vector3(2.8, 0, -1.6), Vector3.ZERO)
 	for x: float in [-1.0, 1.0]:                           # camas
@@ -461,7 +463,7 @@ func repor() -> void:
 	descanso.ativo = p == 2
 	curativos.ativo = p == 4
 	curativos.visible = p <= 4
-	falar_tome.ativo = p in [0, 5] or c == 3
+	falar_tome.ativo = p in [0, 5] or c == 3 or _depois_do_fim()
 	falar_nilda.ativo = p == 1
 	for g in l.get_children():
 		if g.has_meta("pista"):
@@ -493,7 +495,7 @@ func alvo(id: String) -> Vector2:
 		return [pt, TORRE + Vector2(0, 2.4) if not no_alto else Vector2.INF, FOGO + Vector2(1.2, 1.6), Vector2.INF, ENFERMARIA, pt][p]
 	if id == "caio" and p >= 0 and p < 4:
 		return [_pista(4), Vector2(caio.global_position.x, caio.global_position.z), pt if de_mao else Vector2(caio.global_position.x, caio.global_position.z), pt][p]
-	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz"]:
+	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio"]:
 		return PLACA
 	return Vector2.INF
 
@@ -645,8 +647,19 @@ func _manada(dt: float) -> void:
 
 # ---------- missao 5: os que ficaram ----------
 
+func _depois_do_fim() -> bool:
+	return not Missoes.finais.is_empty() and Missoes.feita("ficaram") and Missoes.feita("caio")
+
 func _com_tome() -> void:
 	if em_cena:
+		return
+	if _depois_do_fim():
+		falar_tome.ativo = false
+		await _conversa([{
+			"silencio": [tome, "velas", "TOMÉ — A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.", 5.2],
+			"porta": [tome, "medico", "TOMÉ — O rádio não para. Vem médico. Vem soldado também.", 5.0],
+			"coexistencia": [tome, "calou", "TOMÉ — A luz continua, e ninguém chama lá fora. Obrigado.", 5.0]}[Missoes.final]])
+		falar_tome.ativo = true
 		return
 	if Missoes.passo["caio"] == 3:
 		_final()

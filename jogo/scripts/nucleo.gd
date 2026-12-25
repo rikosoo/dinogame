@@ -33,11 +33,16 @@ var _tensao: AudioStreamPlayer
 var _coluna: Array[StandardMaterial3D] = []
 var _rolos: Array[Node3D] = []
 var _tocando := false
+var _zumbido: AudioStreamPlayer3D
+var _alavancas: Array[Node3D] = []
+
+func _mais_lugares() -> void:                         # a missao 20 continua o predio daqui
+	pass
 
 func piso(_p: Vector3) -> Array:
 	return ["Piso", 1.0]
 
-func _ready() -> void:
+func _init() -> void:
 	numero = 19
 	missao = "voz"
 	seguro = INICIO
@@ -46,6 +51,8 @@ func _ready() -> void:
 	proibido = [VAOS[0], VAOS[1], VAOS[2], VAOS[3], SALAS.entrada[0], SALAS.arquivo[0], SALAS.nucleo[0]]
 	grande = 3
 	teto = 7.4
+
+func _ready() -> void:
 	_rng.seed = 1919
 	_ambiente()
 	_amb.ambient_light_color = Color(0.40, 0.42, 0.48)
@@ -58,6 +65,7 @@ func _ready() -> void:
 	_o_arquivo()
 	_o_reator()
 	_o_nucleo()
+	_mais_lugares()
 	_criar_davi(seguro, 0)
 	davi._facho.light_volumetric_fog_energy = 0.6
 	add_child(ela)
@@ -72,10 +80,10 @@ func _ready() -> void:
 	ela.desprezou.connect(func() -> void: _dizer("pedra", "Ela não vai atrás de pedra nem de máquina. Só de voz.", 4.5))
 	Ruido.distracao.connect(_fita_na_porta)
 	Kit.fonte(self, "ambiente_loop", -10).play()
-	var c := Kit.fonte3d(self, 40, -6)
-	c.position = Vector3(0, 2, -15)
-	c.stream = Kit.som("central_loop")
-	c.play()
+	_zumbido = Kit.fonte3d(self, 40, -6)
+	_zumbido.position = Vector3(0, 2, -15)
+	_zumbido.stream = Kit.som("central_loop")
+	_zumbido.play()
 	_tensao = Kit.fonte(self, "perseguicao_loop", -60)
 	_tensao.play()
 	Missoes.achar(missao)
@@ -234,8 +242,13 @@ func _o_nucleo() -> void:
 	l._bloco(l, Vector3(0, 0.55, -38.6), Vector3(9.0, 1.1, 1.3), met)
 	l._bloco(l, Vector3(0, 1.18, -38.5), Vector3(8.8, 0.10, 1.2), esc, false, Vector3(0.18, 0, 0))
 	for q: Array in [[-3.0, "ENERGIA", Color(1.0, 0.62, 0.18)], [0.0, "TRANSMISSÃO", Color(0.95, 0.30, 0.16)], [3.0, "SAÍDA DE CARGA", Color(0.42, 0.75, 1.0)]]:
-		l._bloco(l, Vector3(q[0], 1.42, -38.6), Vector3(0.16, 0.44, 0.10), Sala.velho("amarelo"), false, Vector3(-0.35, 0, 0))
-		l._bola(l, Vector3(q[0], 1.66, -38.52), 0.08, l._cor(q[2], 1.6))
+		var alav := Node3D.new()
+		alav.position = Vector3(q[0], 1.2, -38.6)
+		alav.rotation.x = -0.35
+		l.add_child(alav)
+		l._bloco(alav, Vector3(0, 0.22, 0), Vector3(0.16, 0.44, 0.10), Sala.velho("amarelo"), false)
+		l._bola(alav, Vector3(0, 0.48, 0), 0.08, l._cor(q[2], 1.6))
+		_alavancas.append(alav)
 		_nome_de(q[1], Vector3(q[0], 2.35, -41.98), 0.0, q[2], 0.0040)
 		l._luz(l, Vector3(q[0], 2.0, -37.6), q[2], 1.1, 5.0)
 		for k in 6:
@@ -382,7 +395,7 @@ func _fim() -> void:
 	if not await _conversa([
 		["", "DAVI — Energia. Transmissão. Saída de carga.", 4.0],
 		["", "DAVI — Desligar tudo, contar ao mundo ou levar ela daqui.", 4.8],
-		["lia_vem", "[Lia, no rádio dele] — Davi, se me ouvir, vem me buscar.", 4.8],
+		["radio_lia", "[rádio] — Davi. Eu estou aqui embaixo. Vem me buscar.", 4.8],
 		["", "DAVI — Eu vim, Lia. Agora eu escolho.", 4.0]]):
 		return
 	Missoes.avancar(missao, 6)

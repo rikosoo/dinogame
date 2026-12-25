@@ -3,13 +3,14 @@ extends Imitadora
 ## A do quarto berco. Aprendeu a voz de Davi. Pedra e motor nao a enganam mais: ela so vai atras de voz,
 ## e a cada vez que ouve a mesma fita perde a paciencia mais cedo.
 
-const VOZES := ["davi_imitado", "voz_imitada", "radio_socorro", "lia_chama"]
+const VOZES := ["davi_imitado", "voz_imitada", "radio_socorro", "lia_chama", "lia_vem"]
 
 signal desprezou                                      # ouviu uma pedra ou uma maquina e nao ligou
 
 var fala_som := "davi_imitado"
 var fala := "— Davi Moura."
 var cada := Vector2(11, 17)                           # segundos entre uma fala e outra
+var fiel := ""                                        # a voz de que ela nunca se cansa
 var conhece := {}                                     # fita -> quantas vezes ja foi atras dela
 var _fita_em := Vector3.INF
 var _atras := 0.0                                     # ha quanto tempo esta com a fita
@@ -33,7 +34,7 @@ func _distrair(pos: Vector3, alcance: float, som: String) -> void:
 		_fita_em = pos
 		_atras = 0.0
 		conhece[som] = conhece.get(som, 0) + 1
-	if _atras > [99.0, 99.0, 7.0, 3.0][mini(conhece[som], 3)]:      # a mesma voz, de novo: larga e volta
+	if som != fiel and _atras > [99.0, 99.0, 7.0, 3.0][mini(conhece[som], 3)]:      # a mesma voz, de novo: larga e volta
 		return
 	ensurdecida = 2.6
 	surdez = 0.4

@@ -254,7 +254,24 @@ func _ready() -> void:
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(4)
-	ok("depois do Núcleo vem a tela final", j.ui._titulo.text == "FIM DA DEMONSTRAÇÃO" and not j.cena.davi.controle)
+	await _seg(3)
+	ok("do Núcleo vem a escolha", j.cena is Silencio and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 21)
+	Missoes.passo["voz"] = Missoes.total("voz")
+	j.cena.elevador.usado.emit()
+	await _seg(5)
+	ok("dá para voltar à aldeia sem escolher", j.cena is Aldeia and Missoes.passo["silencio"] == 0 and Missoes.seguida == "silencio")
+	j.cena.eventos["cidade"] = true
+	j.cena.terminou.emit()
+	await _seg(5)
+	ok("e a placa traz de volta à escolha", j.cena is Silencio)
+	Missoes.final = "porta"
+	j.cena._terminar()
+	await _seg(7)
+	ok("da escolha se chega ao epílogo", j.cena is Epilogo and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 22)
+	j.cena._conversou = true
+	j.cena._deixar()
+	await _seg(16)
+	ok("o epílogo leva à tela do final escolhido", j.ui._titulo.text == "PORTA ABERTA" and "1 " in j.ui._sub.text and not j.cena.davi.controle and Missoes.feita("silencio"))
 	await _tecla(KEY_R)
 	await _seg(3)
 	ok("R volta à aldeia", j.cena is Aldeia and j.cena.davi.controle)
@@ -303,7 +320,13 @@ func _ready() -> void:
 	ok("F2 leva ao Complexo", j.cena is Complexo)
 	await _tecla(KEY_F2)
 	await _seg(3)
-	ok("F2 leva ao Núcleo", j.cena is Nucleo)
+	ok("F2 leva ao Núcleo", j.cena is Nucleo and not j.cena is Silencio)
+	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva à escolha", j.cena is Silencio)
+	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva ao epílogo", j.cena is Epilogo)
 	await _tecla(KEY_F2)
 	await _seg(2)
 	ok("F2 leva à área de teste", j.cena is AreaTeste)
@@ -347,7 +370,7 @@ func _ready() -> void:
 	await _seg(8)
 	v = j.cena as Campo
 	ok("e devolve ao pé do mirante, com o mundo igual", v != null and v.posto.ligado and v.bando.acabado and v.davi.controle and Vector2(v.davi.global_position.x, v.davi.global_position.z).distance_to(Mundo.MIRANTE) < 11 and Missoes.feita("travessia") and Mochila.itens.sinalizador == 1 and not v.eventos.has("amanhecer"), str(v.davi.global_position) if v else "")
-	j.qual_cena = 19
+	j.qual_cena = 22
 	j.abrir()
 	await _seg(3)
 	j.cena.eventos["fim"] = true

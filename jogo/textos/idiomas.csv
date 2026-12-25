@@ -21,23 +21,6 @@ E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Ta
 V cambiar cámara    F linterna    T darle cuerda
 E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno    M mapa
 Esc pausa    L idioma"
-FIM DA DEMONSTRAÇÃO,FIM DA DEMONSTRAÇÃO,END OF THE DEMO,FIN DE LA DÉMO,FIN DE LA DEMO
-"Lia desapareceu há 22 anos. A voz não envelheceu.
-Jogo completado: %d%%
-
-[R] voltar à aldeia     [F2] voltar à floresta     [I] tela inicial     [{Q}] sair","Lia desapareceu há 22 anos. A voz não envelheceu.
-Jogo completado: %d%%
-
-[R] voltar à aldeia     [F2] voltar à floresta     [I] tela inicial     [{Q}] sair","Lia vanished 22 years ago. The voice has not aged.
-Game completed: %d%%
-
-[R] back to the village     [F2] back to the forest     [I] main menu     [{Q}] quit","Lia a disparu il y a 22 ans. La voix n'a pas vieilli.
-Jeu terminé à %d%%
-
-[R] retour au village     [F2] retour à la forêt     [I] menu principal     [{Q}] quitter","Lia desapareció hace 22 años. La voz no ha envejecido.
-Juego completado: %d%%
-
-[R] volver a la aldea     [F2] volver al bosque     [I] menú principal     [{Q}] salir"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 "A voz continua pedindo socorro lá dentro.
 
@@ -499,7 +482,7 @@ Passeio,Passeio,Stroll,Balade,Paseo
 Explorador,Explorador,Explorer,Explorateur,Explorador
 Sobrevivente,Sobrevivente,Survivor,Survivant,Superviviente
 Selvagem,Selvagem,Savage,Sauvage,Salvaje
-"Nenhum animal ataca. Muitos recursos. Para andar, ver os dinossauros e seguir a história.","Nenhum animal ataca. Muitos recursos. Para andar, ver os dinossauros e seguir a história.","No animal attacks. Plenty of supplies. To walk, watch the dinosaurs and follow the story.","Aucun animal n'attaque. Beaucoup de ressources. Pour voir les dinosaures et suivre l'histoire.","Ningún animal ataca. Muchos recursos. Para caminar, ver los dinosaurios y seguir la historia."
+"Nenhum animal ataca. Muitos recursos. Para andar, ver os dinossauros e seguir a história.","Nenhum animal ataca. Muitos recursos. Para andar, ver os dinossauros e seguir a história.","No animal attacks. Plenty of supplies. To walk, watch the dinosaurs and follow the story.",Aucun animal n'attaque. Beaucoup de ressources. Pour voir les dinosaures et suivre l'histoire.,"Ningún animal ataca. Muchos recursos. Para caminar, ver los dinosaurios y seguir la historia."
 "Eles atacam, mas avisam e percebem menos. Mais curativos, sinalizadores e bateria.","Eles atacam, mas avisam e percebem menos. Mais curativos, sinalizadores e bateria.","They attack, but warn you and notice less. More bandages, flares and battery.","Ils attaquent, mais préviennent et perçoivent moins. Plus de bandages, de fusées et de batterie.","Atacan, pero avisan y perciben menos. Más vendajes, bengalas y batería."
 O jogo como foi pensado. O T. rex mata com uma mordida. Recursos na medida.,O jogo como foi pensado. O T. rex mata com uma mordida. Recursos na medida.,The game as intended. The T. rex kills with one bite. Just enough supplies.,Le jeu tel qu'il a été pensé. Le T. rex tue d'une morsure. Juste assez de ressources.,El juego como fue pensado. El T. rex mata de un mordisco. Recursos justos.
 Animais mais atentos e rápidos. Metade dos recursos e nenhuma dica na tela.,Animais mais atentos e rápidos. Metade dos recursos e nenhuma dica na tela.,"Sharper, faster animals. Half the supplies and no hints on screen.",Animaux plus attentifs et plus rapides. Moitié moins de ressources et aucun indice à l'écran.,Animales más atentos y rápidos. La mitad de los recursos y ninguna pista en pantalla.
@@ -775,10 +758,10 @@ Rouba tudo o que brilha e larga na hora por comida. Ande devagar: ele só dá li
 grito do Compsognathus,grito do Compsognathus,Compsognathus shriek,cri du Compsognathus,grito del Compsognathus
 Continuar,Continuar,Continue,Continuer,Continuar
 Novo jogo,Novo jogo,New game,Nouvelle partie,Nueva partida
-"Do começo, com o treino. Os jogos salvos ficam guardados.","Do começo, com o treino. Os jogos salvos ficam guardados.","From the start, with training. Saved games are kept.","Depuis le début, avec l'entraînement. Les sauvegardes sont conservées.","Desde el principio. Las partidas guardadas se conservan."
+"Do começo, com o treino. Os jogos salvos ficam guardados.","Do começo, com o treino. Os jogos salvos ficam guardados.","From the start, with training. Saved games are kept.","Depuis le début, avec l'entraînement. Les sauvegardes sont conservées.",Desde el principio. Las partidas guardadas se conservan.
 "Os que você salvou e o automático, separados.","Os que você salvou e o automático, separados.","The ones you saved and the autosave, kept apart.","Vos sauvegardes et l'automatique, séparées.","Las que guardaste y la automática, por separado."
 Demo,Demo,Demo,Démo,Demo
-"Direto para a floresta, com a mochila cheia. Não grava nada.","Direto para a floresta, com a mochila cheia. Não grava nada.","Straight to the forest with a full backpack. Nothing is saved.","Direct en forêt, avec le sac plein. Rien n'est sauvegardé.","Directo al bosque, con la mochila llena. No guarda nada."
+"Direto para a floresta, com a mochila cheia. Não grava nada.","Direto para a floresta, com a mochila cheia. Não grava nada.",Straight to the forest with a full backpack. Nothing is saved.,"Direct en forêt, avec le sac plein. Rien n'est sauvegardé.","Directo al bosque, con la mochila llena. No guarda nada."
 Sair do jogo,Sair do jogo,Quit game,Quitter le jeu,Salir del juego
 FIM DA DEMO,FIM DA DEMO,END OF THE DEMO,FIN DE LA DÉMO,FIN DE LA DEMO
 "A luz da torre estava acesa. Alguém está lá em cima.
@@ -1316,7 +1299,6 @@ DAVI — Ela não sabe o que está dizendo.,DAVI — Ela não sabe o que está d
 "DAVI — Só sabe que, quando chama, alguém vem.","DAVI — Só sabe que, quando chama, alguém vem.","DAVI — It only knows that when it calls, someone comes.","DAVI — Elle sait juste que, quand elle appelle, quelqu'un vient.","DAVI — Solo sabe que, cuando llama, alguien viene."
 DAVI — Energia. Transmissão. Saída de carga.,DAVI — Energia. Transmissão. Saída de carga.,DAVI — Power. Broadcast. Cargo exit.,DAVI — Énergie. Transmission. Sortie de fret.,DAVI — Energía. Transmisión. Salida de carga.
 "DAVI — Desligar tudo, contar ao mundo ou levar ela daqui.","DAVI — Desligar tudo, contar ao mundo ou levar ela daqui.","DAVI — Shut it all down, tell the world, or take it away from here.","DAVI — Tout couper, prévenir le monde ou l'emmener loin d'ici.","DAVI — Apagarlo todo, contárselo al mundo o llevármela de aquí."
-"[Lia, no rádio dele] — Davi, se me ouvir, vem me buscar.","[Lia, no rádio dele] — Davi, se me ouvir, vem me buscar.","[Lia, on his radio] — Davi, if you hear me, come and get me.","[Lia, sur sa radio] — Davi, si tu m'entends, viens me chercher.","[Lia, en su radio] — Davi, si me oyes, ven a buscarme."
 "DAVI — Eu vim, Lia. Agora eu escolho.","DAVI — Eu vim, Lia. Agora eu escolho.","DAVI — I came, Lia. Now I choose.","DAVI — Je suis venu, Lia. Maintenant, je choisis.","DAVI — Vine, Lia. Ahora yo elijo."
 "É a sua voz. Quando ela falar, aperte G para gravar.","É a sua voz. Quando ela falar, aperte G para gravar.","That is your voice. When it speaks, press G to record.","C'est votre voix. Quand elle parle, appuyez sur G pour enregistrer.","Es tu voz. Cuando ella hable, pulsa G para grabar."
 "Escolha o gravador (3) e largue num quarto do lado.
@@ -1366,3 +1348,136 @@ El mundo sigue abierto. Explora cuanto quieras."
 Crachá da Gênesis. A data é deste mês.,Crachá da Gênesis. A data é deste mês.,A Genesis badge. The date is this month.,Un badge de Genesis. La date est de ce mois-ci.,Credencial de Génesis. La fecha es de este mes.
 Jaleco da Gênesis. O rádio na mão está na frequência 17.,Jaleco da Gênesis. O rádio na mão está na frequência 17.,A Genesis lab coat. The radio in hand is on frequency 17.,Une blouse de Genesis. La radio en main est sur la fréquence 17.,Bata de Génesis. La radio en la mano está en la frecuencia 17.
 Um caçador. Os outros levaram a carga e deixaram ele.,Um caçador. Os outros levaram a carga e deixaram ele.,A hunter. The others took the cargo and left him behind.,Un chasseur. Les autres ont pris la cargaison et l'ont laissé.,Un cazador. Los otros se llevaron la carga y lo dejaron.
+Silêncio,Silêncio,Silence,Silence,Silencio
+SILÊNCIO,SILÊNCIO,SILENCE,SILENCE,SILENCIO
+PORTA ABERTA,PORTA ABERTA,OPEN DOOR,PORTE OUVERTE,PUERTA ABIERTA
+COEXISTÊNCIA,COEXISTÊNCIA,COEXISTENCE,COEXISTENCE,COEXISTENCIA
+Ninguém mais desce atrás de uma voz.,Ninguém mais desce atrás de uma voz.,No one goes down after a voice anymore.,Plus personne ne descend en suivant une voix.,Ya nadie baja siguiendo una voz.
+Os três controles do Núcleo decidem tudo. Puxe um.,Os três controles do Núcleo decidem tudo. Puxe um.,The three Core controls decide everything. Pull one.,Les trois commandes du Noyau décident de tout. Tirez-en une.,Los tres controles del Núcleo lo deciden todo. Tira de uno.
+Tudo apagou e as travas soltaram. Atravesse o reator até o arquivo.,Tudo apagou e as travas soltaram. Atravesse o reator até o arquivo.,Everything went dark and the locks let go. Cross the reactor to the archive.,Tout s'est éteint et les verrous ont lâché. Traversez le réacteur jusqu'aux archives.,Todo se apagó y los cierres se soltaron. Cruza el reactor hasta el archivo.
+Solte o contrapeso: a porta de aço cai e ela fica presa.,Solte o contrapeso: a porta de aço cai e ela fica presa.,Release the counterweight: the steel door drops and traps her.,Lâchez le contrepoids : la porte d'acier tombe et l'enferme.,Suelta el contrapeso: la puerta de acero cae y ella queda encerrada.
+Não responda.,Não responda.,Don't answer.,Ne répondez pas.,No respondas.
+Suba pela galeria até a saída.,Suba pela galeria até a saída.,Go up through the gallery to the exit.,Remontez par la galerie jusqu'à la sortie.,Sube por la galería hasta la salida.
+"O sinal está fraco. Ligue os dois amplificadores, nas salas dos lados do reator.","O sinal está fraco. Ligue os dois amplificadores, nas salas dos lados do reator.","The signal is weak. Turn on both amplifiers, in the rooms beside the reactor.","Le signal est faible. Allumez les deux amplis, dans les salles à côté du réacteur.","La señal es débil. Enciende los dos amplificadores, en las salas junto al reactor."
+Falta um amplificador.,Falta um amplificador.,One amplifier left.,Il reste un ampli.,Falta un amplificador.
+Volte ao Núcleo.,Volte ao Núcleo.,Go back to the Core.,Retournez au Noyau.,Vuelve al Núcleo.
+"Conte ao mundo, no microfone. Em voz alta.","Conte ao mundo, no microfone. Em voz alta.","Tell the world, on the microphone. Out loud.","Racontez tout au monde, au micro. À voix haute.","Cuéntaselo al mundo, por el micrófono. En voz alta."
+Suba pelo elevador de serviço.,Suba pelo elevador de serviço.,Go up in the service elevator.,Montez par l'ascenseur de service.,Sube por el ascensor de servicio.
+"Chame ela com a voz de Lia, no alto-falante do Núcleo.","Chame ela com a voz de Lia, no alto-falante do Núcleo.","Call her with Lia's voice, on the Core loudspeaker.","Appelez-la avec la voix de Lia, au haut-parleur du Noyau.","Llámala con la voz de Lia, en el altavoz del Núcleo."
+Vá na frente dela. Toque o alto-falante no meio do túnel.,Vá na frente dela. Toque o alto-falante no meio do túnel.,Stay ahead of her. Use the loudspeaker halfway down the tunnel.,Restez devant elle. Utilisez le haut-parleur au milieu du tunnel.,Ve delante de ella. Usa el altavoz en mitad del túnel.
+"Toque o último alto-falante, na boca da caverna.","Toque o último alto-falante, na boca da caverna.","Use the last loudspeaker, at the mouth of the cave.","Utilisez le dernier haut-parleur, à l'entrée de la grotte.","Usa el último altavoz, en la boca de la cueva."
+"Deixe a voz de Lia na pedra, no fundo da caverna.","Deixe a voz de Lia na pedra, no fundo da caverna.","Leave Lia's voice on the stone, at the back of the cave.","Laissez la voix de Lia sur la pierre, au fond de la grotte.","Deja la voz de Lia en la piedra, al fondo de la cueva."
+"Volte pelas beiradas, em silêncio, e feche a grade.","Volte pelas beiradas, em silêncio, e feche a grade.","Go back along the edges, in silence, and close the gate.","Revenez par les bords, en silence, et fermez la grille.","Vuelve por los bordes, en silencio, y cierra la reja."
+Vá até o túmulo de Lia.,Vá até o túmulo de Lia.,Go to Lia's grave.,Allez sur la tombe de Lia.,Ve a la tumba de Lia.
+Contar ao mundo,Contar ao mundo,Tell the world,Raconter au monde,Contárselo al mundo
+Cortar a energia,Cortar a energia,Cut the power,Couper le courant,Cortar la energía
+Abrir a transmissão,Abrir a transmissão,Open the transmission,Ouvrir la transmission,Abrir la transmisión
+Abrir a saída de carga,Abrir a saída de carga,Open the cargo exit,Ouvrir la sortie de fret,Abrir la salida de carga
+SERVIÇO,SERVIÇO,SERVICE,SERVICE,SERVICIO
+AMPLIFICADOR,AMPLIFICADOR,AMPLIFIER,AMPLI,AMPLIFICADOR
+Ligar o amplificador,Ligar o amplificador,Turn on the amplifier,Allumer l'ampli,Encender el amplificador
+Soltar o contrapeso,Soltar o contrapeso,Release the counterweight,Lâcher le contrepoids,Soltar el contrapeso
+Responder,Responder,Answer,Répondre,Responder
+Tocar a voz de Lia,Tocar a voz de Lia,Play Lia's voice,Passer la voix de Lia,Poner la voz de Lia
+Fechar a grade,Fechar a grade,Close the gate,Fermer la grille,Cerrar la reja
+Deixar o gravador com a voz de Lia,Deixar o gravador com a voz de Lia,Leave the recorder with Lia's voice,Laisser le magnéto avec la voix de Lia,Dejar la grabadora con la voz de Lia
+Voltar à aldeia e pensar,Voltar à aldeia e pensar,Go back to the village and think,Retourner au village et réfléchir,Volver a la aldea y pensar
+Subir,Subir,Go up,Monter,Subir
+"Aqui embaixo, quem chama é encontrado.","Aqui embaixo, quem chama é encontrado.","Down here, whoever calls gets found.","Ici en bas, celui qui appelle est trouvé.","Aquí abajo, a quien llama lo encuentran."
+"DAVI — Trancada por rádio. Falta a frequência da porta.
+A estação de escuta, na floresta, deve ter: tarefa Vozes na Frequência.","DAVI — Trancada por rádio. Falta a frequência da porta.
+A estação de escuta, na floresta, deve ter: tarefa Vozes na Frequência.","DAVI — Locked by radio. I need the door's frequency.
+The listening station in the forest should have it: task Voices on the Frequency.","DAVI — Verrouillée par radio. Il me manque la fréquence.
+La station d'écoute, en forêt, doit l'avoir : tâche Des voix sur la fréquence.","DAVI — Cerrada por radio. Falta la frecuencia de la puerta.
+La estación de escucha, en el bosque, debe tenerla: tarea Voces en la frecuencia."
+"DAVI — Desculpa, Tomé.","DAVI — Desculpa, Tomé.","DAVI — I'm sorry, Tomé.","DAVI — Pardon, Tomé.","DAVI — Perdón, Tomé."
+"Sem energia, nada fica trancado. Ela também não.
+Lanterna: ela não vê luz. Fita: ela ainda ouve.","Sem energia, nada fica trancado. Ela também não.
+Lanterna: ela não vê luz. Fita: ela ainda ouve.","With no power, nothing stays locked. Neither does she.
+Flashlight: she can't see it. Tape: she still hears it.","Sans courant, rien ne reste fermé. Elle non plus.
+Lampe : elle ne voit pas la lumière. Bande : elle entend toujours.","Sin energía, nada queda cerrado. Ella tampoco.
+Linterna: ella no ve la luz. Cinta: ella todavía oye."
+DAVI — Você soltou os animais para esconder uma coisa só.,DAVI — Você soltou os animais para esconder uma coisa só.,DAVI — You freed the animals to hide a single thing.,DAVI — Tu as libéré les animaux pour cacher une seule chose.,DAVI — Soltaste a los animales para esconder una sola cosa.
+DAVI — Eu não vou esconder mais nada.,DAVI — Eu não vou esconder mais nada.,DAVI — I won't hide anything anymore.,"DAVI — Moi, je ne cacherai plus rien.",DAVI — Yo no voy a esconder nada más.
+O chiado dos rádios dói nela: aqui no Núcleo ela não entra.,O chiado dos rádios dói nela: aqui no Núcleo ela não entra.,The radio hiss hurts her: she won't come into the Core.,Le souffle des radios lui fait mal : elle n'entre pas dans le Noyau.,El zumbido de las radios le duele: aquí en el Núcleo no entra.
+"DAVI — Iara falou de uma gruta com água, do outro lado da serra.","DAVI — Iara falou de uma gruta com água, do outro lado da serra.","DAVI — Iara told me about a cave with water, beyond the ridge.","DAVI — Iara m'a parlé d'une grotte avec de l'eau, derrière la crête.","DAVI — Iara habló de una gruta con agua, al otro lado de la sierra."
+"DAVI — A Lia dizia: vem cá, devagar. Ela vai lembrar.","DAVI — A Lia dizia: vem cá, devagar. Ela vai lembrar.","DAVI — Lia used to say: come here, slowly. She'll remember.","DAVI — Lia disait : viens là, doucement. Elle s'en souviendra.","DAVI — Lia decía: ven aquí, despacio. Ella se acordará."
+"Da voz de Lia ela nunca se cansa. Chame e siga na frente:
+ela vem até o som. Os nichos do lado são seguros.","Da voz de Lia ela nunca se cansa. Chame e siga na frente:
+ela vem até o som. Os nichos do lado são seguros.","She never tires of Lia's voice. Call and stay ahead:
+she comes to the sound. The side niches are safe.","Elle ne se lasse jamais de la voix de Lia. Appelez et restez devant :
+elle vient vers le son. Les niches sur le côté sont sûres.","De la voz de Lia nunca se cansa. Llama y ve por delante:
+ella viene al sonido. Los nichos del lado son seguros."
+Ela está encostada na porta.,Ela está encostada na porta.,She is leaning against the door.,Elle est appuyée contre la porte.,Está apoyada en la puerta.
+DAVI — Lia?,DAVI — Lia?,DAVI — Lia?,DAVI — Lia ?,DAVI — ¿Lia?
+"Ela bate na porta. Você respondeu, e chamar funcionou.","Ela bate na porta. Você respondeu, e chamar funcionou.","She pounds on the door. You answered, and calling worked.","Elle frappe à la porte. Vous avez répondu, et appeler a marché.","Golpea la puerta. Respondiste, y llamar funcionó."
+DAVI — Não.,DAVI — Não.,DAVI — No.,DAVI — Non.,DAVI — No.
+Ela para de chamar.,Ela para de chamar.,She stops calling.,Elle cesse d'appeler.,Deja de llamar.
+"Atrás da porta, cada vez mais longe, alguém ainda chama o seu nome.","Atrás da porta, cada vez mais longe, alguém ainda chama o seu nome.","Behind the door, farther and farther away, someone still calls your name.","Derrière la porte, de plus en plus loin, quelqu'un crie encore votre nom.","Tras la puerta, cada vez más lejos, alguien aún dice tu nombre."
+"DAVI — Aqui é Davi Moura, no Vale. Frequência 17.","DAVI — Aqui é Davi Moura, no Vale. Frequência 17.","DAVI — This is Davi Moura, in the Valley. Frequency 17.","DAVI — Ici Davi Moura, dans la Vallée. Fréquence 17.","DAVI — Aquí Davi Moura, en el Valle. Frecuencia 17."
+DAVI — Não houve acidente químico. Houve um animal que aprendeu a falar.,DAVI — Não houve acidente químico. Houve um animal que aprendeu a falar.,DAVI — There was no chemical accident. There was an animal that learned to speak.,DAVI — Il n'y a pas eu d'accident chimique. Il y a eu un animal qui a appris à parler.,DAVI — No hubo accidente químico. Hubo un animal que aprendió a hablar.
+DAVI — Queriam vender. Minha irmã trancou ele aqui e ficou.,DAVI — Queriam vender. Minha irmã trancou ele aqui e ficou.,DAVI — They wanted to sell it. My sister locked it down here and stayed.,DAVI — Ils voulaient le vendre. Ma sœur l'a enfermé ici et elle est restée.,DAVI — Querían venderlo. Mi hermana lo encerró aquí y se quedó.
+DAVI — O nome dela era Lia Moura. Escrevam isso.,DAVI — O nome dela era Lia Moura. Escrevam isso.,DAVI — Her name was Lia Moura. Write that down.,DAVI — Elle s'appelait Lia Moura. Notez-le.,DAVI — Se llamaba Lia Moura. Escriban eso.
+"[rádio] — Vale, aqui é a guarda costeira. Repita a sua posição.","[rádio] — Vale, aqui é a guarda costeira. Repita a sua posição.","[radio] — Valley, this is the coast guard. Repeat your position.","[radio] — Vallée, ici les garde-côtes. Répétez votre position.","[radio] — Valle, aquí la guardia costera. Repita su posición."
+[rádio] — Aqui é a Gênesis. Não toquem no animal. Estamos a caminho.,[rádio] — Aqui é a Gênesis. Não toquem no animal. Estamos a caminho.,[radio] — This is Genesis. Do not touch the animal. We are on our way.,[radio] — Ici Genesis. Ne touchez pas à l'animal. Nous arrivons.,[radio] — Aquí Génesis. No toquen al animal. Vamos en camino.
+DAVI — Agora todos sabem. Os bons e os outros.,DAVI — Agora todos sabem. Os bons e os outros.,DAVI — Now everyone knows. The good ones and the others.,DAVI — Maintenant tout le monde sait. Les bons et les autres.,DAVI — Ahora todos lo saben. Los buenos y los otros.
+[Lia] — Vem cá. Devagar. Isso.,[Lia] — Vem cá. Devagar. Isso.,[Lia] — Come here. Slowly. That's it.,[Lia] — Viens là. Doucement. C'est ça.,[Lia] — Ven aquí. Despacio. Eso es.
+— Vem cá. Devagar. Isso.,— Vem cá. Devagar. Isso.,— Come here. Slowly. That's it.,— Viens là. Doucement. C'est ça.,— Ven aquí. Despacio. Eso es.
+"DAVI — Fica com ela, Lia. Só a voz.","DAVI — Fica com ela, Lia. Só a voz.","DAVI — Stay with her, Lia. Just the voice.","DAVI — Reste avec elle, Lia. Juste la voix.","DAVI — Quédate con ella, Lia. Solo la voz."
+Ela ainda não está no fundo. Espere.,Ela ainda não está no fundo. Espere.,She isn't at the back yet. Wait.,Elle n'est pas encore au fond. Attendez.,Todavía no está al fondo. Espera.
+Ela deitou ao lado do gravador.,Ela deitou ao lado do gravador.,She lay down beside the recorder.,Elle s'est couchée à côté du magnéto.,Se acostó junto a la grabadora.
+DAVI — Ela não está chamando ninguém. Só quis dizer também.,DAVI — Ela não está chamando ninguém. Só quis dizer também.,DAVI — She isn't calling anyone. She just wanted to say it too.,DAVI — Elle n'appelle personne. Elle voulait juste le dire aussi.,DAVI — No está llamando a nadie. Solo quiso decirlo también.
+IARA — A enfermaria apagou de noite. O Tomé acendeu velas.,IARA — A enfermaria apagou de noite. O Tomé acendeu velas.,IARA — The infirmary went dark last night. Tomé lit candles.,IARA — L'infirmerie s'est éteinte cette nuit. Tomé a allumé des bougies.,IARA — La enfermería se apagó de noche. Tomé encendió velas.
+DAVI — E quem estava doente?,DAVI — E quem estava doente?,DAVI — And the ones who were sick?,DAVI — Et ceux qui étaient malades ?,DAVI — ¿Y los que estaban enfermos?
+IARA — A gente cuida com o que tem. Como antes.,IARA — A gente cuida com o que tem. Como antes.,IARA — We care for them with what we have. Like before.,IARA — On les soigne avec ce qu'on a. Comme avant.,IARA — Los cuidamos con lo que hay. Como antes.
+IARA — Escuta. Nada.,IARA — Escuta. Nada.,IARA — Listen. Nothing.,IARA — Écoute. Rien.,IARA — Escucha. Nada.
+IARA — Estão vindo. Eu nunca vi nada tão alto.,IARA — Estão vindo. Eu nunca vi nada tão alto.,IARA — They're coming. I've never seen anything so high.,IARA — Ils arrivent. Je n'ai jamais rien vu d'aussi haut.,IARA — Ya vienen. Nunca vi nada tan alto.
+DAVI — Uns vêm ajudar. Outros vêm buscar ela.,DAVI — Uns vêm ajudar. Outros vêm buscar ela.,DAVI — Some come to help. Others come to take her.,DAVI — Certains viennent aider. D'autres viennent la prendre.,DAVI — Unos vienen a ayudar. Otros vienen por ella.
+IARA — Como a gente sabe quais?,IARA — Como a gente sabe quais?,IARA — How do we know which?,IARA — Comment savoir lesquels ?,IARA — ¿Cómo sabemos cuáles?
+DAVI — Escutando.,DAVI — Escutando.,DAVI — By listening.,DAVI — En écoutant.,DAVI — Escuchando.
+IARA — Ouviu? Não é socorro. Ela está dizendo vem cá.,IARA — Ouviu? Não é socorro. Ela está dizendo vem cá.,IARA — Hear that? It isn't help. She's saying come here.,IARA — Tu entends ? Pas au secours. Elle dit viens là.,IARA — ¿Oíste? No es socorro. Está diciendo ven aquí.
+DAVI — É o que a Lia dizia para acalmar os animais.,DAVI — É o que a Lia dizia para acalmar os animais.,DAVI — It's what Lia said to calm the animals.,DAVI — C'est ce que Lia disait pour calmer les animaux.,DAVI — Es lo que Lia decía para calmar a los animales.
+IARA — E a manada respondeu.,IARA — E a manada respondeu.,IARA — And the herd answered.,IARA — Et le troupeau a répondu.,IARA — Y la manada respondió.
+"DAVI — Pronto, Lia. Agora dá para ouvir o vento.","DAVI — Pronto, Lia. Agora dá para ouvir o vento.","DAVI — There, Lia. Now you can hear the wind.","DAVI — Voilà, Lia. Maintenant on entend le vent.","DAVI — Listo, Lia. Ahora se oye el viento."
+"DAVI — Eles ouviram, Lia. Todos eles.","DAVI — Eles ouviram, Lia. Todos eles.","DAVI — They heard you, Lia. All of them.","DAVI — Ils ont entendu, Lia. Tous.","DAVI — Te oyeron, Lia. Todos ellos."
+DAVI — Ela ficou com a sua voz. Eu fico com o resto.,DAVI — Ela ficou com a sua voz. Eu fico com o resto.,DAVI — She kept your voice. I'll keep the rest.,"DAVI — Elle a gardé ta voix. Moi, je garde le reste.",DAVI — Ella se quedó con tu voz. Yo me quedo con el resto.
+IARA — Vem. Tem gente esperando você.,IARA — Vem. Tem gente esperando você.,IARA — Come. There are people waiting for you.,IARA — Viens. Des gens t'attendent.,IARA — Ven. Hay gente esperándote.
+Deixar o rádio,Deixar o rádio,Leave the radio,Laisser la radio,Dejar la radio
+"Cortar, contar ou levar. Escolha com a mão.","Cortar, contar ou levar. Escolha com a mão.","Cut, tell or lead. Choose with your hand.","Couper, raconter ou guider. Choisissez de votre main.","Cortar, contar o llevar. Elige con la mano."
+"Ela ficou no escuro, atrás da porta de aço.
+Na aldeia, as noites voltaram a ter velas.","Ela ficou no escuro, atrás da porta de aço.
+Na aldeia, as noites voltaram a ter velas.","She stayed in the dark, behind the steel door.
+In the village, the nights have candles again.","Elle est restée dans le noir, derrière la porte d'acier.
+Au village, les nuits ont retrouvé leurs bougies.","Ella quedó a oscuras, tras la puerta de acero.
+En la aldea, las noches vuelven a tener velas."
+"O mundo sabe o que a Gênesis fez no Vale.
+Também sabe que existe um animal que fala.","O mundo sabe o que a Gênesis fez no Vale.
+Também sabe que existe um animal que fala.","The world knows what Genesis did in the Valley.
+It also knows there is an animal that speaks.","Le monde sait ce que Genesis a fait dans la Vallée.
+Il sait aussi qu'il existe un animal qui parle.","El mundo sabe lo que Génesis hizo en el Valle.
+También sabe que existe un animal que habla."
+"Ela vive longe de todos, com a voz de quem cuidou dela.
+Ninguém mais desceu atrás de um chamado.","Ela vive longe de todos, com a voz de quem cuidou dela.
+Ninguém mais desceu atrás de um chamado.","She lives far from everyone, with the voice of the one who cared for her.
+No one else went down after a call.","Elle vit loin de tous, avec la voix de celle qui a pris soin d'elle.
+Plus personne n'est descendu en suivant un appel.","Vive lejos de todos, con la voz de quien la cuidó.
+Nadie más bajó siguiendo una llamada."
+"Finais vistos: %d de 3    Jogo completado: %d%%
+Pela placa da aldeia dá para voltar ao Núcleo e escolher outro.
+
+[R] continuar explorando     [I] tela inicial     [{Q}] sair","Finais vistos: %d de 3    Jogo completado: %d%%
+Pela placa da aldeia dá para voltar ao Núcleo e escolher outro.
+
+[R] continuar explorando     [I] tela inicial     [{Q}] sair","Endings seen: %d of 3    Game completed: %d%%
+The village signpost takes you back to the Core to choose another.
+
+[R] keep exploring     [I] title screen     [{Q}] quit","Fins vues : %d sur 3    Jeu terminé : %d%%
+Le panneau du village ramène au Noyau pour en choisir une autre.
+
+[R] continuer à explorer     [I] écran titre     [{Q}] quitter","Finales vistos: %d de 3    Juego completado: %d%%
+El letrero de la aldea lleva al Núcleo para elegir otro.
+
+[R] seguir explorando     [I] pantalla inicial     [{Q}] salir"
+TOMÉ — A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.,TOMÉ — A enfermaria ficou no escuro. Mas hoje todo mundo dormiu.,TOMÉ — The infirmary went dark. But tonight everyone slept.,"TOMÉ — L'infirmerie est dans le noir. Mais cette nuit, tout le monde a dormi.",TOMÉ — La enfermería quedó a oscuras. Pero hoy todos durmieron.
+TOMÉ — O rádio não para. Vem médico. Vem soldado também.,TOMÉ — O rádio não para. Vem médico. Vem soldado também.,TOMÉ — The radio won't stop. Doctors are coming. Soldiers too.,TOMÉ — La radio n'arrête pas. Des médecins arrivent. Des soldats aussi.,TOMÉ — La radio no para. Vienen médicos. También soldados.
+"TOMÉ — A luz continua, e ninguém chama lá fora. Obrigado.","TOMÉ — A luz continua, e ninguém chama lá fora. Obrigado.","TOMÉ — The light is still on, and no one calls out there. Thank you.","TOMÉ — La lumière est toujours là, et plus personne n'appelle dehors. Merci.","TOMÉ — La luz sigue, y nadie llama allá afuera. Gracias."

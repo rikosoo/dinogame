@@ -63,13 +63,15 @@ func piso(p: Vector3) -> Array:
 func dentro(p: Vector3) -> bool:
 	return absf(p.x - CABANA.x) < 3.7 and absf(p.z - CABANA.y) < 2.9
 
-func _ready() -> void:
+func _init() -> void:
 	numero = 17
 	missao = "abrigo"
+	seguro = COMECO
+
+func _ready() -> void:
 	meia = 84.0
 	z_sul = 90.0
 	z_norte = -120.0
-	seguro = COMECO
 	_rng.seed = 17
 	_r.seed = 23
 	_r.frequency = 0.018
@@ -109,7 +111,7 @@ func _ready() -> void:
 	Missoes.achar(missao)
 	Missoes.seguida = missao
 	repor()
-	_dia = SOL[clampi(Missoes.passo[missao], 0, 6)]
+	_dia = _sol_de_agora()
 	_por_sol()
 
 # ---------- montagem ----------
@@ -599,10 +601,13 @@ func _process(dt: float) -> void:
 	if _brasa.light_energy > 0:
 		for r in _rolos:
 			r.rotation.y -= dt * 2.2
-	var quer: float = SOL[clampi(Missoes.passo[missao], 0, 6)]
+	var quer := _sol_de_agora()
 	if absf(quer - _dia) > 0.001:
 		_dia = move_toward(_dia, quer, dt * 0.025)
 		_por_sol()
+
+func _sol_de_agora() -> float:
+	return SOL[clampi(Missoes.passo[missao], 0, 6)]
 
 func _pastar(dt: float) -> void:
 	_pasta -= dt

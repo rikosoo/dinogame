@@ -56,7 +56,7 @@ As 20 missões principais estão em [MISSOES.md](MISSOES.md).
 A escolha é uma ação no jogo, não um menu. As missões secundárias mudam quem está presente e o que Davi sabe.
 - **Silêncio:** cortar a energia. A Imitadora fica presa e a comunidade perde a enfermaria.
 - **Porta aberta:** revelar tudo ao mundo. A verdade sai, e com ela quem quer a tecnologia.
-- **Coexistência** (exige a história de Iara e "Frequência 17"): levar a Imitadora para uma caverna isolada, guiando-a com a voz gravada de Lia.
+- **Coexistência** (exige a secundária "Vozes na Frequência"; antes, "Frequência 17"): levar a Imitadora para uma caverna isolada, guiando-a com a voz gravada de Lia.
 
 **O destino de Lia:** ela viveu mais catorze anos na região. Davi encontra o abrigo e o túmulo dela, cuidado por Iara, a criança que Lia criou.
 

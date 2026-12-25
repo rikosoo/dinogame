@@ -225,7 +225,7 @@ func escurecer(s := 3.0) -> void:
 	tw.tween_property(_preto, "color:a", 1.0, s)
 	await tw.finished
 
-func encerrar(titulo := "FIM DA DEMONSTRAÇÃO", texto := "") -> void:
+func encerrar(titulo: String, texto := "") -> void:
 	await escurecer()
 	_mostrar(_titulo, titulo, 0, 1.0)
 	_mostrar(_sub, texto, 0, 2.0)
