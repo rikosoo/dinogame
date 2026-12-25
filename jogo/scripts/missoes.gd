@@ -35,13 +35,13 @@ const LISTA := {
 		"passos": ["Ele ronda a rua. Entre na farmácia, ao lado do ônibus.", "Dê corda no despertador, junto da vitrine.", "Enquanto ele olha o barulho, saia pela outra porta e vá até o mercado.", "Ache a saída dos fundos do mercado.", "Atravesse a rua até o cinema.", "Passe pelo cinema. Há vidro no chão: ande agachado.", "Atravesse a avenida até o hotel.", "Siga pelo hotel. Agache debaixo das janelas.", "Chegue à porta da central telefônica."]},
 	"avisou": {"nome": "Quem Avisou", "pista": Vector2.INF,
 		"historia": 10, "fim": "Lia ligou para a cidade inteira dois dias antes do acidente. Ninguém morreu aqui.",
-		"passos": ["Um telefone toca no salão. Atenda, longe das janelas.", "Ligue as baterias, na sala dos fundos à esquerda.", "Baixe as quatro cortinas de aço do salão.", "Leia o registro no arquivo, nos fundos à direita.", "Ouça as cinco ligações na mesa das telefonistas.", "Ligue as cinco linhas na ordem em que foram feitas.", "Uma sexta linha acendeu. Ouça.", "Ele arrancou uma cortina. Desligue as baterias.", "Passe agachado e saia pela porta do arquivo."]},
+		"passos": ["Um telefone toca no salão. Atenda, longe das janelas.", "Ache um cabo de bateria no salão e ligue a chave, na sala dos fundos à esquerda.", "Baixe as quatro cortinas de aço do salão.", "Leia o registro no arquivo, nos fundos à direita.", "Ouça as cinco ligações na mesa das telefonistas.", "Ligue as cinco linhas na ordem em que foram feitas.", "Uma sexta linha acendeu. Ouça.", "Ele arrancou uma cortina. Desligue as baterias.", "Passe agachado e saia pela porta do arquivo."]},
 	"sirene": {"nome": "A Sirene", "pista": Vector2.INF,
 		"historia": 11, "fim": "A sirene foi ligada por rádio, de fora da cidade. Alguém sabe que ele está aqui.",
 		"passos": ["Três alto-falantes chamam tudo o que caça. Corte o cabo de um poste.", "Corte o cabo do outro poste, quando o T. rex sair de lá.", "Entre no quartel dos bombeiros, embaixo da torre.", "Corte o cabo da torre, no fundo do quartel.", "Atravesse o pátio e desça pela galeria."]},
 	"pantano": {"nome": "Água Parada", "pista": Vector2.INF,
 		"historia": 12, "fim": "A corrente leva a um prédio da Gênesis, debaixo d'água. As luzes ainda estão acesas.",
-		"passos": ["Atravesse até a primeira ilha, de pedra em pedra.", "Siga pelas pedras até a luz da casa de bombas.", "Abra a comporta, no volante vermelho.", "São três caminhos. Siga as folhas secas que a água leva.", "Abra a escotilha, no telhado do prédio afundado."]},
+		"passos": ["Atravesse até a primeira ilha, de pedra em pedra.", "Siga pelas pedras até a luz da casa de bombas.", "O volante da comporta sumiu. Ache-o na casa de bombas e abra a água.", "São três caminhos. Siga as folhas secas que a água leva.", "Abra a escotilha, no telhado do prédio afundado."]},
 	"submerso": {"nome": "O Laboratório Submerso", "pista": Vector2.INF,
 		"historia": 13, "fim": "A Gênesis queria animais que obedecessem à voz humana. Um deles aprendeu a responder.",
 		"passos": ["Pegue a gravação, na sala de observação.", "Toque a voz de Lia no painel, junto do vidro.", "Ele foi até a voz. Vá pela borda até a sala de treino e pegue a segunda gravação.", "Chame ele de novo no painel e siga pela borda até o arquivo.", "Chame ele mais uma vez e chegue ao auditório.", "Toque as três gravações no projetor."]},
@@ -56,7 +56,7 @@ const LISTA := {
 		"passos": ["Entre no posto de escuta e ligue o receptor.", "Alinhe as três antenas: gire até a voz ficar limpa.", "Faltam duas antenas. Use o alto-falante como isca.", "Falta uma antena.", "Volte ao posto e veja no mapa onde as linhas se cruzam.", "Vá até o lugar onde as três linhas se cruzam.", "Escute."]},
 	"abrigo": {"nome": "O Abrigo de Lia", "pista": Vector2.INF,
 		"historia": 17, "fim": "Lia viveu catorze anos aqui, chamando. A voz lá embaixo não é dela.",
-		"passos": ["Siga Iara.", "Entre na cabana.", "Veja o que Lia deixou na cabana: são quatro coisas.", "Conserte o gravador, em cima da mesa.", "Procure Iara, atrás da cabana.", "Deixe alguma coisa para Lia.", "Escute."]},
+		"passos": ["Siga Iara.", "Entre na cabana.", "Veja o que Lia deixou na cabana: são quatro coisas.", "Conserte o gravador: ache uma correia e pilhas na cabana.", "Procure Iara, atrás da cabana.", "Deixe alguma coisa para Lia.", "Escute."]},
 	"cartoes": {"nome": "Três Cartões", "pista": Vector2.INF,
 		"historia": 18, "fim": "Tomé religou a energia para a enfermaria. Ela agora sabe dizer o seu nome.",
 		"passos": ["Desça com o cartão de Lia. Passe na porta.", "Ache os três cartões: energia, vozes e berçário, em qualquer ordem.", "Passe os três cartões na porta grande do salão.", "A porta está abrindo. Fique longe do barulho.", "Passe pela porta sem ser ouvido."]},
@@ -88,12 +88,27 @@ const LISTA := {
 	"promessa": {"nome": "A Promessa", "pista": Promessa.LAMPARINA,
 		"fim": "Anselmo morreu de dia, a caminho de casa. Nilda não deixou ninguém no portão.",
 		"passos": ["Siga o rastro de sangue, a oeste da lamparina.", "Um bicho pequeno levou o relógio. Chegue agachado, ou jogue uma pedra perto dele.", "Leve as coisas a Nilda, na aldeia do fim do vale.", "Mostre a Nilda as coisas que provam a que horas ele morreu.", "Descanse junto do fogo até a noite.", "Fique no portão com Nilda, sem luz. Se ela andar para fora, segure a mão dela.", "Fale com Nilda, ao lado do portão."]},
+	"l_luz": {"nome": "Nos Olhos Dele", "pista": Licoes.LUZ,
+		"fim": "O Dilofossauro foge de luz nos olhos. Alguém ensinou isso a uma criança.",
+		"passos": ["Um desenho mostra um bicho que foge da luz. Toque o chocalho para chamá-lo.", "Acenda a lanterna e mire nos olhos do Dilofossauro até ele fugir.", "Pegue o desenho na árvore."]},
+	"l_pedra": {"nome": "Uma Pedra Basta", "pista": Licoes.PEDRA,
+		"fim": "Abaixado, você não parece uma presa. E uma pedra manda o Quetzalcoatlus embora.",
+		"passos": ["Um desenho mostra um pescoço comprido e alguém abaixado. Toque o chocalho.", "Agache perto do Quetzalcoatlus e depois acerte uma pedra nele.", "Pegue o desenho na árvore."]},
+	"l_parado": {"nome": "O Que Não se Mexe", "pista": Licoes.PARADO,
+		"fim": "O T. rex procura o que se mexe. Agachado no capim, sem luz, você some.",
+		"passos": ["Um desenho mostra alguém parado ao lado de um T. rex. Toque o chocalho.", "Agache no capim, junto do pano vermelho, sem luz, e deixe o T. rex passar.", "Pegue o desenho na árvore."]},
+	"l_agua": {"nome": "Longe de Você", "pista": Licoes.AGUA,
+		"fim": "O Espinossauro vai atrás da água que se mexe. Então mexa a água longe de você.",
+		"passos": ["Um desenho mostra uma vela na água, atrás de uma pedra. Toque o chocalho.", "Jogue uma pedra longe, no lago, e vá agachado até o pano vermelho.", "Pegue o desenho na árvore."]},
+	"l_lado": {"nome": "Saia da Frente", "pista": Licoes.LADO,
+		"fim": "O Carnotauro corre reto. Quem espera e sai de lado fica para trás dele.",
+		"passos": ["Um desenho mostra um bicho de chifres passando reto. Toque o chocalho.", "Espere o Carnotauro chegar perto e saia de lado.", "Pegue o desenho na árvore."]},
 	"antes": {"nome": "Antes do Silêncio", "pista": Vector2.INF,
 		"fim": "A cidade sabia, e escolheu não avisar. O silêncio começou antes do acidente.",
 		"passos": ["Pegue o lampião, na traseira da ambulância.", "Leve o lampião ao hospital e deixe-o no balcão.", "Ouça a fita da doutora, no balcão.", "As pilhas acabaram. Ache outras na ala dos leitos.", "Volte ao balcão e ouça o resto da fita, perto da luz.", "Pegue a chave da sala 3 no casaco da doutora.", "Leve o lampião até a escola, apagado na rua.", "Abra a sala 3 e deixe o lampião na mesa.", "Ouça a votação. Repare em quem levanta a mão.", "Ache a cadeira de quem não levantou a mão.", "Ouça a fita que ele escondeu.", "Decida: leve a fita a Tomé ou deixe-a na cadeira dele.", "Fale com Tomé, na aldeia."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
-		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
+		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
 	"foto": {"nome": "A Última Fotografia", "pista": Vector2(-3, 88),
 		"fim": "A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.",
 		"passos": ["Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”", "Ache o lugar da foto: “A margem leste do lago. Não entre na água.”", "Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”"]},
@@ -130,6 +145,7 @@ var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
 var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
 var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou "levaram"
 var fita := ""                   # Antes do Silencio: "levou" a fita a Tome ou "deixou" na cadeira
+var itens := {}                  # coisas achadas para uma tarefa: "volante", "alicate_torre"...
 var carta := ""                  # A Promessa: "aberta" se ele leu a carta de Anselmo
 var rex_no_mapa := Vector2.INF   # onde anda o T. rex da charneca, para quem ficou com o rastreador
 var onde_torre := Mundo.TORRES[0]  # a torre apagada mais perto, para o mapa
@@ -154,6 +170,7 @@ func zerar() -> void:
 	rastreador = ""
 	carta = ""
 	fita = ""
+	itens = {}
 	rex_no_mapa = Vector2.INF
 	rede = ""
 	onde_torre = Mundo.TORRES[0]
@@ -187,6 +204,7 @@ func aplicar(v: Dictionary) -> void:
 	rastreador = v.get("rastreador", "")
 	carta = v.get("carta", "")
 	fita = v.get("fita", "")
+	itens = v.get("itens", {}).duplicate()
 
 func salvar() -> void:
 	if not gravar:
@@ -196,7 +214,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "itens": itens.duplicate(), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -250,6 +268,18 @@ func caminho(id: String) -> Array:
 	var de: int = FINAIS.get(final, 1)
 	return [0] + range(de, {1: 5, 5: 10, 10: 15}[de]) + [15]
 
+## Um item de tarefa. Cada um so se acha uma vez por partida.
+func pegar(q: String) -> bool:
+	if itens.has(q):
+		return false
+	itens[q] = true
+	salvar()
+	mudou.emit("", "")
+	return true
+
+func tem(q: String) -> bool:
+	return itens.has(q)
+
 func visitar(lugar: String) -> bool:
 	if lugares.has(lugar):
 		return false
@@ -282,6 +312,7 @@ func alvo(id: String) -> Vector2:
 		"frequencia": return onde_torre
 		"homem": return [Mundo.ELIAS, Mundo.ELIAS, Eremita.POCAS[0], Eremita.CAMA + Vector2(-2.2, -2.5), Mundo.ELIAS, Mundo.ELIAS][p]
 		"promessa": return [Promessa.CORPO, Promessa.CORPO, Mundo.torre() + Vector2(0, -20)][mini(p, 2)]
+		"l_luz", "l_pedra", "l_parado", "l_agua", "l_lado": return Licoes.alvo(id, p)
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

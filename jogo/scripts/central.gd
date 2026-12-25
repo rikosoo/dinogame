@@ -23,6 +23,7 @@ var dono: Dono
 var janelas: Array[Dictionary] = []              # as duas da frente, depois as quatro do salao
 var telefone: Ponto
 var chave_geral: Ponto
+var cabo: Ponto
 var registro: Ponto
 var linhas: Array[Dictionary] = []
 var sexta: Ponto
@@ -302,6 +303,15 @@ func _as_baterias() -> void:
 	l._luz(l, Vector3(-1.4, 1.9, -25.5), Color(0.95, 0.35, 0.20), 0.5, 4.0)
 	chave_geral = l._ponto(l, Vector3(-0.8, 1.3, -25.5), "Segure para ligar as baterias", 1.6, 2.2)
 	chave_geral.usado.connect(_virar_chave)
+	# o cabo entre as baterias e a chave ficou na outra mesa do salao
+	cabo = l._achado(l, Vector3(3.4, 0.86, -13.4), "cabo_bateria", "Pegar o cabo de bateria", "Um cabo grosso, com garras. É o que falta nas baterias.", _acertar_cabo, 2.5)
+	for k in 3:
+		var aro := TorusMesh.new()
+		aro.inner_radius = 0.15
+		aro.outer_radius = 0.18
+		l._malha(cabo, aro, Vector3(0.01 * k, -0.07 + k * 0.03, 0), l._cor(Color(0.32, 0.05, 0.04), 0.0, 0.6))
+	for s: float in [-0.10, 0.10]:
+		l._bloco(cabo, Vector3(s, -0.06, 0.26), Vector3(0.05, 0.04, 0.16), Kit.material("latao"), false, Vector3(0, s * 3, 0))
 
 func _o_arquivo() -> void:
 	for x: float in [3.4, 6.2]:
@@ -369,6 +379,7 @@ func _pontos() -> void:
 	chave_geral.ativo = s == 1 or s == 7
 	chave_geral.progresso = 0.0
 	chave_geral.texto = "Segure para desligar as baterias" if s == 7 else "Segure para ligar as baterias"
+	_acertar_cabo()
 	registro.ativo = s >= 3
 	sexta.ativo = s == 6
 	_lamp_sexta.material_override = _aceso if s == 6 else _apagado
@@ -380,6 +391,18 @@ func _pontos() -> void:
 	for j in janelas:
 		if j.has("ponto"):
 			j.ponto.ativo = not j.fechada and s >= 2 and s < 7
+
+func _acertar_cabo() -> void:
+	var s: int = Missoes.passo[missao]
+	var falta: bool = s < 2 and not Missoes.tem("cabo_bateria")
+	cabo.ativo = falta
+	cabo.visible = falta
+	chave_geral.segurar = 0.0 if falta else 1.6
+	if falta:
+		chave_geral.texto = "Olhar a chave geral"
+
+func levando() -> Array:
+	return [tr("Cabo de bateria")] if Missoes.tem("cabo_bateria") and Missoes.passo[missao] == 1 else []
 
 func _energia(sim: bool) -> void:
 	for q in _lampadas:
@@ -409,6 +432,7 @@ func alvo(id: String) -> Vector2:
 	var sala_ := 0 if p.z > SALAO else 1 if p.z > FUNDOS else 2 if p.x < 0 else 3
 	match Missoes.passo[id]:
 		0: return Vector2(0, SALAO) if sala_ == 0 else Vector2(-9.6, -13)
+		1 when cabo.ativo and sala_ != 0: return Vector2(3.4, -13.4) if sala_ == 1 else Vector2(-10.4 if sala_ == 2 else 10.4, FUNDOS)
 		1, 7: return Vector2(0, SALAO) if sala_ == 0 else Vector2(-0.8, -25.5) if sala_ == 2 else Vector2(-10.4, FUNDOS) if sala_ == 1 else Vector2(10.4, FUNDOS)
 		2:
 			if sala_ == 2:
@@ -445,6 +469,9 @@ func _atender() -> void:
 	abrigar(Vector2(-6.4, -14.6))
 
 func _virar_chave() -> void:
+	if cabo.ativo:
+		legenda.emit("Falta o cabo entre as baterias e a chave. Deve haver um no salão.", 4.5)
+		return
 	var liga: bool = Missoes.passo[missao] == 1
 	if not _passar(1 if liga else 7):
 		return

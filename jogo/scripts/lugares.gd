@@ -23,6 +23,7 @@ var chifres := Chifres.new()
 var guia := Guia.new()
 var torres := Torres.new()
 var eremita := Eremita.new()
+var alicate: Ponto
 var promessa := Promessa.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
@@ -184,6 +185,17 @@ func _casa(p: Vector2, giro: float, ruina: int) -> Node3D:
 func _ponto(pai: Node3D, p: Vector3, t: String, tempo := 0.0, alcance := 1.7) -> Ponto:
 	var n := Ponto.criar(pai, p, t, tempo)
 	n.alcance = alcance
+	return n
+
+## Um item de tarefa: pega-se uma vez por partida e aparece no canto da tela enquanto serve.
+func _achado(pai: Node3D, p: Vector3, chave: String, t: String, diz: String, depois: Callable, alcance := 2.4) -> Ponto:
+	var n := _ponto(pai, p, t, 0.0, alcance)
+	n.usado.connect(func() -> void:
+		if not Missoes.pegar(chave):
+			return
+		campo.davi._tocar(Kit.som("item"), -6, 0.9)
+		campo.legenda.emit(diz, 4.5)
+		depois.call())
 	return n
 
 # ---------- montagem ----------
@@ -418,6 +430,28 @@ func _clareira() -> void:
 		cabos.append(n)
 	for i in clampi(Missoes.passo["gigante"] - 1, 0, 3):
 		_cortado(cabos[i])
+	# a caixa de ferramentas de quem subiu na torre
+	var cx := _grupo(Mundo.GIGANTE + Vector2(-8.6, -3.6), 0.5)
+	var verm := _cor(Color(0.42, 0.08, 0.05), 0.0, 0.5)
+	_bloco(cx, Vector3(0, 0.12, 0), Vector3(0.62, 0.24, 0.30), verm)
+	_bloco(cx, Vector3(0, 0.33, -0.22), Vector3(0.62, 0.05, 0.30), verm, false, Vector3(1.2, 0, 0))
+	_luz(cx, Vector3(0, 0.9, 0.4), Color(1, 0.72, 0.42), 0.8, 3.4)
+	alicate = _achado(cx, Vector3(0, 0.3, 0), "alicate_torre", "Pegar o alicate", "Um alicate de cortar cabo. O dono não voltou para buscar.", _com_alicate, 2.6)
+	for s: float in [-1.0, 1.0]:
+		_bloco(alicate, Vector3(s * 0.05, 0.0, 0.10), Vector3(0.03, 0.03, 0.34), _cor(Color(0.65, 0.42, 0.06)), false, Vector3(0, s * 0.16, 0))
+	_bloco(alicate, Vector3(0, 0.0, -0.12), Vector3(0.08, 0.03, 0.12), Kit.material("metal"), false)
+	_com_alicate()
+
+func tem_alicate() -> bool:
+	return Missoes.tem("alicate_torre") or Missoes.passo["gigante"] >= 2      # partidas antigas ja soltavam a mao
+
+func _com_alicate() -> void:
+	var tem := tem_alicate()
+	alicate.ativo = not tem
+	alicate.visible = not tem
+	for n in cabos:
+		n.texto = "Segure para soltar o cabo" if tem else "Olhar o cabo"
+		n.segurar = 3.5 if tem else 0.0
 
 func _sangue(g: Node3D) -> void:
 	for q: Array in [[Vector3(1.6, 0, 1.4), 4.5], [Vector3(-1.4, 0, -1.6), 3.4], [Vector3(3.6, 0, 3.8), 1.8]]:
@@ -434,6 +468,9 @@ func _cortado(n: Ponto) -> void:
 	n.get_node("cabo").visible = false
 
 func _soltar(n: Ponto) -> void:
+	if not tem_alicate():
+		campo.legenda.emit("O aço está esticado demais para soltar com a mão. Falta uma ferramenta.", 4.5)
+		return
 	_cortado(n)
 	campo.davi._tocar(Kit.som("estalo"), 0, 0.7)
 	ferido.falar("canto_gigante", 6)

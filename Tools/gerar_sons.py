@@ -348,3 +348,16 @@ for q,(v,p,s,fs) in dict(
     for i,f in enumerate(fs): save(f"ves_{q}"+(str(i+1) if len(fs)>1 else ""),gravada(fala(f,p,s,v)),.8)
 for n,f in dict(anos="Vinte e dois anos. E você foi sentar lá.",irmao="Meu irmão estava de turno. Eu disse a todos que foi acidente.",toque="Toque a fita aqui, perto do fogo. Eles têm o direito de ouvir.").items(): save("tome_"+n,rev(lp(fala(f,22,116,"pt-br+m3"),5200),.6,.08),.78)
 save("davi_v5",rev(lp(fala("E houve uma cidade que sabia, e calou. Tenho a fita.",32,125,"pt-br+m3"),5200),.7,.12),.75)
+
+# ---- cabecas ----
+rng=np.random.default_rng(26)
+d=1.0; x=t(d); f=np.interp(x,[0,.08,.35,.5,.62,1],[150,205,170,150,190,120]); e=np.interp(x,[0,.04,.32,.42,.5,.8,1],[0,1,.7,.05,.8,.3,0]); save("balido",rev(np.tanh(2.6*(tone(f)+.6*tone(f*2.01)+.45*tone(f*3.03)+.25*tone(f*4.1)+bp(nz(d),300,1800)*.7))*(.65+.35*np.sin(2*np.pi*27*x))*e,1.1,.3),.7)      # curto e nasal, em dois tempos
+d=1.3; x=t(d); save("cabecada",rev(bp(nz(d),700,4200)*np.exp(-x*70)*2.4+tone(np.interp(x,[0,.05,1.3],[420,210,170]))*np.exp(-x*26)*1.1+tone(np.interp(x,[0,.12,1.3],[120,62,48]))*np.exp(-x*9)*1.3+lp(nz(d),300)*np.exp(-x*14)*.8,2.4,.4),.9)      # osso contra osso, e o eco na mata
+
+# ---- licoes ----
+rng=np.random.default_rng(27)
+d=.9; x=t(d); s=0*x
+for k in range(16):                                                              # ossos secos batendo uns nos outros
+    q=rng.uniform(0,.55); f=rng.uniform(900,2600); s=s+np.where(x>q,np.exp(-np.maximum(0,x-q)*rng.uniform(55,110))*(np.sin(2*np.pi*f*(x-q))+.5*np.sin(2*np.pi*f*2.41*(x-q))),0)*rng.uniform(.4,1)
+save("chocalho",rev(s+bp(nz(d),2500,7000)*np.exp(-x*7)*.10,.9,.2),.6)
+save("iara_desenhos",rev(lp(fala("Esses desenhos são meus. Eu tinha nove anos.",66,132,"pt-br+f2"),6000),.6,.08),.78)

@@ -464,6 +464,9 @@ func _abrir_porta(sim: bool) -> void:
 	_folha.rotation.y = 1.7 if sim else 0.0
 	_tranca.collision_layer = 0 if sim else 1
 
+func levando() -> Array:
+	return [tr("Alicate de corte")] if Missoes.passo[missao] < 4 else []
+
 func alvo(id: String) -> Vector2:
 	if id == "antes" and Missoes.achada(id) and not Missoes.feita(id):
 		return COMECO + Vector2(-4.4, -2.0)

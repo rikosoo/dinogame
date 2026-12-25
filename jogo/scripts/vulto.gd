@@ -17,6 +17,7 @@ const ESPECIES := {
 	"parasaurolophus": {"andar": 0.92, "correr": 5.2, "pisada": "pisada", "db": -12.0, "tremor": 0.12, "alcance": 45.0},
 	"stegosaurus": {"andar": 0.95, "correr": 3.9, "pisada": "pisada", "db": -8.0, "tremor": 0.25, "alcance": 45.0},
 	"ankylosaurus": {"andar": 0.63, "correr": 2.5, "pisada": "pisada", "db": -10.0, "tremor": 0.2, "alcance": 45.0},
+	"pachycephalosaurus": {"andar": 0.51, "correr": 2.04, "nadar": 2.04, "pisada": "folhas", "db": -14.0, "tremor": 0.0, "alcance": 28.0},      # nadar: aqui, a corrida de cabeca baixa
 	"carnotaurus": {"andar": 1.63, "correr": 5.06, "pisada": "pisada", "db": -4.0, "tremor": 0.35, "alcance": 60.0},
 	"dilophosaurus": {"andar": 1.24, "correr": 4.3, "pisada": "folhas", "db": -10.0, "tremor": 0.0, "alcance": 45.0},
 	"compsognathus": {"andar": 0.45, "correr": 1.65, "pisada": "folhas", "db": -26.0, "tremor": 0.0, "alcance": 12.0},
@@ -66,7 +67,7 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	add_child(m)
 	scale = Vector3.ONE * escala
 	anim = m.find_children("*", "AnimationPlayer", true, false)[0]
-	for a in ["Parado", "Andar", "Correr", "Farejar", "Nadar", "AgachadoParado", "AgachadoAndar", "Sentada"]:
+	for a in ["Parado", "Andar", "Correr", "Farejar", "Nadar", "Investir", "AgachadoParado", "AgachadoAndar", "Sentada"]:
 		if anim.has_animation(a):
 			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	voz = Kit.fonte3d(self, maxf(_d.alcance * 1.6, 110.0 if qual == "deinonychus" else 0.0), 4.0)
@@ -100,6 +101,7 @@ const TRONCO := {
 	"parasaurolophus": [[Vector3(1.1, 2.1, 3.4), Vector3(0, 1.3, 0.2)]],
 	"stegosaurus": [[Vector3(1.6, 2.6, 4.0), Vector3(0, 1.4, 0.3)]],
 	"ankylosaurus": [[Vector3(1.8, 1.4, 3.6), Vector3(0, 0.75, 0.0)]],
+	"pachycephalosaurus": [[Vector3(0.7, 1.3, 1.7), Vector3(0, 0.95, 0.0)]],
 }
 
 ## O corpo dos herbivoros baixos barra o caminho inteiro.
@@ -164,7 +166,7 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "carnotaurus": 2.1, "dilophosaurus": 1.7, "compsognathus": 0.3, "iara": 0.9, "tome": 0.9, "nilda": 0.9, "bento": 0.9, "caio": 0.7, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "pachycephalosaurus": 1.1, "carnotaurus": 2.1, "dilophosaurus": 1.7, "compsognathus": 0.3, "iara": 0.9, "tome": 0.9, "nilda": 0.9, "bento": 0.9, "caio": 0.7, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()

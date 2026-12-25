@@ -536,14 +536,19 @@ func _conversar() -> void:
 	_cena += 1
 	var esta := _cena
 	conversa.ativo = false
-	for f: Array in [
+	var falas := [
 			["iara", "IARA — Meu nome é Iara. Nasci aqui. Tem mais gente, do outro lado do vale.", 5.6],
 			["", "DAVI — Aqui? Disseram que ninguém tinha sobrevivido.", 4.2],
 			["radio", "IARA — Você veio pela voz do rádio, não foi? Todos vêm.", 4.8],
 			["voltou", "IARA — Quem vai atrás dela não volta.", 3.8],
 			["", "DAVI — É a minha irmã. Você ficou diferente quando eu disse o nome dela.", 5.0],
 			["rio", "IARA — De manhã, siga o rio. Procure o Tomé. E não fale dessa voz para ninguém.", 6.0],
-			["leva", "IARA — Leva isto. E lembra: eles respeitam quem encara.", 4.6]]:
+			["leva", "IARA — Leva isto. E lembra: eles respeitam quem encara.", 4.6]]
+	if Licoes.quantos() > 0:                        # ele trouxe os desenhos
+		falas.insert(1, ["desenhos", "IARA — Esses desenhos são meus. Eu tinha nove anos.", 4.2])
+		falas.insert(2, ["", "DAVI — Quem ensinou você?", 2.4])
+		falas.insert(3, ["", "Ela olha para o fogo e não responde.", 3.0])
+	for f: Array in falas:
 		if esta != _cena:
 			return
 		if f[0] == "":

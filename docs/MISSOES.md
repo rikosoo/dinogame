@@ -48,6 +48,14 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | 19 | A Voz de Davi | Ela passa a usar a voz dele. O gravador vira a única defesa | A Imitadora | Ela aprendeu a frase com Lia. Ela chama porque chamar funciona | Feita |
 | 20 | Silêncio | A escolha final, feita com uma ação: cortar a energia, abrir a porta ao mundo ou guiá-la para longe com a voz de Lia | A Imitadora | Um dos três finais | Feita |
 
+## Itens das missões
+| Missão | Item | Onde está |
+|---|---|---|
+| 10 | Cabo de bateria | Na mesa do salão da central |
+| 12 | Volante da comporta | Dentro da casa de bombas |
+| 17 | Correia e pilhas | Na cabana de Lia |
+| O Gigante Ferido | Alicate de corte | Na caixa de ferramentas, junto da torre caída |
+
 ## Como as secundárias pesam na história
 - **Posto 3** e **Vozes na Frequência** preparam as missões 6, 16 e 18.
 - **O Último Aniversário** antecipa a missão 10. Quem a fez reconhece a voz de Lia na central.
@@ -57,6 +65,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **O Homem da Floresta** ensina a lama, que serve contra todos os predadores da floresta, e conta quem não abriu o portão na noite do acidente.
 - **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
 - **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 20.
+- **As cinco lições** (Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente) ficam no caminho da missão 2. Os desenhos são de Iara criança, e ela fala deles na missão 17 se Davi os tiver achado.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
 ## As seis regiões

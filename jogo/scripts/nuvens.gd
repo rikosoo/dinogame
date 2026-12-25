@@ -417,6 +417,9 @@ func _por_ave(s: int, do_zero := false) -> void:
 		_:
 			ave.rondar(Vector2(-34, -78), 25, 54)
 
+func levando() -> Array:
+	return [tr("Gancho e corda")] if Missoes.passo[missao] in [1, 2, 3] else []
+
 func alvo(id: String) -> Vector2:
 	if id != missao:
 		return Vector2.INF

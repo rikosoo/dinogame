@@ -25,6 +25,7 @@ const REGRA := "Ele sente a água se mexer.\nEntre agachado e descanse em cada p
 var agua := 0.0
 var espino: Nadador
 var volante: Ponto
+var solta: Ponto                                 # a roda vermelha, fora do lugar
 var escotilha: Ponto
 var aberta := false
 var gigante: Vulto
@@ -271,6 +272,16 @@ func _casa_de_bombas() -> void:
 		l._bloco(_roda_v, Vector3.ZERO, Vector3(0.84, 0.04, 0.05), verm, false, Vector3(0, k * PI / 2, 0))
 	l._luz(v, Vector3(0, 2.0, 0.4), Color(1, 0.70, 0.36), 0.8, 4.5)
 	volante = l._ponto(v, Vector3(0, 1.1, 0), "Segure para abrir a comporta", 3.6, 2.6)
+	# alguem tirou o volante e guardou dentro da casa, encostado na parede
+	solta = l._achado(g, Vector3(-1.1, 0.75, -1.5), "volante", "Pegar o volante", "O volante da comporta. Alguém tirou para ninguém abrir a água.", _acertar_volante, 2.6)
+	var aro := Node3D.new()
+	aro.rotation = Vector3(1.25, 0, 0)
+	solta.add_child(aro)
+	for k in 10:
+		var a := k * TAU / 10
+		l._bloco(aro, Vector3(cos(a) * 0.42, 0, sin(a) * 0.42), Vector3(0.29, 0.05, 0.05), verm, false, Vector3(0, -a - PI / 2, 0))
+	for k in 2:
+		l._bloco(aro, Vector3.ZERO, Vector3(0.84, 0.04, 0.05), verm, false, Vector3(0, k * PI / 2, 0))
 	volante.girou.connect(func() -> void:
 		davi._tocar(Kit.som("manivela"), -6, 0.7)
 		onda(_em(Vector2(0, -24)), 0.7))
@@ -471,6 +482,7 @@ func repor() -> void:
 	aberta = s >= 3
 	volante.ativo = s <= 2
 	volante.progresso = 0.0
+	_acertar_volante()
 	escotilha.ativo = s >= 3
 	escotilha.progresso = 0.0
 	if aberta and not _rio.playing:
@@ -478,6 +490,17 @@ func repor() -> void:
 	elif not aberta:
 		_rio.stop()
 	_chamar_dono()
+
+func _acertar_volante() -> void:
+	var tem: bool = Missoes.tem("volante") or Missoes.passo[missao] >= 3
+	_roda_v.visible = Missoes.passo[missao] >= 3
+	solta.visible = not tem
+	solta.ativo = not tem
+	volante.texto = "Segure para abrir a comporta" if tem else "Olhar a comporta"
+	volante.segurar = 3.6 if tem else 0.0
+
+func levando() -> Array:
+	return [tr("Volante da comporta")] if Missoes.tem("volante") and Missoes.passo[missao] < 3 else []
 
 func _chamar_dono() -> void:
 	espino.recolher()
@@ -496,7 +519,7 @@ func alvo(id: String) -> Vector2:
 	match Missoes.passo[id]:
 		0: return _seguir(BAIXIOS[0], p, ILHAS[1][0])
 		1: return _seguir(BAIXIOS[1], p, ILHAS[2][0])
-		2: return VOLANTE
+		2: return VOLANTE if Missoes.tem("volante") else Vector2(solta.global_position.x, solta.global_position.z)
 		3: return _seguir(BAIXIOS[2], p, ESCOTILHA) if p.x < -5 or Nivel.paz() or _perdido > 60 else Vector2.INF
 		4: return ESCOTILHA if p.y < -59 else _seguir(BAIXIOS[2], p, ESCOTILHA)
 	return Vector2.INF
@@ -512,10 +535,14 @@ func em_perigo() -> bool:
 	return espino.ativo and espino.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 func _abrir() -> void:
+	if volante.segurar <= 0:
+		legenda.emit("Falta o volante. Sem ele, o eixo não gira.", 4.0)
+		return
 	if not Missoes.avancar(missao, 2):
 		return
 	volante.ativo = false
 	aberta = true
+	_roda_v.visible = true
 	escotilha.ativo = true
 	_rio.play()
 	davi._tocar(Kit.som("corrente"), -2, 0.7)
@@ -554,6 +581,7 @@ func _process(dt: float) -> void:
 		_levar(dt)
 		_roda_v.rotation.y = lerp_angle(_roda_v.rotation.y, 2.4, dt)
 	elif volante.progresso > 0:
+		_roda_v.visible = true
 		_roda_v.rotation.y = volante.progresso * 9.0
 
 func _physics_process(dt: float) -> void:

@@ -118,7 +118,7 @@ func _ready() -> void:
 	bicho.trava = 10.0
 	bicho.chega = 7.0
 	bicho.recolher()
-	bicho.avisou.connect(func(_e: String) -> void: _dizer("carno", "Carnotauro: ele corre reto e quase não faz curva. Saia de lado."))
+	bicho.avisou.connect(func(_e: String) -> void: if not Licoes.sabe("carnotaurus"): _dizer("carno", "Carnotauro: ele corre reto e quase não faz curva. Saia de lado."))
 	predadores.append(bicho)
 	_iara = _novo("iara", _em(ORIGEM + Vector2(-3, 13)), 1.0)
 	_iara.remove_from_group("animais")

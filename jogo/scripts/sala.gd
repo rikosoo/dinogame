@@ -523,3 +523,6 @@ func renascer() -> void:
 	manivela.progresso = minf(manivela.progresso, 0.5)
 	ela.recolher(COVIL)
 	davi.reviver(INICIO, -0.75)
+
+func levando() -> Array:
+	return [tr("Fusível")] if eventos.has("fusivel") and not eventos.has("encaixado") else []

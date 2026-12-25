@@ -74,7 +74,7 @@ func _ready() -> void:
 	bicho.dados.folego = 10.0                       # aqui nao ha arvores: ele corre mais tempo
 	bicho.recolher()
 	bicho.comecar([[-24, 44], [-14, 30], [-30, -4], [-8, -26], [-36, 6]], 2)
-	bicho.avisou.connect(func(_e: String) -> void: _dizer("carno", "Carnotauro: ele corre reto e quase não faz curva. Saia de lado."))
+	bicho.avisou.connect(func(_e: String) -> void: if not Licoes.sabe("carnotaurus"): _dizer("carno", "Carnotauro: ele corre reto e quase não faz curva. Saia de lado."))
 	predadores.append(bicho)
 	_coracao = Kit.fonte(self, "coracao", -20)
 	Kit.fonte(self, "vento_loop", -9).play()
@@ -336,6 +336,9 @@ func _abrir_portao(sim: bool) -> void:
 	for f in _folhas:
 		if f.has_meta("lado"):
 			f.rotation.y = -float(f.get_meta("lado")) * 1.7 if sim else 0.0
+
+func levando() -> Array:
+	return [tr("Alicate de corte")] if Missoes.passo[missao] == 4 else []
 
 func alvo(id: String) -> Vector2:
 	if id != missao:

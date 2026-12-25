@@ -374,6 +374,10 @@ func _religar() -> void:
 		fitas[k].ativo = s == [0, 2, 3][k]
 	projetor.ativo = s == 5
 
+func levando() -> Array:
+	var n: int = [0, 1, 1, 2, 3, 3, 0][mini(Missoes.passo[missao], 6)]
+	return [tr("Gravações de Lia") + "  " + str(n) + "/3"] if n else []
+
 func alvo(id: String) -> Vector2:
 	if id != missao or Missoes.feita(id):
 		return Vector2.INF

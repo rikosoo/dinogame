@@ -214,7 +214,7 @@ func _avisar(e: String) -> void:
 
 func vigiar(dt: float, p: Vector3) -> void:
 	var onde := Vector2(p.x, p.z)
-	var calma: bool = not ligados or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
+	var calma: bool = not ligados or campo.licoes.em != "" or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
 	_respiro = 35.0 if campo.bando.ativo else maxf(0.0, _respiro - dt)
 	calma = calma or _respiro > 0
 	for c in cacadores:

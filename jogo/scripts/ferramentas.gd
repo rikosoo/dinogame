@@ -327,6 +327,7 @@ func _pegar() -> void:
 	_tocar("item", -10)
 	alvo.pegar()
 	match alvo.tipo:
+		"pedra" when Missoes.feita("l_pedra") or Missoes.feita("l_agua"): pass
 		"pedra": _explicar("pedra", "Segure o botão esquerdo para mirar e solte para jogar. O barulho atrai quem escuta.")
 		"sinalizador": _explicar("sinalizador", "Fogo afasta os Deinonychus. O T. rex vai até ele.")
 		"gravador": _explicar("gravador", "Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.")

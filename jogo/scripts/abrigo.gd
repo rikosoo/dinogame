@@ -17,6 +17,8 @@ const SOL := [0.10, 0.34, 0.42, 0.52, 0.72, 0.86, 1.0]
 var iara: Vulto
 var pontos: Array[Ponto] = []                         # desenhos, casacos, marcas, caderno
 var gravador: Ponto
+var correia: Ponto
+var pilhas: Ponto
 var pedra: Ponto
 var vistos := 0
 var falando := false
@@ -323,9 +325,37 @@ func _a_cabana() -> void:
 	gravador = l._ponto(g, Vector3(0.1, 0.95, 0.1), "Consertar o gravador", 4.0, 2.2)
 	gravador.girou.connect(func() -> void: davi._tocar(Kit.som("clique"), -8, _rng.randf_range(0.8, 1.3)))
 	gravador.usado.connect(_fita)
+	# as duas pecas que faltam: a caixa de costura ao pe da cama, e o radio dela
+	var cesta := Node3D.new()
+	cesta.position = Vector3(-1.45, 0.03, -2.35)
+	g.add_child(cesta)
+	l._bloco(cesta, Vector3(0, 0.11, 0), Vector3(0.40, 0.22, 0.28), Sala.velho("madeira"), false, Vector3(0, 0.3, 0))
+	for k in 3:
+		l._roda(cesta, Vector3(-0.11 + k * 0.11, 0.26, 0.02 * k), 0.035, 0.07, l._cor([Color(0.52, 0.10, 0.07), Color(0.62, 0.55, 0.36), Color(0.16, 0.24, 0.32)][k], 0.0, 1.0))
+	correia = l._achado(cesta, Vector3(0, 0.3, 0), "correia", "Pegar o elástico", "Um elástico da caixa de costura. Serve de correia para os rolos.", _acertar_pecas, 2.2)
+	pilhas = l._achado(g, Vector3(0.45, 1.05, -2.35), "pilhas_radio", "Tirar as pilhas do rádio", "DAVI — O rádio não vai mais precisar delas.", _acertar_pecas, 2.2)
 	# por fora: lenha, varal e o balanco
 	for k in 15:
 		l._roda(g, Vector3(4.35, 0.15 + 0.2 * (k / 5), -1.4 + 0.24 * (k % 5) + 0.1 * (k / 5)), 0.11, 0.75, mad).rotation.z = PI / 2
+
+func pronto() -> bool:
+	return Missoes.tem("correia") and Missoes.tem("pilhas_radio")
+
+func _acertar_pecas() -> void:
+	var s: int = Missoes.passo[missao]
+	correia.ativo = s == 3 and not Missoes.tem("correia") and not falando
+	pilhas.ativo = s == 3 and not Missoes.tem("pilhas_radio") and not falando
+	gravador.texto = "Consertar o gravador" if pronto() else "Olhar o gravador"
+	gravador.segurar = 4.0 if pronto() else 0.0
+
+func levando() -> Array:
+	var t := []
+	if Missoes.passo[missao] == 3:
+		if Missoes.tem("correia"):
+			t.append(tr("Elástico"))
+		if Missoes.tem("pilhas_radio"):
+			t.append(tr("Pilhas do rádio"))
+	return t
 
 func _coisa(g: Node3D, p: Vector3, texto: String, qual: int) -> Ponto:
 	var n := l._ponto(g, p, texto, 0.0, 1.9)
@@ -420,6 +450,7 @@ func _acertar(s: int) -> void:
 	for k in 4:
 		pontos[k].ativo = s == 2 and vistos & (1 << k) == 0 and not falando
 	gravador.ativo = s == 3 and not falando
+	_acertar_pecas()
 	pedra.ativo = s == 5 and not falando
 	pedra.texto = "Deixar a fotografia" if Missoes.feita("foto") else "Pôr uma pedra"
 	_posta.visible = s >= 6 and not Missoes.feita("foto")
@@ -436,7 +467,11 @@ func alvo(id: String) -> Vector2:
 				if vistos & (1 << k) == 0:
 					return Vector2(pontos[k].global_position.x, pontos[k].global_position.z)
 			return Vector2.INF
-		3: return CABANA
+		3:
+			for n: Ponto in [correia, pilhas]:
+				if n.ativo:
+					return Vector2(n.global_position.x, n.global_position.z)
+			return CABANA
 	return TUMULO + Vector2(0, 2)
 
 func em_perigo() -> bool:
@@ -540,6 +575,9 @@ func _olhou(k: int) -> void:
 
 ## A ultima fita de Lia.
 func _fita() -> void:
+	if not pronto():
+		legenda.emit("Os rolos estão inteiros. A correia arrebentou e não há pilhas.", 4.5)
+		return
 	if not Missoes.avancar(missao, 3):
 		return
 	_acertar(4)

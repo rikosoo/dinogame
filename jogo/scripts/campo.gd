@@ -39,6 +39,8 @@ var _lampada: OmniLight3D
 var _troncos: Array[Vector2] = []
 var lugares := Lugares.new()
 var fauna := Fauna.new()
+var cabecas := Cabecas.new()
+var licoes := Licoes.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
 var _caindo := false
 var _seco := true
@@ -259,6 +261,10 @@ func _ready() -> void:
 	lugares.animais()
 	add_child(fauna)
 	fauna.montar(self)
+	add_child(cabecas)
+	cabecas.montar(self)
+	add_child(licoes)
+	licoes.montar(self)
 	_mata_nova()
 	Ruido.ouvido.connect(_ouvir)
 
@@ -401,6 +407,14 @@ func _estaca(x: float, z: float, i := 0) -> void:
 		abrigar(Vector2(davi.global_position.x, davi.global_position.z), true)
 		salvar.emit())
 
+## Clareiras das secundarias: ali a planta some, mas continua no sorteio.
+## O mesmo, para o que barra a corrida: o capim fica.
+static func corre(q: Vector2) -> bool:
+	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
+
+static func aberto(q: Vector2) -> bool:
+	return Promessa.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
+
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
 	var corpo := StaticBody3D.new()
@@ -435,7 +449,7 @@ func _mata() -> void:
 		var onde := _tr(x, z, e, 0.1, 0.05)
 		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Mundo.CAMPINA) < 14.5 or Guia.limpo(Vector2(x, z)) or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
 			continue                    # o sorteio segue igual, so nao planta
-		if Promessa.limpo(Vector2(x, z)):
+		if corre(Vector2(x, z)):
 			arv[tipo].append(onde.scaled_local(Vector3.ONE * 0.001))
 			continue
 		_obstaculo(x, z, 0.3)
@@ -454,7 +468,7 @@ func _mata() -> void:
 			continue
 		var s := _tr(x, z, _rng.randf_range(0.7, 1.75) * (1.15 if d < 5 else 1.0), 0.04, 0.15)
 		if _limpo(x, z):
-			sam.append(s.scaled_local(Vector3.ONE * 0.001) if Promessa.limpo(Vector2(x, z)) else s)
+			sam.append(s.scaled_local(Vector3.ONE * 0.001) if aberto(Vector2(x, z)) else s)
 	for i in 30000:
 		var x := _rng.randf_range(-62, 62)
 		var z := _rng.randf_range(-97, 97)
@@ -464,7 +478,7 @@ func _mata() -> void:
 			continue
 		var c := _tr(x, z, _rng.randf_range(0.8, 1.6) * (1.25 if campo and d > 3 else 0.8))
 		if _limpo(x, z):
-			cap.append(c.scaled_local(Vector3.ONE * 0.001) if Promessa.limpo(Vector2(x, z)) else c)
+			cap.append(c.scaled_local(Vector3.ONE * 0.001) if aberto(Vector2(x, z)) else c)
 	_espalhar("samambaia", sam, 60.0, false)
 	_espalhar("capim", cap, 38.0, false)
 	for nome in ["pedra1", "pedra2"]:
@@ -477,7 +491,7 @@ func _mata() -> void:
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
 			if _do_posto(x, z) < 7 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1 or Guia.limpo(Vector2(x, z)):
 				continue
-			if Promessa.limpo(Vector2(x, z)):
+			if corre(Vector2(x, z)):
 				l.append(t.scaled_local(Vector3.ONE * 0.001))
 				continue
 			l.append(t)
@@ -548,7 +562,7 @@ func _mata_nova() -> void:
 		var e := _rng.randf_range(0.8, 1.35)
 		var tipo: String = "arvore3" if _rng.randf() < (0.5 if x > 90 else 0.12) else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var onde: Transform3D = planta.call(x, z, e, 0.1, 0.05)
-		if Torres.limpo(q) or Eremita.limpo(q) or Promessa.limpo(q):                        # some, mas continua na conta: _espalhar tambem sorteia
+		if Torres.limpo(q) or Eremita.limpo(q) or aberto(q):                        # some, mas continua na conta: _espalhar tambem sorteia
 			arv[tipo].append(onde.scaled_local(Vector3.ONE * 0.001))
 			continue
 		arv[tipo].append(onde)
@@ -564,7 +578,7 @@ func _mata_nova() -> void:
 		if _r1.get_noise_2d(x * 5, z * 5) < -0.12 or Mundo.CHARNECA.has_point(Vector2(x, z)) and _rng.randf() > 0.08 or not vaga.call(x, z, 1.7):
 			continue
 		var s: Transform3D = planta.call(x, z, _rng.randf_range(0.7, 1.75), 0.04, 0.15)
-		sam.append(s.scaled_local(Vector3.ONE * 0.001) if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)) or Promessa.limpo(Vector2(x, z)) else s)
+		sam.append(s.scaled_local(Vector3.ONE * 0.001) if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)) or aberto(Vector2(x, z)) else s)
 	for i in 30000:
 		var x := _rng.randf_range(62, 244) * (1 if _rng.randf() < 0.5 else -1)
 		var z := _rng.randf_range(-97, 97)
@@ -573,7 +587,7 @@ func _mata_nova() -> void:
 			z = _rng.randf_range(Mundo.CHARNECA.position.y - 4, Mundo.CHARNECA.end.y + 4)
 		if vaga.call(x, z, 1.4):
 			var s: Transform3D = planta.call(x, z, _rng.randf_range(0.8, 1.7), 0.0, 0.0)
-			var fora := not Eremita.limpo(Vector2(x, z)) and not Promessa.limpo(Vector2(x, z)) and Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
+			var fora := not Eremita.limpo(Vector2(x, z)) and not aberto(Vector2(x, z)) and Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
 			cap.append(s if fora else s.scaled_local(Vector3.ONE * 0.001))
 	_espalhar("samambaia", sam, 60.0, false)
 	_espalhar("capim", cap, 38.0, false)
@@ -587,7 +601,7 @@ func _mata_nova() -> void:
 			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
 			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)):
 				continue
-			if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)) or Promessa.limpo(Vector2(x, z)):
+			if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)) or aberto(Vector2(x, z)):
 				l.append(t.scaled_local(Vector3.ONE * 0.001))
 				continue
 			l.append(t)
@@ -608,6 +622,12 @@ func _mata_nova() -> void:
 ## O que ele leva para uma tarefa.
 func levando() -> Array:
 	var t := []
+	if Licoes.quantos() and Missoes.passo["iara"] < 4:
+		t.append(tr("Desenhos") + "  " + str(Licoes.quantos()) + "/5")
+	if Missoes.tem("alicate_torre") and not Missoes.feita("gigante"):
+		t.append(tr("Alicate"))
+	if Missoes.passo["filhote"] in [1, 2] and lugares.crias.folhas > 0:
+		t.append(tr("Folhas") + "  " + str(lugares.crias.folhas))
 	if davi.carregando:
 		t.append(tr("Ovo de dinossauro"))
 	var p: int = Missoes.passo[Promessa.MISSAO]
@@ -676,6 +696,8 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.torres.repor()
 	lugares.eremita.repor()
 	lugares.promessa.repor()
+	cabecas.repor()
+	licoes.repor()
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
 func continuar(e: Dictionary) -> void:
@@ -710,7 +732,7 @@ func abrigar(p: Vector2, estaca := false) -> void:
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -750,7 +772,7 @@ func _animais() -> void:
 		if _na_vila:
 			return
 		eventos["caca"] = "cercado"
-		if not _dica.has("bando"):
+		if not _dica.has("bando") and not Missoes.feita("cerca"):      # A Cerca ja ensinou
 			_dica["bando"] = true
 			legenda.emit("Eles cercaram você. Encare-os com a lanterna, jogue uma pedra longe,\nou agache no escuro e fique parado até que desistam.", 9.0))
 	bando.perderam.connect(func() -> void: legenda.emit("Eles perderam você de vista.", 4.0))
@@ -839,8 +861,12 @@ func _suprimentos() -> void:
 		_estaca(x, za + (2.3 if int(x) % 2 == 0 else -2.3))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
-	for z: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -17.5, -19, -46]:
-		var x := trilha(z) + rng.randf_range(0.5, 1.2) * (1 if rng.randf() < 0.5 else -1)
+	for onde: float in [89, 84, 80, 73, 66, 59, 52, 44, 34, 24, 12, 2, -8, -17.5, -19, -46]:
+		var lado := rng.randf_range(0.5, 1.2) * (1 if rng.randf() < 0.5 else -1)
+		var z := onde
+		while Licoes.ONDE.values().any(func(q: Vector2) -> bool: return q.distance_to(Vector2(trilha(z) + lado, z)) < 4.8):
+			z -= 1.0                              # longe do chocalho, para o [E] nao pegar pedra
+		var x := trilha(z) + lado
 		Pegavel.criar(self, "pedra", Vector3(x, altura(x, z) + 0.03, z), Vector3(0, rng.randf() * TAU, 0))
 	for q: Array in perto_do_inicio:
 		Pegavel.criar(self, q[0], Vector3(q[1], altura(q[1], q[2]) + 0.05, q[2]), Vector3(PI / 2, 0.8, 0) if q[0] == "sinalizador" else Vector3.ZERO)
@@ -904,7 +930,7 @@ func no_capim(p: Vector3) -> bool:
 
 ## Uma dica por situacao, so na primeira vez.
 func _dizer(chave: String, texto: String) -> void:
-	if not _dica.has(chave) and Nivel.dicas():
+	if not _dica.has(chave) and Nivel.dicas() and not Licoes.sabe(chave):
 		_dica[chave] = true
 		legenda.emit(texto, 4)
 
@@ -923,6 +949,8 @@ func renascer() -> void:
 	lugares.torres.repor()
 	lugares.eremita.repor()
 	lugares.promessa.repor()
+	cabecas.repor()
+	licoes.repor()
 	_rex.recolher()
 	_caindo = false
 	_espino.recolher()
@@ -959,7 +987,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or licoes.atacando() or cabecas.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
@@ -973,6 +1001,8 @@ func _physics_process(dt: float) -> void:
 	if davi.morto:
 		return
 	fauna.vigiar(dt, p)
+	cabecas.vigiar(dt, p)
+	licoes.vigiar(dt, p)
 	if _caindo:
 		return
 	var molhou := davi.agua > 0.7

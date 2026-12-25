@@ -1,4 +1,4 @@
-"""Anquilossauro, Estegossauro, Parassaurolofo, Carnotauro e Dilofossauro do jogo, a partir dos prototipos de Tools/base:
+"""Anquilossauro, Estegossauro, Parassaurolofo, Carnotauro, Dilofossauro e Paquicefalossauro do jogo, a partir dos prototipos de Tools/base:
 pele continua no lugar das emendas, pescoco com osso proprio, pintura e animacoes. Uso: python preparar_novos.py <especie>"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from comum import *
@@ -6,7 +6,8 @@ from mathutils.kdtree import KDTree
 n=sys.argv[1]
 # escala, pescoco (base y,z), cabeca (y,z), faces, bipede, velocidades, quanto o pescoco baixa para pastar
 ESC,PB,CB,FAC,BI,PASTA={"ankylosaurus":(1.0,(-.95,.86),(-1.30,.80),30000,0,(14,14)),"stegosaurus":(1.08,(-.98,1.10),(-1.48,.82),32000,0,(20,16)),"parasaurolophus":(1.12,(-.92,1.75),(-1.42,2.22),30000,0,(64,-16)),
- "carnotaurus":(1.05,(-.45,2.36),(-1.0,2.62),30000,1,(40,-10)),"dilophosaurus":(.92,(-.50,2.05),(-.98,2.42),26000,1,(40,-10))}[n]
+ "carnotaurus":(1.05,(-.45,2.36),(-1.0,2.62),30000,1,(40,-10)),"dilophosaurus":(.92,(-.50,2.05),(-.98,2.42),26000,1,(40,-10)),"pachycephalosaurus":(1.30,(-.14,1.04),(-.40,1.26),26000,1,(48,-14))}[n]
+PQ=n=="pachycephalosaurus"; K=.5 if PQ else 1      # o menor deles: raios e transicoes pela metade
 sm=lambda v,a,b:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 limpar(); O.import_scene.gltf(filepath=D+f"/base/{n}_prototipo.glb"); o0=next(x for x in bpy.data.objects if x.type=="MESH" and x.vertex_groups); a0=next(x for x in bpy.data.objects if x.type=="ARMATURE")
 OS={b.name:(tuple(b.head_local),tuple(b.tail_local)) for b in a0.data.bones}; nomes=[g.name for g in o0.vertex_groups]
@@ -22,7 +23,7 @@ def parte(cond):
     fs=[f for f in F0 if cond(f)]; us=sorted({i for f,_ in fs for i in f}); ix={v:i for i,v in enumerate(us)}; return np.array(us),[[ix[i] for i in f] for f,_ in fs]
 # ---- ossos: o tronco unico do prototipo vira quadril, peito e pescoco
 q0=OS["body"][0]; ye,ze=OS["arm1"][0][1:]; mz=(q0[2]+ze)/2+.05; meio=(q0[1]*.35+ye*.65)
-B=[("quadril",(0,q0[1]+.2,q0[2]),(0,meio,mz),None),("peito",(0,meio,mz),(0,*PB),"quadril"),("pescoco",(0,*PB),(0,*CB),"peito"),("cabeca",(0,*CB),(0,OS["head"][1][1]-.35,OS["head"][1][2]),"pescoco"),("mandibula",OS["jaw"][0],(0,OS["jaw"][1][1]-.2,OS["jaw"][1][2]),"cabeca")]
+B=[("quadril",(0,q0[1]+.2,q0[2]),(0,meio,mz),None),("peito",(0,meio,mz),(0,*PB),"quadril"),("pescoco",(0,*PB),(0,*CB),"peito"),("cabeca",(0,*CB),(0,OS["head"][1][1]-.35,OS["head"][1][2]+.08*PQ),"pescoco"),("mandibula",OS["jaw"][0],(0,OS["jaw"][1][1]-.2,OS["jaw"][1][2]),"cabeca")]
 RN={"head":"cabeca","jaw":"mandibula"}
 for i in range(4): B.append((f"rabo{i}",*OS[f"tail{i}"],"quadril" if i==0 else f"rabo{i-1}")); RN[f"tail{i}"]=f"rabo{i}"
 for q in("tail_club","tail_spikes"): RN[q]="rabo3"
@@ -34,8 +35,8 @@ def pesos(P,W):
     R=np.zeros((len(P),len(NB)))
     for i,q in enumerate(nomes):
         if q in RN: R[:,ib[RN[q]]]+=W[:,i]
-    c=sum(W[:,nomes.index(q)] for q in("body","root") if q in nomes); y=-P[:,1]; a=sm(y,-meio-.45,-meio+.45)
-    ax=np.array((CB[0]-PB[0],CB[1]-PB[1])); L=np.hypot(*ax); ax/=L; u=((P[:,1:]-np.array(PB))@ax)/L; e=sm(u,-.35,.35)*(y>-PB[0]-.45); f=sm(u,.72,1.12)*e
+    c=sum(W[:,nomes.index(q)] for q in("body","root") if q in nomes); y=-P[:,1]; a=sm(y,-meio-.45*K,-meio+.45*K)
+    ax=np.array((CB[0]-PB[0],CB[1]-PB[1])); L=np.hypot(*ax); ax/=L; u=((P[:,1:]-np.array(PB))@ax)/L; e=sm(u,-.35,.35)*(y>-PB[0]-.45*K); f=sm(u,.72,1.12)*e
     R[:,ib["quadril"]]+=c*(1-a)*(1-e); R[:,ib["peito"]]+=c*a*(1-e); R[:,ib["pescoco"]]+=c*(e-f); R[:,ib["cabeca"]]+=c*f; return R
 kd=KDTree(len(P0)); [kd.insert(V(p),i) for i,p in enumerate(P0)]; kd.balance()
 def por(o,W):
@@ -55,21 +56,21 @@ MT=lambda q,c=(.4,.4,.4):bpy.data.materials.get(q) or mat(q,c)
 pele=MT("dino_"+n[:5],(.2,.22,.16)); par=lambda c:[c,espelhar(c)]; C=[]
 def musc(a,b_,r0,r1,dentro=.55):
     a,b_=np.array(OS[a][0]),np.array(OS[b_][0]); m=a*np.array((dentro,1,1)); return par([(*m,r0*.72,r0),(*((a+b_)/2),(r0+r1)/2*.8,(r0+r1)/2),(*b_,r1*.9,r1)])
-g={"ankylosaurus":(.36,.20,.30,.17),"stegosaurus":(.50,.23,.32,.17),"parasaurolophus":(.46,.22,.32,.15),"carnotaurus":(.42,.19,0,0),"dilophosaurus":(.34,.15,.17,.08)}[n]
+g={"ankylosaurus":(.36,.20,.30,.17),"stegosaurus":(.50,.23,.32,.17),"parasaurolophus":(.46,.22,.32,.15),"carnotaurus":(.42,.19,0,0),"dilophosaurus":(.34,.15,.17,.08),"pachycephalosaurus":(.19,.09,.09,.05)}[n]
 C+=musc("thigh1","shin1",g[0],g[1])
 if g[2]: C+=musc("arm1","forearm1",g[2],g[3])
-r=.20 if not BI else .21; C.append([(0,PB[0]+.35,PB[1]-.12,r*1.3,r*1.5),(0,*PB,r*1.05,r*1.25),(0,(PB[0]+CB[0])/2,(PB[1]+CB[1])/2,r*.9,r)])      # peito que sobe ao pescoco
+r=(.20 if not BI else .21)*(.62 if PQ else 1); C.append([(0,PB[0]+.35*K,PB[1]-.12*K,r*1.3,r*1.5),(0,*PB,r*1.05,r*1.25),(0,(PB[0]+CB[0])/2,(PB[1]+CB[1])/2,r*.9,r)])      # peito que sobe ao pescoco
 us,fs=parte(lambda f:f[1]=="pele" and dom[f[0][0]]!=JW)
-o=fundir(n,C,pele,.022,FAC,.013,4,.9,base=(P0[us],fs)); ativo(o)
+o=fundir(n,C,pele,.022*(.6 if PQ else 1),FAC,.013*K,4,.9,base=(P0[us],fs)); ativo(o)
 x=o.modifiers.new("m","SMOOTH"); x.factor=.5; x.iterations=3; O.object.modifier_apply(modifier="m"); do_prototipo(o,9); ex=[]
 us,fs=parte(lambda f:f[1]=="pele" and dom[f[0][0]]==JW)
 if fs: j=malha("mandibula",P0[us],fs,pele); por(j,pesos(P0[us],W0[us])); ex.append(j)
-DE={"bico":"bico","boca":"gengiva","olho":"olho_trice","pupila":"pupila","garras":"garra","dentes":"osso","chifres":"osso","espinhos":"osso","armadura":"dino_couro","clava":"dino_couro","placas":"dino_placa","crista":"dino_placa","cristas":"dino_placa"}
+DE={"cupula_ossea":"dino_cupula","unhas":"garra","olhos":"olho_trice","lingua":"gengiva","barriga":"dino_pachy","bico":"bico","boca":"gengiva","olho":"olho_trice","pupila":"pupila","garras":"garra","dentes":"osso","chifres":"osso","espinhos":"osso","armadura":"dino_couro","clava":"dino_couro","placas":"dino_placa","crista":"dino_placa","cristas":"dino_placa"}
 for m in DE:
     us,fs=parte(lambda f:f[1]==m)
     if not fs: continue
     e=malha(m,P0[us],fs,MT(DE[m])); por(e,pesos(P0[us],W0[us])); ex.append(e)
-    if m in("garras","pupila","olho","dentes","armadura") and len(fs)>1300: ativo(e); q=e.modifiers.new("m","DECIMATE"); q.ratio=max(.22,1300/len(fs)) if m!="armadura" else .6; O.object.modifier_apply(modifier="m")
+    if m in("unhas","cupula_ossea","olhos","garras","pupila","olho","dentes","armadura") and len(fs)>1300: ativo(e); q=e.modifiers.new("m","DECIMATE"); q.ratio=max(.45 if m=="cupula_ossea" else .22,1300/len(fs)) if m!="armadura" else .6; O.object.modifier_apply(modifier="m")
 for e in ex:
     ativo(e); O.object.mode_set(mode="EDIT"); O.mesh.select_all(action="SELECT"); O.mesh.normals_make_consistent(inside=False); O.uv.cube_project(cube_size=.9); O.object.mode_set(mode="OBJECT")
     if e.name in("placas","crista","cristas","armadura","espinhos","chifres"): O.object.shade_smooth_by_angle(angle=.6)
@@ -81,7 +82,7 @@ def pintar(e):
     if n!="ankylosaurus": r*=1-.42*sm(np.sin(y*(6.5 if BI else 4.6)+2.2*ru(P,1.1)),.25,.85)*sm(z,z.max()*.38,z.max()*.6)*sm(N[:,2],-.35,.35)     # listras do dorso
     if e.name in("placas","crista","cristas"): r=.72+.35*ru(P,2.2)+.35*sm(z,z.min(),z.max())
     if e.name in("armadura","clava"): r=1.05+.4*ru(P,3)
-    lama=np.clip(1-sm(z+.4*ru(P,1.8,(3,1,2)),.12,.75),0,1)*.8; boca=(sm(-y,-CB[0]+.25,-CB[0]+.75)*sm(-(z-CB[1]),-.02,.30)*sm(ru(P,4),-.35,.25)*.75) if BI else 0*z
+    lama=np.clip(1-sm(z+.4*ru(P,1.8,(3,1,2)),.12,.75),0,1)*.8; boca=(sm(-y,-CB[0]+.25,-CB[0]+.75)*sm(-(z-CB[1]),-.02,.30)*sm(ru(P,4),-.35,.25)*.75) if BI and not PQ else 0*z
     c=np.stack([np.clip(r,.14,1.3)/1.15,lama,boca,np.ones(len(P))],1); a=e.data.color_attributes.new("Col","FLOAT_COLOR","POINT"); a.data.foreach_set("color",np.asarray(c,"f4").ravel()); e.data.color_attributes.active_color=a
     e.data.uv_layers[0].name="UVMap"
 for e in ex+[o]: pintar(e)
@@ -116,10 +117,14 @@ def golpe(t):
     if BI:
         r("peito",-7*a+20*b); r("pescoco",-18*a+20*b); r("cabeca",12*a-12*b,y=7*sin(6*pi*t)*(b if t>.56 else 0)); r("mandibula",3+38*ab); rabo(t,6,4*b); br(-20*b); [r("tcima"+s,20*b) for s in "ED"]; return -.9*ESC*b,0
     r("quadril",z=16*sin(pi*t)); r("peito",z=-14*sin(pi*t)); r("pescoco",-8*b,z=-20*sin(pi*t)); [r(f"rabo{i}",z=(-26*a+34*b)*(.6+.25*i),x=-3*b) for i in range(4)]      # rabada
+def cabecada(t):   # recua, abaixa a cupula e bate
+    a=sin(pi*t/.34) if t<.34 else 0; b=0 if t<.24 else sin(pi*(t-.24)/.76)**.7; r("peito",-8*a+24*b); r("pescoco",-16*a+34*b); r("cabeca",8*a+30*b); rabo(t,5,6*b); br(-14*b); [r("tcima"+s,18*b) for s in "ED"]; return ESC*(.12*a-.55*b),0
+def investir(t):   # corre com a cabeca baixa, o corpo numa linha so
+    o=correr(t); r("peito",20-1.5*cos(4*pi*t)); r("pescoco",32+2*cos(4*pi*t)); r("cabeca",26); r("mandibula",0); rabo(t,5,8); return o
 def morto(t):
     r("pescoco",-16,z=14); r("cabeca",-10,z=16); r("mandibula",16); [r(f"rabo{i}",z=-7,x=3) for i in range(4)]
     for s,k in(("E",1),("D",-1)): r("tcima"+s,-26+12*k); r("tmeio"+s,34); r("tbaixo"+s,26); r("fcima"+s,-18-14*k); r("fmeio"+s,42); r("fbaixo"+s,30)
-for nome,f,fn,ps in(("Parado",130,parado,2),("Andar",46 if BI else 50,andar,1),("Correr",22 if BI else 24,correr,1),("Baixar",220,baixar,2),("Alerta",110,alerta,2),("Rugir",80,rugir,1),("Golpe",30,golpe,1),("Morto",10,morto,5)): P_.anim(nome,f,fn,ps)
+for nome,f,fn,ps in(("Parado",130,parado,2),("Andar",46 if BI else 50,andar,1),("Correr",22 if BI else 24,correr,1),("Baixar",220,baixar,2),("Alerta",110,alerta,2),("Rugir",80,rugir,1),("Golpe",30,cabecada if PQ else golpe,1),("Morto",10,morto,5))+((("Investir",22,investir,1),) if PQ else ()): P_.anim(nome,f,fn,ps)
 for nome,f in(("Andar",46 if BI else 50),("Correr",22 if BI else 24)):
     arm.animation_data.action=bpy.data.actions[nome]; h=[]
     for i in range(1,f+1): bpy.context.scene.frame_set(i); h.append([tuple(arm.pose.bones["tbaixo"+s].head) for s in "ED"])
