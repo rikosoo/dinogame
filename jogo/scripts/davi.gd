@@ -37,6 +37,8 @@ var _gesto := 0.0
 var _corpo: Array[MeshInstance3D] = []
 var sujo := 0.0                 # sangue na roupa, 0 a 1; seca, e so sai na agua
 var _manchas := ShaderMaterial.new()
+var lama := 0.0                 # segundos sem cheiro; a agua leva
+var _barro := ShaderMaterial.new()
 var _no_ar := 0.0
 var _atual := ""
 var _pular := false
@@ -70,6 +72,10 @@ func _ready() -> void:
 		if a not in ["Cair", "Arremessar"]:
 			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	_preparar_manchas()
+	_barro.shader = _manchas.shader
+	_barro.set_shader_parameter("ruido", _manchas.get_shader_parameter("ruido"))
+	_barro.set_shader_parameter("fresco", Vector3(0.060, 0.040, 0.024))
+	_barro.set_shader_parameter("velho", Vector3(0.150, 0.112, 0.076))
 	_preparar_sangue()
 	_som = Kit.fonte(self)
 	_som.max_polyphony = 3
@@ -130,6 +136,7 @@ func _physics_process(dt: float) -> void:
 	_altura(AGACHADO if mov.agachado else EM_PE)
 	_ferimentos(dt)
 	_sujar(dt)
+	_secar(dt)
 	velocity = Vector3(mov.vel.x, y, mov.vel.y)
 	floor_snap_length = 0.0 if mov.vel_y > 0 else 0.35
 	move_and_slide()
@@ -251,6 +258,24 @@ func _sujar(dt: float) -> void:
 	_manchas.set_shader_parameter("quanto", sujo)
 	_manchas.set_shader_parameter("seco", move_toward(float(_manchas.get_shader_parameter("seco") if _manchas.get_shader_parameter("seco") != null else 0.0), 0.0 if ferimentos > 0 else 1.0, dt * (4.0 if ferimentos > 0 else 0.02)))
 
+## Coberto de lama: sem cheiro e com menos vulto, ate secar.
+const LAMA := 150.0
+
+func enlamear() -> void:
+	lama = LAMA
+	_tocar(Kit.som("agua1"), -6, 0.6)
+
+func _secar(dt: float) -> void:
+	var antes := lama
+	lama = maxf(0.0, lama - dt * (25.0 if agua > 0.3 else 1.0))
+	if antes > 0 and lama <= 0 and ferramentas:
+		ferramentas.dica.emit(tr("A lama saiu. Eles voltam a sentir o seu cheiro."))
+	if (_manchas.next_pass != null) != (lama > 0):
+		_manchas.next_pass = _barro if lama > 0 else null
+	if lama > 0:
+		_barro.set_shader_parameter("quanto", minf(1.35, 0.6 + lama / 60.0))
+		_barro.set_shader_parameter("seco", 1.0 - lama / LAMA)
+
 func _preparar_sangue() -> void:
 	_coracao = Kit.fonte(self, "coracao", -8)
 	_dor = Kit.fonte(self)
@@ -311,6 +336,7 @@ func reviver(p: Vector3, yaw: float) -> void:
 	controle = true
 	baixo = false
 	ferimentos = 0
+	lama = 0.0
 	_sem_dano = 2.0
 	mov.vel = Vector2.ZERO
 	mov.folego = 1.0

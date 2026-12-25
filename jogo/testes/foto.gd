@@ -243,6 +243,34 @@ func _foto(n: String) -> void:
 				campo.davi.set_physics_process(false)
 			else:
 				_por(212.5, 71.0, 0.50, 0.95, true)
+		"h_pegadas": _por(100.4, 50.5, -2.35, -0.42, true)
+		"h_elias", "h_chega", "h_velha", "h_dardo", "h_levaram":
+			var er := campo.lugares.eremita
+			Missoes.passo["homem"] = {"h_elias": 4, "h_chega": 1, "h_velha": 3, "h_dardo": 3, "h_levaram": 6}[n]
+			Missoes.rastreador = "levaram" if n == "h_levaram" else ""
+			er.repor()
+			if n == "h_chega":
+				er.velha.visible = true
+				er.velha.colocar(er._chao(Vector2(111, 79.5)), er._chao(Vector2(124, 79.5)))
+				er.velha.anim.play("Andar")
+				er.velha.anim.seek(0.4, true)
+				er.velha.anim.pause()
+				_por(113.5, 70.0, 3.25, 0.12, true)
+			elif n == "h_elias":
+				er._virar(Vector3(117.7, 0, 73.9))
+				_por(117.7, 73.9, -0.45, -0.02, true)
+			elif n == "h_velha":
+				_por(123.5, 74.5, -2.15, 0.02, true)
+			elif n == "h_dardo":
+				er.escuta = 2.0
+				er._olhos(false)
+				campo.davi.enlamear()
+				_por(131.0, 76.2, -2.25, 0.05, true)
+			else:
+				_por(114.5, 75.0, -0.75, -0.10, true)
+		"h_lama":
+			campo.davi.enlamear()
+			_por(113.4, 78.0, 0.15, -0.12)
 		"f_mapa":
 			for id in ["principal", "frequencia", "vozes"]:
 				Missoes.achar(id)

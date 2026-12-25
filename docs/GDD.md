@@ -150,7 +150,7 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 | A Promessa | Levar os pertences de um morto à filha, que não quer recebê-los | A filha pode ajudar no capítulo 5 |
 | Frequência 17 (feita) | Religar três torres: uma sem fusível, uma com gerador barulhento, uma com o cabo solto no alto | As gravações da Lia verdadeira dizem "não vem". Abrir ou fechar a rede muda a floresta e o final Porta Aberta. Necessária para o final Coexistência |
 | A Última Fotografia (feita) | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
-| O Homem da Floresta | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis |
+| O Homem da Floresta (feita) | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis, e não abriu o portão para uma moça que tinha um irmão esperando. Quebrar o rastreador protege os dois; guardá-lo mostra o T. rex da charneca no mapa, mas a Gênesis vem buscá-los |
 | Antes do Silêncio | Reconstruir a última noite da cidade por gravações | Prova que o colapso foi uma escolha |
 
 **Acontecimentos no mundo:** migração cruzando a estrada, caçada entre animais, tempestade que muda rotas, pedido de socorro que pode ser verdadeiro ou não.

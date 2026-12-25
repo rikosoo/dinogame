@@ -82,6 +82,9 @@ const LISTA := {
 	"frequencia": {"nome": "Frequência 17", "pista": Mundo.TORRES[0],
 		"fim": "As três torres falam de novo. O que Lia mandou, noite após noite, enfim chegou.",
 		"passos": ["Três torres de rádio estão apagadas: a oeste, a leste e ao sul. Ligue a primeira.", "Uma torre está ligada. Ligue a segunda.", "Falta uma torre.", "Decida, no quadro de qualquer torre: abrir a rede para fora ou fechá-la no vale."]},
+	"homem": {"nome": "O Homem da Floresta", "pista": Eremita.PEGADAS[0],
+		"fim": "Elias guardou um portão fechado por ordem dos outros. Agora só guarda quem ele escolheu.",
+		"passos": ["Há pegadas de gente ao lado das pegadas de um T. rex. Siga-as.", "Fale com o homem.", "Cubra-se de lama na poça ao lado da lona.", "Vá agachado até a Velha e tire o dardo do pescoço dela. Quando ela parar de respirar, pare.", "Mostre o dardo a Elias.", "Decida: quebre o rastreador no cepo ou guarde-o na bolsa, junto do barril."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -119,6 +122,8 @@ var final := ""                  # o ultimo controle que ele puxou
 var finais := {}                 # os finais ja vistos
 var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
 var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
+var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou "levaram"
+var rex_no_mapa := Vector2.INF   # onde anda o T. rex da charneca, para quem ficou com o rastreador
 var onde_torre := Mundo.TORRES[0]  # a torre apagada mais perto, para o mapa
 
 func _ready() -> void:
@@ -138,6 +143,8 @@ func zerar() -> void:
 	final = ""
 	finais = {}
 	torres = 0
+	rastreador = ""
+	rex_no_mapa = Vector2.INF
 	rede = ""
 	onde_torre = Mundo.TORRES[0]
 
@@ -167,6 +174,7 @@ func aplicar(v: Dictionary) -> void:
 	finais = v.get("finais", {})
 	torres = v.get("torres", 0)
 	rede = v.get("rede", "")
+	rastreador = v.get("rastreador", "")
 
 func salvar() -> void:
 	if not gravar:
@@ -176,7 +184,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -260,6 +268,7 @@ func alvo(id: String) -> Vector2:
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
 		"gigante": return Mundo.GIGANTE
 		"frequencia": return onde_torre
+		"homem": return [Mundo.ELIAS, Mundo.ELIAS, Eremita.POCAS[0], Eremita.CAMA + Vector2(-2.2, -2.5), Mundo.ELIAS, Mundo.ELIAS][p]
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

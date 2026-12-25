@@ -993,7 +993,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "fauna.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -5090,3 +5090,193 @@ func _subir_torre(c: Node3D, t: Torres) -> void:
 		await _seg(0.1)
 	_soltar()
 	await _seg(0.3)
+
+## Secundaria O Homem da Floresta. "" o encontro, a lama e o dardo; "acorda" fazendo errado; "fim" o rastreador guardado e a lama contra os outros.
+func homem() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Eremita.MISSAO
+	if como != "":
+		Missoes.passo[m] = 3 if como == "acorda" else 5
+	var c := Campo.new()
+	add_child(c)
+	c.fauna.ligados = false
+	var e := c.lugares.eremita
+	var d := c.davi
+	var falas := []
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	var por := func(q: Vector2) -> void:
+		d.reviver(Vector3(q.x, c.altura(q.x, q.y) + 0.1, q.y), 0)
+		c._tregua = 0.0
+	await _seg(0.5)
+	match como:
+		"":
+			var ruins := []
+			for q in Eremita.POCAS:
+				if c.desviar(Vector3(q.x, 0, q.y), 1.0).distance_to(Vector3(q.x, 0, q.y)) > 0.01 or c.fundura(q.x, q.y) > 0.01:
+					ruins.append(q)
+			ok("treze poças, em lugar livre e seco", e.pocas.size() == 13 and ruins.is_empty() and e.pocas.all(func(p: Ponto) -> bool: return not p.ativo), str(ruins))
+			por.call(Vector2(103, 45))
+			ok("vê as pegadas da estrada", await _ate_ponto(c, Eremita.PEGADAS[0], false, 20) and Missoes.achada(m))
+			ok("a Velha ainda não está", not e.velha.visible)
+			for q: Vector2 in Eremita.PEGADAS.slice(1, 3):
+				await _ate_ponto(c, q, false, 15)
+			for i in 40:
+				if not d.controle:
+					break
+				await _ate_ponto(c, Eremita.PEGADAS[3], false, 0.3)
+			_soltar()
+			await _seg(1.5)
+			ok("ele manda não correr, e a tela segue a T. rex", disse.call("Não corre") and not d.controle and e.velha.visible and e.estado == Eremita.CHEGA)
+			var perto := 99.0
+			var olhou := 0.0
+			for i in 200:
+				perto = minf(perto, e.velha.distancia(d.global_position))
+				var o := (e.velha.global_position - d.global_position) * Vector3(1, 0, 1)
+				olhou = maxf(olhou, (-d.cam.global_basis.z * Vector3(1, 0, 1)).normalized().dot(o.normalized()))
+				if d.controle:
+					break
+				await _seg(0.2)
+			ok("ela passa perto, não ataca e deita", perto < 13 and perto > 5 and olhou > 0.95 and d.controle and d.ferimentos == 0 and e.estado == Eremita.DORME, "%.1f %.2f" % [perto, olhou])
+			await _seg(24)
+			ok("ele explica", Missoes.passo[m] == 2 and disse.call("Passa a lama") and e.pocas.all(func(p: Ponto) -> bool: return p.ativo))
+			await _ate_ponto(c, Eremita.POCAS[0], false, 15)
+			var cobriu: bool = await _segurar(c, e.pocas[0])
+			await _seg(0.1)
+			ok("cobre-se de lama", cobriu and d.lama > 100 and Missoes.passo[m] == 3 and d._manchas.next_pass == d._barro)
+			await _tirar_dardo(c, e)
+			ok("tira o dardo sem acordar a Velha", Missoes.passo[m] == 4 and e.vezes == 0 and d.ferimentos == 0, "sono %.2f, acordou %d" % [e.sono, e.vezes])
+			await _seg(4.5)
+			Input.action_press("agachar")
+			await _ate_ponto(c, Vector2(125, 74), false, 20)
+			_soltar()
+			await _ate_ponto(c, Mundo.ELIAS + Vector2(-0.6, 0.9), false, 20)
+			ok("e sai de perto dela", e.vezes == 0 and e.velha.visible)
+			await _segurar(c, e.conversa)
+			await _seg(30)
+			ok("ele conta do portão", Missoes.passo[m] == 5 and disse.call("irmão esperando") and e.quebrar.ativo and e.guardar.ativo)
+			await _ate_ponto(c, Mundo.ELIAS + Vector2(-2.4, 1.0), false, 8)
+			ok("quebra o rastreador", await _segurar(c, e.quebrar) and Missoes.rastreador == "quebrou" and Missoes.feita(m), Missoes.rastreador)
+			await _seg(6)
+			por.call(Vector2(0, 60))
+			await _seg(1)
+			por.call(Vector2(112, 66))
+			await _seg(1)
+			ok("longe e de volta, os dois continuam lá", e.elias.visible and e.velha.visible and e.conversa.ativo and not Eremita.levaram())
+		"acorda":
+			ok("a partida guardada volta com ela dormindo", e.estado == Eremita.DORME and e.velha.visible and e.dardo.ativo)
+			por.call(Vector2(122, 75))
+			await _seg(0.3)
+			for i in 60:
+				if e.vezes == 0:
+					await _ate_ponto(c, Eremita.CAMA + Vector2(-2.4, -2.4), false, 0.4)
+				if e.vezes > 0:
+					break
+				await _seg(0.2)
+			ok("de pé e sem lama, ela acorda", e.vezes == 1 and e.estado == Eremita.ACORDADA and not e.dardo.ativo)
+			for i in 30:
+				if d.ferimentos > 0:
+					break
+				if Vector2(d.global_position.x, d.global_position.z).distance_to(Eremita.CAMA) > 6.5:
+					await _ate_ponto(c, Eremita.CAMA + Vector2(-3, -2.4), false, 0.3)
+				_soltar()
+				await _seg(0.2)
+			ok("quem fica perto apanha, e não morre de uma vez", d.ferimentos == 1 and not d.morto, str(d.ferimentos))
+			await _ate_ponto(c, Vector2(118, 74), true, 12)
+			await _seg(12)
+			ok("Elias a acalma e ela deita de novo", disse.call("Quieta, Velha") and e.estado == Eremita.DORME and e.dardo.ativo and absf(e.velha.global_position.y - c.altura(134, 80) + Eremita.AFUNDA) < 0.1)
+			d.curar()
+			d.enlamear()
+			por.call(Eremita.CAMA + Vector2(-9, -3))
+			d.enlamear()
+			Input.action_press("agachar")
+			await _seg(0.5)
+			e.sono = 0.0
+			e.escuta = 0.0
+			e._ciclo = 0.1
+			await _seg(0.3)
+			ok("ela prende a respiração", e.escuta > 2.0 and disse.call("parou de respirar"))
+			await _seg(3)
+			ok("parado, nada acontece", e.sono < 0.05 and e.escuta <= 0, "%.2f" % e.sono)
+			e._ciclo = 0.05
+			Input.action_press("esquerda")
+			Input.action_press("agachar")
+			await _seg(2.9)
+			_soltar()
+			ok("quem se mexe nessa hora quase a acorda", e.sono > 0.7 or e.vezes > 1, "%.2f" % e.sono)
+		"fim":
+			por.call(Mundo.ELIAS + Vector2(2.6, 0.6))
+			await _seg(0.4)
+			ok("fica com o rastreador", await _segurar(c, e.guardar) and Missoes.rastreador == "guardou", Missoes.rastreador)
+			await _seg(1)
+			ok("Elias avisa", disse.call("eles também sabem") and e.elias.visible)
+			c._soltar_no_leste(Vector3(110, 0, 20))
+			await _seg(0.3)
+			ok("o mapa mostra o T. rex da charneca", c._rex.ativo and Missoes.rex_no_mapa.distance_to(Vector2(c._rex.global_position.x, c._rex.global_position.z)) < 2)
+			c._rex.recolher()
+			por.call(Vector2(0, 60))
+			await _seg(0.5)
+			ok("longe dali, eles vêm", Missoes.rastreador == "levaram")
+			por.call(Mundo.ELIAS + Vector2(-3, 2))
+			await _seg(0.5)
+			ok("na volta não há ninguém", not e.elias.visible and not e.velha.visible and e._depois.visible and not e.conversa.ativo and disse.call("Marcas de pneu"))
+			var g := Missoes.dados()
+			Missoes.zerar()
+			Missoes.aplicar(g)
+			ok("e a partida guarda isso", Eremita.levaram())
+			# a lama contra quem caca pelo cheiro
+			var v: Cacador = c.fauna.cacadores[0]
+			var medida := []
+			for lama in [0.0, 150.0]:
+				por.call(Vector2(126, -14))
+				d.lama = lama
+				Input.action_press("agachar")
+				await _seg(0.5)
+				v.ativar(Vector3(126, 0, -11), Vector3(126, 0, 40))        # de costas: so o cheiro conta
+				v.set_physics_process(false)
+				for i in 20:
+					v.perceber(0.1)
+				medida.append(v.atencao)
+				v.recolher()
+			ok("com lama, o Carnotauro não sente o cheiro", medida[0] > 0.05 and medida[1] < 0.01, str(medida))
+			d.lama = 20.0
+			d.agua = 0.0
+			await _seg(0.2)
+			por.call(Vector2(10, -27))
+			d.lama = 20.0
+			await _seg(2)
+			ok("a água leva a lama", d.lama <= 0 and d._manchas.next_pass == null, str(d.lama))
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+## Vai agachado, para quando ela prende a respiracao e puxa aos poucos.
+func _tirar_dardo(c: Node3D, e: Eremita) -> void:
+	var d: Davi = c.davi
+	var onde := Eremita.CAMA + Vector2(-2.5, -2.6)
+	for i in 1500:
+		if e.escuta > 0 or e.estado != Eremita.DORME:
+			Input.action_release("frente")
+			Input.action_release("pegar")
+		else:
+			var p := Vector2(d.global_position.x, d.global_position.z)
+			Input.action_press("agachar")
+			if p.distance_to(onde) > 0.7:
+				var v := onde - p
+				d.cam.yaw = atan2(-v.x, -v.y)
+				Input.action_press("frente")
+			else:
+				Input.action_release("frente")
+				d.cam.yaw = atan2(-(e.dardo.global_position.x - p.x), -(e.dardo.global_position.z - p.y))
+				Input.action_press("pegar")
+		await _seg(0.1)
+		if Missoes.passo[Eremita.MISSAO] != 3:
+			break
+	Input.action_release("pegar")
+	_soltar()

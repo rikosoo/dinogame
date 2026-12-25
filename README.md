@@ -85,6 +85,8 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **Frequência 17** (secundária): três torres apagadas na floresta, em qualquer ordem. **Oeste**: falta o fusível, e o rastro de sangue leva a quem o tirou. **Leste**: o gerador leva 36 segundos para carregar e chama o Carnotauro; espere na cabine de concreto. **Sul**: suba 12 metros, prenda o cabo e não desça enquanto a voz chamar do pé da escada. No fim, abra a rede para fora ou feche-a no vale. Libera o terceiro final. Testes: `frequencia`, `frequencia gerador`, `frequencia escada`, `frequencia rede`.
 
+**O Homem da Floresta** (secundária): na estrada ao sul da charneca há pegadas de gente ao lado das de um T. rex. Siga-as e não corra quando ela chegar: a Velha só passa e vai dormir. Elias ensina a **lama**: segure `E` numa poça e, por dois minutos e meio, nenhum animal sente o seu cheiro e todos o veem pior (a água leva a lama). São 13 poças pela floresta, e continuam servindo depois da missão. Para tirar o dardo do pescoço dela, vá agachado, coberto de lama e com a lanterna apagada; quando ela **abrir os olhos e parar de respirar, pare**. No fim, quebre o rastreador no cepo ou guarde-o na bolsa: guardado, ele mostra no mapa onde anda o T. rex da charneca, mas tem um preço. Testes: `homem`, `homem acorda`, `homem fim`.
+
 **A Travessia** (secundária): suba no mirante velho, a oeste da floresta, e espere o amanhecer. Sem objetivo, sem perigo e sem relógio: a manada atravessa o vale com os filhotes, e você fica o quanto quiser. Parado na pedra, a tela fica limpa.
 
 **100%**: história, secundárias e caderno completos dão os parabéns, com tempo e mortes, e um carimbo no mapa. O mundo continua aberto.

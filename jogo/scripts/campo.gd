@@ -542,7 +542,7 @@ func _mata_nova() -> void:
 		var e := _rng.randf_range(0.8, 1.35)
 		var tipo: String = "arvore3" if _rng.randf() < (0.5 if x > 90 else 0.12) else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var onde: Transform3D = planta.call(x, z, e, 0.1, 0.05)
-		if Torres.limpo(q):                        # some, mas continua na conta: _espalhar tambem sorteia
+		if Torres.limpo(q) or Eremita.limpo(q):                        # some, mas continua na conta: _espalhar tambem sorteia
 			arv[tipo].append(onde.scaled_local(Vector3.ONE * 0.001))
 			continue
 		arv[tipo].append(onde)
@@ -558,7 +558,7 @@ func _mata_nova() -> void:
 		if _r1.get_noise_2d(x * 5, z * 5) < -0.12 or Mundo.CHARNECA.has_point(Vector2(x, z)) and _rng.randf() > 0.08 or not vaga.call(x, z, 1.7):
 			continue
 		var s: Transform3D = planta.call(x, z, _rng.randf_range(0.7, 1.75), 0.04, 0.15)
-		sam.append(s.scaled_local(Vector3.ONE * 0.001) if Torres.limpo(Vector2(x, z)) else s)
+		sam.append(s.scaled_local(Vector3.ONE * 0.001) if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)) else s)
 	for i in 30000:
 		var x := _rng.randf_range(62, 244) * (1 if _rng.randf() < 0.5 else -1)
 		var z := _rng.randf_range(-97, 97)
@@ -567,7 +567,7 @@ func _mata_nova() -> void:
 			z = _rng.randf_range(Mundo.CHARNECA.position.y - 4, Mundo.CHARNECA.end.y + 4)
 		if vaga.call(x, z, 1.4):
 			var s: Transform3D = planta.call(x, z, _rng.randf_range(0.8, 1.7), 0.0, 0.0)
-			var fora := Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
+			var fora := not Eremita.limpo(Vector2(x, z)) and Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
 			cap.append(s if fora else s.scaled_local(Vector3.ONE * 0.001))
 	_espalhar("samambaia", sam, 60.0, false)
 	_espalhar("capim", cap, 38.0, false)
@@ -579,7 +579,10 @@ func _mata_nova() -> void:
 			if not vaga.call(x, z, 4.6) or Vector2(x, z).distance_to(Mundo.GIGANTE) < 9:
 				continue
 			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
-			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)) or Torres.limpo(Vector2(x, z)):
+			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)):
+				continue
+			if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)):
+				l.append(t.scaled_local(Vector3.ONE * 0.001))
 				continue
 			l.append(t)
 			_obstaculo(x, z, 0.75 * t.basis.get_scale().x)
@@ -651,6 +654,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.crias.repor(e.get("filhote", Vector2.INF))
 	lugares.guia.repor(e.get("guia", 0))
 	lugares.torres.repor()
+	lugares.eremita.repor()
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
 func continuar(e: Dictionary) -> void:
@@ -896,6 +900,7 @@ func renascer() -> void:
 	lugares.chifres.repor()
 	lugares.guia.repor()
 	lugares.torres.repor()
+	lugares.eremita.repor()
 	_rex.recolher()
 	_caindo = false
 	_espino.recolher()

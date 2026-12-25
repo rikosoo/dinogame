@@ -169,6 +169,16 @@ func _marcas() -> void:
 		var q := _em(Mundo.REFUGIO)
 		draw_polyline(PackedVector2Array([q + Vector2(-8, 4), q + Vector2(5, -7), q + Vector2(5, 4)]), c, 1.8, true)
 		draw_circle(q + Vector2(-1, 2), 2.0, SANGUE)
+	if Missoes.rex_no_mapa != Vector2.INF:            # o rastreador que ele guardou
+		var q := _em(Missoes.rex_no_mapa)
+		draw_circle(q, 5, SANGUE)
+		draw_arc(q, 9, 0, TAU, 20, SANGUE, 1.6, true)
+		_escrito(q + Vector2(0, -14), "T. rex", 13, SANGUE)
+	if Missoes.lugares.has("homem"):                  # uma lona
+		var q := _em(Mundo.ELIAS)
+		draw_line(q + Vector2(-7, -5), q + Vector2(7, -5), c, 1.8, true)
+		draw_line(q + Vector2(-7, -5), q + Vector2(-7, 4), c, 1.8, true)
+		draw_line(q + Vector2(7, -5), q + Vector2(9, 4), c, 1.8, true)
 	if Missoes.achada("frequencia"):                  # apagadas so no traco, acesas com a luz
 		for i in 3:
 			var q := _em(Mundo.TORRES[i])

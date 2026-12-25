@@ -71,7 +71,7 @@ func repor() -> void:
 	_antes = 99.0
 	guarda = macho
 	_mudar(CALMO)
-	for q: Array in [[macho, _p(-3.5, 1.5), _p(-9, 9)], [femea, _p(4.0, -2.5), _p(-4, -9)], [filhote, _p(1.0, -5.5), _p(6, -9)]]:
+	for q: Array in [[macho, _p(-3.5, -1.6), _p(-9, 9)], [femea, _p(4.0, -2.5), _p(-4, -9)], [filhote, _p(1.0, -5.5), _p(6, -9)]]:
 		var v: Vulto = q[0]
 		_soltar(v)
 		v.parar()
@@ -178,7 +178,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 				guarda.solido(true)
 				guarda.giro = 0.9
 				if Vector2(guarda.global_position.x, guarda.global_position.z).distance_to(casa) > 9:
-					guarda.ir(_p(-3.5, 1.5), 1.9)
+					guarda.ir(_p(-3.5, -1.6), 1.9)
 				else:
 					_mudar(AVISO if raiva > 0.3 else CALMO)
 			if raiva >= 1.0 and _tregua < 0 and t > 2:
@@ -257,6 +257,7 @@ func _acabar() -> void:
 	_tregua = 5.0
 	_mudar(VOLTA)
 
+## O macho pasta do lado de dentro: da estrada velha, ele nao ve quem passa.
 func _pastar(dt: float) -> void:
 	_pasto -= dt
 	if _pasto > 0:
@@ -268,5 +269,5 @@ func _pastar(dt: float) -> void:
 	if randf() < 0.65:
 		v.agir("Baixar", "bufo" if v == femea and randf() < 0.4 else "", -6)
 		return
-	var lado: Vector3 = {macho: _p(-3.5, 1.5), femea: _p(4.0, -2.5), filhote: _p(1.0, -5.5)}[v]
-	v.ir(lado + Vector3(randf_range(-2, 2), 0, randf_range(-1.5, 1.5)), 0.9 * v.scale.x + 0.1)
+	var lado: Vector3 = {macho: _p(-3.5, -1.6), femea: _p(4.0, -2.5), filhote: _p(1.0, -5.5)}[v]
+	v.ir(lado + Vector3(randf_range(-2, 2), 0, randf_range(-1, 1)), 0.9 * v.scale.x + 0.1)

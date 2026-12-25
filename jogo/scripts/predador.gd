@@ -56,6 +56,8 @@ static func visibilidade(d: Davi, no_capim: bool) -> float:
 	var k := 0.45 if v < 0.3 else (1.35 if d.mov.correndo_de_fato() else 1.0)
 	if d.mov.agachado:
 		k *= 0.35 if no_capim else 0.55
+	if d.lama > 0:
+		k *= 0.75
 	if d.iluminado():
 		k = maxf(k, 0.6) * 1.7
 	return k
@@ -91,7 +93,7 @@ func perceber(dt: float) -> void:
 			ganho = lerpf(1.9, 0.25, d / longe) * (0.3 if distraido > 0 and d > 9 else 1.0)
 			if distraido <= 0 or atencao >= 1.0:
 				ultimo = p
-		var nariz := dados.olfato * (1.0 + davi.ferimentos * 0.5)
+		var nariz := dados.olfato * (1.0 + davi.ferimentos * 0.5) * (0.2 if davi.lama > 0 else 1.0)
 		if d < nariz:
 			ganho += 0.16 * (1.0 - d / nariz)
 			if atencao > 0.35 and distraido <= 0:

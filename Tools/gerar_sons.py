@@ -322,3 +322,9 @@ a=fala("Davi. Desce. Já passou.",58,96,"pt-br+f3"); a=resample(a,int(len(a)*1.1
 save("ela_desce",rev(lp(a*(.8+.2*np.sin(2*np.pi*27*x))+.27*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1600)*e*.4,3000),2.4,.5),.8)
 d=3.4; x=t(d); f=np.interp(x,[0,.3,1.6,3.4],[20,60,118,120])                # rele, transformador que acorda e o apito do canal
 save("torre_liga",rev((np.tanh(2*tone(f))*.4+.3*tone(f*2.01))*np.interp(x,[0,.3,1.4,2.6,3.4],[0,.3,.9,.6,0])+sum(np.where(x>k,np.exp(-np.maximum(0,x-k)*30),0)*bp(nz(d),200,3200)*g for k,g in((.02,1.2),(.5,.7),(1.1,.9)))+tone(np.full(len(x),1000.))*.06*((x>1.9)&(x<2.5)),1.6,.3),.85)
+
+# ---- eremita ----
+rng=np.random.default_rng(23)
+for n,f in dict(naocorre="Não corre. Não fala. Ela está chegando.",cheira="Primeiro ela cheira. Depois ela escuta. Olhar, quase não olha.",lama="Eu fiquei sem cheiro. Faz vinte anos.",dardo="Tem um dardo no pescoço dela. Minha mão já não tem força.",passa="Passa a lama primeiro. Depois vai lá e tira.",quieta="Quieta, Velha. Quieta.",sinal="Isso apita. É assim que a Gênesis acha os bichos dela.",portao="Eu era guarda. Na noite do acidente, o portão era meu.",moca="Uma moça pediu no rádio para eu abrir. Eu obedeci à ordem, e não abri.",irmao="Não. Só disse que tinha um irmão esperando.",fica="Ela não é mansa. Só está velha, que nem eu.",obrigado="Então aqui não vem mais ninguém. Volta quando quiser.",eles="Se você sabe onde ela anda, eles também sabem.").items():
+    a=fala(f,16,112,"pt-br+m7"); e=lp(np.abs(a),12); save("elias_"+n,rev(lp(a+bp(rng.standard_normal(len(a)),400,2600)*e*.35,4600),.5,.07),.78)      # rouco, de quem fala pouco
+d=2.9; x=t(d); e=np.interp(x,[0,.15,1.1,1.3,1.5,2.5,2.9],[0,.55,.75,.08,.7,.35,0]); save("rex_dorme",rev((lp(nz(d),260)*2.2+bp(nz(d),200,900)*.35+tone(np.interp(x,[0,1.2,1.5,2.9],[31,36,30,24]))*.6*(.6+.4*np.sin(2*np.pi*17*x)))*e,1.4,.25),.8)

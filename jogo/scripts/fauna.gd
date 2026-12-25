@@ -85,7 +85,7 @@ func montar(c: Node3D) -> void:
 			b.membros.append(v)
 			_apagar(v)
 		bandos.append(b)
-	var fora := [[Mundo.INICIO, 104.0], [Mundo.REFUGIO, 24.0], [Mundo.LACO, 18.0], [Mundo.torre(), 26.0], [Mundo.CAMPINA, 24.0], [Mundo.POSTO, 14.0], [Mundo.ESTACAO, 15.0], [Mundo.VILA, 26.0]]
+	var fora := [[Mundo.INICIO, 104.0], [Mundo.REFUGIO, 24.0], [Mundo.LACO, 18.0], [Mundo.torre(), 26.0], [Mundo.CAMPINA, 24.0], [Mundo.POSTO, 14.0], [Mundo.ESTACAO, 15.0], [Mundo.VILA, 26.0], [Eremita.CAMA, 16.0]]
 	for a in Lugares.ABRIGOS:
 		fora.append([Lugares.ABRIGOS[a], 13.0])
 	for r: Array in RONDAS:
