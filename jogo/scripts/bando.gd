@@ -118,8 +118,7 @@ func _fase(r: Predador, f: int) -> void:
 func encarado(r: Predador, abertura := 0.90) -> bool:
 	if davi.mov.correndo_de_fato():
 		return false
-	var c := davi.cam.global_transform
-	return (-c.basis.z).dot((r.global_position + Vector3.UP - c.origin).normalized()) > abertura
+	return davi.encara(r.global_position + Vector3.UP, abertura)
 
 func _physics_process(dt: float) -> void:
 	if not ativo:

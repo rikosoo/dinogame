@@ -385,3 +385,25 @@ rng=np.random.default_rng(31)
 d=.09; x=t(d); save("bipe",(np.sin(2*np.pi*1450*x)+.3*np.sin(2*np.pi*2900*x))*np.minimum(1,x/.003)*np.minimum(1,(d-x)/.02),.5)
 d=.35; x=t(d); save("clique_mina",rev(sum(np.sin(2*np.pi*f*x)*np.exp(-x*k)*a for f,k,a in ((2100,60,1),(3650,90,.6),(820,45,.7)))+bp(nz(d),1200,7000)*np.exp(-x*140)*1.2,.4,.12),.85)
 d=3.6; x=t(d); save("explosao",rev(np.tanh((bp(nz(d),25,160)*np.exp(-x*3.2)*9+np.sin(2*np.pi*np.cumsum(30+60*np.exp(-x*9))/R)*np.exp(-x*3.5)*1.6+bp(nz(d),300,6000)*np.exp(-x*16)*3+bp(nz(d),700,4000)*np.exp(-x*1.7)*(rng.random(len(x))<.02)*1.5)*1.3),2.2,.35),.95)
+# ---- radios ----
+rng=np.random.default_rng(32)
+for n,f in (("voz17_1","Tem alguém aí? Aqui é a frequência dezessete."),("voz17_2","Eu ouvi você no campo. Não para."),("voz17_3","Falta pouco. Siga a luz vermelha.")):
+    save(n,radio(fala(f,62,112,"pt-br+f3")),.75)
+# ---- sem_nome ----
+# as falas que dizem "Davi", sem o nome: para quem joga com outro
+rng=np.random.default_rng(33)
+def velho_radio(s): return radio(fala(s,48,100,"pt-br+f3"))
+save("radio_lia_sem",radio(fala("Eu estou aqui embaixo. Vem me buscar.",62,112,"pt-br+f3")),.75)
+a=fala("Eu estou aqui embaixo. Vem me buscar.",62,112,"pt-br+f3"); a=np.tanh(bp(a/np.abs(a).max(),300,3400)*3); save("voz17_loop_sem",np.pad(a,(0,int(.9*R))),.7)
+save("voz_davi_sem",rev(lp(fala("Eu estou aqui embaixo.",62,112,"pt-br+f3"),4200),1.2,.25),.75)
+save("lig_mae_sem",radio(fala("Mãe, leva ele para longe. Diz que eu viajei. E não deixa ele vir me procurar.",62,122,"pt-br+f3")),.75)
+save("lia_ult1_sem",velho_radio("Se você chegou aqui, continua teimoso."),.75)
+save("lia_noite41_sem",radio(fala("Noite quarenta e um. Aqui é a Lia. Estou viva.",62,116,"pt-br+f3")),.75)
+save("porta_registro_sem",radio(fala("Voz registrada.",50,120,"pt-br+f1")),.6)
+save("porta_reconhece_sem",radio(fala("Voz reconhecida.",50,120,"pt-br+f1")),.6)
+save("davi_v1_sem",rev(lp(fala("Aqui é do Vale. Frequência dezessete.",32,125,"pt-br+m3"),5200),.7,.12),.8)
+a=fala("Sou eu. Sou eu mesmo.",32,125,"pt-br+m3"); save("davi_nome_sem",rev(lp(a,420),.7,.12),.8)      # entre os dentes: nao se distingue o nome
+a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R; e=lp(np.abs(a),12); a=lp(a,420)*(.76+.24*np.sign(np.sin(2*np.pi*27*x)))+.3*np.roll(lp(a,420),int(.021*R))+bp(rng.standard_normal(len(a)),300,1800)*e*.5
+save("davi_imitado_sem",rev(a,2.2,.5),.85)
+a=fala("Desce. Já passou.",58,96,"pt-br+f3"); a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R; e=lp(np.abs(a),12)
+save("ela_desce_sem",rev(lp(a*(.8+.2*np.sin(2*np.pi*27*x))+.27*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1600)*e*.4,3000),2.4,.5),.8)

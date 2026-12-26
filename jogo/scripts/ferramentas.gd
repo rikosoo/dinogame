@@ -17,6 +17,7 @@ var ponto: Ponto                # o que da para usar com E agora
 var alvo: Pegavel               # o que da para pegar agora
 var chamado := ""               # ultima voz ouvida, que ainda da para gravar
 var observado := ""
+var inteiro := 0.0              # quanto do corpo dele cabe na imagem, 0..1
 var _visto := ""
 var _visto_em := 0
 var _chamado_t := 0.0
@@ -180,6 +181,8 @@ func _segurar() -> void:
 	_camada(_vista)
 
 func _ouvir_animal(_especie: String, som: String, pos: Vector3) -> void:
+	if Missoes.sons.has(som) and not davi.get_parent() is Treino:      # essa ele ja tem
+		return
 	if Mochila.FITAS.has(som) and Mochila.tem("gravador") and pos.distance_to(davi.global_position) < 70:
 		chamado = som
 		_chamado_t = 6.0
@@ -229,9 +232,12 @@ func _physics_process(dt: float) -> void:
 	if chamado != "" and Input.is_action_just_pressed("gravar"):
 		Mochila.fita = chamado
 		_tocar("clique")
-		dica.emit(tr("Gravado: %s") % tr(Mochila.FITAS[chamado]))
+		dica.emit(tr("Gravado: %s") % tr(Mochila.FITAS[chamado]) + "\n" + tr("Com o gravador na mão, [R] escolhe qual som tocar."))
 		chamado = ""
 		Mochila.mudou.emit()
+	if Mochila.atual == "gravador" and Mochila.tem("gravador") and Input.is_action_just_pressed("fita"):
+		Mochila.trocar_fita(1)
+		_tocar("clique", -10)
 	for i in 4:
 		if Input.is_action_just_pressed("item%d" % (i + 1)):
 			Mochila.escolher(Mochila.ORDEM[i])
@@ -301,8 +307,9 @@ func _procurar() -> void:
 		if p.pego:
 			continue
 		var d := p.global_position - davi.global_position
-		if absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < menor:
-			menor = Vector2(d.x, d.z).length()
+		var a := Vector2(d.x, d.z).length() - (1.2 if p is Gravador else 0.0)      # o gravador largado se pega de mais longe
+		if absf(d.y) < 1.8 and a < menor:
+			menor = a
 			alvo = p
 
 	# entre varias coisas ao alcance, vale a que ele esta olhando
@@ -321,7 +328,7 @@ func _procurar() -> void:
 		alvo = null
 
 func _pegar() -> void:
-	if not Mochila.cabe(alvo.tipo):
+	if not Mochila.cabe(alvo.tipo) and not alvo is Gravador:
 		dica.emit(tr("Não cabe mais: %s") % tr(Mochila.NOMES[alvo.tipo]))
 		return
 	_tocar("item", -10)
@@ -330,7 +337,7 @@ func _pegar() -> void:
 		"pedra" when Missoes.feita("l_pedra") or Missoes.feita("l_agua"): pass
 		"pedra": _explicar("pedra", "Segure o botão esquerdo para mirar e solte para jogar. O barulho atrai quem escuta.")
 		"sinalizador": _explicar("sinalizador", "Fogo afasta os Deinonychus. O T. rex vai até ele.")
-		"gravador": _explicar("gravador", "Toca uma fita no chão e chama quem ouvir. [G] grava a voz de um animal.")
+		"gravador": _explicar("gravador", "Toca uma fita no chão e chama quem ouvir. [G] grava um animal, [R] escolhe o som.")
 		"curativo": _explicar("curativo", "Ferido, fique parado e segure o botão esquerdo.")
 	alvo = null
 
@@ -354,9 +361,40 @@ func _lanterna(dt: float) -> void:
 	var pisca := 1.0 if b > 0.12 else 0.55 + 0.45 * signf(sin(Time.get_ticks_msec() * 0.021) + 0.4)
 	davi._facho.light_energy = 5.0 * smoothstep(0.0, 0.3, b) * pisca
 
+## Comprimento de cada corpo, em metros, para saber quanto dele aparece.
+const COMPRIDO := {"trex": 11.0, "deinonychus": 2.8, "brachiosaurus": 17.0, "quetzalcoatlus": 4.0, "spinosaurus": 12.0, "triceratops": 7.5, "parasaurolophus": 8.0, "stegosaurus": 8.0, "ankylosaurus": 6.0, "pachycephalosaurus": 3.8, "carnotaurus": 7.0, "dilophosaurus": 5.0, "compsognathus": 0.9}
+
+## [quanto do corpo esta na imagem, quao grande ele aparece], de 0 a 1.
+func enquadrado(v: Vulto) -> Vector2:
+	var tela := get_viewport().get_visible_rect().size
+	var de := Vector2.INF
+	var ate := -Vector2.INF
+	var dentro := 0
+	for i in 5:
+		for h: float in [0.25, 1.75]:
+			var p: Vector3 = v.global_position + v.frente() * COMPRIDO[v.especie] * v.scale.x * (i - 2) * 0.23 + Vector3.UP * v.centro() * h
+			if davi.cam.is_position_behind(p):
+				continue
+			var q := davi.cam.unproject_position(p) / tela
+			var cabe := Rect2(0.04, 0.04, 0.92, 0.92)
+			if binoculo:                          # as duas lentes redondas
+				var c := (q - Vector2(0.5, 0.5)) * Vector2(tela.x / tela.y, 1.0)
+				if minf(c.distance_to(Vector2(-0.24, 0)), c.distance_to(Vector2(0.24, 0))) > 0.44:
+					continue
+			elif not cabe.has_point(q):
+				continue
+			dentro += 1
+			de = de.min(q)
+			ate = ate.max(q)
+	if dentro == 0:
+		return Vector2.ZERO
+	return Vector2(dentro / 10.0, clampf(maxf(ate.x - de.x, ate.y - de.y) / 0.28, 0, 1))
+
 ## Animal a vista, perto do centro da tela e sem nada na frente: a pagina dele vai enchendo.
 func _observar(dt: float) -> void:
 	observado = ""
+	inteiro = 0.0
+	var qual: Vulto = null
 	var c := davi.cam
 	var melhor := 0.985 if binoculo else 0.90
 	var longe := 170.0 if binoculo else 45.0
@@ -373,7 +411,12 @@ func _observar(dt: float) -> void:
 			continue
 		melhor = k
 		observado = v.especie
+		qual = v
 	if observado != "":
 		_visto = observado
 		_visto_em = Time.get_ticks_msec()
-		Caderno.observar(observado, dt / (14.0 if binoculo else 45.0))
+		var e := enquadrado(qual)
+		inteiro = e.x
+		# o corpo inteiro e grande na imagem enche em 3 s; so um pedaco, em 10
+		var k := e.x * e.x * lerpf(0.35, 1.0, e.y)
+		Caderno.observar(observado, dt * (lerpf(1.0 / 10.0, 1.0 / 3.0, k) if binoculo else lerpf(1.0 / 28.0, 1.0 / 8.0, k)))

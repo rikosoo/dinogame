@@ -48,6 +48,16 @@ func escolher(n: int) -> void:
 		Missoes.seguir(l[posmod(l.find(Missoes.seguida) + n, l.size())])
 	queue_redraw()
 
+func esconder() -> void:
+	if Missoes.achada(Missoes.seguida) and not Missoes.feita(Missoes.seguida):
+		Missoes.esconder(Missoes.seguida)
+	queue_redraw()
+
+func so_esta() -> void:
+	if Missoes.achada(Missoes.seguida) and not Missoes.feita(Missoes.seguida):
+		Missoes.so_esta(Missoes.seguida)
+	queue_redraw()
+
 func _em(p: Vector2) -> Vector2:
 	return QUADRO.position + (p + Vector2(Mundo.LARGO, Mundo.LIM)) * K
 
@@ -124,6 +134,7 @@ func _mancha(r: Rect2) -> PackedVector2Array:
 	return p
 
 func _marcas() -> void:
+	var nomes: Array[Rect2] = []
 	var c := Color(TINTA, 0.9)
 	# construcoes
 	if Missoes.lugares.has("vila"):
@@ -219,9 +230,12 @@ func _marcas() -> void:
 			continue
 		var q := _em(a)
 		q.y = maxf(q.y, QUADRO.position.y + 9)
+		if Missoes.ocultas.has(id):
+			draw_arc(q, 4, 0, TAU, 16, Color(TINTA, 0.35), 1.2, true)
+			continue
 		if id == Missoes.seguida:
 			if quem != Vector2.INF:
-				if id == "principal":                          # por onde ir, e nao em linha reta
+				if Missoes.LISTA[id].has("historia") and id != "iara":                          # por onde ir, e nao em linha reta
 					var l := Mundo.caminho(quem, a)
 					for i in range(1, l.size()):
 						draw_line(_em(l[i - 1]), _em(l[i]), Color(SANGUE, 0.8), 3.5, true)
@@ -233,6 +247,15 @@ func _marcas() -> void:
 		else:
 			draw_circle(q, 5, Color(SANGUE, 0.75))
 			draw_arc(q, 5, 0, TAU, 20, TINTA, 1.2, true)
+			var n := tr(Missoes.LISTA[id].nome)
+			var tam := Vector2(ThemeDB.fallback_font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x, 13)
+			var o := q + Vector2(0, -9)
+			for desce: float in [-9.0, 19.0, -23.0, 33.0]:            # um nome nao cobre o outro
+				o = q + Vector2(0, desce)
+				if not nomes.any(func(r: Rect2) -> bool: return r.intersects(Rect2(o - Vector2(tam.x / 2, 11), tam))):
+					break
+			nomes.append(Rect2(o - Vector2(tam.x / 2, 11), tam))
+			_escrito(o, n, 12, SANGUE)
 	if quem != Vector2.INF:
 		var q := _em(Vector2(clampf(quem.x, -248, 248), clampf(quem.y, -103, 103)))
 		var pts := PackedVector2Array()
@@ -261,22 +284,36 @@ func _textos() -> void:
 		draw_set_transform(Vector2.ZERO)
 	draw_string(f, Vector2(x, -246), tr("Tarefas"), HORIZONTAL_ALIGNMENT_LEFT, larg, 21, TINTA)
 	var y := -214.0
-	for id: String in lista():
-		var feita := Missoes.feita(id)
-		var cor := Color(TINTA, 0.5) if feita else TINTA
-		if id == Missoes.seguida and not feita:
+	var abertas := Missoes.ativas()
+	var cabem := 9
+	var de := clampi(abertas.find(Missoes.seguida) - 4, 0, maxi(0, abertas.size() - cabem))
+	for id: String in abertas.slice(de, de + cabem):
+		var some := Missoes.ocultas.has(id)
+		var cor := Color(TINTA, 0.45) if some else TINTA
+		if id == Missoes.seguida:
 			draw_rect(Rect2(x - 8, y - 20, larg + 12, 42), Color(SANGUE, 0.13))
 			draw_rect(Rect2(x - 8, y - 20, 4, 42), SANGUE)
-		draw_string(f, Vector2(x + 6, y - 1), tr(Missoes.LISTA[id].nome), HORIZONTAL_ALIGNMENT_LEFT, larg - 44, 18, cor)
-		if feita:
-			draw_polyline(PackedVector2Array([Vector2(x + larg - 24, y - 6), Vector2(x + larg - 17, y + 1), Vector2(x + larg - 4, y - 14)]), Color(0.20, 0.36, 0.16), 3, true)
-		else:
-			draw_string(f, Vector2(x, y - 1), "%d/%d" % [Missoes.caminho(id).find(Missoes.passo[id]), Missoes.caminho(id).size()], HORIZONTAL_ALIGNMENT_RIGHT, larg, 16, cor)
-		draw_string(f, Vector2(x + 6, y + 15), tr("concluída") if feita else (tr("história: siga esta") if Missoes.LISTA[id].has("historia") else tr("secundária, opcional")), HORIZONTAL_ALIGNMENT_LEFT, larg - 44, 12, Color(cor, 0.65))
+		_olho(Vector2(x + 12, y - 1), some, cor)
+		draw_string(f, Vector2(x + 30, y - 1), tr(Missoes.LISTA[id].nome), HORIZONTAL_ALIGNMENT_LEFT, larg - 74, 18, cor)
+		draw_string(f, Vector2(x, y - 1), "%d/%d" % [Missoes.caminho(id).find(Missoes.passo[id]), Missoes.caminho(id).size()], HORIZONTAL_ALIGNMENT_RIGHT, larg, 16, cor)
+		draw_string(f, Vector2(x + 30, y + 15), (tr("história: siga esta") if Missoes.LISTA[id].has("historia") else tr("secundária, opcional")) + ("    " + tr("escondida") if some else ""), HORIZONTAL_ALIGNMENT_LEFT, larg - 74, 12, Color(cor, 0.65))
 		y += 47
+	if abertas.size() > cabem:
+		draw_string(f, Vector2(x + 6, y - 6), tr("%d tarefas abertas") % abertas.size(), HORIZONTAL_ALIGNMENT_LEFT, larg - 6, 13, Color(TINTA, 0.7))
+		y += 16
+	var feitas := Missoes.LISTA.keys().filter(func(id: String) -> bool: return Missoes.feita(id))
+	feitas.reverse()
+	var linhas := mini(feitas.size(), int((292.0 - y) / 21.0))
+	for id: String in feitas.slice(0, linhas):
+		draw_string(f, Vector2(x + 30, y - 1), tr(Missoes.LISTA[id].nome), HORIZONTAL_ALIGNMENT_LEFT, larg - 40, 14, Color(TINTA, 0.5))
+		draw_polyline(PackedVector2Array([Vector2(x + 6, y - 6), Vector2(x + 11, y - 1), Vector2(x + 20, y - 12)]), Color(0.20, 0.36, 0.16, 0.8), 2, true)
+		y += 21
+	if feitas.size() > linhas:
+		draw_string(f, Vector2(x + 30, y - 1), tr("e mais %d concluídas") % (feitas.size() - linhas), HORIZONTAL_ALIGNMENT_LEFT, larg - 40, 13, Color(TINTA, 0.5))
+		y += 21
 	var faltam := Missoes.LISTA.keys().filter(func(id: String) -> bool: return not Missoes.achada(id)).size()
 	if faltam:
-		draw_string(f, Vector2(x + 6, y), tr("%d por descobrir: procure os ? no mapa.") % faltam, HORIZONTAL_ALIGNMENT_LEFT, larg - 6, 14, Color(TINTA, 0.7))
+		draw_string(f, Vector2(x + 6, minf(y + 4, 318)), tr("%d por descobrir: procure os ? no mapa.") % faltam, HORIZONTAL_ALIGNMENT_LEFT, larg - 6, 14, Color(TINTA, 0.7))
 	# a tarefa escolhida
 	var s: String = Missoes.seguida
 	draw_string(f, Vector2(-592, 108), tr(Missoes.LISTA[s].nome), HORIZONTAL_ALIGNMENT_LEFT, 780, 23, SANGUE)
@@ -294,4 +331,18 @@ func _textos() -> void:
 		y += 25
 	if Missoes.feita(s):
 		draw_multiline_string(f, Vector2(-562, y + 4), tr(Missoes.LISTA[s].fim), HORIZONTAL_ALIGNMENT_LEFT, 770, 17, -1, TINTA)
-	draw_string(f, Vector2(-592, 318), Idioma.t("{W} / {S} escolhe a tarefa que a bússola segue      M fecha"), HORIZONTAL_ALIGNMENT_LEFT, 800, 14, Color(TINTA, 0.65))
+	draw_string(f, Vector2(-592, 318), Idioma.t("{W} / {S} escolhe a tarefa    E mostra ou esconde    F só esta ou todas    M fecha"), HORIZONTAL_ALIGNMENT_LEFT, 800, 14, Color(TINTA, 0.65))
+
+## Olho aberto: a tarefa aparece na tela. Riscado: escondida.
+func _olho(c: Vector2, fechado: bool, cor: Color) -> void:
+	var cima := PackedVector2Array()
+	var baixo := PackedVector2Array()
+	for i in 13:
+		var t := i / 12.0
+		cima.append(c + Vector2(-9 + 18 * t, -5.5 * sin(PI * t)))
+		baixo.append(c + Vector2(-9 + 18 * t, 5.5 * sin(PI * t)))
+	draw_polyline(cima, cor, 1.6, true)
+	draw_polyline(baixo, cor, 1.6, true)
+	draw_circle(c, 2.8, cor)
+	if fechado:
+		draw_line(c + Vector2(-8, 7), c + Vector2(8, -7), cor, 2, true)

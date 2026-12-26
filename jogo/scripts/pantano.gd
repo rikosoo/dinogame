@@ -527,9 +527,16 @@ func alvo(id: String) -> Vector2:
 ## O proximo ponto do baixio mais a norte que o jogador.
 func _seguir(linha: Array, p: Vector2, fim: Vector2) -> Vector2:
 	for q: Vector2 in linha:
-		if q.y < p.y - 2.5:
+		if q.y < p.y - 2.5 and not Nivel.dicas():      # sem os pontos no chao, a bussola mostra curva por curva
 			return q
 	return fim
+
+func guia(id: String) -> PackedVector2Array:
+	var s: int = Missoes.passo[missao]
+	var fim := alvo(id)
+	if id != missao or fim == Vector2.INF or s == 2:
+		return PackedVector2Array()
+	return Mundo.trecho(Vector2(davi.global_position.x, davi.global_position.z), BAIXIOS[mini(s, 2)], fim)
 
 func em_perigo() -> bool:
 	return espino.ativo and espino.estado in [Predador.ALERTA, Predador.ATAQUE]

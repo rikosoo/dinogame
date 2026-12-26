@@ -152,6 +152,8 @@ func _ready() -> void:
 	ok("Esc pausa", get_tree().paused)
 	await _foto("f_pausa")
 	await _tecla(KEY_L)
+	await _tecla(KEY_S)
+	await _tecla(KEY_ENTER)
 	ok("L na pausa muda a tela na hora", j.ui._titulo.text == "PAUSED" and "English" in j.ui._sub.text)
 	Idioma.usar("pt")
 	await _tecla(KEY_ESCAPE)

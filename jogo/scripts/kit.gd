@@ -123,7 +123,7 @@ static func casco(nome: String) -> Shape3D:
 	return _cascos[nome]
 
 static func som(nome: String) -> AudioStreamWAV:
-	var s: AudioStreamWAV = load("res://sons/%s.wav" % nome)
+	var s: AudioStreamWAV = load("res://sons/%s.wav" % (nome + "_sem" if Idioma.nome != "" and nome in Nomeados.SONS else nome))
 	if nome.ends_with("_loop") and s.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		s.loop_begin = 0

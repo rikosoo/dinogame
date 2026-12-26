@@ -62,9 +62,36 @@ func ao_longe(dt: float) -> void:
 		i = (i + 1) % rota.size()
 
 func acordar(p: Vector3) -> void:
+	parar()                                       # o destino de antes ja nao vale
 	ativar(Vector3(_onde.x, 0, _onde.y), Vector3(rota[i][0], 0, rota[i][1]) if _onde.distance_to(Vector2(rota[i][0], rota[i][1])) > 1.0 else p)
 
+## Sai da ronda dele para cruzar o caminho do jogador, uma vez.
+var visita := 0.0
+var _rota_dele: Array = []
+
+func visitar(r: Array) -> void:
+	if _rota_dele.is_empty():
+		_rota_dele = rota
+	rota = r
+	i = 1
+	visita = 32.0
+	_onde = Vector2(r[0][0], r[0][1])
+	parar()
+	_parada = 0.0
+	ativar(Vector3(r[0][0], 0, r[0][1]), Vector3(r[1][0], 0, r[1][1]))
+
+func _ir_embora() -> void:
+	rota = _rota_dele
+	_rota_dele = []
+	i = 0
+	visita = 0.0
+	recolher()
+	_onde = Vector2(rota[0][0], rota[0][1])
+
 func dormir() -> void:
+	if not _rota_dele.is_empty():
+		_ir_embora()
+		return
 	_onde = lugar()
 	recolher()
 
@@ -99,6 +126,14 @@ func _physics_process(dt: float) -> void:
 	if not ativo:
 		return
 	t += dt
+	if not _rota_dele.is_empty():
+		visita -= dt
+		if visita <= 0 and rota.size() > 1:           # ja passou: segue so para longe
+			rota = [rota[-1]]
+			i = 0
+		if (visita <= 0 or estado == DESISTE and t > 4.0) and not cacando() and distancia(davi.global_position) > 48:
+			_ir_embora()
+			return
 	_conduzir_golpe(dt)
 	if sossego and estado != DESISTE:
 		atencao = 0.0
@@ -106,6 +141,8 @@ func _physics_process(dt: float) -> void:
 			_largar(davi.global_position)
 	elif estado != DESISTE:
 		perceber(dt)
+	if estado in [CURIOSO, ALERTA, ATAQUE] and _luz_nos_olhos(dt):
+		return
 	match estado:
 		ROTINA:
 			_rondar(dt)
@@ -118,7 +155,10 @@ func _physics_process(dt: float) -> void:
 				mudar(ROTINA)
 			else:
 				var alvo := limitar(ultimo)
-				if t > 1.6 and distancia(alvo) > chega:
+				if cansou_de_olhar(dt, distancia(alvo) <= chega):
+					_parada = 0.0
+					mudar(ROTINA)
+				elif t > 1.6 and distancia(alvo) > chega:
 					ir(alvo, dados.ronda * 0.85)
 				else:
 					parar()
@@ -127,7 +167,6 @@ func _physics_process(dt: float) -> void:
 			olhar_para(davi.global_position, dt)
 			if not ocupado:
 				_cego = 0.0
-				_encarado = 0.0
 				mudar(ATAQUE)
 		ATAQUE:
 			_cacar(dt)
@@ -190,6 +229,19 @@ func _alertar() -> void:
 	agir(_gesto(["Rugir", "Alerta"]), VOZ[especie], 12)
 	avisou.emit(especie)
 
+## Encarado com luz, perde a coragem: vale desde a hora em que ele repara no jogador, de pe ou agachado.
+func _luz_nos_olhos(dt: float) -> bool:
+	if especie not in ["dilophosaurus", "deinonychus"] or _golpe >= 0 or davi.morto:
+		return false
+	var olhando := davi.lanterna() and distancia(davi.global_position) < 16 and davi.encara(global_position + Vector3.UP * centro(), 0.93)
+	_encarado = _encarado + dt if olhando else maxf(0.0, _encarado - dt * 0.5)
+	if _encarado <= (0.8 if _rota_dele.is_empty() else 0.5):
+		return false
+	_encarado = 0.0
+	falar(VOZ[especie], 4)
+	_largar(davi.global_position)
+	return true
+
 func _cacar(dt: float) -> void:
 	if ocupado:
 		return
@@ -198,14 +250,6 @@ func _cacar(dt: float) -> void:
 	_cego = 0.0 if vendo or d < 6 else _cego + dt
 	if _cego < 1.0:
 		ultimo = p
-	if especie in ["dilophosaurus", "deinonychus"]:            # encarado com luz, perde a coragem
-		var olho := davi.cam.global_position
-		var mira := -davi.cam.global_basis.z.dot((global_position + Vector3.UP * centro() - olho).normalized())
-		_encarado = _encarado + dt if davi.lanterna() and mira > 0.93 and d < 16 else maxf(0.0, _encarado - dt * 0.5)
-		if _encarado > 0.8:
-			falar(VOZ[especie], 4)
-			_largar(p)
-			return
 	var alvo := limitar(ultimo)
 	if davi.morto or t > dados.folego or _cego > 3.5 or alvo.distance_to(ultimo) > 1.5 and distancia(alvo) < 2.0:
 		falar(VOZ[especie], 0)

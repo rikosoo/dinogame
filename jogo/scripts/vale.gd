@@ -539,25 +539,21 @@ func _physics_process(dt: float) -> void:
 		create_tween().tween_property(_musica, "volume_db", -40.0, 4.0)
 		terminou.emit()
 
-## Para a bussola: o mirante, e depois a proxima curva do caminho.
+## Para a bussola: o mirante, e depois o fim do vale. Os pontos no chao mostram as curvas.
 func alvo(id: String) -> Vector2:
 	if id != "amanhecer" or Missoes.passo[id] > 1:
 		return Vector2.INF
 	if Missoes.passo[id] < 1:
 		return Vector2(MIRANTE.x, MIRANTE.z)
-	var p := Vector2(davi.global_position.x, davi.global_position.z)
-	var melhor := 1e9
-	var i := 0
-	for k in caminho.size() - 1:
-		var a := Vector2(caminho[k].x, caminho[k].z)
-		var b := Vector2(caminho[k + 1].x, caminho[k + 1].z)
-		var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
-		if d < melhor:
-			melhor = d
-			i = k + 1
-	while i < caminho.size() - 1 and p.distance_to(Vector2(caminho[i].x, caminho[i].z)) < 13:
-		i += 1
-	return Vector2(caminho[i].x, caminho[i].z)
+	return Vector2(caminho[-1].x, caminho[-1].z)
+
+func guia(id: String) -> PackedVector2Array:
+	if id != "amanhecer" or alvo(id) == Vector2.INF:
+		return PackedVector2Array()
+	var l := []
+	for q in caminho:
+		l.append(Vector2(q.x, q.z))
+	return Mundo.trecho(Vector2(davi.global_position.x, davi.global_position.z), l, alvo(id))
 
 func _cena_mirante() -> void:
 	if davi._facho.visible:          # guarda a lanterna

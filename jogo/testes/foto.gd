@@ -34,6 +34,11 @@ func _ready() -> void:
 		var j: Node = load("res://cenas/jogo.tscn").instantiate()
 		add_child(j)
 		for n in a[1].split(","):
+			if n == "abertura_idioma":
+				j._idiomas()
+			if n == "abertura_nome":
+				j._pedir_nome(true)
+				j.ui.escolha.campo.text = "Ana"
 			if n == "abertura_nivel":
 				j._dificuldade(true, j._novo_jogo)
 			for i in 8:
@@ -107,6 +112,8 @@ func _foto(n: String) -> void:
 			_ui.pagina.i = Caderno.ORDEM.find("pachycephalosaurus") if n == "i_pachy" else int(n.right(1)) - 1
 			_ui.pagina.visible = true
 			_ui.pagina.queue_redraw()
+		"i_resumo", "i_mapa", "nov_marcas", "nov_gravador", "nov_mansos", "nov_radio", "nov_lupa", "nov_pedras":
+			await _novidade(n)
 		"posto_trilha":
 			_por(t.call(30), 30, -1.5, 0.05)
 		"posto_perto":
@@ -1190,3 +1197,72 @@ func _vespera(a: PackedStringArray) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()
+
+func _novidade(n: String) -> void:
+	Missoes.arquivo = "user://teste_foto.dat"
+	Missoes.zerar()
+	Missoes.gravar = false
+	Caderno.gravar = false
+	_ui._preto.color.a = 0
+	_ui._ajuda.visible = false
+	campo.davi._facho.visible = n not in ["nov_gravador"]
+	Mochila.zerar()
+	for t: String in ["assobio", "rugido", "trombone", "canto"]:
+		if Mochila.FITAS.has(t):
+			Mochila.fita = t
+	Mochila.por("gravador", 1)
+	Mochila.por("pedra", 7)
+	Mochila.por("sinalizador", 3)
+	Mochila.por("curativo", 2)
+	for id: String in ["cerca", "l_luz", "l_pedra", "l_agua"]:
+		Missoes.passo[id] = Missoes.total(id)
+	for id: String in ["foto", "vozes", "ovo", "rui", "balsa"]:
+		Missoes.achar(id)
+	Missoes.seguida = "principal"
+	match n:
+		"i_resumo":
+			for k in 8:
+				Caderno.visto[Caderno.ORDEM[k]] = 1.0 if k < 5 else 0.5
+			Missoes.passo["principal"] = 2
+			_ui.pagina.i = -1
+			_ui.pagina.visible = true
+			_ui.pagina.queue_redraw()
+		"i_mapa":
+			_por(Mundo.INICIO.x, Mundo.INICIO.y, -PI / 2, 0, true)
+			for l: String in ["vila", "estacao", "gigante"]:
+				Missoes.lugares[l] = true
+			Missoes.esconder("ovo")
+			Missoes.esconder("balsa")
+			_ui.mapa.visible = true
+			_ui.mapa.queue_redraw()
+		"nov_marcas":
+			_por(Mundo.INICIO.x + 6, Mundo.INICIO.y, -PI / 2 - 0.15, -0.2, true)
+			Mochila.escolher("pedra")
+		"nov_mansos":
+			campo.mansos.vigiar(0.1, Vector3(Mundo.INICIO.x, 0, Mundo.INICIO.y))
+			_por(-62.5, 77.5, 0.0, -0.05, true)
+			for v in campo.mansos.grupo:
+				v.set_physics_process(false)
+		"nov_gravador":
+			Mochila.escolher("gravador")
+			_por(Mundo.INICIO.x + 6, Mundo.INICIO.y, -PI / 2, -0.12, true)
+			Gravador.tocar(campo, "rugido", campo.davi.global_position + Vector3(6, 0, -1), 0)
+			campo.davi._facho.visible = true
+		"nov_radio":
+			var q := Mundo.radio(0)
+			_por(q.x + 0.6, q.y + 2.9, 0.2, -0.22, true)
+		"nov_lupa":
+			_por(120, 40, 0, -0.03, true)
+			var c2: Cacador = campo.fauna.cacadores.filter(func(x: Cacador) -> bool: return x.especie == "dilophosaurus")[0]
+			c2.ativar(campo.davi.global_position + Vector3(0, 0, -13), campo.davi.global_position + Vector3(9, 0, -13))
+			c2.set_physics_process(false)
+			Input.action_press("binoculo")
+			await get_tree().create_timer(1.2).timeout
+		"nov_pedras":
+			Input.action_release("binoculo")
+			Mochila.escolher("pedra")
+			_por(Mundo.trilha(60), 60, 0.2, -0.3, true)
+			await get_tree().create_timer(0.8).timeout
+	_ui._objetivo = 9
+	_ui._feito = 0.0
+	_ui._aviso.text = ""

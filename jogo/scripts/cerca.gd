@@ -291,11 +291,15 @@ func alvo(id: String) -> Vector2:
 		0: return PORTAO
 		1: return CAIXA
 		2: return CAIXA if ligada else (Vector2(ROMBO.x, ROMBO.y + 3) if p.x < ROMBO.x - 2 else ROMBO + Vector2(0, -4))
+		3: return caminho[7]                     # onde eles atacam
 		4: return Vector2.INF
-	for i in range(6, caminho.size()):
-		if caminho[i].y < p.y - 4:
-			return caminho[i]
 	return SAIDA
+
+## Por onde ir ate la, para os pontos no chao.
+func guia(id: String) -> PackedVector2Array:
+	if id != missao or Missoes.passo[id] not in [0, 3, 5]:
+		return PackedVector2Array()
+	return Mundo.trecho(Vector2(davi.global_position.x, davi.global_position.z), caminho, alvo(id))
 
 func em_perigo() -> bool:
 	return atacando >= 0
@@ -444,8 +448,7 @@ func _cercar(dt: float, p: Vector3) -> void:
 		return
 	var d := v.distancia(p)
 	var correndo := davi.mov.correndo_de_fato()
-	var c := davi.cam.global_transform
-	var visto := not correndo and (-c.basis.z).dot((v.global_position + Vector3.UP - c.origin).normalized()) > 0.90
+	var visto := not correndo and davi.encara(v.global_position + Vector3.UP)
 	olhado = clampf(olhado + (dt / 1.6 * (1.0 if davi.lanterna() else 0.4) if visto and d < 18 else -dt * 0.25), 0, 1)
 	if olhado >= 1.0:
 		_fugir(v, p, 16.0)

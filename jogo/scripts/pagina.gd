@@ -1,9 +1,9 @@
 class_name Pagina
 extends Control
-## O caderno aberto. Tab abre e fecha; A e D viram a pagina.
+## O caderno aberto. Tab abre e fecha; A e D viram a pagina. A primeira (-1) e o resumo do jogo.
 
 const TINTA := Color(0.17, 0.13, 0.10)
-var i := 0
+var i := -1
 var _esbocos := {}             # guardados: o desenho na tela nao segura a imagem sozinho
 
 func _ready() -> void:
@@ -13,13 +13,11 @@ func _ready() -> void:
 		_esbocos[e] = load("res://texturas/esboco_%s.png" % e)
 
 func virar(n: int) -> void:
-	i = posmod(i + n, Caderno.ORDEM.size())
+	i = posmod(i + 1 + n, Caderno.ORDEM.size() + 1) - 1
 	queue_redraw()
 
 func _draw() -> void:
 	var f := ThemeDB.fallback_font
-	var e: String = Caderno.ORDEM[i]
-	var n := Caderno.nivel(e)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.72))
 	var esc := minf(size.x / 1280.0, size.y / 720.0)
 	draw_set_transform(size / 2, -0.008, Vector2.ONE * esc)
@@ -30,6 +28,12 @@ func _draw() -> void:
 			draw_rect(p.grow(-k * 3.0), Color(0.45, 0.33, 0.18, 0.012), false, 6)
 	for k in 12:                        # sombra da lombada
 		draw_rect(Rect2(-k * 4 - 2, -290, k * 8 + 4, 588), Color(0.2, 0.12, 0.05, 0.03))
+	if i < 0:
+		_resumo(f)
+		draw_set_transform(Vector2.ZERO)
+		return
+	var e: String = Caderno.ORDEM[i]
+	var n := Caderno.nivel(e)
 	for k in 13:
 		draw_line(Vector2(40, -170 + k * 34), Vector2(520, -170 + k * 34), Color(0.35, 0.40, 0.50, 0.28), 1.7, true)
 	var nome: String = Caderno.PAGINAS[e][0] if n > 0 else "?"
@@ -69,3 +73,42 @@ func _draw() -> void:
 	draw_string(f, Vector2(44, 268), tr("Observe de longe com o binóculo para completar a página."), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 	draw_string(f, Vector2(-510, 268), Idioma.t("%d de %d      {A} / {D} vira a página      Tab fecha") % [i + 1, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 	draw_set_transform(Vector2.ZERO)
+
+## Quanto falta de cada coisa, e os trofeus.
+func _resumo(f: Font) -> void:
+	var sangue := Color(0.45, 0.10, 0.07)
+	draw_string(f, Vector2(-510, -236), tr("Progresso"), HORIZONTAL_ALIGNMENT_LEFT, 300, 32, TINTA)
+	draw_string(f, Vector2(-510, -236), "%d%%" % Missoes.porcento(), HORIZONTAL_ALIGNMENT_RIGHT, 470, 36, sangue)
+	var y := -186.0
+	for q: Array in [["historia", "História principal"], ["todas", "Todas as missões"], ["lados", "Secundárias"], ["dinos", "Animais no caderno"], ["sons", "Vozes gravadas"], ["lugares", "Lugares descobertos"], ["finais", "Finais vistos"]]:
+		var c := Trofeus.conta(q[0])
+		var parte := Trofeus.parte(q[0])
+		draw_string(f, Vector2(-510, y), tr(q[1]), HORIZONTAL_ALIGNMENT_LEFT, 290, 18, TINTA)
+		draw_string(f, Vector2(-240, y), tr("%d de %d") % c, HORIZONTAL_ALIGNMENT_RIGHT, 110, 14, Color(TINTA, 0.6))
+		draw_string(f, Vector2(-120, y), "%d%%" % int(parte * 100 + 0.001), HORIZONTAL_ALIGNMENT_RIGHT, 80, 18, sangue)
+		draw_rect(Rect2(-510, y + 9, 470, 8), Color(TINTA, 0.18))
+		draw_rect(Rect2(-510, y + 9, 470 * parte, 8), Color(0.20, 0.36, 0.16) if parte >= 0.999 else sangue)
+		y += 59
+	draw_string(f, Vector2(44, -236), tr("Troféus"), HORIZONTAL_ALIGNMENT_LEFT, 300, 32, TINTA)
+	y = -188.0
+	for id: String in Trofeus.LISTA:
+		var tem := Trofeus.tem(id)
+		var platina := id == "platina"
+		var cor := (Color(0.30, 0.42, 0.52) if platina else Color(0.62, 0.40, 0.08)) if tem else Color(TINTA, 0.28)
+		if platina:
+			draw_rect(Rect2(38, y - 24, 488, 56), Color(0.30, 0.42, 0.52, 0.16))
+		_taca(Vector2(64, y + 2), cor, 1.25 if platina else 1.0)
+		draw_string(f, Vector2(94, y), tr(Trofeus.LISTA[id][0]), HORIZONTAL_ALIGNMENT_LEFT, 340, 19, TINTA if tem else Color(TINTA, 0.65))
+		draw_string(f, Vector2(94, y + 19), tr(Trofeus.LISTA[id][1]), HORIZONTAL_ALIGNMENT_LEFT, 420, 14, Color(TINTA, 0.6))
+		var c := Trofeus.conta(id)
+		draw_string(f, Vector2(420, y), "%d/%d" % c, HORIZONTAL_ALIGNMENT_RIGHT, 98, 15, cor if tem else Color(TINTA, 0.55))
+		y += 56
+	draw_string(f, Vector2(-510, 268), Idioma.t("{A} / {D} vira a página: os animais vêm a seguir      Tab fecha"), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
+
+func _taca(c: Vector2, cor: Color, e: float) -> void:
+	var p := PackedVector2Array()
+	for v: Vector2 in [Vector2(-10, -14), Vector2(10, -14), Vector2(8, -3), Vector2(2.5, 3), Vector2(2.5, 9), Vector2(8, 13), Vector2(-8, 13), Vector2(-2.5, 9), Vector2(-2.5, 3), Vector2(-8, -3)]:
+		p.append(c + v * e)
+	draw_colored_polygon(p, cor)
+	for l: float in [-1.0, 1.0]:
+		draw_arc(c + Vector2(10 * l, -9) * e, 5 * e, -PI / 2 if l > 0 else PI / 2, PI / 2 if l > 0 else PI * 1.5, 12, cor, 2.2 * e, true)

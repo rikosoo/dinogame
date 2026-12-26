@@ -48,6 +48,8 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | Mata a leste da torre e Bebedouro | Água para o Filhote: guie o filhote com folhas, ou com a voz da manada no gravador, e feche a porteira | A manada responde |
 | Posto 3 (no campo) | O Posto 3 | Quem pedia socorro não era gente |
 
+**Várias tarefas ao mesmo tempo**: cada tarefa descoberta abre o seu losango na tela, na bússola e no mapa; a seguida é dourada. No mapa, W/S escolhe, E mostra ou esconde, F deixa só aquela. O losango fica onde a tarefa acontece, e os pontos dourados no chão mostram o caminho da história, que agora passa por três rádios. **Progresso** (Tab): porcentagens e oito troféus, com a Platina. **Nome**: ao começar um jogo novo, a pessoa escolhe como será chamada; as falas gravadas que dizem "Davi" têm uma versão sem o nome (`scripts/nomeados.gd`). **Encontros**: depois de um tempo sem ver nenhum carnívoro, um Dilofossauro cruza o caminho; luz nos olhos o espanta. Testes: `novidades` com `radios`, `chao`, `mansos`, `trofeus`, `gravador`, `rex`, `luz` ou `encontro`.
+
 **Mapa, bússola e porcentagem**: M abre o mapa de papel com a sua posição, as tarefas, o "?" do que falta descobrir e quanto do jogo foi completado (missão principal 40%, as secundárias dividem 50%, caderno 10%). A bússola no alto aponta para a tarefa escolhida.
 
 **A partida é gravada** em cada ponto seguro e a cada tarefa. Abrir o jogo continua de onde parou. Na pausa, R volta ao começo da trilha sem perder as tarefas, e Delete duas vezes apaga tudo.

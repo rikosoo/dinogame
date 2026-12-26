@@ -11,7 +11,7 @@ const LISTA := {
 		"passos": ["Siga a trilha até a cerca.", "Siga o cabo amarelo até a caixa de força e desligue a cerca.", "Atravesse pelo rombo, a leste, antes que a energia volte.", "Siga a trilha pela mata.", "Pare, acenda a lanterna e encare quem vier.", "Siga a trilha até a floresta."]},
 	"principal": {"nome": "A voz na frequência 17", "pista": Vector2.ZERO,
 		"historia": 2, "fim": "Lia desapareceu há 22 anos. A voz não envelheceu.",
-		"passos": ["Siga a trilha e atravesse a mata.", "Atravesse o campo aberto sem ser visto.", "Passe pelo charco alagado.", "Suba até a torre da luz vermelha."]},
+		"passos": ["Um rádio chama do outro lado da mata. Vá até ele.", "Outro rádio responde, depois do campo aberto. Atravesse sem ser visto.", "O terceiro rádio fica depois do charco alagado.", "A voz vem da torre da luz vermelha. Vá até ela."]},
 	"iara": {"nome": "A Moça da Mata", "pista": Vector2.INF,
 		"historia": 3, "fim": "Iara nasceu aqui. Ela conhece o nome de Lia, e não quis dizer de onde.",
 		"passos": ["Há um pano vermelho perto da torre. Siga os panos para oeste.", "Há uma mochila no chão. Veja o que tem nela.", "Siga a moça. Sem luz e sem correr. Se ela parar, pare.", "Fale com ela.", "Desça ao vale pelo caminho ao lado do abrigo."]},
@@ -137,6 +137,7 @@ const LISTA := {
 # quanto vale cada parte na porcentagem do jogo; as secundarias dividem a fatia delas
 ## Os tres finais: o passo em que cada um comeca. O ultimo passo da missao e o mesmo para todos.
 const FINAIS := {"silencio": 1, "porta": 5, "coexistencia": 10}
+const DESCIDA := Mundo.REFUGIO + Vector2(3.4, -4.6)      # de onde se desce ao vale
 const PESO_PRINCIPAL := 40.0
 const PESO_LADO := 50.0
 const PESO_CADERNO := 10.0
@@ -150,6 +151,13 @@ var onde_guia := Mundo.LACO      # onde Iara esta, para a bussola
 var partida := {}                # onde continuar
 var tempo := 0.0                 # segundos jogados
 var mortes := 0
+var nome := "":                  # como os outros chamam o jogador; vazio e Davi
+	set(v):
+		nome = Idioma.limpo(v)
+		Idioma.nomear(nome)
+var sons := {}                   # vozes que ele ja gravou, uma vez cada
+var trofeus := {}                # os que ja foram anunciados
+var ocultas := {}                # tarefas abertas que ele escondeu no mapa
 var elite := false               # ja viu os parabens pelos 100%
 var final := ""                  # o ultimo controle que ele puxou
 var finais := {}                 # os finais ja vistos
@@ -180,6 +188,10 @@ func zerar() -> void:
 	partida = {}
 	tempo = 0.0
 	mortes = 0
+	nome = ""
+	sons = {}
+	trofeus = {}
+	ocultas = {}
 	elite = false
 	final = ""
 	finais = {}
@@ -218,6 +230,10 @@ func aplicar(v: Dictionary) -> void:
 	partida = v.get("partida", {})
 	tempo = v.get("tempo", 0.0)
 	mortes = v.get("mortes", 0)
+	nome = v.get("nome", "")
+	sons = v.get("sons", {}).duplicate()
+	trofeus = v.get("trofeus", {}).duplicate()
+	ocultas = v.get("ocultas", {}).duplicate()
 	elite = v.get("elite", false)
 	final = v.get("final", "")
 	finais = v.get("finais", {})
@@ -240,7 +256,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "itens": itens.duplicate(), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "itens": itens.duplicate(), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -319,6 +335,27 @@ func seguir(id: String) -> void:
 	salvar()
 	mudou.emit("", "")
 
+## As tarefas abertas que ele quer ver agora: varias ao mesmo tempo, menos as que escondeu no mapa.
+func visiveis() -> Array:
+	return ativas().filter(func(id: String) -> bool: return not ocultas.has(id))
+
+func esconder(id: String) -> void:
+	if not ocultas.erase(id):
+		ocultas[id] = true
+	salvar()
+	mudou.emit("", "")
+
+## Esconde todas menos esta; se ja estava so ela, mostra todas de novo.
+func so_esta(id: String) -> void:
+	var so := visiveis() == [id]
+	ocultas = {}
+	if not so:
+		for outra: String in ativas():
+			if outra != id:
+				ocultas[outra] = true
+	salvar()
+	mudou.emit("", "")
+
 func texto(id: String) -> String:
 	return LISTA[id].fim if feita(id) else LISTA[id].passos[passo[id]]
 
@@ -328,16 +365,16 @@ func alvo(id: String) -> Vector2:
 	if p < 0 or feita(id):
 		return Vector2.INF
 	match id:
-		"principal": return [Mundo.na_trilha(49), Mundo.na_trilha(-14), Mundo.na_trilha(-54), Mundo.torre()][p]
-		"iara": return [Guia.PANOS[1], Mundo.LACO, onde_guia, Mundo.REFUGIO, Mundo.REFUGIO + Vector2(3.4, -4.6)][p]
-		"amanhecer", "antes", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return Mundo.torre() + Vector2(0, -20)
+		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
+		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
+		"amanhecer", "antes", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
 		"gigante": return Mundo.GIGANTE
 		"frequencia": return onde_torre
 		"homem": return [Mundo.ELIAS, Mundo.ELIAS, Eremita.POCAS[0], Eremita.CAMA + Vector2(-2.2, -2.5), Mundo.ELIAS, Mundo.ELIAS][p]
-		"promessa": return [Promessa.CORPO, Promessa.CORPO, Mundo.torre() + Vector2(0, -20)][mini(p, 2)]
+		"promessa": return [Promessa.CORPO, Promessa.CORPO, DESCIDA][mini(p, 2)]
 		"l_luz", "l_pedra", "l_parado", "l_agua", "l_lado": return Licoes.alvo(id, p)
 		"helena": return [Cinco.ESCONDERIJO, Cinco.PRESA if tem("matraca") else Cinco.ESCONDERIJO, Cinco.PEDRA, Cinco.ESCONDERIJO, Cinco.TOCA, Cinco.TOCA, Cinco.TOCA, Cinco.TOCA][p]
 		"rui": return [Vector2(180, -67), Rui.CAIXAS[1], Rui.JAULA, Rui.ESTRADA, Rui.ESTRADA][p]

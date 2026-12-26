@@ -98,6 +98,13 @@ func perceber(dt: float) -> void:
 			ganho += 0.16 * (1.0 - d / nariz)
 			if atencao > 0.35 and distraido <= 0:
 				ultimo = p
+	_farto -= dt
+	# abaixado no capim, sem luz e sem sangrar: ele sente que ha algo, e passa
+	var quieto: bool = davi.mov.agachado and davi.ferimentos == 0 and not davi.lanterna() and coberto.is_valid() and coberto.call(p)
+	if quieto and not vendo and d > 5.0 and atencao <= 0.35 and atencao + ganho * dt > 0.3:
+		ganho = 0.0
+	if _farto > 0 and not vendo and atencao <= 0.3:      # so o cheiro nao o chama de novo tao cedo
+		ganho = 0.0
 	atencao = clampf(atencao + (ganho * Nivel.sente() if ganho > 0 else (0.0 if distraido > 0 else -0.10)) * dt, 0.0, 0.8 if Nivel.paz() else 1.0)
 
 func _linha_livre(p: Vector3) -> bool:
@@ -106,6 +113,25 @@ func _linha_livre(p: Vector3) -> bool:
 
 func olhar_para(p: Vector3, dt: float) -> void:
 	rotation.y = rotate_toward(rotation.y, atan2(-(p.x - global_position.x), -(p.z - global_position.z)), dt * giro)
+
+## Sente o cheiro e nao acha ninguem: a atencao nao subia nem caia, e o bicho ficava parado encarando uma pedra.
+## Depois de um tempo olhando sem ver, desiste e segue a vida.
+var _fixo := 0.0
+var _farto := 0.0
+
+func cansou_de_olhar(dt: float, parado: bool) -> bool:
+	if vendo or distraido > 0:
+		_fixo = 0.0
+		return false
+	_fixo += dt * (1.0 if parado else 0.35)
+	if _fixo < 7.0:
+		return false
+	_fixo = 0.0
+	_farto = 14.0
+	atencao = 0.0
+	ultimo = Vector3.INF
+	parar()
+	return true
 
 ## Ate onde o corpo pode ir. O T. rex fica preso ao campo.
 func limitar(p: Vector3) -> Vector3:

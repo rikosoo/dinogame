@@ -7,19 +7,19 @@ GÊNESIS   POSTO 3,GÊNESIS   POSTO 3,GENESIS   OUTPOST 3,GENÈSE   POSTE 3,GÉN
 Ela não enxerga. Ela escuta.,Ela não enxerga. Ela escuta.,It cannot see. It listens.,Elle ne voit pas. Elle écoute.,Ella no ve. Ella escucha.
 "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
-E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa
+E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa
 Esc pausa    L idioma","{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
-E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa
+E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa
 Esc pausa    L idioma","{W}{A}{S}{D} walk    Shift run    Ctrl or C crouch    Space jump
 V switch camera    F flashlight    T wind it up
-E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook    M map
+E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook and progress    M map
 Esc pause    L language","{W}{A}{S}{D} marcher    Maj courir    Ctrl ou C s'accroupir    Espace sauter
 V changer de vue    F lampe    T la remonter
-E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet    M carte
+E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet et progression    M carte
 Échap pause    L langue","{W}{A}{S}{D} caminar    Shift correr    Ctrl o C agacharse    Espacio saltar
 V cambiar cámara    F linterna    T darle cuerda
-E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno    M mapa
+E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno y progreso    M mapa
 Esc pausa    L idioma"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 "A voz continua pedindo socorro lá dentro.
@@ -2040,3 +2040,64 @@ Um clique. Não tire o pé daí.,Um clique. Não tire o pé daí.,A click. Don't
 Fique parado e ponha uma pedra no lugar do pé.,Fique parado e ponha uma pedra no lugar do pé.,Stay still and put a stone where your foot is.,Restez immobile et mettez une pierre à la place du pied.,Quédate quieto y pon una piedra en el lugar del pie.
 "O Carnotauro não sabe ler bandeiras. Ele foge, mancando.","O Carnotauro não sabe ler bandeiras. Ele foge, mancando.","The Carnotaurus can't read flags. It runs off, limping.",Le Carnotaure ne sait pas lire les drapeaux. Il s'enfuit en boitant.,"El Carnotauro no sabe leer banderas. Huye, cojeando."
 Um campo cercado. A entrada fica ao sul.,Um campo cercado. A entrada fica ao sul.,A fenced field. The entrance is to the south.,Un champ clôturé. L'entrée est au sud.,Un campo cercado. La entrada está al sur.
+Um rádio chama do outro lado da mata. Vá até ele.,Um rádio chama do outro lado da mata. Vá até ele.,A radio is calling on the other side of the woods. Go to it.,Une radio appelle de l'autre côté du bois. Allez-y.,Una radio llama al otro lado del bosque. Ve hasta ella.
+"Outro rádio responde, depois do campo aberto. Atravesse sem ser visto.","Outro rádio responde, depois do campo aberto. Atravesse sem ser visto.","Another radio answers, past the open field. Cross without being seen.","Une autre radio répond, après le champ ouvert. Traversez sans être vu.","Otra radio responde, después del campo abierto. Cruza sin que te vean."
+O terceiro rádio fica depois do charco alagado.,O terceiro rádio fica depois do charco alagado.,The third radio is past the flooded bog.,La troisième radio est après le marais inondé.,La tercera radio está después del pantano inundado.
+A voz vem da torre da luz vermelha. Vá até ela.,A voz vem da torre da luz vermelha. Vá até ela.,The voice comes from the tower with the red light. Go to it.,La voix vient de la tour à la lumière rouge. Allez-y.,La voz viene de la torre de la luz roja. Ve hasta ella.
+[rádio] — Tem alguém aí? Aqui é a frequência dezessete.,[rádio] — Tem alguém aí? Aqui é a frequência dezessete.,[radio] — Is anyone there? This is frequency seventeen.,[radio] — Il y a quelqu'un ? Ici la fréquence dix-sept.,[radio] — ¿Hay alguien ahí? Esta es la frecuencia diecisiete.
+[rádio] — Eu ouvi você no campo. Não para.,[rádio] — Eu ouvi você no campo. Não para.,[radio] — I heard you in the field. Don't stop.,[radio] — Je t'ai entendu dans le champ. Ne t'arrête pas.,[radio] — Te oí en el campo. No pares.
+[rádio] — Falta pouco. Siga a luz vermelha.,[rádio] — Falta pouco. Siga a luz vermelha.,[radio] — Almost there. Follow the red light.,[radio] — C'est tout près. Suis la lumière rouge.,[radio] — Falta poco. Sigue la luz roja.
+"DAVI — É a voz dela. Vinte e dois anos, e é igual.","DAVI — É a voz dela. Vinte e dois anos, e é igual.","DAVI — It's her voice. Twenty-two years, and it's the same.","DAVI — C'est sa voix. Vingt-deux ans, et c'est la même.","DAVI — Es su voz. Veintidós años, y es igual."
+"Os pontos dourados no chão são o caminho. O losango é aonde ir.
+Andar quase não faz barulho. Correr chama quem caça.","Os pontos dourados no chão são o caminho. O losango é aonde ir.
+Andar quase não faz barulho. Correr chama quem caça.","The golden dots on the ground are the path. The diamond is where to go.
+Walking makes almost no noise. Running calls the hunters.","Les points dorés au sol sont le chemin. Le losange est le but.
+Marcher ne fait presque pas de bruit. Courir attire ce qui chasse.","Los puntos dorados en el suelo son el camino. El rombo es adonde ir.
+Caminar casi no hace ruido. Correr llama a los que cazan."
+"Com o gravador na mão, [R] escolhe qual som tocar.","Com o gravador na mão, [R] escolhe qual som tocar.","With the recorder in hand, [R] chooses which sound to play.","Magnétophone en main, [R] choisit le son à jouer.","Con la grabadora en la mano, [R] elige qué sonido tocar."
+"Toca uma fita no chão e chama quem ouvir. [G] grava um animal, [R] escolhe o som.","Toca uma fita no chão e chama quem ouvir. [G] grava um animal, [R] escolhe o som.","Plays a tape on the ground and draws whoever hears it. [G] records an animal, [R] chooses the sound.","Joue une bande au sol et attire qui l'entend. [G] enregistre un animal, [R] choisit le son.","Toca una cinta en el suelo y llama a quien la oiga. [G] graba un animal, [R] elige el sonido."
+[R] Escolher o som    %d de %d,[R] Escolher o som    %d de %d,[R] Choose the sound    %d of %d,[R] Choisir le son    %d sur %d,[R] Elegir el sonido    %d de %d
+Corpo inteiro: bem mais rápido,Corpo inteiro: bem mais rápido,Whole body in view: much faster,Corps entier : bien plus vite,Cuerpo entero: mucho más rápido
+Enquadre o corpo inteiro: mais rápido,Enquadre o corpo inteiro: mais rápido,Frame the whole body: faster,Cadrez le corps entier : plus vite,Encuadra el cuerpo entero: más rápido
+Idioma,Idioma,Language,Langue,Idioma
+Troféu: %s    [Tab],Troféu: %s    [Tab],Trophy: %s    [Tab],Trophée : %s    [Tab],Trofeo: %s    [Tab]
+Troféus,Troféus,Trophies,Trophées,Trofeos
+Progresso,Progresso,Progress,Progression,Progreso
+História principal,História principal,Main story,Histoire principale,Historia principal
+Todas as missões,Todas as missões,All missions,Toutes les missions,Todas las misiones
+Secundárias,Secundárias,Side quests,Secondaires,Secundarias
+Animais no caderno,Animais no caderno,Animals in the notebook,Animaux du carnet,Animales en el cuaderno
+Vozes gravadas,Vozes gravadas,Recorded voices,Voix enregistrées,Voces grabadas
+Lugares descobertos,Lugares descobertos,Places discovered,Lieux découverts,Lugares descubiertos
+Finais vistos,Finais vistos,Endings seen,Fins vues,Finales vistos
+%d de %d,%d de %d,%d of %d,%d sur %d,%d de %d
+{A} / {D} vira a página: os animais vêm a seguir      Tab fecha,{A} / {D} vira a página: os animais vêm a seguir      Tab fecha,{A} / {D} turns the page: the animals come next      Tab closes,{A} / {D} tourne la page : les animaux suivent      Tab ferme,{A} / {D} pasa la página: siguen los animales      Tab cierra
+A Voz de Lia,A Voz de Lia,Lia's Voice,La voix de Lia,La voz de Lia
+Termine a história principal.,Termine a história principal.,Finish the main story.,Terminez l'histoire principale.,Termina la historia principal.
+Ninguém Para Trás,Ninguém Para Trás,No One Left Behind,Personne derrière,Nadie atrás
+Termine todas as secundárias.,Termine todas as secundárias.,Finish every side quest.,Terminez toutes les secondaires.,Termina todas las secundarias.
+Caderno de Campo,Caderno de Campo,Field Notebook,Carnet de terrain,Cuaderno de campo
+Complete a página de todos os animais.,Complete a página de todos os animais.,Complete every animal's page.,Complétez la page de chaque animal.,Completa la página de todos los animales.
+Dono das Vozes,Dono das Vozes,Keeper of Voices,Maître des voix,Dueño de las voces
+Tenha todas as vozes no gravador.,Tenha todas as vozes no gravador.,Have every voice on the recorder.,Ayez toutes les voix sur le magnétophone.,Ten todas las voces en la grabadora.
+Nenhum Canto Escuro,Nenhum Canto Escuro,No Dark Corner,Aucun coin sombre,Ningún rincón oscuro
+Descubra todos os lugares do mapa.,Descubra todos os lugares do mapa.,Discover every place on the map.,Découvrez tous les lieux de la carte.,Descubre todos los lugares del mapa.
+Três Silêncios,Três Silêncios,Three Silences,Trois silences,Tres silencios
+Veja os três finais.,Veja os três finais.,See the three endings.,Voyez les trois fins.,Mira los tres finales.
+Quem Sabe Escapa,Quem Sabe Escapa,Those Who Know Escape,Qui sait s'échappe,Quien sabe escapa
+Aprenda a escapar dos cinco caçadores.,Aprenda a escapar dos cinco caçadores.,Learn to escape the five hunters.,Apprenez à échapper aux cinq chasseurs.,Aprende a escapar de los cinco cazadores.
+Platina,Platina,Platinum,Platine,Platino
+Consiga todos os outros troféus.,Consiga todos os outros troféus.,Earn every other trophy.,Obtenez tous les autres trophées.,Consigue todos los demás trofeos.
+{W} / {S} escolhe a tarefa    E mostra ou esconde    F só esta ou todas    M fecha,{W} / {S} escolhe a tarefa    E mostra ou esconde    F só esta ou todas    M fecha,{W} / {S} picks the task    E shows or hides it    F only this one or all    M closes,{W} / {S} choisit la tâche    E affiche ou masque    F elle seule ou toutes    M ferme,{W} / {S} elige la tarea    E muestra u oculta    F solo esta o todas    M cierra
+escondida,escondida,hidden,masquée,oculta
+%d tarefas abertas,%d tarefas abertas,%d open tasks,%d tâches ouvertes,%d tareas abiertas
+e mais %d concluídas,e mais %d concluídas,and %d more done,et %d autres terminées,y %d más completadas
+Segure para dar folhas ao filhote,Segure para dar folhas ao filhote,Hold to feed leaves to the calf,Maintenez pour nourrir le petit,Mantén para dar hojas a la cría
+Segure para fazer carinho,Segure para fazer carinho,Hold to pet,Maintenez pour caresser,Mantén para acariciar
+Ele come da sua mão e encosta o focinho no seu braço.,Ele come da sua mão e encosta o focinho no seu braço.,It eats from your hand and rests its snout on your arm.,Il mange dans votre main et pose le museau sur votre bras.,Come de tu mano y apoya el hocico en tu brazo.
+Ela fecha os olhos e canta baixo. O peito inteiro vibra.,Ela fecha os olhos e canta baixo. O peito inteiro vibra.,She closes her eyes and sings low. Her whole chest vibrates.,Elle ferme les yeux et chante doucement. Tout son poitrail vibre.,Cierra los ojos y canta bajito. Todo el pecho le vibra.
+Seu nome: %s,Seu nome: %s,Your name: %s,Votre nom : %s,Tu nombre: %s
+Como os outros chamam você nesta história.,Como os outros chamam você nesta história.,What the others call you in this story.,Comment les autres vous appellent dans cette histoire.,Cómo te llaman los demás en esta historia.
+Qual é o seu nome?,Qual é o seu nome?,What is your name?,Quel est votre nom ?,¿Cuál es tu nombre?
+Os outros vão chamar você assim. Deixe vazio para ser Davi.,Os outros vão chamar você assim. Deixe vazio para ser Davi.,The others will call you this. Leave it blank to be Davi.,Les autres vous appelleront ainsi. Laissez vide pour être Davi.,Los demás te llamarán así. Déjalo vacío para ser Davi.
+Enter confirma    Esc volta,Enter confirma    Esc volta,Enter confirms    Esc goes back,Entrée confirme    Échap revient,Enter confirma    Esc vuelve

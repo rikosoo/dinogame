@@ -59,19 +59,49 @@ func _mostrar_inicio(em: int) -> void:
 			_onde_parou()
 			_partir())
 	l.append([tr("Novo jogo"), tr("Do começo, com o treino. Os jogos salvos ficam guardados.")])
-	faz.append(func() -> void: _dificuldade(true, _novo_jogo))
+	faz.append(func() -> void: _dificuldade(true, _pedir_nome.bind(true)))
 	if range(Partidas.QUANTAS + 1).any(func(n: int) -> bool: return not Partidas.ler(n).is_empty()):
 		l.append([tr("Abrir jogo salvo"), tr("Os que você salvou e o automático, separados.")])
 		faz.append(_jogos)
 	l.append([tr("Demo"), tr("Direto para a floresta, com a mochila cheia. Não grava nada.")])
 	faz.append(func() -> void: _dificuldade(true, _comecar_demo))
+	if _tem_partida():
+		l.append([tr("Seu nome: %s") % (Missoes.nome if Missoes.nome != "" else "Davi"), tr("Como os outros chamam você nesta história.")])
+		faz.append(_pedir_nome.bind(false))
 	l.append([tr("Idioma: %s") % Idioma.NOMES[Idioma.atual], "Português    English    Français    Español"])
 	faz.append(func() -> void:
-		Idioma.proximo()
-		_mostrar_inicio(l.size() - 2))
+		_idiomas())
 	l.append([tr("Sair do jogo"), ""])
 	faz.append(_encerrar)
 	_listar("THE SILENT AGE", l, em, func(n: int) -> void: faz[n].call(), false)
+
+## Os quatro idiomas em uma lista, cada um escrito nele mesmo.
+func _idiomas() -> void:
+	var l := []
+	for q: String in Idioma.NOMES:
+		l.append([Idioma.NOMES[q], {"pt": "Jogar em português", "en": "Play in English", "fr": "Jouer en français", "es": "Jugar en español"}[q]])
+	_listar(tr("Idioma"), l, Idioma.NOMES.keys().find(Idioma.atual), func(n: int) -> void:
+		Idioma.usar(Idioma.NOMES.keys()[n])
+		if not cena:
+			_mostrar_inicio(0)
+		elif get_tree().paused:
+			ui.pausar(true)
+		else:
+			ui.avisar(tr("Idioma: %s") % Idioma.NOMES[Idioma.atual]))
+
+## O nome que os outros vao usar. Vazio fica Davi.
+func _pedir_nome(novo: bool) -> void:
+	ui.escolha.set_meta("estava", get_tree().paused)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	ui.escolha.escrever(tr("Qual é o seu nome?"), tr("Os outros vão chamar você assim. Deixe vazio para ser Davi."), "Davi", "" if novo else Missoes.nome, func(t: String) -> void:
+		_fechar_lista()
+		if novo:
+			_novo_jogo(t)
+			return
+		Missoes.nome = t
+		Missoes.salvar()
+		_mostrar_inicio(0))
 
 func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
@@ -87,9 +117,10 @@ func _partir() -> void:
 	ui.escolha.capa = null
 	abrir()
 
-func _novo_jogo() -> void:
+func _novo_jogo(nome := "") -> void:
 	_guardar_antes()
 	Missoes.zerar()
+	Missoes.nome = nome
 	Missoes.salvar()
 	Caderno.zerar()
 	Treino.marcar(false)
@@ -202,7 +233,7 @@ func abrir() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	match qual_cena:
-		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Siga a marca dourada: ela mostra o caminho.\nAndar quase não faz barulho. Correr chama quem caça.", not _treinou)
+		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Os pontos dourados no chão são o caminho. O losango é aonde ir.\nAndar quase não faz barulho. Correr chama quem caça.", not _treinou)
 		1: ui.abrir("", "Vale dos Gigantes", "", false)
 		5: ui.abrir("", "Aldeia do Rio", "", false)
 		6: ui.abrir("" if _treinou else "THE SILENT AGE", "A Cerca", "Andar quase não faz barulho. Correr chama quem caça.", not _treinou)
@@ -351,6 +382,8 @@ func _process(dt: float) -> void:
 	if _conta < 1.0:
 		return
 	_conta = 0.0
+	for id: String in Trofeus.novos():
+		ui.trofeu(id)
 	if not Missoes.elite and Missoes.porcento() >= 100 and not cena.davi.morto and not (cena.has_method("em_perigo") and cena.em_perigo()):
 		Missoes.elite = true
 		Missoes.salvar()
@@ -386,7 +419,7 @@ func _listar(titulo: String, opcoes: Array, atual: int, feito: Callable, pode_fe
 		feito.call(n), pode_fechar)
 
 func _fechar_lista() -> void:
-	ui.escolha.visible = false
+	ui.escolha.fechar()
 	var estava: bool = ui.escolha.get_meta("estava")
 	get_tree().paused = estava
 	if estava and cena:
@@ -483,6 +516,8 @@ func _jogos() -> void:
 		abrir())
 
 func _caderno(abrir_: bool) -> void:
+	if abrir_:
+		ui.pagina.i = -1                            # o resumo, a nao ser que haja um animal a vista
 	if abrir_ and cena.davi.ferramentas:             # abre no animal que ele esta vendo
 		var e: String = cena.davi.ferramentas.visto_agora()
 		if e != "":
@@ -525,6 +560,8 @@ func _pausar(p: bool) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if ui.escolha.visible:
+		if ui.escolha.digitando and not e.is_action_pressed("pausa"):
+			return
 		if e is InputEventMouse:
 			ui.escolha.rato(e.position, e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)
 		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
@@ -536,8 +573,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if not cena:
 				_mostrar_inicio(0)
 		elif e.is_action_pressed("idioma") and not cena and not ui.escolha.fecha:
-			Idioma.proximo()
-			_mostrar_inicio(ui.escolha.i)
+			_idiomas()
 		return
 	if not is_instance_valid(cena):
 		return
@@ -557,6 +593,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			_mapa(false)
 		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
 			ui.mapa.escolher(1 if e.is_action_pressed("tras") else -1)
+		elif e.is_action_pressed("pegar"):
+			ui.mapa.esconder()
+			ui.som("clique")
+		elif e.is_action_pressed("lanterna"):
+			ui.mapa.so_esta()
+			ui.som("clique")
 		return
 	if e.is_action_pressed("mapa") and not get_tree().paused and cena.davi.controle and not cena is AreaTeste:
 		_mapa(true)
@@ -589,11 +631,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		_qualidade()
 		ui.avisar(tr("Qualidade: %s") % tr(["baixa", "média", "alta"][qual]))
 	elif e.is_action_pressed("idioma"):
-		Idioma.proximo()
-		if get_tree().paused:
-			ui.pausar(true)
-		else:
-			ui.avisar(tr("Idioma: %s") % Idioma.NOMES[Idioma.atual])
+		_idiomas()
 	elif e.is_action_pressed("reiniciar") and (get_tree().paused or not cena.davi.controle):
 		if qual_cena == 0:                  # recomeca a caminhada; tarefas e caderno ficam
 			Missoes.guardar_partida({})

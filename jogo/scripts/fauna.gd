@@ -34,7 +34,10 @@ const RONDAS := [
 	["dilophosaurus", [[-72, -50], [-84, -40], [-91, -30, "come"], [-108, -38], [-80, -54]]],
 	["dilophosaurus", [[176, 40], [190, 22], [160, 48], [146, 62, "come"]]],
 	["dilophosaurus", [[180, 43], [194, 26], [164, 52], [149, 64, "come"]]],
+	["dilophosaurus", [[30, -70], [42, -76], [58, -78], [62, -68], [44, -64]]],
 ]
+## Segundos sem ver carnivoro nenhum ate um deles cruzar o caminho, por dificuldade.
+const ENCONTRO := [150.0, 115.0, 100.0, 80.0]
 const CARCACAS := [["parasaurolophus", 74, -29, 0.95], ["stegosaurus", -152, -17, 0.85], ["parasaurolophus", -90, -34, 0.7], ["parasaurolophus", 143, 65, 0.85], ["stegosaurus", 126, -40, 0.9]]
 
 ## [x, z, giro, modelo, jaleco, sentado, de onde vem o rastro, o que Davi nota]. Gente da Genesis de agora, nao de 22 anos atras.
@@ -57,6 +60,7 @@ var _rng := RandomNumberGenerator.new()
 var _checa := 0.0
 var _bate := 0.0
 var _longe := 9.0
+var _sem_encontro := 0.0
 var _respiro := 0.0             # depois de uma cacada do bando, os outros demoram a aparecer
 var _segue := 30.0
 var _coracao: AudioStreamPlayer
@@ -226,6 +230,12 @@ func vigiar(dt: float, p: Vector3) -> void:
 			c.ao_longe(dt)
 			if ligados and c._onde.distance_to(onde) < LONGE and c._onde.distance_to(onde) > 34:
 				c.acordar(p)
+	if campo.em_perigo() or campo._rex.ativo or cacadores.any(func(c: Cacador) -> bool: return c.ativo and c.distancia(p) < 34):
+		_sem_encontro = 0.0
+	elif not calma:
+		_sem_encontro += dt
+		if _sem_encontro > ENCONTRO[Nivel.atual]:
+			_sem_encontro = 0.0 if _encontro(onde) else ENCONTRO[Nivel.atual] - 5.0
 	_checa -= dt
 	var ver := _checa < 0
 	if ver:
@@ -245,6 +255,28 @@ func vigiar(dt: float, p: Vector3) -> void:
 					if b.acordada and b.centro.distance_to(c.lugar()) < 60:
 						c.perto_de = Vector3(b.centro.x, 0, b.centro.y)
 	_ouvidos(dt, p)
+
+## Um Dilofossauro que estava longe passa a frente do jogador. E um encontro curto: foge da luz, ou segue adiante.
+func _encontro(p: Vector2) -> bool:
+	var v := Vector2(campo.davi.velocity.x, campo.davi.velocity.z)
+	var rumo := v.normalized() if v.length() > 0.5 else Vector2(-sin(campo.davi.cam.yaw), -cos(campo.davi.cam.yaw))
+	for c in cacadores:
+		if c.especie != "dilophosaurus" or c.ativo or c.lugar().distance_to(p) < SOME:
+			continue
+		var serve := func(q: Vector2) -> bool:
+			return c.limitar(Vector3(q.x, 0, q.y)).distance_to(Vector3(q.x, 0, q.y)) < 0.1 and absf(q.x) < 234 and q.y > -86 and q.y < 90 and not campo.aberto(q) and campo.fundura(q.x, q.y) < 0.05 and campo._do_posto(q.x, q.y) > 6
+		if campo.aberto(p) or campo._do_posto(p.x, p.y) < 14:      # ali quem manda e o T. rex, ou e abrigo
+			return false
+		for n in 40:                                 # vem de fora da visao, cruza na frente e some do outro lado
+			var g := randf_range(1.05, 2.0) * (1.0 if n % 2 else -1.0)
+			var de := p + rumo.rotated(g) * randf_range(37, 46)
+			var meio := p + rumo.rotated(-signf(g) * randf_range(0.0, 0.7)) * randf_range(10, 17)
+			var fim := p + rumo.rotated(-g * 0.8) * 64.0
+			if serve.call(de) and serve.call(meio) and serve.call((de + meio) / 2):
+				c.visitar([[de.x, de.y], [meio.x, meio.y], [fim.x, fim.y]])
+				return true
+		return false
+	return false
 
 func _cuidar(b: Dictionary, dt: float, p: Vector3, ver: bool) -> void:
 	var d: float = b.centro.distance_to(Vector2(p.x, p.z))
@@ -335,6 +367,8 @@ func _pastar(b: Dictionary, dt: float, p: Vector3) -> void:
 
 ## Estegossauro e Anquilossauro nao fogem de gente: avisam e, se ela insiste, dao com a cauda.
 func _defender(b: Dictionary, v: Vulto, dt: float, p: Vector3) -> void:
+	if campo.davi.mov.agachado and campo.davi.mov.velocidade() < 0.3:      # escondido e quieto nao e ameaca
+		return
 	var antes: float = b.perto
 	b.perto += dt * (0.4 if campo.davi.mov.velocidade() < 0.3 else 1.0)
 	if antes < 0.4 and b.perto >= 0.4:

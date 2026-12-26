@@ -35,7 +35,41 @@ func entrar(p: Vector3, pontos: Array[Vector3]) -> void:
 
 func limitar(p: Vector3) -> Vector3:
 	p = Vector3(clampf(p.x, campo.position.x, campo.end.x), 0, clampf(p.z, campo.position.y, campo.end.y))
-	return fora.call(p) if fora.is_valid() else p
+	if fora.is_valid():
+		p = fora.call(p)
+	return desviar.call(p, corpo) if desviar.is_valid() else p       # nunca mira o meio de uma pedra
+
+## Sem chegar mais perto do ponto por 4 s, ou sem sair do lugar por 3 s, desiste daquele ponto.
+var _meta := Vector3.INF
+var _menos := INF
+var _sem := 0.0
+var _la := Vector3.INF
+var _imovel := 0.0
+
+func _empacou(dt: float) -> bool:
+	if destino == Vector3.INF or ocupado:
+		_meta = Vector3.INF
+		_la = Vector3.INF
+		return false
+	if _la == Vector3.INF or distancia(_la) > 1.0:
+		_la = global_position
+		_imovel = 0.0
+	_imovel += dt
+	if _meta != destino:
+		if _meta == Vector3.INF or _meta.distance_to(destino) > 1.0:
+			_menos = INF
+			_sem = 0.0
+		_meta = destino
+	var d := distancia(destino)
+	_sem += dt
+	if d < _menos - 0.5:
+		_menos = d
+		_sem = 0.0
+	if _imovel < 3.0 and _sem < 4.0:
+		return false
+	_meta = Vector3.INF
+	_la = Vector3.INF
+	return true
 
 func _physics_process(dt: float) -> void:
 	super(dt)
@@ -45,6 +79,12 @@ func _physics_process(dt: float) -> void:
 	_conduzir_golpe(dt)
 	if estado != DESISTE:
 		perceber(dt)
+	if _empacou(dt):
+		parar()
+		match estado:
+			ROTINA: _parada = 0.6             # segue para o proximo ponto da ronda
+			CURIOSO: _fixo = 99.0
+			ATAQUE: t = 99.0
 	match estado:
 		ROTINA:
 			if atencao >= 1.0:
@@ -71,7 +111,10 @@ func _physics_process(dt: float) -> void:
 				mudar(ROTINA)
 			elif t > 1.4:
 				var alvo := limitar(ultimo)
-				if distancia(alvo) > 7.0:
+				if cansou_de_olhar(dt, distancia(alvo) <= 7.0):
+					_parada = 0.0
+					mudar(ROTINA)
+				elif distancia(alvo) > 7.0:
 					ir(alvo, dados.ronda * 0.85)
 				else:
 					parar()

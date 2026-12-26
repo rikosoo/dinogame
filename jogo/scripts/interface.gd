@@ -2,7 +2,7 @@ class_name Interface
 extends CanvasLayer
 ## Interface minima. F1 mostra a depuracao: numeros e aneis de som.
 
-const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno    M mapa\nEsc pausa    L idioma"
+const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa\nEsc pausa    L idioma"
 
 var cena: Node3D
 var depurar := false
@@ -20,6 +20,9 @@ var _cones := ImmediateMesh.new()
 var pagina := Pagina.new()
 var mapa := Mapa.new()
 var escolha := Escolha.new()
+var _feito := 0.0            # segundos em que o passo cumprido fica na tela
+var _feito_texto := ""
+var _nomes: Array[Rect2] = []
 var _objetivo := 0.0         # segundos em que a tarefa fica escrita sob a bussola
 var _lente := ColorRect.new()
 var _itens := Control.new()
@@ -274,6 +277,7 @@ func _process(dt: float) -> void:
 	_aceso -= dt
 	if d.controle and not mapa.visible:
 		_objetivo -= dt
+		_feito -= dt
 	var fe := d.ferramentas
 	if fe:
 		if not fe.dica.is_connected(_dica):
@@ -331,9 +335,19 @@ func _escreve(p: Vector2, t: String, tam: int, c: Color, larg := 400.0) -> void:
 	_itens.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, 5, Color(0, 0, 0, c.a * 0.8))
 	_itens.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, c)
 
+## Um trofeu novo: nome em dourado e o som das conquistas.
+func trofeu(id: String) -> void:
+	som("elite" if id == "platina" else "item")
+	avisar(tr("Troféu: %s    [Tab]") % tr(Trofeus.LISTA[id][0]))
+
 func _tarefa_mudou(id: String, aviso: String) -> void:
 	mapa.queue_redraw()
 	_objetivo = 9.0
+	if id != "" and aviso == "" and id == Missoes.seguida and id != "silencio" and Missoes.passo[id] > 0:
+		_feito = 3.4
+		_objetivo = 12.0
+		_feito_texto = tr(Missoes.LISTA[id].passos[Missoes.passo[id] - 1])
+		som("item")
 	if aviso != "":
 		var quanto := "    %d%%" % Missoes.porcento() if Missoes.feita(id) else ""
 		avisar(tr(aviso) % tr(Missoes.LISTA[id].nome) + quanto)
@@ -364,73 +378,138 @@ func _desenhar_bussola() -> void:
 			_quadro.draw_string_outline(f, Vector2(x - 15, c.y - 5), letras[i / 6], HORIZONTAL_ALIGNMENT_CENTER, 30, 16, 5, Color(0, 0, 0, 0.6 * k))
 			_quadro.draw_string(f, Vector2(x - 15, c.y - 5), letras[i / 6], HORIZONTAL_ALIGNMENT_CENTER, 30, 16, Color(osso, k))
 		_quadro.draw_line(Vector2(x, c.y), Vector2(x, c.y + (7 if i % 3 == 0 else 4)), Color(osso, 0.6 * k), 1.5, true)
+	# todas as tarefas abertas ao mesmo tempo; a que ele segue fica maior e dourada
 	var s := Missoes.seguida
-	if not Missoes.achada(s) or Missoes.feita(s):
+	var p := d.global_position
+	_nomes.clear()
+	for id: String in Missoes.visiveis():
+		if id != s:
+			_na_bussola(id, _onde_fica(id), p, c, meia, abre, Color(0.80, 0.86, 0.84, 0.75), false)
+	if not Missoes.achada(s):
 		return
-	var alvo: Vector2 = cena.alvo(s) if cena.has_method("alvo") else Missoes.alvo(s)
-	if alvo != Vector2.INF:
-		var p := d.global_position
-		var v := alvo - Vector2(p.x, p.z)
-		var a := wrapf(atan2(v.x, -v.y) + d.cam.yaw, -PI, PI)
-		var m := c + Vector2(clampf(a / abre, -1, 1) * meia, 5)
-		if absf(a) > abre:                         # atras: uma seta diz para que lado virar
-			var l := signf(a)
-			_quadro.draw_colored_polygon(PackedVector2Array([m + Vector2(l * 16, 0), m + Vector2(l * 4, -8), m + Vector2(l * 4, 8)]), ouro)
-		else:
-			_quadro.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -8), m + Vector2(7, 0), m + Vector2(0, 8), m + Vector2(-7, 0)]), ouro)
-		var m_t := "%d m" % int(v.length())
-		_quadro.draw_string_outline(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, 4, Color(0, 0, 0, 0.7))
-		_quadro.draw_string(f, m + Vector2(-40, 25), m_t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, ouro)
-		if Nivel.dicas():
-			_marca(d, s, alvo, ouro)
-	if _objetivo > 0 or Missoes.LISTA[s].has("historia"):       # a historia fica sempre escrita, mais apagada
+	if not Missoes.feita(s) and not Missoes.ocultas.has(s):
+		_na_bussola(s, _onde_fica(s), p, c, meia, abre, ouro, true)
+	var q := Vector2(c.x - 330, c.y + 50)
+	if _feito > 0:                                 # o que acabou de ser cumprido, riscado, antes do proximo passo
+		var k := clampf(_feito, 0, 1)
+		var verde := Color(0.62, 0.86, 0.48, k)
+		var larg := minf(f.get_string_size(_feito_texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 660)
+		_quadro.draw_multiline_string_outline(f, q, _feito_texto, HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, 5, Color(0, 0, 0, 0.8 * k))
+		_quadro.draw_multiline_string(f, q, _feito_texto, HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, verde)
+		var v := Vector2(c.x - larg / 2 - 24, q.y - 6)
+		_quadro.draw_polyline(PackedVector2Array([v + Vector2(-8, 0), v + Vector2(-2, 7), v + Vector2(10, -9)]), verde, 3.5, true)
+	elif not Missoes.feita(s) and not Missoes.ocultas.has(s) and (_objetivo > 0 or Missoes.LISTA[s].has("historia")):       # a historia fica sempre escrita, mais apagada
 		var k := clampf(_objetivo, 0.62, 1) if Missoes.LISTA[s].has("historia") else clampf(_objetivo, 0, 1)
-		var q := Vector2(c.x - 330, c.y + 50)
 		_quadro.draw_multiline_string_outline(f, q, tr(Missoes.texto(s)), HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, 5, Color(0, 0, 0, 0.75 * k))
 		_quadro.draw_multiline_string(f, q, tr(Missoes.texto(s)), HORIZONTAL_ALIGNMENT_CENTER, 660, 17, -1, Color(0.92, 0.90, 0.82, k))
 
-## A marca dourada no mundo: o proximo trecho do caminho, e quanto falta ao todo.
-func _marca(d: Davi, s: String, alvo: Vector2, ouro: Color) -> void:
+func _onde_fica(id: String) -> Vector2:
+	return cena.alvo(id) if cena.has_method("alvo") else Missoes.alvo(id)
+
+func _na_bussola(id: String, alvo: Vector2, p: Vector3, c: Vector2, meia: float, abre: float, cor: Color, segue: bool) -> void:
+	if alvo == Vector2.INF:
+		return
+	var d: Davi = cena.davi
+	var v := alvo - Vector2(p.x, p.z)
+	var a := wrapf(atan2(v.x, -v.y) + d.cam.yaw, -PI, PI)
+	var m := c + Vector2(clampf(a / abre, -1, 1) * meia, 5)
+	if segue:
+		if absf(a) > abre:                         # atras: uma seta diz para que lado virar
+			var l := signf(a)
+			_quadro.draw_colored_polygon(PackedVector2Array([m + Vector2(l * 16, 0), m + Vector2(l * 4, -8), m + Vector2(l * 4, 8)]), cor)
+		else:
+			_losango(m, 8, cor)
+		var f := ThemeDB.fallback_font
+		var t := "%d m" % int(v.length())
+		_quadro.draw_string_outline(f, m + Vector2(-40, 25), t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, 4, Color(0, 0, 0, 0.7))
+		_quadro.draw_string(f, m + Vector2(-40, 25), t, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, cor)
+	elif absf(a) <= abre:
+		_losango(m, 5, cor)
+	if Nivel.dicas():
+		_marca(d, id, alvo, cor, segue)
+
+func _losango(v: Vector2, r: float, cor: Color) -> void:
+	_quadro.draw_colored_polygon(PackedVector2Array([v + Vector2(0, -r), v + Vector2(r, 0), v + Vector2(0, r), v + Vector2(-r, 0)]), cor)
+
+## Por onde ir: so a historia tem trilha marcada. O resto se acha no rumo do losango.
+func _caminho_ate(id: String, p: Vector2, alvo: Vector2) -> PackedVector2Array:
+	if cena.has_method("guia"):
+		return cena.guia(id)
+	if cena is Campo and Missoes.LISTA[id].has("historia") and id != "iara":
+		return Mundo.caminho(p, alvo)
+	return PackedVector2Array()
+
+## Pontos dourados no chao, a frente dele. Mostram o caminho; quem marca a chegada e o losango, que nao sai do lugar.
+func _pontinhos(d: Davi, l: PackedVector2Array, ouro: Color) -> void:
+	var tela := _quadro.size
+	var esc := tela / get_viewport().get_visible_rect().size
+	var andou := 0.0
+	var prox := 3.5
+	for i in range(1, l.size()):
+		var trecho := l[i - 1].distance_to(l[i])
+		while prox <= andou + trecho and prox < 48.0:
+			var q := l[i - 1].move_toward(l[i], prox - andou)
+			var no := Vector3(q.x, cena.altura(q.x, q.y) + 0.12, q.y)
+			prox += 2.6
+			if d.cam.is_position_behind(no):
+				continue
+			var v := d.cam.unproject_position(no) * esc
+			if v.x < 0 or v.x > tela.x or v.y < 0 or v.y > tela.y:
+				continue
+			var longe := no.distance_to(d.cam.global_position)
+			var r := clampf(75.0 / longe, 2.6, 13.0) * tela.y / 1080.0 * 1.3
+			_quadro.draw_set_transform(v, 0.0, Vector2(1.0, 0.6))
+			_quadro.draw_circle(Vector2.ZERO, r + 1.5, Color(0, 0, 0, 0.30 * (1.0 - longe / 60.0)))
+			_quadro.draw_circle(Vector2.ZERO, r, Color(ouro, 0.95 * (1.0 - longe / 70.0)))
+			_quadro.draw_set_transform(Vector2.ZERO)
+		andou += trecho
+		if andou > 48.0:
+			return
+
+## O losango no mundo: fica onde a tarefa acontece, e nao anda na frente do jogador.
+func _marca(d: Davi, id: String, alvo: Vector2, cor: Color, segue: bool) -> void:
 	var p := Vector2(d.global_position.x, d.global_position.z)
 	var falta := p.distance_to(alvo)
-	var q := alvo
-	if s == "principal":
-		var l := Mundo.caminho(p, alvo)
-		falta = 0.0
-		q = Vector2.INF
-		for i in range(1, l.size()):
-			falta += l[i - 1].distance_to(l[i])
-			if q == Vector2.INF and falta > 13:
-				q = l[i]
-		if q == Vector2.INF:
-			q = alvo
-	if falta < 4:
+	if segue:
+		var l := _caminho_ate(id, p, alvo)
+		if l.size() > 1:
+			falta = 0.0
+			for i in range(1, l.size()):
+				falta += l[i - 1].distance_to(l[i])
+			_pontinhos(d, l, cor)
+	if falta < 3:
 		return
 	var tela := _quadro.size
-	var c := d.cam
-	var no := Vector3(q.x, cena.altura(q.x, q.y) + 2.1, q.y)
-	var v := c.unproject_position(no) * (tela / get_viewport().get_visible_rect().size)
-	var atras := c.is_position_behind(no)
-	if atras:
-		v = Vector2(tela.x - v.x, tela.y * 0.62)
+	var cam := d.cam
+	var no := Vector3(alvo.x, cena.altura(alvo.x, alvo.y) + 2.1, alvo.y)
+	var v := cam.unproject_position(no) * (tela / get_viewport().get_visible_rect().size)
+	var atras := cam.is_position_behind(no)
 	var fora := atras or v.x < 60 or v.x > tela.x - 60
+	if fora and not segue:
+		return
 	if fora:
-		var lado := c.global_basis.x.dot(no - c.global_position)
+		var lado := cam.global_basis.x.dot(no - cam.global_position)
 		v = Vector2(tela.x - 60 if lado > 0 else 60.0, tela.y * 0.5)
 	v.y = clampf(v.y, 130, tela.y - 150)
-	var cor := Color(ouro, 0.9)
-	var pulsa := 1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.004)
 	if fora:
 		var x := 1.0 if v.x > tela.x / 2 else -1.0
-		_quadro.draw_colored_polygon(PackedVector2Array([v + Vector2(18 * x, 0), v + Vector2(-4 * x, -13), v + Vector2(-4 * x, 13)]), cor)
+		_quadro.draw_colored_polygon(PackedVector2Array([v + Vector2(18 * x, 0), v + Vector2(-4 * x, -13), v + Vector2(-4 * x, 13)]), Color(cor, 0.9))
 	else:
-		for k: Array in [[13.0, Color(0, 0, 0, 0.55)], [10.0, cor]]:
-			var r: float = k[0] * pulsa
-			_quadro.draw_colored_polygon(PackedVector2Array([v + Vector2(0, -r), v + Vector2(r, 0), v + Vector2(0, r), v + Vector2(-r, 0)]), k[1])
+		var r := (10.0 if segue else 6.0) * (1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.004) if segue else 1.0)
+		_losango(v, r + 3, Color(0, 0, 0, 0.55))
+		_losango(v, r, Color(cor, 0.9 if segue else 0.7))
 	var f := ThemeDB.fallback_font
+	var tam := 15 if segue else 12
 	var t := "%d m" % int(falta)
-	_quadro.draw_string_outline(f, v + Vector2(-50, 34), t, HORIZONTAL_ALIGNMENT_CENTER, 100, 15, 5, Color(0, 0, 0, 0.75))
-	_quadro.draw_string(f, v + Vector2(-50, 34), t, HORIZONTAL_ALIGNMENT_CENTER, 100, 15, cor)
+	if not segue:                                   # o nome, se nao cair em cima de outro
+		t = "%s  %s" % [tr(Missoes.LISTA[id].nome), t]
+	var larg := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var caixa := Rect2(v + Vector2(-larg / 2, 20 if segue else 9), Vector2(larg, tam + 5))
+	while _nomes.any(func(o: Rect2) -> bool: return o.intersects(caixa)):
+		caixa.position.y += tam + 6
+	_nomes.append(caixa)
+	_quadro.draw_string_outline(f, caixa.position + Vector2(0, tam), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 5, Color(0, 0, 0, 0.75))
+	_quadro.draw_string(f, caixa.position + Vector2(0, tam), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(cor, 0.9 if segue else 0.75))
 
 ## De que lado veio a voz de um animal: quem joga sem som, ou com ele baixo, tambem fica sabendo.
 func _desenhar_ecos() -> void:
@@ -502,7 +581,13 @@ func _desenhar_itens() -> void:
 	if fe.binoculo:
 		if fe.observado != "":
 			var e := fe.observado
-			_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.90), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else tr("Observando..."), Caderno.visto[e] * 100], 17, osso)
+			var y := tela.y * 0.90
+			_escreve(Vector2(tela.x / 2 - 200, y), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else tr("Observando..."), Caderno.visto[e] * 100], 17, osso)
+			_itens.draw_rect(Rect2(tela.x / 2 - 110, y + 9, 220, 5), Color(0, 0, 0, 0.6))
+			_itens.draw_rect(Rect2(tela.x / 2 - 110, y + 9, 220 * Caderno.visto[e], 5), Color(0.95, 0.72, 0.36))
+			if Caderno.visto[e] < 1.0:
+				var bom := fe.inteiro > 0.85
+				_escreve(Vector2(tela.x / 2 - 250, y + 34), tr("Corpo inteiro: bem mais rápido") if bom else tr("Enquadre o corpo inteiro: mais rápido"), 14, Color(0.62, 0.86, 0.48) if bom else Color(osso, 0.75), 500.0)
 		return
 	if cena.has_method("levando"):                 # o que ele leva para a tarefa, no canto esquerdo
 		var coisas: Array = cena.levando()
@@ -540,12 +625,41 @@ func _desenhar_itens() -> void:
 		_itens.draw_string(ThemeDB.fallback_font, o + Vector2(4, 50), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, 20, 11, Color(osso, a * 0.6))
 		if tem and Mochila.MAXIMO[q] > 1:
 			_itens.draw_string(ThemeDB.fallback_font, o + Vector2(30, 50), "x%d" % Mochila.itens[q], HORIZONTAL_ALIGNMENT_RIGHT, 21, 13, c)
-	if Mochila.atual == "gravador" and Mochila.tem("gravador") and _aceso > 0:
-		_escreve(Vector2(tela.x - 422, tela.y - 84), tr("Fita: %s") % tr(Mochila.FITAS[Mochila.fita]), 14, Color(osso, a))
+	if Mochila.atual == "gravador" and Mochila.tem("gravador"):
+		_desenhar_fitas(tela, osso)
+	for g: Pegavel in get_tree().get_nodes_in_group("pegaveis"):      # onde ele largou o gravador
+		if g is Gravador and not g.pego:
+			var longe := g.global_position.distance_to(d.global_position)
+			var no := g.global_position + Vector3.UP * 0.7
+			if longe < 90 and longe > 2.0 and not d.cam.is_position_behind(no):
+				var v := d.cam.unproject_position(no) * (tela / get_viewport().get_visible_rect().size)
+				_itens.draw_rect(Rect2(v + Vector2(-12, -8), Vector2(24, 15)), Color(0, 0, 0, 0.45))
+				_itens.draw_rect(Rect2(v + Vector2(-12, -8), Vector2(24, 15)), osso, false, 1.6)
+				for k in [-5, 5]:
+					_itens.draw_arc(v + Vector2(k, -1), 3.0, 0, TAU, 12, osso, 1.5, true)
+				_escreve(v + Vector2(-200, 24), "%s  %d m" % [tr("gravador"), int(longe)], 13, osso)
 	if d._facho.visible or fe.girando:
 		var b: float = Mochila.bateria
 		_itens.draw_rect(Rect2(tela.x - 262, tela.y - 12, 234, 3), Color(0, 0, 0, 0.5))
 		_itens.draw_rect(Rect2(tela.x - 262, tela.y - 12, 234 * b, 3), Color(1, 0.8, 0.45, 0.9) if b > 0.15 else Color(0.9, 0.25, 0.15, 0.9))
+
+## As gravacoes que ele tem, com a escolhida em destaque. R passa para a proxima.
+func _desenhar_fitas(tela: Vector2, osso: Color) -> void:
+	var f := ThemeDB.fallback_font
+	var l := Mochila.fitas()
+	var em := l.find(Mochila.fita)
+	var cabem := mini(l.size(), 6)
+	var de := clampi(em - 2, 0, l.size() - cabem)
+	var o := Vector2(tela.x - 302, tela.y - 112 - cabem * 22)
+	_itens.draw_rect(Rect2(o, Vector2(274, cabem * 22 + 30)), Color(0, 0, 0, 0.5))
+	_itens.draw_string(f, o + Vector2(12, 18), tr("[R] Escolher o som    %d de %d") % [em + 1, l.size()], HORIZONTAL_ALIGNMENT_LEFT, 250, 13, Color(0.95, 0.72, 0.36))
+	for k in cabem:
+		var y := o.y + 26 + k * 22
+		var este := de + k == em
+		if este:
+			_itens.draw_rect(Rect2(o.x + 6, y, 262, 21), Color(0.95, 0.72, 0.36, 0.22))
+			_itens.draw_colored_polygon(PackedVector2Array([Vector2(o.x + 12, y + 5), Vector2(o.x + 20, y + 10.5), Vector2(o.x + 12, y + 16)]), Color(0.95, 0.72, 0.36))
+		_itens.draw_string(f, Vector2(o.x + 27, y + 15), tr(Mochila.FITAS[l[de + k]]), HORIZONTAL_ALIGNMENT_LEFT, 236, 14, Color(osso, 1.0 if este else 0.6))
 
 ## Cone de visao e circulo do olfato de cada predador em cena.
 func _sentidos() -> void:

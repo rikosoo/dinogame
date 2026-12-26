@@ -222,6 +222,14 @@ func _animar(dt: float, sentido: int) -> void:
 func lanterna() -> bool:
 	return _facho.visible and Mochila.bateria > 0.02
 
+## Olhando de frente para algo? Conta o rumo, com folga na altura: de perto e agachado o olhar passa por baixo do bicho.
+func encara(p: Vector3, abertura := 0.90) -> bool:
+	var c := cam.global_transform
+	var v := p - c.origin
+	var f := -c.basis.z
+	var plano := Vector2(v.x, v.z)
+	return Vector2(f.x, f.z).normalized().dot(plano.normalized()) > abertura and absf(asin(clampf(f.y, -1, 1)) - atan2(v.y, plano.length())) < 0.65
+
 ## Lanterna acesa ou fogo por perto: da para ver o jogador de longe.
 func iluminado() -> bool:
 	return lanterna() or perto_do_fogo(6.0)

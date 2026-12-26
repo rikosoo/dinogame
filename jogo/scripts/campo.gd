@@ -55,6 +55,8 @@ var _na_vila := false           # a cacada em curso e fora da trilha
 var _bando_antes := false
 var _t_leste := 7.0
 var _n_itens := 0
+var _n_extras := 0
+var mansos := Mansos.new()
 var _socorro := 6.0
 var _firme := [Vector3.INF, Vector3.INF]  # ultimos lugares onde deu para ficar de pe
 var _t_firme := 0.0
@@ -195,6 +197,45 @@ func _rodear_posto(de: Vector3, ate: Vector3) -> Vector3:
 			melhor = q[i]
 	return melhor
 
+## O posto e, depois dele, as pedras: contorna por fora em vez de empurrar.
+func _rodear(de: Vector3, ate: Vector3) -> Vector3:
+	var q := _rodear_posto(de, ate)
+	if q != ate:
+		return q
+	var a := Vector2(de.x, de.z)
+	var b := Vector2(ate.x, ate.z)
+	var longe := minf(a.distance_to(b), 14.0)
+	if longe < 1.0:
+		return ate
+	var rumo := (b - a).normalized()
+	var melhor := Vector3.INF
+	var perto := INF
+	var vistas := {}
+	for k in range(0, int(longe) + 4, 4):
+		var c := Vector2i(((a + rumo * k) / 4).floor())
+		for i in range(-1, 2):
+			for j in range(-1, 2):
+				var cel := c + Vector2i(i, j)
+				if vistas.has(cel):
+					continue
+				vistas[cel] = true
+				for o: Vector3 in _obst.get(cel, []):
+					var v := Vector2(o.x, o.y) - a
+					var t := v.dot(rumo)
+					if t > 0 and t < minf(longe, perto) and absf(v.dot(rumo.orthogonal())) < o.z + _rex.corpo + 0.15:
+						perto = t
+						melhor = o
+	if melhor == Vector3.INF:
+		return ate
+	var lado := rumo.orthogonal() * (-1.0 if (Vector2(melhor.x, melhor.y) - a).dot(rumo.orthogonal()) > 0 else 1.0)
+	var folga := melhor.z + _rex.corpo + 1.1
+	for s: float in [1.0, -1.0]:                  # pelo lado mais curto; se houver outra pedra ali, pelo outro
+		var p := Vector2(melhor.x, melhor.y) + lado * s * folga
+		var v3 := Vector3(p.x, 0, p.y)
+		if desviar(v3, _rex.corpo).distance_to(v3) < 0.05:
+			return v3
+	return ate
+
 func _corta_posto(a: Vector3, b: Vector3) -> bool:
 	var r := Rect2(POSTO - Vector2(Posto.LX + 1.5, Posto.LZ + 1.5), Vector2(Posto.LX * 2 + 3, 30))
 	var p := Vector2(a.x, a.z)
@@ -268,6 +309,10 @@ func _ready() -> void:
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
+	_radios()
+	add_child(mansos)
+	mansos.montar(self)
+	_fartar_o_chao()
 	Ruido.ouvido.connect(_ouvir)
 
 func qualidade(n: int) -> void:
@@ -663,7 +708,7 @@ func _erguer_posto() -> void:
 
 ## Tudo que precisa sobreviver a uma visita ao posto.
 func estado() -> Dictionary:
-	var levados := range(_n_itens)
+	var levados := range(_n_itens) + range(1000, 1000 + _n_extras)
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
 			levados.erase(p.get_meta("id"))
@@ -794,7 +839,7 @@ func _animais() -> void:
 		else:
 			eventos["caca"] = "escapou")
 	_rex = _novo("trex", Vector3(-66, 0, 4), 1.0, Rex.new())
-	_rex.rodear = _rodear_posto
+	_rex.rodear = _rodear
 	_rex.fora = _fora_do_posto
 	_rex.rugiu.connect(func() -> void:
 		eventos["rex"] = "rugiu"
@@ -900,6 +945,107 @@ func _fartura() -> void:
 			var outro := Pegavel.criar(self, p.tipo, p.position + Vector3(0.16, 0.01, 0.13), p.rotation + Vector3(0, 0.7, 0))
 			outro.set_meta("id", _n_itens)
 			_n_itens += 1
+
+## Muita pedra pelo chao, e aqui e ali um sinalizador ou um curativo. Tudo fora dos lugares de tarefa.
+func _fartar_o_chao() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var ocupado := []
+	for n: Node3D in get_tree().get_nodes_in_group("pontos") + get_tree().get_nodes_in_group("pegaveis"):
+		ocupado.append([Vector2(n.global_position.x, n.global_position.z), 5.0 if n is Ponto else 2.2])
+	for q: Vector2 in Licoes.ONDE.values():
+		ocupado.append([q, 6.0])
+	ocupado.append([Mundo.INICIO, 2.0])
+	var bom := func(q: Vector2) -> bool:
+		if absf(q.x) > 236 or absf(q.y) > 90 or fundura(q.x, q.y) > 0.02 or aberto(q) or Guia.limpo(q) or _do_posto(q.x, q.y) < 2.0:
+			return false
+		var v := Vector3(q.x, 0, q.y)
+		return desviar(v, 0.35).distance_to(v) < 0.01 and ocupado.all(func(o: Array) -> bool: return q.distance_to(o[0]) > o[1])
+	var por := func(tipo: String, q: Vector2) -> void:
+		var no := Pegavel.criar(self, tipo, Vector3(q.x, altura(q.x, q.y) + (0.03 if tipo == "pedra" else 0.06), q.y), Vector3(PI / 2, rng.randf() * TAU, 0) if tipo == "sinalizador" else Vector3(0, rng.randf() * TAU, 0))
+		no.set_meta("id", 1000 + _n_extras)
+		_n_extras += 1
+		no.set_meta("extra", true)
+		ocupado.append([q, 1.0])
+		for m: GeometryInstance3D in no.find_children("*", "GeometryInstance3D", true, false):
+			m.visibility_range_end = 60.0
+	var passo := 5.5 if Nivel.fartura() > 0 else 11.0
+	var linhas := [Mundo.OESTE, Mundo.LESTE]
+	var t := []
+	for z in range(88, -80, -4):
+		t.append(Mundo.na_trilha(z))
+	linhas.append(t)
+	var n := 0
+	for via: Array in linhas:                      # pela trilha e pelas duas estradas
+		for i in via.size() - 1:
+			var a: Vector2 = via[i]
+			var b: Vector2 = via[i + 1]
+			var s := 0.0 if a.distance_to(b) > passo else rng.randf_range(0, passo)
+			while s < a.distance_to(b):
+				var lado := (b - a).normalized().orthogonal() * rng.randf_range(0.9, 3.4) * (1 if rng.randf() < 0.5 else -1)
+				var q := a.move_toward(b, s) + lado
+				s += passo
+				if not bom.call(q):
+					continue
+				n += 1
+				var raro := 9 if Nivel.fartura() > 1 else 14
+				por.call("sinalizador" if n % raro == 4 else "curativo" if n % (raro + 2) == 8 else "pedra", q)
+	for r: Array in [[Rect2(-52, 0, 104, 36), 16], [Mundo.CHARNECA.grow(-6), 18]]:      # e no campo aberto, onde o T. rex anda
+		for k: int in r[1] if Nivel.fartura() > 0 else r[1] / 2:
+			var q: Vector2 = r[0].position + Vector2(rng.randf() * r[0].size.x, rng.randf() * r[0].size.y)
+			if bom.call(q):
+				por.call("pedra", q)
+
+## As pedras a mais voltam depois de um tempo, longe dos olhos dele. Sinalizador e curativo, nao.
+var _t_brota := 0.0
+func _brotar(dt: float, p: Vector3) -> void:
+	_t_brota += dt
+	if _t_brota < 5.0:
+		return
+	_t_brota = 0.0
+	for n: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if n.pego and n.tipo == "pedra" and n.has_meta("extra"):
+			n.set_meta("faz", n.get_meta("faz", 0) + 5)
+			if n.get_meta("faz") > 120 and n.global_position.distance_to(p) > 45:
+				n.set_meta("faz", 0)
+				n.voltar()
+
+## Um radio de campanha em cada etapa da historia: chegou, ele fala.
+func _radios() -> void:
+	for i in 3:
+		var q := Mundo.radio(i)
+		var g := Node3D.new()
+		add_child(g)
+		g.position = Vector3(q.x, altura(q.x, q.y), q.y)
+		g.rotation.y = -0.5 if Mundo.RADIOS[i][1] > 0 else 0.5
+		lugares._bloco(g, Vector3(0, 0.27, 0), Vector3(0.72, 0.58, 0.5), Sala.velho("madeira"))
+		var verde := lugares._cor(Color(0.09, 0.12, 0.075), 0.0, 0.7)
+		var preto := lugares._cor(Color(0.02, 0.02, 0.02), 0.0, 0.5)
+		lugares._bloco(g, Vector3(0, 0.76, 0), Vector3(0.5, 0.36, 0.26), verde, false)
+		lugares._bloco(g, Vector3(-0.1, 0.78, 0.135), Vector3(0.22, 0.24, 0.02), preto, false)
+		for k in 2:
+			lugares._bloco(g, Vector3(0.12, 0.70 + k * 0.13, 0.14), Vector3(0.05, 0.05, 0.03), preto, false)
+		lugares._bloco(g, Vector3(0.2, 1.45, -0.06), Vector3(0.014, 1.1, 0.014), preto, false)
+		lugares._luz(g, Vector3(0.0, 1.05, 0.45), Color(1.0, 0.42, 0.16), 1.3, 5.0)
+		lugares._bloco(g, Vector3(0.2, 2.0, -0.06), Vector3(0.05, 0.05, 0.05), lugares._cor(Color(1, 0.3, 0.1), 3.0, 0.5), false)
+		var s := Kit.fonte3d(g, 45, 5)
+		s.position.y = 0.8
+		_vozes_radio.append(s)
+
+var _vozes_radio: Array[AudioStreamPlayer3D] = []
+const RADIO := ["[rádio] — Tem alguém aí? Aqui é a frequência dezessete.", "[rádio] — Eu ouvi você no campo. Não para.", "[rádio] — Falta pouco. Siga a luz vermelha."]
+
+func _radio(i: int) -> void:
+	if eventos.has("radio%d" % i):
+		return
+	eventos["radio%d" % i] = true
+	_vozes_radio[i].stream = Kit.som("voz17_%d" % (i + 1))
+	_vozes_radio[i].play()
+	legenda.emit(RADIO[i], 4.5)
+	if i == 0:
+		await _esperar(5.0)
+		if not davi.morto:
+			legenda.emit("DAVI — É a voz dela. Vinte e dois anos, e é igual.", 4.5)
 
 func _espantar_ptero() -> void:
 	if _ptero.ativo and eventos.get("ptero", "") != "saiu":
@@ -1015,6 +1161,8 @@ func _physics_process(dt: float) -> void:
 	if davi.morto:
 		return
 	fauna.vigiar(dt, p)
+	mansos.vigiar(dt, p)
+	_brotar(dt, p)
 	cabecas.vigiar(dt, p)
 	licoes.vigiar(dt, p)
 	if _caindo:
@@ -1036,11 +1184,13 @@ func _physics_process(dt: float) -> void:
 	if perto:
 		for i in 3:
 			var z: float = [49.0, -14.0, -54.0][i]
-			if p.z < z and _seguro > z and not em_perigo():
+			var aqui: bool = p.z < z or Vector2(p.x, p.z).distance_to(Mundo.radio(i)) < 5.0      # chegou no radio, ou ja passou por ele
+			if aqui and _seguro > z and not em_perigo() and (i == 0 or Missoes.passo["principal"] >= i):
 				_seguro = z
 				abrigo = Vector2.INF
 				Missoes.avancar("principal", i)
 				guardar()
+				_radio(i)
 			elif p.z < z - 2:
 				Missoes.avancar("principal", i)
 		if abrigo != Vector2.INF and not marcado and absf(p.x - trilha(p.z)) < 9:

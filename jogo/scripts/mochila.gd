@@ -4,12 +4,16 @@ extends Node
 signal mudou
 
 const ORDEM := ["pedra", "sinalizador", "gravador", "curativo"]
-const MAXIMO := {"pedra": 5, "sinalizador": 3, "gravador": 1, "curativo": 3}
+const MAXIMO := {"pedra": 10, "sinalizador": 5, "gravador": 1, "curativo": 5}
 const NOMES := {"pedra": "pedra", "sinalizador": "sinalizador", "gravador": "gravador", "curativo": "curativo"}
 const FITAS := {"radio_socorro": "pedido de socorro", "assobio": "assobio do Deinonychus", "rugido": "rugido do T. rex", "matraca": "bico do Quetzalcoatlus", "bramido": "bramido do Espinossauro", "canto_gigante": "canto do Brachiosaurus", "canto_filhote": "chamado do filhote", "trombone": "chamado do Parassaurolofo", "alarme": "alarme da manada", "grunhido": "grunhido do Estegossauro", "ronco": "ronco do Anquilossauro", "urro": "urro do Carnotauro", "chiado": "chiado do Dilofossauro", "pio_grito": "grito do Compsognathus", "voz_imitada": "a voz que pede socorro", "davi_imitado": "a sua voz, na boca dela", "lia_chama": "a voz de Lia"}
 
 var itens := {}
-var fita := ""
+var fita := "":                  # a que toca agora; toda fita usada entra na colecao
+	set(v):
+		fita = v
+		if v != "" and is_node_ready():
+			Missoes.sons[v] = true
 var bateria := 1.0
 var atual := "pedra"
 var _salvo := {}
@@ -48,6 +52,15 @@ func girar(passo: int) -> void:
 		if tem(ORDEM[i]):
 			break
 	escolher(ORDEM[i])
+
+## As gravacoes que ele ja tem, sempre na mesma ordem. Ficam com ele mesmo depois de morrer.
+func fitas() -> Array:
+	return FITAS.keys().filter(func(f: String) -> bool: return f == "radio_socorro" or f == fita or Missoes.sons.has(f))
+
+func trocar_fita(passo: int) -> void:
+	var l := fitas()
+	fita = l[posmod(l.find(fita) + passo, l.size())]
+	mudou.emit()
 
 func guardar() -> void:
 	_salvo = {"itens": itens.duplicate(), "fita": fita, "bateria": bateria}

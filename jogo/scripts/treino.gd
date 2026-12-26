@@ -594,8 +594,7 @@ func _pastar(dt: float) -> void:
 func _encarado() -> bool:
 	if davi.mov.velocidade() > 0.4 or not davi.lanterna():
 		return false
-	var c := davi.cam.global_transform
-	return preso.distancia(davi.global_position) < 16 and (-c.basis.z).dot((preso.global_position + Vector3.UP - c.origin).normalized()) > 0.90
+	return preso.distancia(davi.global_position) < 16 and davi.encara(preso.global_position + Vector3.UP)
 
 func _virar(alvo: Vector3, dt: float) -> void:
 	preso.rotation.y = rotate_toward(preso.rotation.y, atan2(-(alvo.x - preso.global_position.x), -(alvo.z - preso.global_position.z)), dt * preso.giro)

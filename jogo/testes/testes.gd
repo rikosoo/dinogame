@@ -595,7 +595,13 @@ func ferramentas() -> void:
 	await _seg(5)
 	var bin: float = Caderno.visto["deinonychus"]
 	Input.action_release("binoculo")
-	ok("binóculo preenche o caderno", bin > 0.2 and bin < 0.5, "%.2f em 5 s" % bin)
+	d.cam.pitch = 0.32                       # so as patas na lente
+	Caderno.visto["deinonychus"] = 0.0
+	Input.action_press("binoculo")
+	await _seg(5)
+	var pe: float = Caderno.visto["deinonychus"]
+	Input.action_release("binoculo")
+	ok("binóculo: rápido, e mais rápido com o corpo inteiro", bin > 0.5 and pe < bin * 0.7, "inteiro %.2f, cortado %.2f em 5 s" % [bin, pe])
 	Caderno.visto = salvo
 	Caderno.salvar()
 
@@ -982,6 +988,13 @@ func idiomas() -> void:
 	for fi: Array in Caderno.FICHA.values():
 		for x in fi.slice(0, 3) + ["Come", "Tamanho", "Peso", "Perigo", "Você"]:
 			usadas[x] = 1
+	for x: Array in Trofeus.LISTA.values():
+		usadas[x[0]] = 1
+		usadas[x[1]] = 1
+	for x: String in Campo.RADIO:
+		usadas[x] = 1
+	var com_nome: Array = tab.keys().filter(func(k: String) -> bool: return Array(tab[k]).slice(1).any(func(x: String) -> bool: return "davi" in x.to_lower() and not k in ["DAVI", "Os outros vão chamar você assim. Deixe vazio para ser Davi."]))
+	ok("toda frase com o nome troca de nome", com_nome.all(func(k: String) -> bool: return k in Nomeados.CHAVES), str(com_nome.filter(func(k: String) -> bool: return not k in Nomeados.CHAVES)))
 	for x: String in Caderno.FRACO.values() + Caderno.SOM.values() + ["PONTO FRACO", "NO GRAVADOR"] + Nivel.NOMES + Nivel.DESCRICAO + Fauna.BRAVOS.values() + ["Trilha"]:
 		usadas[x] = 1
 	for d in [Mochila.NOMES, Mochila.FITAS]:
@@ -1246,7 +1259,7 @@ func mundo() -> void:
 				escondido[0] += 0.1
 				if OS.has_environment("VER") and int(escondido[0] * 10) % 15 == 0:
 					var r := c._rex
-					print("     rex ", r.global_position.round(), " ", Predador.NOMES[r.estado], " at ", snappedf(r.atencao, 0.01), " d ", snappedf(r.distancia(q), 0.1), " estrada ", snappedf(Mundo.da_estrada(q.x, q.z), 0.1), " capim ", c.no_capim(q), " dest ", r.destino.round() if r.destino != Vector3.INF else "-")
+					print("     rex ", r.global_position.round(), " ", Predador.NOMES[r.estado], " at ", snappedf(r.atencao, 0.01), " d ", snappedf(r.distancia(q), 0.1), " estrada ", snappedf(Mundo.da_estrada(q.x, q.z), 0.1), " capim ", c.no_capim(q), " vendo ", r.vendo, " fer ", d.ferimentos, " luz ", d.iluminado(), d.lanterna(), " baixo ", d.mov.agachado, " fala ", r.coberto.is_valid(), " dest ", r.destino.round() if r.destino != Vector3.INF else "-")
 				t -= 0.1
 				preso = -0.1
 				if escondido[0] > 150:
@@ -1364,7 +1377,8 @@ func mundo() -> void:
 		await ate.call(-169, -34.5, 1.0)
 		ok("acha o gigante", Missoes.passo["gigante"] == 1, str(d.global_position))
 		ok("sem alicate o cabo não solta", c.lugares.alicate.ativo and c.lugares.cabos[0].segurar == 0)
-		await ate.call(-177.5, -40.0, 1.0)
+		await ate.call(-181.0, -38.5, 1.0)
+		await ate.call(c.lugares.alicate.global_position.x, c.lugares.alicate.global_position.z + 1.6, 0.9)
 		ok("pega o alicate na caixa de ferramentas", await _segurar(c, c.lugares.alicate) and c.lugares.cabos[0].segurar > 0 and c.levando().has("Alicate"), str(d.global_position))
 		for i in 3:
 			var cabo := c.lugares.cabos[i]
@@ -2194,7 +2208,7 @@ func _fauna_manadas(c: Campo, d: Davi, f: Fauna, por: Callable, falas: Array) ->
 				menor = minf(menor, q.distance_to(Mundo.INICIO))
 				for l in Lugares.ABRIGOS:
 					abrigo = minf(abrigo, q.distance_to(Lugares.ABRIGOS[l]))
-	ok("rondas a mais de 100 m do começo e longe dos abrigos", menor > 100 and abrigo > 14)
+	ok("rondas a mais de 100 m do começo e longe dos abrigos", menor > 100 and abrigo > 14, "%.0f e %.0f m" % [menor, abrigo])
 	var molhados := []
 	for l: Array in Fauna.RONDAS.map(func(r: Array) -> Array: return r[1]) + Fauna.MANADAS.map(func(r: Array) -> Array: return r[2]) + [Fauna.CARCACAS.map(func(r: Array) -> Array: return [r[1], r[2]])]:
 		for q: Array in l:
@@ -2801,6 +2815,7 @@ func inicio() -> void:
 		for p in [true, false]:
 			var e := InputEventKey.new()
 			e.physical_keycode = t
+			e.keycode = t
 			e.pressed = p
 			Input.parse_input_event(e)
 			await get_tree().process_frame
@@ -2819,7 +2834,13 @@ func inicio() -> void:
 	await tecla.call(KEY_ESCAPE)
 	ok("Esc não fecha a tela inicial", j.ui.escolha.visible)
 	await tecla.call(KEY_L)
-	ok("L troca o idioma", nomes.call()[0] == "New game", str(nomes.call()))
+	ok("L abre a lista dos quatro idiomas", nomes.call() == ["Português", "English", "Français", "Español"] and j.ui.escolha.i == 0, str(nomes.call()))
+	await tecla.call(KEY_ESCAPE)
+	ok("Esc volta sem trocar", nomes.call()[0] == "Novo jogo", str(nomes.call()))
+	await tecla.call(KEY_L)
+	await tecla.call(KEY_S)
+	await tecla.call(KEY_ENTER)
+	ok("escolher English troca", nomes.call()[0] == "New game", str(nomes.call()))
 	Idioma.usar("pt", false)
 	j._mostrar_inicio(0)
 	await tecla.call(KEY_ENTER)
@@ -2849,8 +2870,20 @@ func inicio() -> void:
 	await tecla.call(KEY_ENTER)
 	j.ui.escolha.i = 1
 	await tecla.call(KEY_ENTER)
+	ok("pergunta o nome", j.ui.escolha.digitando and j.ui.escolha.campo.has_focus() and j.cena == null)
+	for l in "Lima":                      # L e M sao teclas do jogo: aqui sao so letras
+		for p in [true, false]:
+			var e := InputEventKey.new()
+			e.keycode = OS.find_keycode_from_string(l.to_upper())
+			e.physical_keycode = e.keycode
+			e.unicode = l.unicode_at(0)
+			e.pressed = p
+			Input.parse_input_event(e)
+			await get_tree().process_frame
+	ok("escreve sem abrir outra tela", j.ui.escolha.digitando and j.ui.escolha.campo.text == "Lima", j.ui.escolha.campo.text)
+	await tecla.call(KEY_ENTER)
 	await _seg(2)
-	ok("novo jogo começa no treino, no nível escolhido", j.cena is Treino and Nivel.atual == 1)
+	ok("novo jogo começa no treino, no nível escolhido", j.cena is Treino and Nivel.atual == 1 and Missoes.nome == "Lima" and not get_tree().paused, Missoes.nome)
 	Treino.marcar(true)
 	j.qual_cena = 0
 	await j.abrir()
@@ -2863,7 +2896,7 @@ func inicio() -> void:
 	await tecla.call(KEY_ESCAPE)
 	await tecla.call(KEY_I)
 	await _seg(1)
-	ok("com partida: continuar e abrir jogo salvo", nomes.call().size() == 6 and nomes.call()[0] == "Continuar" and nomes.call()[2] == "Abrir jogo salvo", str(nomes.call()))
+	ok("com partida: continuar e abrir jogo salvo", nomes.call().size() == 7 and "Seu nome: Lima" in nomes.call() and nomes.call()[0] == "Continuar" and nomes.call()[2] == "Abrir jogo salvo", str(nomes.call()))
 	await tecla.call(KEY_ENTER)
 	await _seg(3)
 	var o: Vector3 = j.cena.davi.global_position if j.cena else Vector3.ZERO
@@ -6594,3 +6627,279 @@ func cinco() -> void:
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## O que o jogador pediu depois de jogar. Uma parte por vez: novidades <parte>
+func novidades() -> void:
+	_acelerar()
+	var a := OS.get_cmdline_user_args()
+	var parte: String = a[1] if a.size() > 1 else "radios"
+	Missoes.arquivo = "user://teste_nov_%s.dat" % parte
+	Missoes.zerar()
+	Mochila.zerar()
+	Caderno.gravar = false
+	Nivel.usar(1, false)
+	if parte == "trofeus":
+		await _nov_trofeus()
+		return
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	var falas := []
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	await _seg(0.5)
+	var por := func(x: float, z: float) -> void: d.reviver(Vector3(x, c.altura(x, z) + 0.05, z), 0)
+	match parte:
+		"radios":
+			Missoes.passo["principal"] = 0
+			Missoes.passo["cerca"] = Missoes.total("cerca")
+			c._tregua = 9999
+			for i in 3:
+				var q := Mundo.radio(i)
+				ok("o alvo %d é o rádio" % (i + 1), Missoes.alvo("principal") == q and c.altura(q.x, q.y) < 50 and c.fundura(q.x, q.y) < 0.05, str(q))
+				por.call(q.x + 4.0, q.y + 1.5)
+				await _seg(1.2)
+				ok("chegar no rádio %d cumpre a etapa" % (i + 1), Missoes.passo["principal"] == i + 1 and falas.has(Campo.RADIO[i]) and c._vozes_radio[i].playing, "passo %d perigo %s" % [Missoes.passo["principal"], c.em_perigo()])
+				await _seg(6)
+			ok("cada rádio fala uma vez", Campo.RADIO.all(func(r: String) -> bool: return falas.count(r) == 1), str(falas))
+			ok("depois, a torre", Missoes.alvo("principal") == Mundo.torre())
+			Missoes.passo["principal"] = 0
+			for q: Vector2 in [Mundo.INICIO, Vector2(-30, 74), Vector2(10, 70)]:
+				var l := Mundo.caminho(q, Mundo.radio(0))
+				ok("o caminho começa nos pés dele", l.size() > 1 and l[0].distance_to(q) < 1.0, "%s %s" % [q, l.slice(0, 4)])
+		"chao":
+			var n := {"pedra": 0, "sinalizador": 0, "curativo": 0}
+			var perto := 0
+			for x: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+				if x.tipo in n:
+					n[x.tipo] += 1
+				if x.tipo == "pedra" and Vector2(x.global_position.x, x.global_position.z).distance_to(Mundo.INICIO) < 45:
+					perto += 1
+				if x.has_meta("extra"):
+					for y: Ponto in get_tree().get_nodes_in_group("pontos").filter(func(p: Node) -> bool: return not p.get_parent() is Mansos):
+						if Vector2(y.global_position.x - x.global_position.x, y.global_position.z - x.global_position.z).length() < 4.0:
+							ok("longe das tarefas", false, "%s %s" % [x.global_position, y.global_position])
+			ok("muita pedra, menos sinalizador, menos curativo", n.pedra > 150 and n.sinalizador >= 14 and n.sinalizador < n.pedra / 5 and n.curativo >= 10 and n.curativo < n.pedra / 5, str(n))
+			ok("e já perto do começo", perto >= 6, str(perto))
+			for i in 14:
+				Mochila.por("pedra", 1)
+			ok("dez pedras na mão, no máximo", Mochila.itens.pedra == 10)
+			var x: Pegavel = get_tree().get_nodes_in_group("pegaveis").filter(func(g: Pegavel) -> bool: return g.has_meta("extra") and g.tipo == "pedra")[0]
+			Mochila.zerar()
+			x.pegar()
+			ok("pegar a pedra", Mochila.tem("pedra") and x.pego and x.get_meta("id") in c.estado().get("levados", []), str(x.get_meta("id")))
+			c._tregua = 9999
+			por.call(60.0, 40.0)
+			for i in 40:
+				c._brotar(5.0, d.global_position)
+			ok("ela volta quando ele está longe", not x.pego)
+		"mansos":
+			var m := c.mansos
+			por.call(Mundo.INICIO.x, Mundo.INICIO.y)
+			await _seg(1)
+			ok("sem detector na mão fora do campo minado", not c.lugares.minas._mao.visible)
+			ok("três perto do começo", m.grupo.all(func(v: Vulto) -> bool: return v.visible and v.distancia(d.global_position) < 24), str(m.grupo.map(func(v: Vulto) -> int: return int(v.distancia(d.global_position)))))
+			var chegou := 99.0
+			for i in 250:
+				await _seg(0.1)
+				chegou = minf(chegou, m.grupo[2].distancia(d.global_position))
+			ok("o filhote vem ver quem chegou", chegou < 3.2, "%.1f" % chegou)
+			if chegou >= 3.2:
+				var f := m.grupo[2].global_position
+				por.call(f.x + 6, f.z)
+				for i in 100:
+					await _seg(0.1)
+					chegou = minf(chegou, m.grupo[2].distancia(d.global_position))
+				ok("chegando perto, ele vem", chegou < 3.2, "%.1f" % chegou)
+			_virar(d, m.pontos[2].global_position)
+			var antes: float = Caderno.visto["parasaurolophus"]
+			ok("dá para dar folhas", m.pontos[2].ativo)
+			m._usou(2)
+			await _seg(0.5)
+			ok("e ele come da mão", falas.has("Ele come da sua mão e encosta o focinho no seu braço.") and (Caderno.visto["parasaurolophus"] > antes or antes >= 0.6))
+			await _seg(6)
+			Gravador.tocar(c, "rugido", d.global_position, 0)
+			await _seg(8)
+			ok("o rugido do T. rex espanta os três", m.grupo.all(func(v: Vulto) -> bool: return v.distancia(d.global_position) > 7), str(m.grupo.map(func(v: Vulto) -> int: return int(v.distancia(d.global_position)))))
+			ok("nenhum carnívoro por perto", c.fauna.cacadores.all(func(x: Cacador) -> bool: return x.lugar().distance_to(Mundo.INICIO) > 60))
+		"rex":
+			c.set_physics_process(false)
+			d.controle = true
+			var pior := 0.0
+			var presos := []
+			for k: Vector4 in [Vector4(-22, 30, -22, -2), Vector4(20, 28, -30, 4), Vector4(-40, 6, 40, 26), Vector4(30, 0, -20, 30), Vector4(0, 32, 5, -4), Vector4(-10, 5, 38, 8)]:
+				por.call(k.x, k.y)
+				c._rex.entrar(Vector3(k.z, 0, k.w), [Vector3(0, 0, 14), Vector3(60, 0, 6)] as Array[Vector3])
+				var parado := 0.0
+				var maior := 0.0
+				for i in 160:
+					c._rex.ultimo = Vector3(sin(i * 0.05) * 40, 0, 14 + cos(i * 0.08) * 14)
+					if i % 40 == 0:
+						c._rex.atencao = 1.0
+						c._rex.mudar(Predador.ATAQUE if i % 80 == 0 else Predador.CURIOSO)
+					var p := c._rex.global_position
+					await _seg(0.1)
+					if d.morto:
+						d.reviver(d.global_position, 0)
+					parado = parado + 0.1 if p.distance_to(c._rex.global_position) < 0.02 else 0.0
+					maior = maxf(maior, parado)
+				pior = maxf(pior, maior)
+				presos.append(snappedf(maior, 0.1))
+				c._rex.recolher()
+			ok("o T. rex não fica empacado nas pedras", pior < 9.0, str(presos))
+			# passou, ele abaixou, o T. rex foi embora
+			por.call(-22.0, 32.0)
+			Input.action_press("agachar")
+			c._rex.entrar(Vector3(-22, 0, 12), [Vector3(0, 0, 14), Vector3(60, 0, 6)] as Array[Vector3])
+			c._rex.atencao = 0.5
+			c._rex.ultimo = Vector3(-22, 0, 22)
+			c._rex.mudar(Predador.CURIOSO)
+			var foi := -1.0
+			for i in 300:
+				await _seg(0.1)
+				if c._rex.distancia(d.global_position) > 24 and foi < 0:
+					foi = i * 0.1
+			_soltar()
+			ok("abaixado, ele cheira e vai embora", foi > 0 and foi < 30 and not d.morto, "%.1f s" % foi)
+		"luz":
+			c.set_physics_process(false)
+			for modo in ["sem luz", "em pé", "agachado"]:
+				var baixo: bool = modo == "agachado"
+				por.call(180.0, 40.0)
+				Mochila.zerar()
+				d.baixo = baixo
+				d._facho.visible = modo != "sem luz"
+				var dilo: Cacador = c.fauna.cacadores.filter(func(x: Cacador) -> bool: return x.especie == "dilophosaurus")[0]
+				dilo.ativar(d.global_position + Vector3(0, 0, -12), d.global_position)
+				dilo.sossego = false
+				dilo.longe_de = []
+				dilo.atencao = 1.0
+				dilo.ultimo = d.global_position
+				dilo.mudar(Predador.ALERTA)
+				var s := -1.0
+				for i in 80:
+					_virar(d, dilo.global_position)
+					await _seg(0.1)
+					if dilo.estado == Predador.DESISTE:
+						s = i * 0.1
+						break
+				ok("luz no Dilofossauro: " + modo, (s >= 0 and s < 6 and d.ferimentos == 0) == (modo != "sem luz"), "%.1f s, %d ferimentos" % [s, d.ferimentos])
+				dilo.recolher()
+				await _seg(1)
+			d.baixo = false
+		"encontro":
+			c._tregua = 0
+			d.controle = false
+			var vezes := 0
+			var ultimo := -999.0
+			var espera := []
+			var luz := 0
+			for lugar: Vector2 in [Vector2(120, 40), Vector2(-150, 30), Vector2(80, -50), Vector2(180, -20), Vector2(-120, -40)]:
+				por.call(lugar.x, lugar.y)
+				d.controle = false
+				for x: Cacador in c.fauna.cacadores:
+					if not x._rota_dele.is_empty():
+						x._ir_embora()
+				if c.fauna._encontro(lugar):
+					var v: Cacador = c.fauna.cacadores.filter(func(x: Cacador) -> bool: return not x._rota_dele.is_empty())[0]
+					var onde := v.lugar()
+					vezes += 1
+					ok("nasce longe e em bom lugar", onde.distance_to(lugar) > 32 and v.ativo, "%s a %.0f m" % [lugar, onde.distance_to(lugar)])
+					var perto := 99.0
+					d.baixo = true
+					for i in 900:
+						await _seg(0.1)
+						perto = minf(perto, v.distancia(d.global_position))
+						if i % 60 == 0:
+							print("      %.0f s  %s a %.0f m  %s  indo para %s" % [i * 0.1, v.lugar().round(), v.distancia(d.global_position), Predador.NOMES[v.estado], v.destino.round() if v.destino != Vector3.INF else "-"])
+						if v.cacando() and v.distancia(d.global_position) < 15:      # o que o jogador faria: luz nele
+							if not d._facho.visible:
+								luz += 1
+							d._facho.visible = true
+							_virar(d, v.global_position)
+						elif v.estado == Predador.DESISTE:
+							d._facho.visible = false
+						if d.morto:
+							d.reviver(d.global_position, 0)
+						if v._rota_dele.is_empty():
+							break
+					d.baixo = false
+					espera.append(int(perto))
+					ok("passa e volta para a ronda dele", v._rota_dele.is_empty(), "mais perto %.0f m, estado %s, ferimentos %d" % [perto, Predador.NOMES[v.estado], d.ferimentos])
+			ok("acontece em quase todo lugar", vezes >= 3, "%d de 5, %s, %d com luz" % [vezes, espera, luz])
+			ok("ninguém sai muito ferido", d.ferimentos <= 1 and espera.filter(func(x: int) -> bool: return x < 22).size() >= vezes - 1)
+		"gravador":
+			c.set_physics_process(false)
+			por.call(120.0, 40.0)
+			Mochila.zerar()
+			Mochila.por("gravador", 1)
+			for t: String in ["assobio", "rugido", "trombone"]:
+				Mochila.fita = t
+			Mochila.escolher("gravador")
+			ok("lembra de todas", Mochila.fitas().size() >= 3, str(Mochila.fitas()))
+			var era := Mochila.fita
+			await _aperta("fita")
+			ok("R troca a fita", Mochila.fita != era, "%s -> %s" % [era, Mochila.fita])
+			var tocou := Mochila.fita
+			await _aperta("usar")
+			await _seg(1.5)
+			var g: Array = get_tree().get_nodes_in_group("pegaveis").filter(func(x: Pegavel) -> bool: return x is Gravador and not x.pego)
+			ok("fica no chão, tocando a escolhida", g.size() == 1 and not Mochila.tem("gravador") and g[0].fita == tocou)
+			var p: Vector3 = g[0].global_position
+			por.call(p.x + 2.4, p.z)
+			_virar(d, p)
+			await _seg(0.4)
+			await _aperta("pegar")
+			ok("e volta para a mão", Mochila.tem("gravador"))
+			ok("não oferece gravar o que já tem", Missoes.sons.has("rugido") and not Missoes.sons.has("canto"))
+	_soltar()
+	Missoes.zerar()
+
+func _aperta(q: String) -> void:
+	Input.action_press(q)
+	await _seg(0.1)
+	Input.action_release(q)
+	await _seg(0.2)
+
+func _nov_trofeus() -> void:
+	Engine.time_scale = 1.0
+	var visto := Caderno.visto.duplicate()
+	for e in Caderno.visto:
+		Caderno.visto[e] = 0.0
+	for t: String in Trofeus.LISTA:
+		ok("do zero não há troféu: " + t, not Trofeus.tem(t) and Trofeus.parte(t) < 0.35, "%s %.2f" % [Trofeus.conta(t), Trofeus.parte(t)])
+	for id in Missoes.LISTA:
+		if Missoes.LISTA[id].has("historia"):
+			Missoes.passo[id] = Missoes.total(id)
+	ok("história toda, só ela", Trofeus.novos() == ["historia"] and Trofeus.parte("historia") == 1.0 and Trofeus.parte("lados") < 0.1, "%s" % Trofeus.conta("lados"))
+	ok("anuncia uma vez", Trofeus.novos().is_empty())
+	var v := Missoes.dados()
+	Missoes.nome = "Ana"
+	ok("o nome entra nas falas e nas tarefas", tr("— Davi. Eu estou aqui embaixo.") == "— Ana. Eu estou aqui embaixo." and Kit.som("voz_davi").resource_path.ends_with("voz_davi_sem.wav"), tr("— Davi. Eu estou aqui embaixo."))
+	Idioma.usar("en", false)
+	ok("em inglês também", "ANA" in tr("DAVI — É a voz dela. Vinte e dois anos, e é igual."), tr("DAVI — É a voz dela. Vinte e dois anos, e é igual."))
+	Idioma.usar("pt", false)
+	v = Missoes.dados()
+	Missoes.zerar()
+	ok("zerar volta a Davi", tr("— Davi. Eu estou aqui embaixo.") == "— Davi. Eu estou aqui embaixo." and Kit.som("voz_davi").resource_path.ends_with("voz_davi.wav"), tr("— Davi. Eu estou aqui embaixo."))
+	Missoes.aplicar(v)
+	ok("o nome e os troféus ficam no jogo salvo", Missoes.nome == "Ana" and Missoes.trofeus.has("historia"))
+	Missoes.nome = "  <b>%s Zoé-Lu{A} "
+	ok("nome estranho é limpo", not "%" in Missoes.nome and not "{" in Missoes.nome and not "<" in Missoes.nome and Missoes.nome.length() <= 14, Missoes.nome)
+	for s: String in Nomeados.SONS:
+		ok("som sem nome: " + s, ResourceLoader.exists("res://sons/%s_sem.wav" % s) and ResourceLoader.exists("res://sons/%s.wav" % s))
+	Missoes.zerar()
+	# varias tarefas ao mesmo tempo, com filtro
+	for id: String in ["ovo", "caio", "estrada", "promessa"]:
+		if Missoes.LISTA.has(id):
+			Missoes.achar(id)
+	var n := Missoes.visiveis().size()
+	ok("várias abertas, todas à vista", n >= 3 and n == Missoes.ativas().size(), str(Missoes.visiveis()))
+	var uma: String = Missoes.ativas()[1]
+	Missoes.esconder(uma)
+	ok("esconde uma", not uma in Missoes.visiveis() and Missoes.visiveis().size() == n - 1)
+	Missoes.so_esta(uma)
+	ok("só esta", Missoes.visiveis() == [uma])
+	Missoes.so_esta(uma)
+	ok("todas de novo", Missoes.visiveis().size() == n)
+	Missoes.zerar()
+	Caderno.visto = visto

@@ -60,6 +60,29 @@ static func caminho(de: Vector2, ate: Vector2) -> PackedVector2Array:
 	l.append(ate)
 	return l
 
+## Os tres radios da trilha principal: cada etapa da historia termina em um deles.
+const RADIOS := [[49.2, -2.8], [-13.6, 2.7], [-53.4, 2.6]]
+
+static func radio(i: int) -> Vector2:
+	return Vector2(trilha(RADIOS[i][0]) + RADIOS[i][1], RADIOS[i][0])
+
+## O pedaco de uma linha entre quem anda e onde ele tem que chegar.
+static func trecho(p: Vector2, linha: Array, ate: Vector2) -> PackedVector2Array:
+	var pega := func(q: Vector2) -> int:
+		var k := 0
+		var menor := INF
+		for i in linha.size() - 1:
+			var d := q.distance_to(Geometry2D.get_closest_point_to_segment(q, linha[i], linha[i + 1]))
+			if d < menor:
+				menor = d
+				k = i
+		return k
+	var l := PackedVector2Array([p])
+	for i in range(pega.call(p) + 1, pega.call(ate) + 1):
+		l.append(linha[i])
+	l.append(ate)
+	return l
+
 static func torre() -> Vector2:
 	return Vector2(trilha(-84.0) + 5.0, -84)
 

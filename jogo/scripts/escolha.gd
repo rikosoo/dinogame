@@ -8,13 +8,53 @@ var i := 0
 var capa: Texture2D              # na tela inicial, a imagem do jogo ao fundo
 var fecha := true               # Esc desiste
 var _feito := Callable()
+var digitando := false          # pede um texto em vez de mostrar uma lista
+var explica := ""
+var campo := LineEdit.new()
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	campo.max_length = 14
+	campo.visible = false
+	campo.add_theme_font_size_override("font_size", 30)
+	add_child(campo)
+	campo.text_submitted.connect(func(t: String) -> void:
+		if visible and digitando:
+			fechar()
+			_feito.call(t))
+
+func fechar() -> void:
+	visible = false
+	digitando = false
+	campo.visible = false
+	campo.release_focus()
+
+## Uma linha para escrever. Enter confirma; vazio tambem vale.
+func escrever(t: String, porque: String, dica: String, valor: String, feito: Callable) -> void:
+	titulo = t
+	explica = porque
+	opcoes = []
+	fecha = true
+	digitando = true
+	_feito = feito
+	visible = true
+	campo.placeholder_text = dica
+	campo.text = valor
+	campo.visible = true
+	var r := _linha()
+	campo.position = r.position
+	campo.size = r.size
+	campo.grab_focus()
+	campo.caret_column = valor.length()
+	queue_redraw()
+
+func _linha() -> Rect2:
+	return Rect2(70 if capa else size.x / 2 - 230, size.y / 2 - 20, 460, 58)
 
 func abrir(t: String, o: Array, atual: int, feito: Callable, pode_fechar := true) -> void:
+	fechar()
 	titulo = t
 	opcoes = o
 	i = clampi(atual, 0, o.size() - 1)
@@ -59,6 +99,14 @@ func _draw() -> void:
 		draw_polygon([Vector2.ZERO, Vector2(ate, 0), Vector2(ate, size.y), Vector2(0, size.y)], [escuro, Color(escuro, 0.0 if not fecha else 0.6), Color(escuro, 0.0 if not fecha else 0.6), escuro])
 	else:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.03, 0.88))
+	if digitando:
+		var r := _linha()
+		var alinha := HORIZONTAL_ALIGNMENT_LEFT if capa else HORIZONTAL_ALIGNMENT_CENTER
+		var x := 70.0 if capa else 0.0
+		draw_string(f, Vector2(x, r.position.y - 62), titulo, alinha, size.x, 32, Color(0.92, 0.90, 0.82))
+		draw_string(f, Vector2(x, r.position.y - 26), explica, alinha, size.x, 16, Color(0.92, 0.90, 0.82, 0.75))
+		draw_string(f, Vector2(x, r.end.y + 34), tr("Enter confirma    Esc volta"), alinha, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))
+		return
 	var topo := _caixa(0).position.y
 	if capa:
 		draw_string(f, Vector2(70, topo - 34), titulo, HORIZONTAL_ALIGNMENT_LEFT, size.x, 54 if not fecha else 32, Color(0.92, 0.90, 0.82))

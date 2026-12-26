@@ -198,6 +198,7 @@ func _na_mao() -> void:
 	_led = _vareta(_mao)
 	for mi: MeshInstance3D in _mao.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mao.visible = false                          # so aparece dentro do campo minado
 	_bipe = Kit.fonte(self, "bipe", -14)
 
 func _inacio() -> void:
