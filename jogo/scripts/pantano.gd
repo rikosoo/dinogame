@@ -512,6 +512,9 @@ func _chamar_dono() -> void:
 			melhor = q
 	espino.ativar(_em(melhor), davi.global_position)
 
+func folha() -> Dictionary:
+	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "agua": [CORRENTE], "marcas": [["Bombas", BOMBAS], ["Laboratório", ESCOTILHA]]}
+
 func alvo(id: String) -> Vector2:
 	if id != missao or Missoes.feita(id):
 		return Vector2.INF

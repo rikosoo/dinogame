@@ -420,6 +420,9 @@ func _por_ave(s: int, do_zero := false) -> void:
 func levando() -> Array:
 	return [tr("Gancho e corda")] if Missoes.passo[missao] in [1, 2, 3] else []
 
+func folha() -> Dictionary:
+	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "marcas": [["Ninho", NINHO], ["Torre", TORRE]]}
+
 func alvo(id: String) -> Vector2:
 	if id != missao:
 		return Vector2.INF

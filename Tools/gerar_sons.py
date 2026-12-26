@@ -415,3 +415,11 @@ for k,f in enumerate(["A casa dormia. Eram oito lá dentro, e ninguém fazia bar
 d=3.0; x=t(d); a=bp(rng.standard_normal(len(x)),300,2600)*.10
 for k in range(int(d*16)): i=int(k/16*R); n=int(.03*R); a[i:i+n]+=(bp(rng.standard_normal(n),700,4200)*np.exp(-np.arange(n)/R*150)*(1 if k%2 else .7))[:len(a)-i]
 save("projetor_loop",loop(a+.05*np.sin(2*np.pi*98*x),.25),.45,False)
+# ---- bonde ----
+# a sineta duas vezes, e a roda correndo no cabo
+rng=np.random.default_rng(35)
+d=5.4; x=t(d); a=np.zeros(len(x))
+for q in (.05,.55): y=np.maximum(0,x-q); a+=(x>=q)*sum(g*np.sin(2*np.pi*f*y)*np.exp(-y*k) for f,g,k in ((1180,1,3.2),(1770,.5,4.5),(2960,.35,7),(3890,.2,10)))*.5
+v=np.minimum(1,np.maximum(0,(x-.7)/1.6)); fase=np.cumsum(5+13*v)/R; bate=np.exp(-np.mod(fase,1)*9)
+a+=v*(bp(nz(d),70,420)*1.4+bp(nz(d),900,2600)*bate*.8+.16*np.sin(2*np.pi*np.cumsum(48+34*v)/R)+.05*np.sin(2*np.pi*np.cumsum(420+160*v)/R))
+save("bonde",rev(a*np.minimum(1,(d-x)/.8),1.0,.16),.8)

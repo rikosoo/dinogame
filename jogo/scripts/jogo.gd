@@ -14,9 +14,13 @@ var _voltando := false
 var _conta := 0.0
 var _apagar := 0                # quando o primeiro Delete foi apertado
 var _leva := {}                 # mochila de quem volta da aldeia para a floresta
+var _viajando := false           # de um lugar ao outro, pelo bondinho ou pelo mapa
 var _treinou := false           # acabou de sair do treino: nao repete a lista de teclas
 
 func _ready() -> void:
+	ui.mapa.ir.connect(func(c: int, p: Vector2) -> void:
+		_mapa(false)
+		_ir(c, p))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false
 	add_child(ui)
@@ -107,7 +111,7 @@ func _tem_partida() -> bool:
 	return Treino.feito() and (not Missoes.partida.is_empty() or Missoes.passo["principal"] > 0 or Missoes.achada("cerca"))
 
 func _lugar_guardado() -> String:
-	return ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia", "Antes do Silêncio"][Missoes.partida.get("cena", 0)]
+	return Viagem.NOMES[Missoes.partida.get("cena", 0)]
 
 func _guardar_antes() -> void:
 	if not _demo and _tem_partida():
@@ -193,6 +197,9 @@ func abrir() -> void:
 	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
+	if Bonde.ONDE.has(qual_cena) and not _demo:
+		cena.bonde = Bonde.criar(cena, cena.lugares if cena is Campo else cena.l, qual_cena)
+		cena.bonde.pediu.connect(_embarcar)
 	_acender()
 	ui.cena = cena
 	ui.depurar = qual_cena == 2
@@ -344,7 +351,7 @@ func _fim() -> void:
 		Mochila.guardar()
 		await ui.escurecer(1.5)
 		Missoes.guardar_partida({})
-		qual_cena = (22 if Missoes.passo["silencio"] == Epilogo.ULTIMO else 21) if Missoes.feita("voz") else 19 if Missoes.feita("cartoes") else 18 if Missoes.feita("abrigo") else 17 if Missoes.feita("antenas") else 16 if Missoes.feita("nuvens") else 15 if Missoes.feita("dentro") else 14 if Missoes.feita("submerso") else 13 if Missoes.feita("pantano") else 12 if Missoes.feita("sirene") else 11 if Missoes.feita("avisou") else 10 if Missoes.feita("avenida") else 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
+		qual_cena = Viagem.fronteira()      # quem ja conhece o caminho nao anda tudo de novo
 		abrir()
 	elif qual_cena == 7 and not cena.eventos.has("aldeia"):                      # pela estrada, para a cidade
 		Mochila.guardar()
@@ -545,15 +552,130 @@ func _mapa(abrir_: bool) -> void:
 			q = Vector2(Mundo.trilha(98), 101)
 		elif cena is Vale or cena is Planicie or cena is Bairro:
 			q = Mundo.torre() + Vector2(0, -20)
-		ui.mapa.aqui(cena, qual_cena)
+		ui.mapa.aqui(cena, qual_cena, tr(_nao_viaja()))
 		ui.mapa.abrir(q, cena.davi.cam.yaw)
 	else:
 		ui.mapa.visible = false
 		ui._objetivo = 7.0
 	get_tree().paused = abrir_
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if abrir_ else Input.MOUSE_MODE_CAPTURED
 	ui.som("pagina")
 	if cena is Treino:
 		cena.mapa(abrir_)
+
+# ---------- viajar para onde ele ja esteve ----------
+
+## Por que nao da para viajar agora; vazio se da.
+func _nao_viaja() -> String:
+	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is AreaTeste or not Viagem.chegou(0):
+		return "Daqui ainda não dá para viajar."
+	if cena.davi.morto or not cena.davi.controle or _viajando:
+		return "Agora não dá para viajar."
+	if cena.has_method("em_perigo") and cena.em_perigo() or cena.predadores.any(func(r: Predador) -> bool: return r.ativo and r.estado == Predador.ATAQUE):
+		return "Não dá para viajar com um carnívoro atrás de você."
+	if cena.davi.carregando or cena is Campo and cena.lugares.guia.guiando() or cena is Aldeia and cena.de_mao:
+		return "Termine de levar quem está com você."
+	if cena is Campo and (cena.lugares.torres.no_alto or cena.lugares.torres.na_escada or cena.lugares.guia.em_cena or cena.lugares.eremita.em_cena):
+		return "Agora não dá para viajar."
+	if cena.get("no_alto") or cena.get("em_cena") or cena.get("falando") or cena.get("_falando") or cena.get("na_corda") != null and cena.get("na_corda") >= 0:
+		return "Agora não dá para viajar."
+	return ""
+
+func _embarcar() -> void:
+	var nao := _nao_viaja()
+	if nao != "":
+		ui.avisar(nao)
+		return
+	_destinos(true)
+
+## A lista dos lugares e, dentro de cada um, dos pontos. Serve ao bondinho e a tecla T do mapa.
+func _destinos(de_bonde: bool) -> void:
+	var l := []
+	var faz: Array[Callable] = []
+	var f := Viagem.fronteira()
+	if f != qual_cena and f != 0:
+		l.append([tr("Onde a história parou"), tr(Viagem.NOMES[f])])
+		faz.append(_ir.bind(-1, Vector2.INF, de_bonde))
+	for c: int in Viagem.paginas():
+		var grupos := [[tr(Viagem.NOMES[c]), Viagem.pontos(c)]]
+		if c == 0 and grupos[0][1].size() > 9:                 # cabe na tela em duas metades
+			grupos = [[tr("Floresta, lado oeste"), grupos[0][1].filter(func(p: Array) -> bool: return p[1].x < -30)], [tr("Floresta, lado leste"), grupos[0][1].filter(func(p: Array) -> bool: return p[1].x >= -30)]]
+		for g: Array in grupos:
+			var pts: Array = g[1]
+			l.append([g[0], tr("você está aqui") if c == qual_cena and grupos.size() == 1 else tr(pts[0][0]) if pts.size() == 1 else tr("%d pontos") % pts.size()])
+			faz.append(_ir.bind(c, pts[0][1], de_bonde) if pts.size() == 1 else _pontos.bind(g[0], c, pts, de_bonde))
+	_listar(tr("Para onde?"), l, 0, func(n: int) -> void: faz[n].call())
+
+func _pontos(nome: String, c: int, pts: Array, de_bonde: bool) -> void:
+	_listar(nome, pts.map(func(p: Array) -> Array: return [tr(p[0]), ""]) + [[tr("Outro lugar"), ""]], 0, func(n: int) -> void:
+		if n == pts.size():
+			_destinos(de_bonde)
+		else:
+			_ir(c, pts[n][1], de_bonde))
+
+## Vai ate um ponto ja visitado, daqui ou de outra cena. -1: onde a historia parou.
+func _ir(c: int, p: Vector2, de_bonde := false) -> void:
+	var nao := _nao_viaja()
+	if nao != "":
+		ui.avisar(nao)
+		return
+	_viajando = true
+	var esta := cena
+	var davi: Davi = cena.davi
+	davi._sem_dano = 12.0
+	if de_bonde and cena.bonde:
+		cena.bonde.partir(davi)
+		await get_tree().create_timer(4.0, false).timeout
+		if cena == esta and is_instance_valid(esta):
+			await ui.escurecer(1.5)
+	else:
+		davi.controle = false
+		ui.som("pagina")
+		await ui.escurecer(0.9)
+	_viajando = false
+	if cena != esta or not is_instance_valid(esta):           # foi para a tela inicial no meio
+		return
+	Mochila.guardar()
+	if qual_cena == Viagem.fronteira() and Missoes.partida.get("cena", -1) == qual_cena and qual_cena != 0:      # a volta e para o mesmo passo
+		Missoes.parada = Missoes.partida.duplicate(true)
+	if c < 0:
+		c = Viagem.fronteira()
+		p = Missoes.parada.get("seguro", Vector2.INF) if Missoes.parada.get("cena", -1) == c else Vector2.INF
+	var na_estacao: bool = Bonde.ONDE.has(c) and p == Bonde.porta(c)
+	if c == qual_cena and p != Vector2.INF:
+		var mortes: int = cena.eventos.get("mortes", 0)
+		if cena.bonde:
+			cena.bonde.repor()
+		cena.abrigar(p)
+		cena.renascer()
+		cena.eventos["mortes"] = mortes
+		ui.renascer()
+	else:
+		if cena is Campo:
+			Missoes.floresta = cena.estado()
+		var leva := Mochila.copia()
+		var e := {}
+		if c == 0 and not Missoes.floresta.is_empty():
+			e = Missoes.floresta.duplicate(true)
+			e["abrigo"] = p
+		elif c == 0:
+			_leva = leva
+		elif p != Vector2.INF:
+			e = Missoes.parada.duplicate(true) if Missoes.parada.get("cena", -1) == c else {}
+			e["cena"] = c
+			e["seguro"] = p
+		if not e.is_empty():
+			e["mochila"] = leva
+		viagem = {}
+		Missoes.guardar_partida(e)
+		qual_cena = c
+		await abrir()
+		if c == 0 and Missoes.floresta.is_empty():
+			cena.abrigar(p)
+			cena.renascer()
+			cena.eventos["mortes"] = 0
+	if na_estacao and de_bonde and cena.bonde:
+		cena.bonde.chegar(cena.davi)
 
 func _pausar(p: bool) -> void:
 	get_tree().paused = p
@@ -645,8 +767,18 @@ func _unhandled_input(e: InputEvent) -> void:
 			_mapa(false)
 		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
 			ui.mapa.escolher(1 if e.is_action_pressed("tras") else -1)
+		elif e.is_action_pressed("manivela"):
+			var nao := _nao_viaja()
+			if nao != "":
+				ui.mapa.recado = tr(nao)
+				ui.mapa.queue_redraw()
+			else:
+				_mapa(false)
+				_destinos(false)
+		elif e.is_action_pressed("confirmar"):
+			ui.mapa.confirmar()
 		elif e.is_action_pressed("esquerda") or e.is_action_pressed("direita"):
-			ui.mapa.virar()
+			ui.mapa.virar(1 if e.is_action_pressed("direita") else -1)
 			ui.som("pagina")
 		elif e.is_action_pressed("pegar"):
 			ui.mapa.esconder()

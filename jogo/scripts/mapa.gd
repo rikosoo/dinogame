@@ -3,24 +3,27 @@ extends Control
 ## O mapa de papel: onde voce esta, para onde ir, as tarefas e quanto do jogo ja foi feito.
 ## M abre e fecha; W e S escolhem a tarefa que a bussola segue.
 
+signal ir(c: int, p: Vector2)
+
 const TINTA := Color(0.17, 0.13, 0.10)
 const SANGUE := Color(0.60, 0.10, 0.06)
 const QUADRO := Rect2(-592, -262, 800, 330)
 const K := 800.0 / (Mundo.LARGO * 2)
 
-## As regioes na ordem da viagem: [nome, missao que a revela, cenas que ficam nela, como voltar dela].
-const REGIOES := [
-	["Floresta dos Sussurros", "", [0, 2, 3, 4, 6, 20], "O começo de tudo. A torre, ao norte, leva ao vale."],
-	["Vale dos Gigantes", "amanhecer", [1, 5], "Para a floresta: a estaca de pano, na entrada sul da aldeia."],
-	["A Estrada Reta", "estrada", [7], "Para a aldeia: a placa no começo da estrada."],
-	["Cidade Abandonada", "mesa", [8, 9, 10, 11, 23], "Para a aldeia: a placa na entrada da cidade. De lá se volta à floresta."],
-	["Pântano dos Esquecidos", "pantano", [12, 13, 14], "Daqui só se segue em frente, até o fim deste trecho."],
-	["Acima das Nuvens", "nuvens", [15, 16, 17, 18, 19, 21, 22], "Daqui só se segue em frente, até o fim deste trecho."]]
+## Como sair de cada lugar a pe.
+const VOLTA := {5: "Para a floresta: a estaca de pano, na entrada sul da aldeia.", 7: "Para a aldeia: a placa no começo da estrada.", 8: "Para a aldeia: a placa na entrada da cidade. De lá se volta à floresta."}
+const AZUL := Color(0.08, 0.30, 0.46)
 const AREA := Rect2(-592, -262, 452, 330)         # o mapa do lugar; a direita dele, a viagem
 
 var cena: Node3D                 # onde ele esta, para a folha do lugar
 var numero := 0
-var outra := false               # virou para a folha da floresta
+var folha := 0                   # a cena da folha aberta
+var pode := true                 # se da para viajar agora
+var recado := ""                # por que nao da
+var escolhido := []              # [nome, ponto] do primeiro clique
+var _alvos := []                 # [onde no papel, [nome, ponto]]
+var _abas := []                  # [retangulo, cena]
+var _sobre := -1
 var quem := Vector2.INF          # onde o jogador esta; INF esconde a seta
 var rumo := 0.0
 var _arvores: Array[Vector3] = []
@@ -45,20 +48,88 @@ func _ready() -> void:
 			_arvores.append(Vector3(p.x, p.y, rng.randf_range(0.8, 1.3)))
 	_arvores.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y < b.y)
 
-func aqui(c: Node3D, n: int) -> void:
+func aqui(c: Node3D, n: int, nao := "") -> void:
 	cena = c
-	numero = n
-	outra = false
+	numero = 0 if n in [2, 3, 4, 6, 20] else n
+	folha = numero
+	recado = nao
+	pode = nao == ""
+	escolhido = []
+	_sobre = -1
 
-func regiao() -> int:
-	for i in REGIOES.size():
-		if numero in REGIOES[i][2]:
-			return i
-	return 0
+## As folhas que ele pode virar: os lugares onde esteve, e este.
+func folhas() -> Array:
+	var l := Viagem.paginas()
+	for c: int in [0, numero]:
+		if not c in l:
+			l.append(c)
+	l.sort_custom(func(a: int, b: int) -> bool: return Viagem.ORDEM.find(a) < Viagem.ORDEM.find(b))
+	return l
 
-func virar() -> void:
-	outra = not outra and regiao() > 0
+func virar(n := 1) -> void:
+	var l := folhas()
+	abrir_folha(l[posmod(l.find(folha) + n, l.size())])
+
+func abrir_folha(c: int) -> void:
+	folha = c
+	escolhido = []
+	_sobre = -1
 	queue_redraw()
+
+func confirmar() -> void:
+	if escolhido.size() and pode:
+		ir.emit(folha, escolhido[1])
+
+## O rato, nas medidas do papel.
+func _no_papel(p: Vector2) -> Vector2:
+	return ((p - size / 2) / minf(size.x / 1280.0, size.y / 720.0)).rotated(0.004)
+
+func _gui_input(e: InputEvent) -> void:
+	if not e is InputEventMouse:
+		return
+	var p := _no_papel(e.position)
+	var clicou: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
+	var k := -1
+	for i in _alvos.size():
+		if _alvos[i][0].distance_to(p) < 13 and (k < 0 or _alvos[i][0].distance_to(p) < _alvos[k][0].distance_to(p)):
+			k = i
+	if k != _sobre:
+		_sobre = k
+		queue_redraw()
+	if not clicou:
+		return
+	for a: Array in _abas:
+		if a[0].has_point(p):
+			abrir_folha(a[1])
+			return
+	if k >= 0:
+		var x: Array = _alvos[k][1]
+		if escolhido == x:
+			confirmar()
+		else:
+			escolhido = x
+			queue_redraw()
+
+## Os pontos aonde da para ir: um clique escolhe, outro vai.
+func _pontos(em: Callable) -> void:
+	_alvos.clear()
+	if not folha in Viagem.PAGINAS or not Viagem.chegou(0):
+		return
+	for x: Array in Viagem.pontos(folha):
+		var q: Vector2 = em.call(x[1])
+		while _alvos.any(func(a: Array) -> bool: return a[0].distance_to(q) < 15):        # dois no mesmo canto nao se cobrem
+			q.x += 16
+		_alvos.append([q, x])
+	for i in _alvos.size():
+		var q: Vector2 = _alvos[i][0]
+		var forte: bool = escolhido == _alvos[i][1] or i == _sobre
+		var cor := AZUL if pode else Color(TINTA, 0.55)
+		draw_circle(q, 10.0 if forte else 7.5, Color(0.93, 0.90, 0.80))
+		draw_circle(q, 8.0 if forte else 5.5, cor)
+		draw_circle(q, 2.2, Color(0.93, 0.90, 0.80))
+	for i in _alvos.size():
+		if escolhido == _alvos[i][1] or i == _sobre:
+			_escrito(_alvos[i][0] + Vector2(0, -15), tr(_alvos[i][1][0]), 16, AZUL)
 
 func abrir(p: Vector2, yaw: float) -> void:
 	quem = p
@@ -108,7 +179,8 @@ func _draw() -> void:
 	draw_rect(papel, Color(0.80, 0.74, 0.60))
 	for k in 16:
 		draw_rect(papel.grow(-k * 3.0), Color(0.45, 0.33, 0.18, 0.013), false, 6)
-	var fora := regiao() > 0 and not outra
+	var fora := folha != 0
+	_abas.clear()
 	if fora:
 		_lugar()
 		_viagem()
@@ -120,6 +192,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-608, -2, 1216, 3), Color(0.25, 0.16, 0.07, 0.06))
 	if not fora:
 		_marcas()
+		_pontos(_em)
 	_textos()
 	draw_set_transform(Vector2.ZERO)
 
@@ -268,7 +341,7 @@ func _marcas() -> void:
 			draw_arc(q, 4, 0, TAU, 16, Color(TINTA, 0.35), 1.2, true)
 			continue
 		if id == Missoes.seguida:
-			if quem != Vector2.INF and regiao() == 0:
+			if quem != Vector2.INF and numero == 0:
 				if Missoes.LISTA[id].has("historia") and id != "iara":                          # por onde ir, e nao em linha reta
 					var l := Mundo.caminho(quem, a)
 					for i in range(1, l.size()):
@@ -290,7 +363,7 @@ func _marcas() -> void:
 					break
 			nomes.append(Rect2(o - Vector2(tam.x / 2, 11), tam))
 			_escrito(o, n, 12, SANGUE)
-	if quem != Vector2.INF and regiao() == 0:
+	if quem != Vector2.INF and numero == 0:
 		var q := _em(Vector2(clampf(quem.x, -248, 248), clampf(quem.y, -103, 103)))
 		_seta(q)
 
@@ -301,13 +374,15 @@ func _seta(q: Vector2) -> void:
 	draw_colored_polygon(pts, Color(0.08, 0.20, 0.34))
 	pts.append(pts[0])
 	draw_polyline(pts, Color(0.95, 0.92, 0.82), 1.6, true)
-	if regiao() == 0 or outra:                        # na folha do lugar a seta azul basta: ha pouco espaco
+	if folha == 0:                        # na folha do lugar a seta azul basta: ha pouco espaco
 		_escrito(q + Vector2(14, 16), tr("Você"), 14, Color(0.08, 0.20, 0.34))
 
 ## A folha do lugar em que ele esta: ruas, agua, casas e saidas, com o objetivo e a seta. Cada cena diz o que tem.
 func _lugar() -> void:
 	draw_rect(AREA, Color(0.74, 0.69, 0.53))
-	var m: Dictionary = cena.folha() if is_instance_valid(cena) else {}
+	var estou := folha == numero and is_instance_valid(cena)
+	var m: Dictionary = cena.folha() if estou else Viagem.folha(folha)
+	_alvos.clear()
 	var c := Color(TINTA, 0.9)
 	if m.is_empty():                                  # corredores e salas: nao ha planta
 		_escrito(AREA.get_center() + Vector2(0, -6), tr("Não há mapa deste lugar."), 18, Color(TINTA, 0.7))
@@ -327,7 +402,7 @@ func _lugar() -> void:
 		if pts.size() > 1:
 			draw_polyline(pts, cor, larg, true)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = numero
+	rng.seed = folha
 	for r: Rect2 in m.get("quadras", []):              # onde ha predios, sombreado
 		var de: Vector2 = em.call(r.position)
 		draw_rect(Rect2(de, em.call(r.end) - de), Color(0.52, 0.46, 0.36, 0.85))
@@ -348,12 +423,14 @@ func _lugar() -> void:
 		var q: Vector2 = em.call(p)
 		draw_colored_polygon(PackedVector2Array([q + Vector2(-5, 3), q + Vector2(-5, -2), q + Vector2(0, -7), q + Vector2(5, -2), q + Vector2(5, 3)]), c)
 	# as letras nunca caem em cima da seta, do objetivo ou umas das outras
-	var eu: Vector2 = em.call(Vector2(cena.davi.global_position.x, cena.davi.global_position.z))
+	var eu: Vector2 = em.call(Vector2(cena.davi.global_position.x, cena.davi.global_position.z)) if estou else Vector2(-9999, 0)
 	var usados: Array[Rect2] = [Rect2(eu - Vector2(14, 14), Vector2(28, 28))]
 	for id: String in Missoes.ativas():
-		var o: Vector2 = cena.alvo(id) if cena.has_method("alvo") else Vector2.INF
+		var o: Vector2 = cena.alvo(id) if estou and cena.has_method("alvo") else Vector2.INF
 		if o != Vector2.INF:
 			usados.append(Rect2((em.call(o) as Vector2) - Vector2(14, 14), Vector2(28, 28)))
+	for x: Array in Viagem.pontos(folha) if folha in Viagem.PAGINAS else []:
+		usados.append(Rect2((em.call(x[1]) as Vector2) - Vector2(10, 10), Vector2(20, 20)))
 	for x: Array in m.get("marcas", []):
 		var q: Vector2 = em.call(x[1])
 		draw_circle(q, 3.2, c)
@@ -362,6 +439,10 @@ func _lugar() -> void:
 		var q: Vector2 = em.call(x[1])
 		draw_rect(Rect2(q - Vector2(6, 5), Vector2(12, 10)), Color(0.20, 0.36, 0.16))
 		_lado(q, tr("Saída: %s") % tr(x[0]), Color(0.16, 0.32, 0.13), usados)
+	if not estou:
+		_pontos(em)
+		draw_rect(AREA, Color(TINTA, 0.8), false, 2)
+		return
 	var p := Vector2(cena.davi.global_position.x, cena.davi.global_position.z)
 	for id: String in Missoes.ativas():
 		var o: Vector2 = cena.alvo(id) if cena.has_method("alvo") else Vector2.INF
@@ -381,6 +462,7 @@ func _lugar() -> void:
 		else:
 			draw_circle(q, 5, Color(SANGUE, 0.75))
 	_seta(em.call(p))
+	_pontos(em)
 	draw_rect(AREA, Color(TINTA, 0.8), false, 2)
 
 ## O nome ao lado do ponto, no primeiro canto livre: direita, esquerda, em cima, embaixo.
@@ -405,31 +487,43 @@ func _dentro_de(p: Vector2, t: String, tam: int, cor: Color) -> void:
 	draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 5, Color(0.80, 0.74, 0.60, 0.9))
 	draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 
-## A viagem inteira, do sul para o norte: por onde ele passou, onde esta e como voltar.
+## A viagem inteira, do sul para o norte. Um clique abre a folha do lugar.
 func _viagem() -> void:
 	var f := ThemeDB.fallback_font
 	var x := AREA.end.x + 34.0
-	var eu := regiao()
+	var l := folhas()
+	var passo := minf(40.0, 268.0 / l.size())
 	draw_string(f, Vector2(x - 10, AREA.position.y + 12), tr("A viagem"), HORIZONTAL_ALIGNMENT_LEFT, 300, 17, TINTA)
-	for i in REGIOES.size():
-		var y := AREA.end.y - 82.0 - i * 40.0
-		var sabe: bool = i <= eu or Missoes.achada(REGIOES[i][1])
+	for i in l.size():
+		var y := AREA.end.y - 32.0 - i * passo
+		var c: int = l[i]
 		if i:
-			draw_line(Vector2(x, y + 11), Vector2(x, y + 29), Color(TINTA, 0.8 if sabe else 0.3), 2.4, true)
-		if i == eu:
-			draw_circle(Vector2(x, y), 9, SANGUE)
-			draw_arc(Vector2(x, y), 13, 0, TAU, 28, SANGUE, 1.6, true)
-		else:
-			draw_circle(Vector2(x, y), 7, Color(TINTA, 0.85 if sabe else 0.25))
-		var t := tr(REGIOES[i][0]) if sabe else "?"
-		draw_string(f, Vector2(x + 22, y + 6), t, HORIZONTAL_ALIGNMENT_LEFT, 290, 17 if i == eu else 15, SANGUE if i == eu else Color(TINTA, 0.9 if sabe else 0.4))
-	draw_multiline_string(f, Vector2(x - 10, AREA.end.y - 34), tr(REGIOES[eu][3]), HORIZONTAL_ALIGNMENT_LEFT, 310, 14, 3, Color(0.16, 0.32, 0.13))
+			draw_line(Vector2(x, y + 9), Vector2(x, y + passo - 9), Color(TINTA, 0.8), 2.4, true)
+		if c == folha:
+			draw_rect(Rect2(x + 14, y - 13, 296, 26), Color(SANGUE, 0.13))
+		draw_circle(Vector2(x, y), 7, SANGUE if c == numero else Color(TINTA, 0.85))
+		if c == numero:
+			draw_arc(Vector2(x, y), 11, 0, TAU, 28, SANGUE, 1.6, true)
+		draw_string(f, Vector2(x + 22, y + 6), tr(Viagem.NOMES[c]), HORIZONTAL_ALIGNMENT_LEFT, 284, 16, SANGUE if c == numero else TINTA)
+		_abas.append([Rect2(x - 12, y - passo / 2, 322, passo), c])
+	if folha == numero and VOLTA.has(folha):
+		draw_multiline_string(f, Vector2(x - 10, AREA.end.y), tr(VOLTA[folha]), HORIZONTAL_ALIGNMENT_LEFT, 320, 13, 2, Color(0.16, 0.32, 0.13))
 
 func _textos() -> void:
 	var f := ThemeDB.fallback_font
-	_escrito(Vector2(-592, -296), tr(REGIOES[0 if outra else regiao()][0]), 25, TINTA, false)
-	if regiao() > 0:
-		draw_string(f, Vector2(-592, 86), Idioma.t("{A} / {D} vira a folha: este lugar ou a floresta"), HORIZONTAL_ALIGNMENT_LEFT, 780, 13, Color(TINTA, 0.65))
+	var nome := tr(Viagem.NOMES[folha])
+	_escrito(Vector2(-592, -296), nome, 25, TINTA, false)
+	if folhas().size() > 1:                          # as setas viram a folha, no teclado ou no clique
+		var fim := -592 + f.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 26
+		for k in 2:
+			var r := Rect2(fim + k * 58, -318, 50, 28)
+			draw_rect(r, Color(TINTA, 0.14))
+			draw_string(f, r.position + Vector2(0, 20), Idioma.t("‹ {A}" if k == 0 else "{D} ›"), HORIZONTAL_ALIGNMENT_CENTER, 50, 17, TINTA)
+			var l := folhas()
+			_abas.append([r, l[posmod(l.find(folha) + (1 if k else -1), l.size())]])
+	if Viagem.chegou(0):
+		var t := recado if not pode else tr("Ir para: %s. Clique de novo ou aperte Enter.") % tr(escolhido[0]) if escolhido.size() else tr("Clique num ponto azul para ir até ele, ou aperte T para a lista.")
+		draw_string(f, Vector2(-592, 84), t, HORIZONTAL_ALIGNMENT_LEFT, 780, 14, Color(SANGUE, 0.9) if not pode else AZUL)
 	var x := 232.0
 	var larg := 352.0
 	draw_string(f, Vector2(x, -300), tr("Jogo completado"), HORIZONTAL_ALIGNMENT_LEFT, larg - 80, 17, TINTA)

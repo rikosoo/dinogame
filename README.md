@@ -48,7 +48,9 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | Mata a leste da torre e Bebedouro | Água para o Filhote: guie o filhote com folhas, ou com a voz da manada no gravador, e feche a porteira | A manada responde |
 | Posto 3 (no campo) | O Posto 3 | Quem pedia socorro não era gente |
 
-**Mapa por região** (M): mostra o lugar onde você está, com ruas, saídas e objetivo; ao lado, a viagem inteira e como voltar. A e D viram para a folha da floresta.
+**Mapa por região** (M): mostra o lugar onde você está, com ruas, saídas e objetivo; ao lado, a viagem inteira e como voltar. A e D viram as folhas dos outros lugares.
+
+**Viajar**: os pontos azuis do mapa são os lugares já visitados. Um clique escolhe, outro leva; T abre a lista. O bondinho faz o mesmo, com estação na floresta, na aldeia, na estrada, na cidade, no centro, no pântano e nas montanhas. "Onde a história parou" devolve à missão principal. Não funciona com um carnívoro atrás de você nem no meio de uma cena.
 
 **Gravador**: com ele na mão, G alterna entre REPRODUZIR e CAPTAR. Em reproduzir, R escolhe o som, um toque no botão larga o gravador tocando e segurar toca na mão. Em captar, o botão grava o animal que acabou de chamar.
 
@@ -146,6 +148,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | G | Gravar a voz do animal que acabou de chamar; com o gravador na mão, alterna entre reproduzir e captar |
 | Tab | Caderno de campo, aberto na página do animal que você está vendo |
 | M | Mapa do lugar e tarefas (A e D viram a folha; W e S escolhem a que a bússola segue) |
+| T no mapa | Lista de lugares para viajar |
 | N | Segurar pula o treino; na pausa, refaz |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
 | F2 | Trocar entre a floresta, a sala do gerador, o Vale, a aldeia, a planície e a área de teste |

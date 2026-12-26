@@ -460,7 +460,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}

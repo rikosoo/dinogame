@@ -11,6 +11,7 @@ signal viajar                    # entrar em um lugar que e outra cena
 
 var predadores: Array[Predador] = []   # a depuracao desenha os sentidos deles
 var davi: Davi
+var bonde: Bonde                       # a estacao daqui, quando ha
 var eventos := {}               # o que ja aconteceu; usado tambem pelos testes
 var _rng := RandomNumberGenerator.new()
 var _amb := Environment.new()

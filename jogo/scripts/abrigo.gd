@@ -456,6 +456,9 @@ func _acertar(s: int) -> void:
 	_posta.visible = s >= 6 and not Missoes.feita("foto")
 	_foto.visible = s >= 6 and Missoes.feita("foto")
 
+func folha() -> Dictionary:
+	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "marcas": [["Cabana", CABANA]]}
+
 func alvo(id: String) -> Vector2:
 	if id != missao:
 		return Vector2.INF

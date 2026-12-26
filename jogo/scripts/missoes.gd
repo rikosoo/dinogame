@@ -149,6 +149,8 @@ var arquivo := "user://partida.dat"
 var gravar := false              # so o jogo de verdade grava; os testes nao mexem na partida de ninguem
 var passo := {}                  # missao -> passo atual; -1 ainda nao descoberta
 var seguida := "principal"
+var parada := {}                 # onde ele estava na historia quando foi visitar outro lugar
+var floresta := {}               # como a floresta ficou quando ele saiu dela de viagem
 var lugares := {}                # lugares ja visitados, que ganham nome no mapa
 var onde_guia := Mundo.LACO      # onde Iara esta, para a bussola
 var partida := {}                # onde continuar
@@ -210,6 +212,8 @@ func zerar() -> void:
 	teatro = ""
 	cacadores_no_mapa = []
 	itens = {}
+	parada = {}
+	floresta = {}
 	rex_no_mapa = Vector2.INF
 	rede = ""
 	onde_torre = Mundo.TORRES[0]
@@ -253,6 +257,8 @@ func aplicar(v: Dictionary) -> void:
 	minas = v.get("minas", "")
 	teatro = v.get("teatro", "")
 	itens = v.get("itens", {}).duplicate()
+	parada = v.get("parada", {}).duplicate()
+	floresta = v.get("floresta", {}).duplicate(true)
 
 func salvar() -> void:
 	if not gravar:
@@ -262,7 +268,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "itens": itens.duplicate(), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p

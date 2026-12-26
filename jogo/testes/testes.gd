@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7136,7 +7136,9 @@ func relato() -> void:
 			add_child(j)
 			Missoes.gravar = false
 			await _seg(3)
-			for q: Array in [[7, 2], [8, 3], [5, 1], [1, 1], [9, 3], [12, 4], [0, 0]]:
+			for id: String in ["cerca", "principal", "iara", "amanhecer"]:
+				Missoes.passo[id] = Missoes.total(id)
+			for q: Array in [[7, 7], [8, 8], [5, 5], [1, 1], [9, 9], [12, 12], [0, 0]]:
 				j.qual_cena = q[0]
 				Missoes.partida = {}
 				j.abrir()
@@ -7146,9 +7148,9 @@ func relato() -> void:
 				var m: Mapa = j.ui.mapa
 				var folha: Dictionary = j.cena.folha() if q[1] else {"area": Rect2(-252, -104, 504, 208)}
 				var p := Vector2(j.cena.davi.global_position.x, j.cena.davi.global_position.z)
-				ok("cena %d: o mapa é o do lugar" % q[0], m.regiao() == q[1] and m.cena == j.cena and (folha.is_empty() and q[0] == 12 or folha.area.has_point(p)), "%s em %s" % [p, folha.get("area")])
+				ok("cena %d: o mapa é o do lugar" % q[0], m.folha == q[1] and m.cena == j.cena and folha.area.has_point(p), "%s em %s" % [p, folha.get("area")])
 				m.virar()
-				ok("a outra folha é a floresta", m.outra == (q[1] > 0))
+				ok("a folha vira", m.folha != q[1] and m.folha in Viagem.PAGINAS)
 				j._mapa(false)
 			j.queue_free()
 		"pausa":
@@ -7232,3 +7234,175 @@ func _mirar(d: Davi, v: Vulto) -> void:
 	var o := v.global_position + Vector3.UP * v.centro() - d.cam.global_position
 	d.cam.yaw = atan2(-o.x, -o.z)
 	d.cam.pitch = atan2(o.y, Vector2(o.x, o.z).length())
+
+## O bondinho e a viagem pelo mapa. "folhas" confere as plantas guardadas ("folhas gera" as refaz); "ir" viaja de
+## verdade; "nega" quando nao pode; "volta A" e "volta B" entram em cada lugar com a historia toda feita.
+func bonde() -> void:
+	var a := OS.get_cmdline_user_args()
+	var qual: String = a[1] if a.size() > 1 else "ir"
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var caderno := Caderno.visto.duplicate()
+	var fez := func(ate: String) -> void:
+		for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz"]:
+			if id == ate:
+				Missoes.achar(id)
+				return
+			Missoes.passo[id] = Missoes.total(id)
+	if qual == "folhas":
+		fez.call("")
+		var d := {}
+		for c: int in Viagem.PAGINAS:
+			if c == 0:
+				continue
+			var n: Node3D = {5: Aldeia, 7: Planicie, 8: Cidade, 9: Centro, 11: Sirene, 12: Pantano, 15: Nuvens, 16: Antenas, 17: Abrigo}[c].new()
+			add_child(n)
+			await get_tree().physics_frame
+			d[c] = n.folha()
+			n.queue_free()
+			await n.tree_exited
+		var tipo := RegEx.create_from_string("Array\\[\\w+\\]\\((\\[.*?\\])\\)")
+		var simples := func(v: Variant) -> String: return tipo.sub(var_to_str(v), "$1", true)
+		if a.size() > 2:
+			var f := FileAccess.open("res://scripts/folhas.gd", FileAccess.WRITE)
+			f.store_string("class_name Folhas\nextends RefCounted\n## A planta de cada lugar, para o mapa mostrar de longe. Feito por: testes.tscn -- bonde folhas gera\n\nconst DADOS := " + simples.call(d) + "\n")
+			f.close()
+			ok("gerou", true)
+		else:
+			var ruins := d.keys().filter(func(c: int) -> bool: return simples.call(d[c]) != simples.call(Folhas.DADOS.get(c)))
+			ok("as plantas guardadas são as de verdade", ruins.is_empty(), "refaça: " + str(ruins))
+		return
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
+	Missoes.gravar = false
+	var espera := func(c: int, s := 40.0) -> bool:
+		for i in int(s * 5):
+			await _seg(0.2)
+			if j.qual_cena == c and is_instance_valid(j.cena) and not j._viajando and j.cena.davi and j.cena.davi.controle and j.ui._preto.color.a < 0.5:
+				return true
+		return false
+	var perto := func(p: Vector2) -> bool: return Vector2(j.cena.davi.global_position.x, j.cena.davi.global_position.z).distance_to(p) < 3.0
+	match qual:
+		"ir":
+			fez.call("mesa")
+			for l: String in ["vila", "estacao", "aldeia"]:
+				Missoes.lugares[l] = true
+			j.qual_cena = 8
+			add_child(j)
+			Missoes.gravar = false
+			await espera.call(8)
+			await _seg(1)
+			var c: Node3D = j.cena
+			ok("a cidade tem estação", c.bonde != null)
+			ok("só entram os lugares onde ele esteve", Viagem.paginas() == [0, 5, 7, 8], str(Viagem.paginas()))
+			c.dono.recolher()
+			# a pe: da chegada ate a porta da cabine
+			var chegou: bool = await _ate_ponto(c, Bonde.porta(8), false, 20)
+			chegou = (await _ate_ponto(c, Bonde.ONDE[8][0] + Vector2(0, 0.6).rotated(-PI), false, 6) or c.davi.global_position.z > 74.8) and chegou
+			ok("sobe a rampa andando", chegou and c.davi.global_position.y > c.altura(-5, 77) + 0.3, str(c.davi.global_position))
+			_virar(c.davi, c.bonde.ponto.global_position)
+			await _seg(0.3)
+			await _aperta("pegar")
+			ok("a cabine abre a lista", j.ui.escolha.visible and get_tree().paused and j.ui.escolha.opcoes.size() == 4, str(j.ui.escolha.opcoes))
+			Mochila.por("pedra", 4)
+			j.ui.escolha.i = 0
+			j.ui.escolha.confirmar()
+			ok("a floresta abre os pontos dela", j.ui.escolha.visible and j.ui.escolha.opcoes.size() == 5, str(j.ui.escolha.opcoes))
+			j.ui.escolha.i = 0
+			j.ui.escolha.confirmar()
+			await _seg(3.5)
+			ok("a cabine sobe com ele dentro", is_instance_valid(c) and c.bonde.caixa.position.z < -2.0 and c.davi.global_position.distance_to(c.bonde.caixa.global_position) < 1.0)
+			ok("chega à floresta e desce no estrado", await espera.call(0, 60) and perto.call(Bonde.ONDE[0][0]) and Mochila.itens.pedra == 4, "%s, %s" % [j.cena.davi.global_position, Mochila.itens])
+			ok("a cabine parou na estação", not j.cena.bonde.andando and j.cena.bonde.caixa.position.z > -0.6)
+			await _seg(2)
+			ok("e dá para andar", await _ate_ponto(j.cena, Bonde.porta(0) + Vector2(0, -1), false, 15), str(j.cena.davi.global_position))
+			# pelo mapa
+			j._mapa(true)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var m: Mapa = j.ui.mapa
+			ok("o mapa mostra os pontos visitados", m._alvos.size() == 4 and m.pode, "%d %s" % [m._alvos.size(), m.recado])
+			var k := m._alvos.filter(func(x: Array) -> bool: return x[1][0] == "Vila dos Funcionários")
+			var clica := func(p: Vector2) -> void:
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT
+				e.pressed = true
+				e.position = p.rotated(-0.004) * minf(m.size.x / 1280.0, m.size.y / 720.0) + m.size / 2
+				m._gui_input(e)
+			clica.call(k[0][0])
+			ok("o primeiro clique escolhe", m.visible and m.escolhido.size() == 2)
+			clica.call(k[0][0])
+			ok("o segundo leva à vila, sem trocar de cena", await espera.call(0) and perto.call(Lugares.ABRIGOS.vila), str(j.cena.davi.global_position))
+			j._mapa(true)
+			for i in 3:
+				await get_tree().process_frame
+			var aba := m._abas.filter(func(x: Array) -> bool: return x[1] == 5)
+			ok("a seta do título vira a folha", aba.size() == 1)
+			m.abrir_folha(5)
+			for i in 3:
+				await get_tree().process_frame
+			ok("de longe, a folha da aldeia tem os pontos dela", m._alvos.size() == 2 and not Viagem.folha(5).is_empty(), str(m._alvos))
+			clica.call(m._alvos[1][0])
+			clica.call(m._alvos[1][0])
+			ok("e leva para dentro dela", await espera.call(5) and perto.call(Viagem.pontos(5)[1][1]) and Mochila.itens.pedra == 4, str(j.cena.davi.global_position))
+			ok("a floresta ficou guardada", Missoes.floresta.get("abrigo") == Lugares.ABRIGOS.vila)
+			j._ir(-1, Vector2.INF)
+			ok("volta para onde a história parou", await espera.call(8) and Missoes.passo["mesa"] == 0 or Missoes.passo["mesa"] == 1, "cena %d" % j.qual_cena)
+			await _seg(1)
+			j._ir(0, Lugares.ABRIGOS.estacao)
+			ok("e de novo à floresta, em outro ponto", await espera.call(0) and perto.call(Lugares.ABRIGOS.estacao) and Mochila.itens.pedra == 4, str(j.cena.davi.global_position))
+		"nega":
+			fez.call("mesa")
+			j.qual_cena = 8
+			add_child(j)
+			Missoes.gravar = false
+			await espera.call(8)
+			await _seg(1)
+			ok("em paz, viaja", j._nao_viaja() == "", j._nao_viaja())
+			j.cena.dono.ativo = true
+			ok("com o T. rex atrás, não", "carnívoro" in j._nao_viaja())
+			j._mapa(true)
+			await get_tree().process_frame
+			ok("o mapa diz por quê", not j.ui.mapa.pode and j.ui.mapa.recado != "")
+			j.ui.mapa.escolhido = Viagem.pontos(8)[0]
+			j.ui.mapa.confirmar()
+			ok("e não leva", j.ui.mapa.visible and not j._viajando)
+			j._mapa(false)
+			j.cena.dono.ativo = false
+			j._ir(5, Bonde.porta(5))
+			await _seg(0.2)
+			j._ir(7, Bonde.porta(7))
+			ok("dois pedidos não se atropelam", await espera.call(5) and perto.call(Bonde.porta(5)))
+			j.cena.de_mao = true
+			ok("levando alguém, não", j._nao_viaja() != "")
+			j.cena.de_mao = false
+			Missoes.passo["cerca"] = -1
+			Missoes.passo["principal"] = 0
+			ok("antes da floresta, não", j._nao_viaja() != "")
+			ok("a partida guarda a parada", Missoes.dados().has("parada") and Missoes.dados().has("floresta"))
+		"volta":
+			fez.call("")
+			var metade: Array = {"A": [7, 8, 9], "B": [11, 12, 5], "C": [15, 16, 17]}[a[2] if a.size() > 2 else "A"]
+			j.qual_cena = metade[2]
+			add_child(j)
+			Missoes.gravar = false
+			await espera.call(metade[2])
+			for c: int in metade:
+				for x: Array in Viagem.pontos(c):
+					await _seg(0.5)
+					j._ir(c, x[1])
+					var foi: bool = await espera.call(c) and perto.call(x[1])
+					await _seg(4)
+					var d: Davi = j.cena.davi
+					var de := d.global_position
+					Input.action_press("frente")
+					await _seg(1.0)
+					Input.action_release("frente")
+					ok("cena %d, %s: chega vivo e anda" % [c, x[0]], foi and not d.morto and d.ferimentos == 0 and d.global_position.distance_to(de) > 0.5 and j._nao_viaja() == "", "%s %s" % [d.global_position.round(), j._nao_viaja()])
+	_soltar()
+	get_tree().paused = false
+	j.queue_free()
+	Caderno.visto = caderno
+	Missoes.zerar()

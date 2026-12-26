@@ -1306,13 +1306,17 @@ func _relato(a: PackedStringArray) -> void:
 	Missoes.gravar = false
 	Caderno.gravar = false
 	Partidas.pasta = "user://teste_f_"
-	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7}
+	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7, "rel_est0": 0, "rel_est8": 8, "rel_est5": 5, "rel_est12": 12, "rel_est15": 15, "rel_dentro": 5, "rel_mapa0": 0, "rel_mapa5": 0}
 	var ordem := {1: "amanhecer", 5: "ficaram", 7: "estrada", 8: "mesa", 9: "sirene"}
 	var j: Node = load("res://cenas/jogo.tscn").instantiate()
 	j.direto = true
 	j.qual_cena = cenas[a[1].split(",")[0]]
+	if j.qual_cena in [0, 12, 15]:
+		Missoes.passo["pantano"] = 0
+		for l: String in ["vila", "estacao", "aldeia", "gigante", "bebedouro", "campina", "ossada"]:
+			Missoes.lugares[l] = true
 	for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa"]:
-		if id == ordem[j.qual_cena]:
+		if id == ordem.get(j.qual_cena, ""):
 			break
 		Missoes.passo[id] = Missoes.total(id)
 	add_child(j)
@@ -1326,7 +1330,7 @@ func _relato(a: PackedStringArray) -> void:
 		j.ui._titulo.visible = false
 		j.ui._sub.visible = false
 		var por := func(x: float, z: float, yaw: float, pitch: float) -> void:
-			d.global_position = c._em(Vector2(x, z), 0.05)
+			d.global_position = Vector3(x, c.altura(x, z) + 0.05, z)
 			d.rotation.y = yaw
 			d.cam.yaw = yaw
 			d.cam.pitch = pitch
@@ -1336,6 +1340,25 @@ func _relato(a: PackedStringArray) -> void:
 		match n:
 			"rel_vale", "rel_aldeia", "rel_planicie", "rel_cidade", "rel_centro": j._mapa(true)
 			"rel_pausa": j._pausar(true)
+			"rel_mapa0":
+				j._mapa(true)
+				await get_tree().create_timer(0.3).timeout
+				j.ui.mapa.escolhido = Viagem.pontos(0)[2]
+				j.ui.mapa.queue_redraw()
+			"rel_mapa5":
+				j._mapa(true)
+				j.ui.mapa.abrir_folha(5)
+			"rel_dentro":
+				Engine.time_scale = 6.0
+				c.bonde.partir(d)
+				while c.bonde.caixa.position.z > -6.0:
+					await get_tree().physics_frame
+				Engine.time_scale = 0.05
+				d.cam.yaw = 0.35
+				d.cam.pitch = -0.1
+			"rel_est0", "rel_est5", "rel_est8", "rel_est12", "rel_est15":
+				var o: Vector2 = Bonde.ONDE[j.qual_cena][0]
+				por.call(o.x + 4.6, o.y - 8.0, PI - 0.5, 0.06)
 			"rel_controles":
 				j._pausar(true)
 				j._ver_controles()

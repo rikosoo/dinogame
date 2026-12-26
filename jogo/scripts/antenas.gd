@@ -540,6 +540,9 @@ func _por_prato(i: int) -> void:
 	_pratos[i].rotation.y = _certo(i) + deg_to_rad(grau[i])
 	(_pratos[i].get_child(1) as Node3D).rotation.x = -0.20 if pronta(i) else 0.22
 
+func folha() -> Dictionary:
+	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "marcas": [["Posto", POSTO]]}
+
 func alvo(id: String) -> Vector2:
 	if id != missao:
 		return Vector2.INF
