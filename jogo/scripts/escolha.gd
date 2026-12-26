@@ -10,6 +10,8 @@ var fecha := true               # Esc desiste
 var _feito := Callable()
 var digitando := false          # pede um texto em vez de mostrar uma lista
 var explica := ""
+var pausa := false              # o menu da pausa: as teclas de atalho continuam valendo
+var nota := ""                  # um aviso curto, embaixo
 var campo := LineEdit.new()
 
 func _ready() -> void:
@@ -28,11 +30,16 @@ func _ready() -> void:
 func fechar() -> void:
 	visible = false
 	digitando = false
+	pausa = false
+	nota = ""
+	explica = ""
 	campo.visible = false
 	campo.release_focus()
 
 ## Uma linha para escrever. Enter confirma; vazio tambem vale.
 func escrever(t: String, porque: String, dica: String, valor: String, feito: Callable) -> void:
+	pausa = false
+	nota = ""
 	titulo = t
 	explica = porque
 	opcoes = []
@@ -71,7 +78,15 @@ func confirmar() -> void:
 	visible = false
 	_feito.call(i)
 
+## Muitas opcoes: uma linha para cada, com o detalhe a direita.
+func _baixa() -> bool:
+	return opcoes.size() > 7 and not capa
+
 func _caixa(k: int) -> Rect2:
+	if _baixa():
+		return Rect2(size.x / 2 - 330, size.y / 2 - opcoes.size() * 25.0 + 24 + k * 50.0, 660, 43)
+	if explica != "" and not digitando:              # um texto em cima e a volta embaixo
+		return Rect2(size.x / 2 - 200, size.y - 120, 400, 66)
 	var alto := 84.0
 	var y := size.y / 2 - opcoes.size() * alto / 2 + 30
 	if capa:                       # a esquerda, com a imagem livre a direita
@@ -108,6 +123,12 @@ func _draw() -> void:
 		draw_string(f, Vector2(x, r.end.y + 34), tr("Enter confirma    Esc volta"), alinha, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))
 		return
 	var topo := _caixa(0).position.y
+	if explica != "":
+		draw_string(f, Vector2(0, 96), titulo, HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.92, 0.90, 0.82))
+		draw_multiline_string(f, Vector2(size.x / 2 - 480, 160), explica, HORIZONTAL_ALIGNMENT_CENTER, 960, 20, -1, Color(0.92, 0.90, 0.82, 0.9))
+		topo = -200.0
+	if nota != "":
+		draw_string(f, Vector2(0, size.y - 18), nota, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Color(0.95, 0.72, 0.36))
 	if capa:
 		draw_string(f, Vector2(70, topo - 34), titulo, HORIZONTAL_ALIGNMENT_LEFT, size.x, 54 if not fecha else 32, Color(0.92, 0.90, 0.82))
 	else:
@@ -116,6 +137,11 @@ func _draw() -> void:
 		var r := _caixa(k)
 		draw_rect(r, Color(0.55, 0.14, 0.09, 0.55) if k == i else Color(0.10, 0.12, 0.12, 0.8))
 		draw_rect(r, Color(0.95, 0.72, 0.36, 0.9 if k == i else 0.2), false, 1.5)
+		if _baixa():
+			draw_string(f, r.position + Vector2(18, 29), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, 330, 20, Color(0.95, 0.93, 0.86))
+			draw_string(f, r.position + Vector2(350, 28), opcoes[k][1], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 368, 16, Color(0.95, 0.80, 0.52, 0.85))
+			continue
 		draw_string(f, r.position + Vector2(20, 31), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 22, Color(0.95, 0.93, 0.86))
 		draw_string(f, r.position + Vector2(20, 57), opcoes[k][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 15, Color(0.95, 0.93, 0.86, 0.7))
-	draw_string(f, Vector2(70 if capa else 0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    Enter confirma    Esc volta") if fecha else Idioma.t("{W} / {S} escolhe    Enter confirma"), HORIZONTAL_ALIGNMENT_LEFT if capa else HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))
+	if explica == "":
+		draw_string(f, Vector2(70 if capa else 0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    Enter confirma    Esc volta") if fecha else Idioma.t("{W} / {S} escolhe    Enter confirma"), HORIZONTAL_ALIGNMENT_LEFT if capa else HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))

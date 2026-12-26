@@ -14,6 +14,7 @@ var fita := "":                  # a que toca agora; toda fita usada entra na co
 		fita = v
 		if v != "" and is_node_ready():
 			Missoes.sons[v] = true
+var captar := false             # o gravador na mao: captar um som do mato, ou reproduzir um que ja tem
 var bateria := 1.0
 var atual := "pedra"
 var _salvo := {}
@@ -24,6 +25,7 @@ func _ready() -> void:
 func zerar() -> void:
 	itens = {"pedra": 0, "sinalizador": 0, "gravador": 0, "curativo": 0}
 	fita = "radio_socorro"         # a fita que ja estava dentro
+	captar = false
 	bateria = 0.75
 	atual = "pedra"
 	guardar()

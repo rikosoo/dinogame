@@ -9,6 +9,7 @@ var depurar := false
 var _preto := ColorRect.new()
 var _legenda := Label.new()
 var _ajuda := Label.new()
+var _lida := 0.0
 var _titulo := Label.new()
 var _sub := Label.new()
 var _debug := Label.new()
@@ -177,6 +178,9 @@ func chegou(nome: String) -> void:
 	_mostrar(_sub, nome, 3.0, 1.0)
 
 func avisar(t: String) -> void:
+	if escolha.visible:                # a lista cobre a tela: o aviso sai nela
+		escolha.nota = Idioma.t(t)
+		escolha.queue_redraw()
 	_mostrar(_aviso, t, 3.5, 0.1)
 
 func cinema(ligado: bool) -> void:
@@ -258,9 +262,10 @@ func limpar() -> void:
 func pausar(p: bool) -> void:
 	if p:
 		_preto.color.a = 0.65
-		_mostrar(_titulo, "PAUSADO", 0, 0.05)
-		_mostrar(_sub, Idioma.t("Esc ou clique para voltar\nL idioma: %s\nJ dificuldade: %s    K salvar jogo    B jogos salvos\nN refaz o treino    Delete apaga o progresso    F1 depuração    F2 troca de cena    F3 qualidade    R recomeçar    I tela inicial    {Q} sair") % [Idioma.NOMES[Idioma.atual], tr(Nivel.NOMES[Nivel.atual])], 0, 0.05)
+		for x: Label in [_titulo, _sub, _ajuda]:
+			_mostrar(x, "", 0.01, 0.01)
 	else:
+		escolha.fechar()
 		_preto.color.a = 0
 		_mostrar(_titulo, "", 0.01, 0.01)
 		_mostrar(_sub, "", 0.01, 0.01)
@@ -269,6 +274,12 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(cena) or not cena.davi:
 		return
 	var d: Davi = cena.davi
+	if _ajuda.modulate.a > 0.9:               # leu e saiu andando: a ajuda nao fica na frente
+		_lida += dt
+		if _lida > 1.5 and (d.mov.velocidade() > 1.0 or Input.is_action_just_pressed("pegar") or Input.is_action_just_pressed("saltar")):
+			_mostrar(_ajuda, "", 0.01, 0.01)
+	else:
+		_lida = 0.0
 	var tela := get_viewport().get_visible_rect().size
 	var quer := 0.0 if d.ferimentos == 0 else 0.35 + 0.2 * d.ferimentos + 0.08 * sin(Time.get_ticks_msec() * 0.006)
 	if d._sem_dano > 1.1 and d.ferimentos > 0:
@@ -646,12 +657,35 @@ func _desenhar_itens() -> void:
 ## As gravacoes que ele tem, com a escolhida em destaque. R passa para a proxima.
 func _desenhar_fitas(tela: Vector2, osso: Color) -> void:
 	var f := ThemeDB.fallback_font
+	var fe: Ferramentas = cena.davi.ferramentas
+	var ouro := Color(0.95, 0.72, 0.36)
+	var modo := Rect2(tela.x - 302, tela.y - 108, 274, 24)          # os dois modos, com o atual aceso
+	_itens.draw_rect(modo, Color(0, 0, 0, 0.5))
+	for k in 2:
+		var aceso := Mochila.captar == (k == 1)
+		var r := Rect2(modo.position + Vector2(30 + k * 122, 2), Vector2(120, 20))
+		if aceso:
+			_itens.draw_rect(r, Color(0.86, 0.25, 0.18, 0.55) if k else Color(ouro, 0.32))
+		_itens.draw_string(f, r.position + Vector2(2, 15), tr("CAPTAR" if k else "REPRODUZIR"), HORIZONTAL_ALIGNMENT_CENTER, 116, 13, Color(osso, 1.0 if aceso else 0.5))
+	_itens.draw_string(f, modo.position + Vector2(8, 17), "[G]", HORIZONTAL_ALIGNMENT_LEFT, 26, 13, ouro)
+	if Mochila.captar:
+		var c := Rect2(tela.x - 302, tela.y - 160, 274, 48)
+		_itens.draw_rect(c, Color(0, 0, 0, 0.5))
+		var txt := tr("Ouvindo... espere um animal chamar")
+		if fe.chamado != "":
+			txt = tr("Clique para captar: %s") % tr(Mochila.FITAS[fe.chamado])
+		elif fe.ouvido != "":
+			txt = tr("Já tem: %s") % tr(Mochila.FITAS[fe.ouvido])
+		_itens.draw_circle(c.position + Vector2(16, 24), 6, Color(0.9, 0.2, 0.15, 1.0 if fe.chamado != "" else 0.35 + 0.3 * sin(Time.get_ticks_msec() * 0.005)))
+		_itens.draw_multiline_string(f, c.position + Vector2(32, 20), txt, HORIZONTAL_ALIGNMENT_LEFT, 236, 13, 2, Color(osso, 0.95))
+		return
 	var l := Mochila.fitas()
 	var em := l.find(Mochila.fita)
 	var cabem := mini(l.size(), 6)
 	var de := clampi(em - 2, 0, l.size() - cabem)
-	var o := Vector2(tela.x - 302, tela.y - 112 - cabem * 22)
-	_itens.draw_rect(Rect2(o, Vector2(274, cabem * 22 + 30)), Color(0, 0, 0, 0.5))
+	var o := Vector2(tela.x - 302, tela.y - 160 - cabem * 22)
+	_itens.draw_rect(Rect2(o, Vector2(274, cabem * 22 + 48)), Color(0, 0, 0, 0.5))
+	_itens.draw_string(f, o + Vector2(12, cabem * 22 + 41), tr("Clique: no chão    Segure: na mão"), HORIZONTAL_ALIGNMENT_LEFT, 256, 12, Color(ouro, 0.9) if fe.tocando > fe.SEGURA else Color(osso, 0.7))
 	_itens.draw_string(f, o + Vector2(12, 18), tr("[R] Escolher o som    %d de %d") % [em + 1, l.size()], HORIZONTAL_ALIGNMENT_LEFT, 250, 13, Color(0.95, 0.72, 0.36))
 	for k in cabem:
 		var y := o.y + 26 + k * 22

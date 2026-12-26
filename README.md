@@ -48,6 +48,12 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | Mata a leste da torre e Bebedouro | Água para o Filhote: guie o filhote com folhas, ou com a voz da manada no gravador, e feche a porteira | A manada responde |
 | Posto 3 (no campo) | O Posto 3 | Quem pedia socorro não era gente |
 
+**Mapa por região** (M): mostra o lugar onde você está, com ruas, saídas e objetivo; ao lado, a viagem inteira e como voltar. A e D viram para a folha da floresta.
+
+**Gravador**: com ele na mão, G alterna entre REPRODUZIR e CAPTAR. Em reproduzir, R escolhe o som, um toque no botão larga o gravador tocando e segurar toca na mão. Em captar, o botão grava o animal que acabou de chamar.
+
+**Pausa** (Esc): um menu com salvar, abrir, dificuldade, idioma, imagem, controles e treino.
+
 **Várias tarefas ao mesmo tempo**: cada tarefa descoberta abre o seu losango na tela, na bússola e no mapa; a seguida é dourada. No mapa, W/S escolhe, E mostra ou esconde, F deixa só aquela. O losango fica onde a tarefa acontece, e os pontos dourados no chão mostram o caminho da história, que agora passa por três rádios. **Progresso** (Tab): porcentagens e oito troféus, com a Platina. **Nome**: ao começar um jogo novo, a pessoa escolhe como será chamada; as falas gravadas que dizem "Davi" têm uma versão sem o nome (`scripts/nomeados.gd`). **Encontros**: depois de um tempo sem ver nenhum carnívoro, um Dilofossauro cruza o caminho; luz nos olhos o espanta. Testes: `novidades` com `radios`, `chao`, `mansos`, `trofeus`, `gravador`, `rex`, `luz` ou `encontro`.
 
 **Mapa, bússola e porcentagem**: M abre o mapa de papel com a sua posição, as tarefas, o "?" do que falta descobrir e quanto do jogo foi completado (missão principal 40%, as secundárias dividem 50%, caderno 10%). A bússola no alto aponta para a tarefa escolhida.
@@ -123,7 +129,7 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 **Tela inicial**: Continuar, Novo jogo, Abrir jogo salvo e Demo. Novo jogo e Demo perguntam a dificuldade, que muda a agressividade dos animais e a quantidade de recursos. A Demo começa direto na floresta e não grava nada. Durante o jogo, Esc e depois I voltam para lá.
 
 **Aldeia do Rio** (história, missões 5 e 6): fale com Tomé.
-- **Os Que Ficaram**: a manada de Parasaurolophus olha para o lado de onde vem o perigo. Da torre, puxe a corda daquele lado para acender a fogueira. Se tudo calar, até os insetos, apague a lamparina e não se mexa.
+- **Os Que Ficaram**: a manada de Parasaurolophus olha para o lado de onde vem o perigo. Da torre, puxe a corda daquele lado para acender a fogueira. Se tudo calar, até os insetos, apague a lamparina e não se mexa. São três bichos: cada fogo certo faz o bicho empinar e fugir na luz, e três erros repetem só ele.
 - **O Ninho**: Caio está sentado entre os Triceratops. Vá agachado, dê a mão a ele e volte sem correr. Aqui eles investem.
 - A lamparina sobre o caixote, junto do fogo, salva o jogo. A estaca com pano vermelho, no caminho ao sul, leva de volta à floresta.
 
@@ -137,14 +143,14 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 | 1 a 4 ou roda do mouse | Escolher: pedra, sinalizador, gravador, curativo |
 | Botão esquerdo | Usar. Pedra e sinalizador: segure para mirar, solte para jogar. Curativo: segure parado |
 | Botão direito | Binóculo |
-| G | Gravar a voz do animal que acabou de chamar |
+| G | Gravar a voz do animal que acabou de chamar; com o gravador na mão, alterna entre reproduzir e captar |
 | Tab | Caderno de campo, aberto na página do animal que você está vendo |
-| M | Mapa e tarefas (W e S escolhem a que a bússola segue) |
+| M | Mapa do lugar e tarefas (A e D viram a folha; W e S escolhem a que a bússola segue) |
 | N | Segurar pula o treino; na pausa, refaz |
 | F1 | Depuração: números, alcance do som, visão e estado dos predadores |
 | F2 | Trocar entre a floresta, a sala do gerador, o Vale, a aldeia, a planície e a área de teste |
 | F3 | Qualidade: baixa, média, alta |
-| Esc | Pausa (J dificuldade, B jogos salvos, R recomeça a trilha, Delete duas vezes apaga o progresso, Q sai) |
+| Esc | Menu da pausa (atalhos: J dificuldade, B jogos salvos, R recomeça a trilha, Delete duas vezes apaga o progresso, Q sai) |
 
 ## Pastas
 - `jogo/`: projeto da Godot 4.4. Abra `jogo/project.godot`.

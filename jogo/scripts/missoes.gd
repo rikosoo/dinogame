@@ -26,7 +26,7 @@ const LISTA := {
 		"passos": ["Siga as pegadas de Caio para o sul, até a campina.", "Tire Caio do meio dos três chifres. Sem correr.", "Leve Caio pela mão até a aldeia. Não corra e não responda.", "Fale com Tomé."]},
 	"estrada": {"nome": "A Estrada Reta", "pista": Vector2.INF,
 		"historia": 7, "fim": "As marcas de pneu são de hoje. Os caminhões têm o símbolo da Gênesis.",
-		"passos": ["Saia da aldeia pela placa da cidade, ao lado do portão.", "Siga a estrada para o norte.", "A porta do caminhão emperrou. Buzine, espere o Carnotauro na frente dela e saia de lado.", "Pegue o alicate de corte no baú do caminhão.", "Corte a corrente do portão, mais ao norte.", "Siga a estrada até a cidade."]},
+		"passos": ["Saia da aldeia pela placa da cidade, ao lado do portão.", "Siga a estrada para o norte.", "Abra o caminhão: force a porta ou buzine, espere o Carnotauro na frente dela e saia de lado.", "Pegue o alicate de corte no baú do caminhão.", "Corte a corrente do portão, mais ao norte.", "Siga a estrada até a cidade."]},
 	"mesa": {"nome": "Mesa Posta", "pista": Vector2.INF,
 		"historia": 8, "fim": "As casas foram trancadas com calma. Ninguém fugiu correndo.",
 		"passos": ["Entre na cidade.", "Uma casa tem a porta aberta. Entre nela.", "Pegue a chave do correio, em cima da mesa.", "Os pequenos levaram a chave. Pegue comida na despensa.", "Leve a lata até a praça, sem correr, e deixe no chão.", "Pegue a chave no ninho enquanto eles comem.", "Abra o correio, do outro lado da avenida.", "Pegue o mapa na parede do fundo do correio.", "Siga a avenida para o norte."]},

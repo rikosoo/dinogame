@@ -395,6 +395,14 @@ func _entrar() -> void:
 	eventos["fim"] = true
 	terminou.emit()
 
+func folha() -> Dictionary:
+	var f := super()
+	f.saidas = [["Cidade Abandonada", Vector2(5.6, 42.4)]]
+	f.area = (f.area as Rect2).merge(Rect2(-20, 0, 40, 50))
+	f.quadras = [f.area]
+	f.ruas = ruas + [Rect2(-7.6, 0, 15.2, 46)]
+	return f
+
 # ---------- quadro a quadro ----------
 
 func _physics_process(dt: float) -> void:

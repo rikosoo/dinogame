@@ -2148,3 +2148,60 @@ Ele recuou. Vai tentar por outro lado.,Ele recuou. Vai tentar por outro lado.,It
 Mais uma vez. Escute de onde vem.,Mais uma vez. Escute de onde vem.,Once more. Listen for where it comes from.,Encore une fois. Écoutez d'où il vient.,Una vez más. Escucha de dónde viene.
 "Ele não volta. A máquina gira sozinha, sem nenhuma figura.","Ele não volta. A máquina gira sozinha, sem nenhuma figura.","It is not coming back. The machine turns by itself, with no figure in it.","Il ne reviendra pas. La machine tourne seule, sans aucune figure.","No va a volver. La máquina gira sola, sin ninguna figura."
 "Um lençol estendido entre dois postes, no meio da mata.","Um lençol estendido entre dois postes, no meio da mata.","A bedsheet stretched between two posts, in the middle of the woods.","Un drap tendu entre deux poteaux, au milieu des bois.","Una sábana tendida entre dos postes, en medio del bosque."
+"A corrente é grossa demais para as mãos. O caminhão da Gênesis, lá atrás na estrada, deve ter um alicate.","A corrente é grossa demais para as mãos. O caminhão da Gênesis, lá atrás na estrada, deve ter um alicate.","The chain is too thick for bare hands. The Genesis truck, back down the road, should have bolt cutters.","La chaîne est trop épaisse pour les mains. Le camion de Genesis, plus bas sur la route, doit avoir un coupe-boulon.","La cadena es demasiado gruesa para las manos. El camión de Génesis, atrás en la carretera, debe de tener una cizalla."
+A viagem,A viagem,The journey,Le voyage,El viaje
+"Abra o caminhão: force a porta ou buzine, espere o Carnotauro na frente dela e saia de lado.","Abra o caminhão: force a porta ou buzine, espere o Carnotauro na frente dela e saia de lado.","Open the truck: force the door, or honk, wait for the Carnotaurus in front of it and step aside.","Ouvrez le camion : forcez la porte, ou klaxonnez, attendez le Carnotaurus devant elle et écartez-vous.","Abre el camión: fuerza la puerta, o toca el claxon, espera al Carnotauro delante de ella y apártate."
+"Apague a lamparina e a lanterna, e fique parado até os insetos voltarem.","Apague a lamparina e a lanterna, e fique parado até os insetos voltarem.","Put out the lamp and the flashlight, and stay still until the insects return.","Éteignez la lampe et la torche, et ne bougez plus jusqu'au retour des insectes.","Apaga la lámpara y la linterna, y quédate quieto hasta que vuelvan los insectos."
+"As casas estão trancadas, menos uma: a da porta aberta. Siga os pontos dourados.","As casas estão trancadas, menos uma: a da porta aberta. Siga os pontos dourados.","The houses are locked, except one: the one with the open door. Follow the golden dots.","Les maisons sont fermées, sauf une : celle à la porte ouverte. Suivez les points dorés.","Las casas están cerradas, menos una: la de la puerta abierta. Sigue los puntos dorados."
+Bichos espantados: %d de %d,Bichos espantados: %d de %d,Driven off: %d of %d,Bêtes chassées : %d sur %d,Bichos ahuyentados: %d de %d
+CAPTAR,CAPTAR,CAPTURE,CAPTER,CAPTAR
+Caminhão da Gênesis,Caminhão da Gênesis,Genesis truck,Camion de Genesis,Camión de Génesis
+Casa aberta,Casa aberta,Open house,Maison ouverte,Casa abierta
+Clique para captar: %s,Clique para captar: %s,Click to capture: %s,Cliquez pour capter : %s,Clic para captar: %s
+Clique: no chão    Segure: na mão,Clique: no chão    Segure: na mão,Click: on ground    Hold: in hand,Clic : au sol    Maintenir : en main,Clic: en el suelo    Mantén: en mano
+Controles,Controles,Controls,Commandes,Controles
+Correio,Correio,Post office,Poste,Correo
+"Daqui só se segue em frente, até o fim deste trecho.","Daqui só se segue em frente, até o fim deste trecho.","From here you can only go forward, until the end of this stretch.","D'ici on ne peut qu'avancer, jusqu'à la fin de ce passage.","Desde aquí solo se avanza, hasta el final de este tramo."
+"Dá para forçar a porta com as mãos, mas demora. Ou buzine e deixe o Carnotauro bater nela.","Dá para forçar a porta com as mãos, mas demora. Ou buzine e deixe o Carnotauro bater nela.","You can force the door by hand, but it takes time. Or honk and let the Carnotaurus ram it.","On peut forcer la porte à la main, mais c'est long. Ou klaxonnez et laissez le Carnotaurus la percuter.","Puedes forzar la puerta con las manos, pero tarda. O toca el claxon y deja que el Carnotauro la embista."
+Enfermaria,Enfermaria,Infirmary,Infirmerie,Enfermería
+Erro %d de %d.,Erro %d de %d.,Mistake %d of %d.,Erreur %d sur %d.,Error %d de %d.
+Esse som você já tem.,Esse som você já tem.,You already have that sound.,Vous avez déjà ce son.,Ese sonido ya lo tienes.
+Já tem: %s,Já tem: %s,Already have: %s,Déjà capté : %s,Ya tienes: %s
+M mapa    Esc pausa e controles,M mapa    Esc pausa e controles,M map    Esc pause and controls,M carte    Échap pause et commandes,M mapa    Esc pausa y controles
+Mirante,Mirante,Lookout,Belvédère,Mirador
+"Na pausa: K salvar    B jogos salvos    J dificuldade    L idioma    F3 qualidade
+R último ponto seguro    N refaz o treino    I tela inicial    {Q} sair
+F1 depuração    F2 troca de cena    Delete apaga o progresso","Na pausa: K salvar    B jogos salvos    J dificuldade    L idioma    F3 qualidade
+R último ponto seguro    N refaz o treino    I tela inicial    {Q} sair
+F1 depuração    F2 troca de cena    Delete apaga o progresso","While paused: K save    B saved games    J difficulty    L language    F3 quality
+R last safe point    N redo training    I title screen    {Q} quit
+F1 debug    F2 change scene    Delete erases progress","En pause : K sauvegarder    B parties    J difficulté    L langue    F3 qualité
+R dernier point sûr    N refaire l'entraînement    I écran titre    {Q} quitter
+F1 débogage    F2 changer de scène    Suppr efface la progression","En pausa: K guardar    B partidas    J dificultad    L idioma    F3 calidad
+R último punto seguro    N repetir el entrenamiento    I pantalla inicial    {Q} salir
+F1 depuración    F2 cambiar de escena    Supr borra el progreso"
+Nada para captar agora. Espere um animal chamar.,Nada para captar agora. Espere um animal chamar.,Nothing to capture now. Wait for an animal to call.,Rien à capter pour l'instant. Attendez le cri d'un animal.,Nada que captar ahora. Espera a que llame un animal.
+Não há mapa deste lugar.,Não há mapa deste lugar.,There is no map of this place.,Il n'y a pas de carte de ce lieu.,No hay mapa de este lugar.
+"O começo de tudo. A torre, ao norte, leva ao vale.","O começo de tudo. A torre, ao norte, leva ao vale.","Where it all began. The tower, to the north, leads to the valley.","Là où tout a commencé. La tour, au nord, mène à la vallée.","Donde empezó todo. La torre, al norte, lleva al valle."
+O fogo o segurou. Olhe ele ir embora. Faltam %d.,O fogo o segurou. Olhe ele ir embora. Faltam %d.,The fire held it back. Watch it leave. %d to go.,Le feu l'a arrêté. Regardez-le partir. Encore %d.,El fuego lo detuvo. Míralo irse. Faltan %d.
+O fogo segurou o último.,O fogo segurou o último.,The fire held back the last one.,Le feu a arrêté le dernier.,El fuego detuvo al último.
+"O portão da cidade está acorrentado. O alicate está no caminhão, lá atrás na estrada.","O portão da cidade está acorrentado. O alicate está no caminhão, lá atrás na estrada.","The city gate is chained. The bolt cutters are in the truck, back down the road.","Le portail de la ville est enchaîné. Le coupe-boulon est dans le camion, plus bas sur la route.","El portón de la ciudad está encadenado. La cizalla está en el camión, atrás en la carretera."
+Olhar a corrente,Olhar a corrente,Look at the chain,Regarder la chaîne,Mirar la cadena
+Ouvindo... espere um animal chamar,Ouvindo... espere um animal chamar,Listening... wait for an animal to call,À l'écoute... attendez un cri,Escuchando... espera una llamada
+Para a aldeia: a placa na entrada da cidade. De lá se volta à floresta.,Para a aldeia: a placa na entrada da cidade. De lá se volta à floresta.,To the village: the sign at the city entrance. From there you can return to the forest.,"Vers le village : le panneau à l'entrée de la ville. De là, on revient à la forêt.",A la aldea: el cartel en la entrada de la ciudad. Desde allí se vuelve al bosque.
+Para a aldeia: a placa no começo da estrada.,Para a aldeia: a placa no começo da estrada.,To the village: the sign at the start of the road.,Vers le village : le panneau au début de la route.,A la aldea: el cartel al comienzo de la carretera.
+"Para a floresta: a estaca de pano, na entrada sul da aldeia.","Para a floresta: a estaca de pano, na entrada sul da aldeia.",To the forest: the cloth stake at the village's south entrance.,"Vers la forêt : le piquet au tissu, à l'entrée sud du village.","Al bosque: la estaca con tela, en la entrada sur de la aldea."
+Portão,Portão,Gate,Portail,Portón
+Praça,Praça,Square,Place,Plaza
+Qualidade da imagem,Qualidade da imagem,Image quality,Qualité d'image,Calidad de imagen
+REPRODUZIR,REPRODUZIR,PLAY,LIRE,REPRODUCIR
+Refazer o treino,Refazer o treino,Redo training,Refaire l'entraînement,Repetir el entrenamiento
+Saída: %s,Saída: %s,Exit: %s,Sortie : %s,Salida: %s
+Siga o losango dourado.,Siga o losango dourado.,Follow the golden diamond.,Suivez le losange doré.,Sigue el rombo dorado.
+Tela inicial,Tela inicial,Title screen,Écran titre,Pantalla inicial
+Torre,Torre,Tower,Tour,Torre
+Três chifres,Três chifres,Three-horns,Trois-cornes,Tres cuernos
+Voltar,Voltar,Back,Retour,Volver
+Voltar ao jogo,Voltar ao jogo,Back to game,Reprendre,Volver al juego
+Voltar ao último ponto seguro,Voltar ao último ponto seguro,Back to last safe point,Dernier point sûr,Volver al último punto seguro
+{A} / {D} vira a folha: este lugar ou a floresta,{A} / {D} vira a folha: este lugar ou a floresta,{A} / {D} turns the page: this place or the forest,{A} / {D} tourne la page : ce lieu ou la forêt,{A} / {D} pasa la hoja: este lugar o el bosque

@@ -113,6 +113,16 @@ func _ready() -> void:
 	_sons()
 	_comecar()
 
+func _rio_no_mapa(de: int, ate: int) -> Array:
+	var r := []
+	for z in range(de, ate, 5):
+		r.append(Vector2(rio(z), z))
+	return r
+
+func folha() -> Dictionary:
+	return {"area": Rect2(-95, -172, 215, 312), "mato": 90, "agua": [_rio_no_mapa(-170, 84)], "vias": [caminho.map(func(q: Vector3) -> Vector2: return Vector2(q.x, q.z))],
+		"marcas": [["Mirante", Vector2(MIRANTE.x, MIRANTE.z)], ["Três chifres", _campina()]], "saidas": [["Aldeia do Rio", Vector2(caminho[-1].x, maxf(caminho[-1].z, FIM_Z - 10))]]}
+
 func _onde_nasce() -> Vector2:
 	return Vector2(2, 130)
 

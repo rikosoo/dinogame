@@ -1002,7 +1002,7 @@ func idiomas() -> void:
 			usadas[x] = 1
 	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus", "carnotaurus", "dilophosaurus"]:
 		usadas[load("res://dados/%s.tres" % x).regra] = 1
-	var fala := RegEx.create_from_string("(?:legenda\\.emit|_foto_do_lugar|_pegou_foto|_ponto\\(|_placa|mudou\\.emit|dica\\.emit|avisar|_dizer|_explicar|_voltar_para|Ponto\\.criar|ui\\.abrir|encerrar|[ (]tr|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
+	var fala := RegEx.create_from_string("(?:legenda\\.emit|_foto_do_lugar|_pegou_foto|_ponto\\(|_placa|mudou\\.emit|dica\\.emit|avisar|_dizer|_explicar|_voltar_para|Ponto\\.criar|ui\\.abrir|encerrar|[ (\\[]tr\\(|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
 	var aspas := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
@@ -1016,7 +1016,7 @@ func idiomas() -> void:
 				var x := q.get_string(1).c_unescape()
 				if x.length() > 2 and (x.length() > 14 or " " in x):
 					usadas[x] = 1
-	var faltam := usadas.keys().filter(func(x: String) -> bool: return x.strip_edges() != "" and not tab.has(x))
+	var faltam := usadas.keys().filter(func(x: String) -> bool: return x.replace("%s", "").replace("%d", "").replace("%", "").strip_edges() != "" and not tab.has(x) and not x.begins_with("Português    English"))
 	ok("nenhuma frase fora da planilha", faltam.is_empty(), "%d usadas, faltam %s" % [usadas.size(), faltam])
 	var fonte := ThemeDB.fallback_font
 	for q: String in Idioma.NOMES:
@@ -1856,12 +1856,16 @@ func aldeia() -> void:
 					t += 0.2
 				ok("quem não age deixa o bicho chegar", v.erros == 1 and disse.call("alcançou a cerca"), "%.0f s" % t)
 				ok("mas ele não mata ninguém", mortes[0] == 0)
-				for i in 2:
+				for i in 1:
 					v.recarga = 0.0
 					v._puxar("norte" if v.vindo.is_empty() or v.vindo[0].lado != "norte" else "sul")
-				ok("três erros recomeçam a noite", v.erros == 0 and v.turno == 0 and v.vigiando and disse.call("começa de novo"))
+				v.turno = 1
+				v.erros = 2
+				v.recarga = 0.0
+				v._puxar("norte" if v.vindo.is_empty() or v.vindo[0].lado != "norte" else "sul")
+				ok("três erros repetem só aquele bicho", v.erros == 0 and v.turno == 1 and v.vigiando and disse.call("começa de novo"))
 				v._limpar_onda()
-				v.turno = 4
+				v.turno = v.NOITE.size() - 1
 				v._t_onda = 99.0
 				await _seg(0.5)
 				ok("o silêncio começa", v.calou and v._vulto_branco.visible)
@@ -1890,7 +1894,7 @@ func aldeia() -> void:
 					await usa.call(v.cordas[lado])
 					certo += int(v.erros == antes and v.fogueiras[lado].t > 0)
 					tempo = 0.0
-				ok("ler a manada basta para acertar todas", v.calou and certo == 5 and v.erros == 0, "%d certas, %d erros, %.0f s" % [certo, v.erros, t])
+				ok("ler a manada basta para acertar todas", v.calou and certo == 3 and v.erros == 0, "%d certas, %d erros, %.0f s" % [certo, v.erros, t])
 				await _seg(1.0)
 				await usa.call(v.lamparina)
 				ok("a lamparina apaga", not v.acesa)
@@ -1935,14 +1939,26 @@ func aldeia() -> void:
 			ok("agachado, chega ao menino sem irritar", d.ferimentos == 0 and v.caio.distancia(d.global_position) < 2.4 and Missoes.passo["caio"] == 1, "raiva %.2f  a %.1f m" % [pico, v.caio.distancia(d.global_position)])
 			await usa.call(v.mao_caio)
 			ok("ele dá a mão e conta", v.de_mao and Missoes.passo["caio"] == 2 and disse.call("Ela me chamou"))
+			if parte == "corre":
+				Input.action_release("agachar")
+				Input.action_press("correr")
+				await anda.call(v._campina() + Vector2(-13, -2), 1.0, 1.6)
+				Input.action_release("correr")
+				ok("correr no meio deles solta a mão", not v.de_mao and v.mao_caio.ativo and disse.call("Espera!"))
+				Input.action_press("agachar")
+				for i in 20:
+					if v.caio.distancia(d.global_position) > 1.8:
+						await anda.call(Vector2(v.caio.global_position.x, v.caio.global_position.z), 1.5, 2.0)
+				await usa.call(v.mao_caio)
+				ok("e dá para pegar de novo", v.de_mao, "a %.1f m, ativo %s, cena %s" % [v.caio.distancia(d.global_position), v.mao_caio.ativo, v.em_cena])
 			livre = await anda.call(v._pista(3) + Vector2(4, 0), 1.5, 60.0)
-			ok("sai do meio deles de mão dada", livre and v.de_mao and d.ferimentos == 0, "a %.1f m, raiva %.2f" % [v.caio.distancia(d.global_position), v.chifres.raiva])
+			ok("sai do meio deles de mão dada", livre and v.de_mao and (d.ferimentos == 0 or parte == "corre"), "a %.1f m, raiva %.2f, livre %s, feridas %d, em %s, pista %s" % [v.caio.distancia(d.global_position), v.chifres.raiva, livre, d.ferimentos, d.global_position.round(), v._pista(3)])
 			Input.action_release("agachar")
 			if parte == "corre":
 				Input.action_press("correr")
-				await anda.call(v._pista(1), 1.0, 3.0)
+				await anda.call(v._pista(3) + Vector2(2, -4), 1.0, 4.0)
+				ok("longe deles, Caio corre junto", v.de_mao and v.caio.distancia(d.global_position) < 8, "a %.1f m" % v.caio.distancia(d.global_position))
 				Input.action_release("correr")
-				ok("correr solta a mão", not v.de_mao and v.mao_caio.ativo and disse.call("Espera!"))
 				d.ferir(9, d.global_position + Vector3.RIGHT)
 				await _seg(1)
 				v.renascer()
@@ -6842,6 +6858,26 @@ func novidades() -> void:
 			await _aperta("fita")
 			ok("R troca a fita", Mochila.fita != era, "%s -> %s" % [era, Mochila.fita])
 			var tocou := Mochila.fita
+			var ouviu := []
+			var anota := func(_p: Vector3, _a: float, som: String) -> void: ouviu.append(som)
+			Ruido.distracao.connect(anota)
+			Input.action_press("usar")
+			await _seg(1.0)
+			ok("segurar toca na mão, sem largar", Mochila.tem("gravador") and tocou in ouviu and d.ferramentas._fala.playing)
+			Input.action_release("usar")
+			await _seg(0.3)
+			ok("soltar cala", Mochila.tem("gravador") and not d.ferramentas._fala.playing)
+			Ruido.distracao.disconnect(anota)
+			await _aperta("gravar")
+			ok("G passa para captar", Mochila.captar)
+			await _aperta("usar")
+			ok("captando, o botão não larga o gravador", Mochila.tem("gravador"))
+			d.ferramentas._ouvir_animal("", "assobio", d.global_position)
+			ok("avisa que esse já tem", d.ferramentas.ouvido == "assobio" and d.ferramentas.chamado == "")
+			d.ferramentas._ouvir_animal("", "urro", d.global_position)
+			await _aperta("usar")
+			ok("o botão capta o som novo e volta a reproduzir", Mochila.fita == "urro" and not Mochila.captar)
+			Mochila.fita = tocou
 			await _aperta("usar")
 			await _seg(1.5)
 			var g: Array = get_tree().get_nodes_in_group("pegaveis").filter(func(x: Pegavel) -> bool: return x is Gravador and not x.pego)
@@ -7043,3 +7079,156 @@ func teatro() -> void:
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## O relato de quem jogou: binoculo na torre, clarao, mapa de cada regiao, pausa, manadas, portao e continuar.
+func relato() -> void:
+	var qual: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "torre"
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var caderno := Caderno.visto.duplicate()
+	match qual:
+		"torre":
+			Missoes.passo["ficaram"] = 2
+			var v := Aldeia.new()
+			add_child(v)
+			await _seg(1)
+			v._subir()
+			await _seg(0.5)
+			var f := v.davi.ferramentas
+			var viu := 0
+			for a in v.paras:
+				_mirar(v.davi, a)
+				Input.action_press("binoculo")
+				await _seg(0.5)
+				viu += int(f.observado == "parasaurolophus")
+			ok("da torre o binóculo reconhece a manada", viu >= v.paras.size() - 1, "%d de %d" % [viu, v.paras.size()])
+			var bom := 0
+			for q: String in v.LADOS:
+				v._limpar_onda()
+				v._novo("carnotaurus", v._em(v.CENTRO + v.LADOS[q] * 50.0))
+				var b: Vulto = v.get_child(v.get_child_count() - 1)
+				await _seg(0.2)
+				_mirar(v.davi, b)
+				await _seg(0.5)
+				bom += int(f.observado == "carnotaurus")
+				b.queue_free()
+				await _seg(0.1)
+			ok("e quem vem de fora da cerca, dos três lados", bom == 3, "%d" % bom)
+			Input.action_release("binoculo")
+			v._comecar_vigia()
+			v._t_onda = 99.0
+			await _seg(4)
+			var e: Dictionary = v.vindo[0]
+			var onde: float = e.v.distancia(v._em(v.CENTRO))
+			v.recarga = 0.0
+			v._puxar(e.lado)
+			await _seg(0.8)
+			ok("o clarão ilumina e ele empina antes de fugir", v.fogueiras[e.lado].facho.light_energy > 15 and e.susto > 0 and absf(e.v.distancia(v._em(v.CENTRO)) - onde) < 3, "luz %.0f, a %.0f m" % [v.fogueiras[e.lado].facho.light_energy, onde])
+			await _seg(2.5)
+			ok("depois corre para longe", e.susto <= 0 and e.v.distancia(v._em(v.CENTRO)) > onde + 4, "%.0f m" % e.v.distancia(v._em(v.CENTRO)))
+			v.queue_free()
+		"mapa":
+			var j: Node = load("res://cenas/jogo.tscn").instantiate()
+			j.direto = true
+			j.qual_cena = 7
+			add_child(j)
+			Missoes.gravar = false
+			await _seg(3)
+			for q: Array in [[7, 2], [8, 3], [5, 1], [1, 1], [9, 3], [12, 4], [0, 0]]:
+				j.qual_cena = q[0]
+				Missoes.partida = {}
+				j.abrir()
+				await _seg(2.5)
+				j._mapa(true)
+				await get_tree().process_frame
+				var m: Mapa = j.ui.mapa
+				var folha: Dictionary = j.cena.folha() if q[1] else {"area": Rect2(-252, -104, 504, 208)}
+				var p := Vector2(j.cena.davi.global_position.x, j.cena.davi.global_position.z)
+				ok("cena %d: o mapa é o do lugar" % q[0], m.regiao() == q[1] and m.cena == j.cena and (folha.is_empty() and q[0] == 12 or folha.area.has_point(p)), "%s em %s" % [p, folha.get("area")])
+				m.virar()
+				ok("a outra folha é a floresta", m.outra == (q[1] > 0))
+				j._mapa(false)
+			j.queue_free()
+		"pausa":
+			var j: Node = load("res://cenas/jogo.tscn").instantiate()
+			j.direto = true
+			j.qual_cena = 0
+			add_child(j)
+			Missoes.gravar = false
+			await _seg(2)
+			j.cena.abrigar(Lugares.ABRIGOS.vila)
+			j.abrir()
+			await _seg(9)
+			ok("continuar não enche a tela de comandos", not "andar" in j.ui._ajuda.text, j.ui._ajuda.text)
+			j._pausar(true)
+			ok("a pausa é um menu", j.ui.escolha.pausa and j.ui.escolha.opcoes.size() == 11 and get_tree().paused)
+			j.ui.escolha.i = 6
+			j.ui.escolha.confirmar()
+			ok("os comandos têm uma página, com volta", "andar" in j.ui.escolha.explica and j.ui.escolha.opcoes.size() == 1)
+			j.ui.escolha.confirmar()
+			ok("e ela volta ao menu", j.ui.escolha.pausa and j.ui.escolha.explica == "")
+			j.ui.escolha.i = 5
+			var antes: int = j.qual
+			j.ui.escolha.confirmar()
+			ok("a qualidade muda sem sair do menu", j.qual != antes and j.ui.escolha.pausa)
+			j.ui.escolha.i = 0
+			j.ui.escolha.confirmar()
+			await _seg(0.2)
+			ok("voltar ao jogo limpa a tela", not get_tree().paused and not j.ui.escolha.visible and j.ui._preto.color.a < 0.05 and j.ui._sub.text == "")
+			j._pausar(true)
+			j._idiomas()
+			j._fechar_lista()
+			j._pausar(false)
+			ok("nada fica preso depois de uma lista", not get_tree().paused and not j.ui.escolha.visible)
+			j.queue_free()
+		"portao":
+			var c := Planicie.new()
+			add_child(c)
+			var falas := []
+			c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+			var d := c.davi
+			var bichos := 0
+			for m in c.manadas:
+				bichos += m.grupo.size()
+			ok("a planície tem nove herbívoros", bichos == 9)
+			c.bicho.recolher()
+			c.bicho._onde = Vector2(-60, 60)
+			await _ate_ponto(c, Vector2(0, 80), false, 30)
+			ok("a manada fica à vista da estrada", c.manadas[0].grupo.any(func(v: Vulto) -> bool: return v.distancia(d.global_position) < 34))
+			d.reviver(c._em(Planicie.PORTAO + Vector2(0, 3), 0.05), 0)
+			c.bicho.recolher()
+			await _seg(1)
+			ok("sem o alicate, o portão explica", c.trancado.ativo and not c.corrente.ativo and falas.any(func(x: String) -> bool: return "acorrentado" in x))
+			ok("e os pontos levam de volta ao caminhão", c.guia("estrada").size() >= 3 and c.guia("estrada")[-1].distance_to(Planicie.CAMINHAO) < 4)
+			d.reviver(c._em(Planicie.CAMINHAO + Vector2(-2.8, 1.0), 0.05), -PI / 2)
+			c.bicho.dormir()
+			c.bicho._onde = Vector2(-70, -100)
+			await _seg(0.5)
+			var foi := false
+			for i in 3:
+				if Missoes.passo["estrada"] == 2 and c.porta.ativo:
+					foi = await _segurar(c, c.porta) or foi
+			ok("dá para forçar a porta em qualquer nível", foi and Missoes.passo["estrada"] == 3 and is_equal_approx(c.porta.segurar, 9.0), "%s %s" % [foi, Missoes.passo["estrada"]])
+			c.queue_free()
+			Missoes.zerar()
+			var k := Cidade.new()
+			add_child(k)
+			await _seg(6)
+			ok("a cidade tem uma manada na praça", k.manada.grupo.size() == 4 and k.manada.grupo.all(func(v: Vulto) -> bool: return Rect2(5, -15, 40, 49).has_point(Vector2(v.global_position.x, v.global_position.z))), str(k.manada.grupo.map(func(v: Vulto) -> Vector2: return Vector2(v.global_position.x, v.global_position.z).round())))
+			var g := k.guia("mesa")
+			ok("há caminho marcado até a casa aberta", g.size() >= 3 and g[-1].distance_to(Cidade.CASA) < 6, str(g))
+			k.dono.acordar(k.davi.global_position)
+			k.dono.colocar(k._em(Vector2(4, 18)))
+			await _seg(0.6)
+			ok("e ela foge quando o dono chega", k.manada._medo > 0)
+			k.queue_free()
+	_soltar()
+	Caderno.visto = caderno
+	Missoes.zerar()
+
+func _mirar(d: Davi, v: Vulto) -> void:
+	var o := v.global_position + Vector3.UP * v.centro() - d.cam.global_position
+	d.cam.yaw = atan2(-o.x, -o.z)
+	d.cam.pitch = atan2(o.y, Vector2(o.x, o.z).length())

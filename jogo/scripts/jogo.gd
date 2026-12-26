@@ -85,7 +85,7 @@ func _idiomas() -> void:
 		if not cena:
 			_mostrar_inicio(0)
 		elif get_tree().paused:
-			ui.pausar(true)
+			_menu_pausa()
 		else:
 			ui.avisar(tr("Idioma: %s") % Idioma.NOMES[Idioma.atual]))
 
@@ -160,6 +160,7 @@ func _sair_da_demo() -> void:
 
 func abrir() -> void:
 	get_tree().paused = false
+	ui.escolha.fechar()
 	get_viewport().disable_3d = true
 	if cena:
 		cena.queue_free()
@@ -233,10 +234,10 @@ func abrir() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	match qual_cena:
-		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Os pontos dourados no chão são o caminho. O losango é aonde ir.\nAndar quase não faz barulho. Correr chama quem caça.", not _treinou)
+		0: ui.abrir("" if _treinou else "THE SILENT AGE", "Floresta dos Sussurros", "Os pontos dourados no chão são o caminho. O losango é aonde ir.\nAndar quase não faz barulho. Correr chama quem caça." if Missoes.partida.is_empty() else "M mapa    Esc pausa e controles", not _treinou and Missoes.partida.is_empty())
 		1: ui.abrir("", "Vale dos Gigantes", "", false)
 		5: ui.abrir("", "Aldeia do Rio", "", false)
-		6: ui.abrir("" if _treinou else "THE SILENT AGE", "A Cerca", "Andar quase não faz barulho. Correr chama quem caça.", not _treinou)
+		6: ui.abrir("" if _treinou else "THE SILENT AGE", "A Cerca", "Andar quase não faz barulho. Correr chama quem caça.", not _treinou and Missoes.partida.is_empty())
 		7: ui.abrir("", "A Estrada Reta", "", false)
 		8: ui.abrir("", "Cidade Abandonada", "", false)
 		9: ui.abrir("", "O Centro", "", false)
@@ -345,7 +346,7 @@ func _fim() -> void:
 		Missoes.guardar_partida({})
 		qual_cena = (22 if Missoes.passo["silencio"] == Epilogo.ULTIMO else 21) if Missoes.feita("voz") else 19 if Missoes.feita("cartoes") else 18 if Missoes.feita("abrigo") else 17 if Missoes.feita("antenas") else 16 if Missoes.feita("nuvens") else 15 if Missoes.feita("dentro") else 14 if Missoes.feita("submerso") else 13 if Missoes.feita("pantano") else 12 if Missoes.feita("sirene") else 11 if Missoes.feita("avisou") else 10 if Missoes.feita("avenida") else 9 if Missoes.feita("mesa") else 8 if Missoes.feita("estrada") else 7      # quem ja conhece o caminho nao anda tudo de novo
 		abrir()
-	elif qual_cena == 7:                      # pela estrada, para a cidade
+	elif qual_cena == 7 and not cena.eventos.has("aldeia"):                      # pela estrada, para a cidade
 		Mochila.guardar()
 		await ui.escurecer()
 		Missoes.guardar_partida({})
@@ -423,7 +424,7 @@ func _fechar_lista() -> void:
 	var estava: bool = ui.escolha.get_meta("estava")
 	get_tree().paused = estava
 	if estava and cena:
-		ui.pausar(true)
+		_menu_pausa()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -437,7 +438,7 @@ func _dificuldade(pode_fechar := true, depois := Callable()) -> void:
 			depois.call()
 			return
 		if get_tree().paused:
-			ui.pausar(true)
+			_menu_pausa()
 		else:
 			ui.avisar(tr(Nivel.NOMES[n])), pode_fechar)
 
@@ -544,6 +545,7 @@ func _mapa(abrir_: bool) -> void:
 			q = Vector2(Mundo.trilha(98), 101)
 		elif cena is Vale or cena is Planicie or cena is Bairro:
 			q = Mundo.torre() + Vector2(0, -20)
+		ui.mapa.aqui(cena, qual_cena)
 		ui.mapa.abrir(q, cena.davi.cam.yaw)
 	else:
 		ui.mapa.visible = false
@@ -556,7 +558,53 @@ func _mapa(abrir_: bool) -> void:
 func _pausar(p: bool) -> void:
 	get_tree().paused = p
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if p else Input.MOUSE_MODE_CAPTURED
-	ui.pausar(p)
+	if p:
+		_menu_pausa()
+	else:
+		ui.pausar(false)
+
+## A pausa e um menu, com teclado ou mouse. As letras de antes continuam valendo como atalho.
+func _menu_pausa(em := 0) -> void:
+	ui.pausar(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var l := [
+		[tr("Voltar ao jogo"), "Esc"],
+		[tr("Salvar jogo"), "K"],
+		[tr("Abrir jogo salvo"), "B"],
+		[tr("Dificuldade"), tr(Nivel.NOMES[Nivel.atual])],
+		[tr("Idioma"), Idioma.NOMES[Idioma.atual]],
+		[tr("Qualidade da imagem"), tr(["baixa", "média", "alta"][qual])],
+		[tr("Controles"), ""],
+		[tr("Voltar ao último ponto seguro"), "R"],
+		[tr("Refazer o treino"), "N"],
+		[tr("Tela inicial"), "I"],
+		[tr("Sair do jogo"), ""]]
+	var faz := [_pausar.bind(false), _salvar_na_pausa, _jogos, _dificuldade, _idiomas, func() -> void:
+		_mudar_qualidade()
+		_menu_pausa(5), _ver_controles, _recomecar, _refazer_treino, _inicio, _encerrar]
+	ui.escolha.abrir(tr("PAUSADO"), l, em, func(n: int) -> void: faz[n].call())
+	ui.escolha.pausa = true
+
+func _ver_controles() -> void:
+	_listar(tr("Controles"), [[tr("Voltar"), ""]], 0, func(_n: int) -> void: pass)
+	ui.escolha.explica = Idioma.t(Interface.CONTROLES) + "\n\n" + Idioma.t("Na pausa: K salvar    B jogos salvos    J dificuldade    L idioma    F3 qualidade\nR último ponto seguro    N refaz o treino    I tela inicial    {Q} sair\nF1 depuração    F2 troca de cena    Delete apaga o progresso")
+
+func _mudar_qualidade() -> void:
+	qual = (qual + 1) % 3
+	_qualidade()
+
+func _recomecar() -> void:
+	if qual_cena == 0:                  # recomeca a caminhada; tarefas e caderno ficam
+		Missoes.guardar_partida({})
+		if _demo:
+			_kit_da_demo()
+	abrir()
+
+func _refazer_treino() -> void:
+	_sair_da_demo()
+	viagem = {}
+	qual_cena = 4
+	abrir()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if ui.escolha.visible:
@@ -568,12 +616,16 @@ func _unhandled_input(e: InputEvent) -> void:
 			ui.escolha.andar(1 if e.is_action_pressed("tras") else -1)
 		elif e.is_action_pressed("confirmar") or e.is_action_pressed("saltar"):
 			ui.escolha.confirmar()
+		elif e.is_action_pressed("pausa") and ui.escolha.pausa:
+			_pausar(false)
 		elif e.is_action_pressed("pausa") and ui.escolha.fecha:
 			_fechar_lista()
 			if not cena:
 				_mostrar_inicio(0)
 		elif e.is_action_pressed("idioma") and not cena and not ui.escolha.fecha:
 			_idiomas()
+		elif ui.escolha.pausa and e is InputEventKey:
+			_atalho(e)
 		return
 	if not is_instance_valid(cena):
 		return
@@ -593,6 +645,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			_mapa(false)
 		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
 			ui.mapa.escolher(1 if e.is_action_pressed("tras") else -1)
+		elif e.is_action_pressed("esquerda") or e.is_action_pressed("direita"):
+			ui.mapa.virar()
+			ui.som("pagina")
 		elif e.is_action_pressed("pegar"):
 			ui.mapa.esconder()
 			ui.som("clique")
@@ -600,6 +655,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			ui.mapa.so_esta()
 			ui.som("clique")
 		return
+	_atalho(e)
+
+func _atalho(e: InputEvent) -> void:
 	if e.is_action_pressed("mapa") and not get_tree().paused and cena.davi.controle and not cena is AreaTeste:
 		_mapa(true)
 	elif e.is_action_pressed("caderno") and not get_tree().paused and cena.davi.controle:
@@ -612,8 +670,6 @@ func _unhandled_input(e: InputEvent) -> void:
 		_jogos()
 	elif e.is_action_pressed("pausa"):
 		_pausar(not get_tree().paused)
-	elif get_tree().paused and e is InputEventMouseButton and e.pressed:
-		_pausar(false)
 	elif e.is_action_pressed("inicio") and (get_tree().paused or not cena.davi.controle):
 		_inicio()
 	elif e.is_action_pressed("depurar"):
@@ -627,17 +683,14 @@ func _unhandled_input(e: InputEvent) -> void:
 			qual_cena = PROXIMA[qual_cena]
 		abrir()
 	elif e.is_action_pressed("qualidade"):
-		qual = (qual + 1) % 3
-		_qualidade()
+		_mudar_qualidade()
+		if ui.escolha.pausa:
+			_menu_pausa(5)
 		ui.avisar(tr("Qualidade: %s") % tr(["baixa", "média", "alta"][qual]))
 	elif e.is_action_pressed("idioma"):
 		_idiomas()
 	elif e.is_action_pressed("reiniciar") and (get_tree().paused or not cena.davi.controle):
-		if qual_cena == 0:                  # recomeca a caminhada; tarefas e caderno ficam
-			Missoes.guardar_partida({})
-			if _demo:
-				_kit_da_demo()
-		abrir()
+		_recomecar()
 	elif e.is_action_pressed("apagar") and get_tree().paused and not _demo:
 		if Time.get_ticks_msec() - _apagar > 5000 or _apagar == 0:
 			_apagar = Time.get_ticks_msec()
@@ -652,10 +705,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			qual_cena = 6
 			abrir()
 	elif e.is_action_pressed("treino") and get_tree().paused:
-		_sair_da_demo()
-		viagem = {}
-		qual_cena = 4
-		abrir()
+		_refazer_treino()
 	elif e.is_action_pressed("sair") and (get_tree().paused or not cena.davi.controle):
 		_encerrar()
 

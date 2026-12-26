@@ -12,6 +12,16 @@ var carros: Array[Vector2] = []
 var ruas: Array[Rect2] = []
 var _tijolo: ShaderMaterial
 
+## Quem tem ruas tem planta: as ruas claras no meio das quadras.
+func folha() -> Dictionary:
+	if ruas.is_empty():
+		return {}
+	var a := ruas[0]
+	for r in ruas:
+		a = a.merge(r)
+	a = a.grow(14)
+	return {"area": a, "quadras": [a], "ruas": ruas}
+
 func _asfalto(cruza := -20.0, praca := Vector4(8, -13, 44, 34)) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://scripts/rua.gdshader")

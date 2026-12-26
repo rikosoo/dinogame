@@ -3,11 +3,11 @@ extends Passagem
 ## Missao 7, A Estrada Reta. Uma planicie aberta e um Carnotauro que nao sabe fazer curva: quem sai de lado
 ## na hora certa faz ele bater. E assim que se abre o caminhao da Genesis, onde esta o alicate de corte.
 
-const COMECO := Vector2(0, 146)
+const COMECO := Vector2(0, 116)
 const CAMINHAO := Vector2(6.5, 18)              # atravessado no acostamento
 const TAM_CAMINHAO := Vector2(2.7, 7.6)         # largura e comprimento
 const PORTAO := Vector2(0, -118)
-const FIM_Z := -150.0
+const FIM_Z := -138.0
 
 var bicho: Cacador
 var batentes: Array[Rect2] = []                 # onde ele pode bater
@@ -15,8 +15,12 @@ var porta: Ponto                                # so no Passeio: ali ele nao inv
 var alicate: Ponto
 var buzina: Ponto                               # chama o bicho quando o jogador esta pronto
 var corrente: Ponto
+var trancado: Ponto                             # a corrente, para quem chega sem o alicate
+var volta: Ponto
+var manadas: Array[Pasto] = []
 var tonto := 0.0
 var batidas := 0
+var provocado := false                          # so caca depois da buzina ou do barulho na porta
 var _lona: Node3D
 var _folhas: Array[Node3D] = []
 var _barra: StaticBody3D
@@ -67,7 +71,7 @@ func _ready() -> void:
 	bicho = _novo("carnotaurus", _em(Vector2(-20, 20)), 1.0, Cacador.new())
 	bicho.desviar = desviar
 	bicho.coberto = no_capim
-	bicho.longe_de = [[COMECO, 46.0]]
+	bicho.longe_de = [[COMECO, 30.0]]
 	bicho.preparar(davi)
 	bicho.trava = 10.0
 	bicho.dados = bicho.dados.duplicate()
@@ -79,6 +83,17 @@ func _ready() -> void:
 	_coracao = Kit.fonte(self, "coracao", -20)
 	Kit.fonte(self, "vento_loop", -9).play()
 	Kit.fonte(self, "capim_loop", -14).play()
+	# a planicie tem dono, mas nao e vazia
+	manadas.append(Pasto.criar(self, ["parasaurolophus", "parasaurolophus", "parasaurolophus", "parasaurolophus"], [1.0, 0.92, 0.88, 0.5], Vector2(-23, 98), 8.0))
+	manadas.append(Pasto.criar(self, ["stegosaurus", "stegosaurus"], [1.0, 0.6], Vector2(25, -66), 7.0))
+	manadas.append(Pasto.criar(self, ["pachycephalosaurus", "pachycephalosaurus", "pachycephalosaurus"], [1.0, 0.9, 0.8], Vector2(-15, -108), 5.0))
+	volta = l._ponto(l._grupo(COMECO + Vector2(4.6, 3.0)), Vector3(0, 1.2, 0), "Segure para voltar à aldeia", 1.2, 2.2)
+	l._bloco(volta, Vector3(0, -0.2, 0), Vector3(0.12, 2.2, 0.12), Sala.velho("madeira"))
+	l._bloco(volta, Vector3(0, 0.65, 0.08), Vector3(1.3, 0.4, 0.06), Sala.velho("madeira"), false)
+	l._placa(volta, tr("ALDEIA"), Vector3(0, 0.65, 0.12), 0.0034, Color(0.88, 0.84, 0.70))
+	volta.usado.connect(func() -> void:
+		eventos["aldeia"] = true
+		terminou.emit())
 	Missoes.achar(missao)
 	Missoes.avancar(missao, 0)
 	Missoes.seguida = missao
@@ -221,8 +236,12 @@ func _caminhao() -> void:
 	alicate.usado.connect(_pegar)
 	buzina = l._ponto(g, Vector3(-1.45, 1.5, -2.85), "Segure para buzinar", 0.7, 2.4)
 	buzina.usado.connect(_buzinar)
-	porta = l._ponto(g, Vector3(-1.5, 1.3, 1.0), "Segure para forçar a porta", 3.0, 2.4)
-	porta.girou.connect(func() -> void: davi._tocar(Kit.som("manivela"), -8, 0.7))
+	porta = l._ponto(g, Vector3(-1.5, 1.3, 1.0), "Segure para forçar a porta", 3.0 if Nivel.paz() else 9.0, 2.4)
+	porta.girou.connect(func() -> void:
+		davi._tocar(Kit.som("manivela"), -8, 0.7)
+		if not Nivel.paz() and porta.progresso > 0.3:
+			provocado = true
+			Ruido.emitir(davi.global_position, 24.0))
 	porta.usado.connect(_abrir_porta)
 
 func _portao() -> void:
@@ -259,6 +278,8 @@ func _portao() -> void:
 		davi._tocar(Kit.som("corrente"), -4, randf_range(0.9, 1.1))
 		Ruido.emitir(davi.global_position, 24.0))
 	corrente.usado.connect(_cortar)
+	trancado = l._ponto(g, Vector3(0, 1.4, 0.3), "Olhar a corrente", 0.0, 3.0)
+	trancado.usado.connect(func() -> void: legenda.emit("A corrente é grossa demais para as mãos. O caminhão da Gênesis, lá atrás na estrada, deve ter um alicate.", 6.0))
 
 ## So a silhueta: predios de janelas escuras, longe, na poeira.
 func _cidade() -> void:
@@ -319,12 +340,14 @@ func _mato() -> void:
 func repor() -> void:
 	super()
 	tonto = 0.0
+	provocado = false
 	var s: int = Missoes.passo[missao]
 	alicate.ativo = s == 3
 	alicate.visible = s <= 3
 	porta.ativo = false
 	corrente.ativo = s == 4
 	corrente.visible = s <= 4
+	trancado.ativo = s < 4
 	_lona.rotation.z = 1.75 if s >= 3 else 0.0
 	_abrir_portao(s >= 5)
 	if bicho.ativo:
@@ -350,6 +373,19 @@ func alvo(id: String) -> Vector2:
 		5: return Vector2(0, FIM_Z)
 	return Vector2.INF
 
+func folha() -> Dictionary:
+	return {"area": Rect2(-70, -146, 140, 276), "mato": 150, "vias": [[Vector2(0, 128), Vector2(0, -145)]],
+		"marcas": [["Caminhão da Gênesis", CAMINHAO], ["Portão", PORTAO]], "saidas": [["Aldeia do Rio", COMECO + Vector2(4.6, 3.0)], ["Cidade Abandonada", Vector2(0, FIM_Z)]]}
+
+func guia(id: String) -> PackedVector2Array:
+	var a := alvo(id)
+	if a == Vector2.INF:
+		return PackedVector2Array()
+	var p := Vector2(davi.global_position.x, davi.global_position.z)
+	if p.distance_to(a) < 10:
+		return PackedVector2Array([p, a])
+	return PackedVector2Array([p, Vector2(0, move_toward(p.y, a.y, minf(absf(p.x), 12.0))), Vector2(0, a.y), a])
+
 func em_perigo() -> bool:
 	return bicho.cacando()
 
@@ -366,7 +402,9 @@ func _physics_process(dt: float) -> void:
 		if f.has_meta("pisca"):
 			f.visible = fmod(_t, 1.4) < 0.7
 	_vigiar(dt, p)
-	porta.ativo = s == 2 and Nivel.paz()
+	porta.ativo = s == 2 and tonto <= 0 and not bicho.cacando()
+	if s in [2, 3] and p.z < PORTAO.y + 14:
+		_dizer("tranca", "O portão da cidade está acorrentado. O alicate está no caminhão, lá atrás na estrada.", 6.0)
 	buzina.ativo = s == 2 and not Nivel.paz() and tonto <= 0 and not bicho.cacando()
 	if s == 1:
 		if p.z < 108:
@@ -375,6 +413,7 @@ func _physics_process(dt: float) -> void:
 			Missoes.avancar(missao, 1)
 			abrigar(Vector2(0, CAMINHAO.y + 32))
 			legenda.emit("Um caminhão com o motor ainda morno. A porta está emperrada.", 5.0)
+			get_tree().create_timer(5.4, false).timeout.connect(func() -> void: _dizer("portas", "Dá para forçar a porta com as mãos, mas demora. Ou buzine e deixe o Carnotauro bater nela.", 6.0))
 	elif s >= 5 and p.z < FIM_Z and not eventos.has("fim"):
 		eventos["fim"] = true
 		Missoes.avancar(missao, 5)
@@ -383,7 +422,7 @@ func _physics_process(dt: float) -> void:
 		terminou.emit()
 
 func _vigiar(dt: float, p: Vector3) -> void:
-	bicho.sossego = Missoes.passo[missao] < 2 or Missoes.passo[missao] >= 5 and p.z < PORTAO.y      # antes do caminhao, so se ve ao longe
+	bicho.sossego = Missoes.passo[missao] < 2 or Missoes.passo[missao] == 2 and not provocado or Missoes.passo[missao] >= 5 and p.z < PORTAO.y      # antes do caminhao, so se ve ao longe
 	if not bicho.ativo:
 		bicho.ao_longe(dt)
 		if bicho._onde.distance_to(Vector2(p.x, p.z)) < 85 and bicho._onde.distance_to(Vector2(p.x, p.z)) > 28:
@@ -412,6 +451,8 @@ func _vigiar(dt: float, p: Vector3) -> void:
 
 func _buzinar() -> void:
 	buzina.progresso = 0
+	provocado = true
+	bicho.sossego = false
 	davi._tocar(Kit.som("buzina"), 2, 1.0)
 	if not bicho.ativo:
 		bicho.acordar(davi.global_position)
@@ -453,6 +494,7 @@ func _pegar() -> void:
 	davi._tocar(Kit.som("item"), -6, 1)
 	Missoes.avancar(missao, 3)
 	corrente.ativo = true
+	trancado.ativo = false
 	guardar()
 	legenda.emit("Alicate de corte. No baú, jaulas vazias com o símbolo da Gênesis.", 5.5)
 

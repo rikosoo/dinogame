@@ -16,6 +16,7 @@ const REGRA := "Os pequenos gritam, e o T. rex vem ver.\nAnde devagar perto dele
 
 var pequenos: Array[Vulto] = []
 var dono: Dono
+var manada: Pasto                               # a grama da praca ainda alimenta alguem
 var alarme := 0.0
 var gritos := 0
 var mesa: Ponto
@@ -77,6 +78,8 @@ func _ready() -> void:
 		v.set_meta("espera", _rng.randf_range(0, 3))
 		pequenos.append(v)
 	com_chave = pequenos[8]
+	manada = Pasto.criar(self, ["parasaurolophus", "parasaurolophus", "parasaurolophus", "stegosaurus"], [0.95, 0.88, 0.5, 0.85], Vector2(20, 24.5), 5.5)
+	manada.name = "Manada"
 	_brilho = Kit.no_osso(com_chave, "mandibula")
 	l._roda(_brilho, Vector3(0, 0.05, 0), 0.030, 0.012, l._cor(Color(1, 0.75, 0.25), 1.6))
 	l._bloco(_brilho, Vector3(0.045, 0.05, 0), Vector3(0.07, 0.012, 0.014), l._cor(Color(1, 0.75, 0.25), 1.6), false)
@@ -98,6 +101,7 @@ func _ready() -> void:
 	Missoes.avancar(missao, 0)
 	Missoes.seguida = missao
 	repor()
+	_dizer("cidade", "As casas estão trancadas, menos uma: a da porta aberta. Siga os pontos dourados.", 6.0)
 
 func _canto(i: int) -> Vector2:
 	return [Vector2(2.5, 57), Vector2(4.0, 55.5), Vector2(-3.0, 30), Vector2(16, 20), Vector2(19, 3), Vector2(30, 15), Vector2(31, 2), Vector2(26, 0), NINHO][i]
@@ -385,6 +389,28 @@ func alvo(id: String) -> Vector2:
 		7: return CORREIO + Vector2(-5.2, -0.4)
 		8: return Vector2(0, NORTE) if not fora else CORREIO + Vector2(7.4, -1.2)
 	return Vector2.INF
+
+func folha() -> Dictionary:
+	var f := super()
+	f.marcas = [["Casa aberta", CASA + Vector2(3, 0)], ["Correio", CORREIO + Vector2(5, 0)], ["Praça", LARGO], ["HOSPITAL", Vector2(-68, -20)], ["ESCOLA", Vector2(68, -20)]]
+	f.saidas = [["Aldeia do Rio", Vector2(5.8, 76)], ["O Centro", Vector2(0, NORTE)]]
+	return f
+
+## Pela avenida, e dela para o lado. Na praca, em linha reta.
+func guia(id: String) -> PackedVector2Array:
+	var a := alvo(id)
+	if a == Vector2.INF:
+		return PackedVector2Array()
+	var p := Vector2(davi.global_position.x, davi.global_position.z)
+	var praca := Rect2(6, -14, 37, 47)
+	if p.distance_to(a) < 9 or praca.has_point(p) and praca.has_point(a) or dentro(davi.global_position):
+		return PackedVector2Array([p, a])
+	var l_ := [p]
+	if absf(p.x) > 3:
+		l_.append(Vector2(0, clampf(p.y, -12, 30) if praca.has_point(p) else p.y))
+	l_.append(Vector2(0, clampf(a.y, -12, 30) if praca.has_point(a) else clampf(a.y, NORTE, 80)))
+	l_.append(a)
+	return PackedVector2Array(l_)
 
 func levando() -> Array:
 	return {4: [tr("Lata de comida")], 6: [tr("Chave do correio")], 8: [tr("Mapa da cidade")]}.get(Missoes.passo[missao], [])

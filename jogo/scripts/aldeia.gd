@@ -17,11 +17,11 @@ const CASAS := [[-2.85, 23.0, 5.0, 4.4], [2.75, 23.0, 4.6, 4.4], [0.75, 23.5, 5.
 const LADOS := {"norte": Vector2(0, -1), "leste": Vector2(1, 0), "sul": Vector2(0, 1)}
 const CORES := {"norte": Color(0.35, 0.55, 0.85), "leste": Color(0.9, 0.75, 0.25), "sul": Color(0.85, 0.25, 0.2)}
 ## A noite: quem vem e de que lados. O ultimo trecho nao tem bicho nenhum.
-const NOITE := [["deinonychus", 1], ["dilophosaurus", 1], ["carnotaurus", 1], ["deinonychus", 2], ["", 0]]
+const NOITE := [["deinonychus", 1], ["dilophosaurus", 1], ["carnotaurus", 1], ["", 0]]
 const ERROS := 3
 const QUEIMA := 12.0
 const RECARGA := 5.0
-const SEGUE := 6.0                              # a que distancia Caio solta a mao
+const SEGUE := 12.0                             # a que distancia Caio solta a mao
 
 signal salvar
 
@@ -107,6 +107,14 @@ func _com_capim(p: Vector2) -> bool:
 	if p.distance_to(FOGO) < 4.5 or p.distance_to(TORRE) < 2.2 or absf(p.x - ENFERMARIA.x) < 4.9 and absf(p.y - ENFERMARIA.y) < 3.4:
 		return false
 	return not CASAS.any(func(q: Array) -> bool: return p.distance_to(CENTRO + Vector2.from_angle(q[0]) * q[1]) < 3.5)
+
+func folha() -> Dictionary:
+	var casas := CASAS.map(func(q: Array) -> Vector2: return CENTRO + Vector2.from_angle(q[0]) * q[1])
+	var s := [["Floresta dos Sussurros", CHEGADA + Vector2(2.6, 3)]]
+	if Missoes.feita("caio"):
+		s.append(["Cidade Abandonada", PLACA])
+	return {"area": Rect2(-62, -246, 190, 186), "mato": 70, "agua": [_rio_no_mapa(-245, -58)], "vias": [caminho.map(func(q: Vector3) -> Vector2: return Vector2(q.x, q.z))],
+		"cercas": [[CENTRO, RAIO]], "casas": casas, "marcas": [["Torre", TORRE], ["Enfermaria", ENFERMARIA], ["Três chifres", _campina()]], "saidas": s}
 
 func _onde_nasce() -> Vector2:
 	return CHEGADA
@@ -264,6 +272,7 @@ func _torre() -> void:
 		for y: float in [0.5, 0.95]:
 			l._bloco(g, q[0] + Vector3(0, ALTO + y, 0), q[1], mad, false)
 		var c := StaticBody3D.new()                      # ninguem cai de la
+		c.set_meta("invisivel", true)
 		var cf := CollisionShape3D.new()
 		var cs := BoxShape3D.new()
 		cs.size = Vector3(maxf(q[1].x, 0.15), 3.0, maxf(q[1].z, 0.15))
@@ -392,10 +401,21 @@ func _fogueiras() -> void:
 			l._bola(chama, Vector3(sin(k * 2.4) * 0.75 * (1 - h), 0.5 + 2.6 * h, cos(k * 2.4) * 0.75 * (1 - h)), lerpf(0.62, 0.16, h), l._cor(Color(1, lerpf(0.55, 0.28, h), 0.08), lerpf(4.5, 2.5, h)), 1.6)
 		var luz := l._luz(g, Vector3(0, 2.6, 0), Color(1, 0.52, 0.2), 0.0, 26.0)
 		luz.distance_fade_enabled = false
+		var facho := SpotLight3D.new()                 # o clarao joga luz para fora da cerca, em quem vem
+		facho.light_color = Color(1, 0.56, 0.24)
+		facho.spot_range = 62.0
+		facho.spot_angle = 34.0
+		facho.spot_attenuation = 0.35
+		facho.light_volumetric_fog_energy = 0.5
+		facho.light_energy = 0.0
+		facho.position = Vector3(0, 3.4, 0)
+		facho.shadow_enabled = false
+		g.add_child(facho)
+		facho.look_at_from_position(_em(CENTRO + LADOS[q] * (RAIO + 6), 3.4), _em(CENTRO + LADOS[q] * (RAIO + 40), 1.2))
 		var som := Kit.fonte3d(g, 90, 6)
 		som.stream = Kit.som("fogueira")
 		chama.visible = false
-		fogueiras[q] = {"luz": luz, "chama": chama, "t": 0.0, "som": som}
+		fogueiras[q] = {"facho": facho, "luz": luz, "chama": chama, "t": 0.0, "som": som}
 
 func _uma_pessoa(qual: String, p: Vector2, olhar: Vector2, e := 1.0) -> Vulto:
 	var v := _novo(qual, _em(p), e)
@@ -523,6 +543,14 @@ func alvo(id: String) -> Vector2:
 		return PLACA
 	return Vector2.INF
 
+## Os pontos no chao, pelo caminho do vale, para o que estiver longe.
+func guia(id: String) -> PackedVector2Array:
+	var a := alvo(id)
+	var p := Vector2(davi.global_position.x, davi.global_position.z)
+	if a == Vector2.INF or p.distance_to(a) < 25 or no_alto:
+		return PackedVector2Array()
+	return Mundo.trecho(p, caminho.map(func(q: Vector3) -> Vector2: return Vector2(q.x, q.z)), a)
+
 func abrigar(p: Vector2) -> void:
 	seguro = p
 	guardar()
@@ -619,11 +647,27 @@ func _process(dt: float) -> void:
 	super(dt)
 	var tremula := 0.85 + 0.12 * sin(_t * 9.0) + 0.08 * sin(_t * 23.0)
 	_fogo.light_energy = lerpf(1.2, 2.6, _escuro) * tremula
+	var repara := false
+	for e in vindo:                                                # a vista fecha no bicho que o fogo pegou, se ele olha para la
+		if e.foge and vigiando and no_alto and is_instance_valid(e.v) and e.t - e.foi < 4.2:
+			var r: Vector3 = (e.v.global_position + Vector3.UP * 1.5 - davi.cam.global_position).normalized()
+			var o := -davi.cam.global_basis.z
+			if o.dot(r) > 0.80:
+				repara = true
+				davi.cam.yaw = lerp_angle(davi.cam.yaw, atan2(-r.x, -r.z), dt * 3.0)
+				davi.cam.pitch = lerpf(davi.cam.pitch, asin(r.y), dt * 3.0)
+	davi.cam.atento = 1.0 if repara else 0.0
 	for q: String in LADOS:
 		var f: Dictionary = fogueiras[q]
 		f.luz.light_energy = move_toward(f.luz.light_energy, 5.0 * tremula if f.t > 0 else 0.0, dt * 9.0)
+		var clarao := smoothstep(QUEIMA - 2.2, QUEIMA, f.t)       # pega fogo de uma vez, e depois assenta
+		f.facho.light_energy = move_toward(f.facho.light_energy, (50.0 + 40.0 * clarao) * tremula if f.t > 0 else 0.0, dt * 160.0)
+		for e in vindo:                                            # a luz acompanha o bicho ate ele sumir
+			if e.lado == q and e.foge and is_instance_valid(e.v) and f.t > 0:
+				f.facho.look_at(e.v.global_position + Vector3.UP * 1.6)
+		f.facho.visible = f.facho.light_energy > 0.01
 		f.chama.visible = f.t > 0
-		f.chama.scale = Vector3(1, 0.9 + 0.25 * tremula, 1)
+		f.chama.scale = Vector3(1, 0.9 + 0.25 * tremula, 1) * (1.0 + 0.7 * clarao)
 		f.chama.rotation.y += dt * 2.0
 
 func _queimar(dt: float) -> void:
@@ -678,6 +722,8 @@ func _depois_do_fim() -> bool:
 ## O que Davi leva para uma tarefa.
 func levando() -> Array:
 	var t := vigilia.levando()
+	if vigiando:
+		t.append(tr("Bichos espantados: %d de %d") % [mini(turno, NOITE.size() - 1), NOITE.size() - 1])
 	if Missoes.passo["ficaram"] == 5:
 		t.append(tr("Curativos"))
 	if Missoes.passo["antes"] == 12:
@@ -839,7 +885,10 @@ func _puxar(q: String) -> void:
 		if e.lado == q and not e.foge:
 			certo = true
 			_espantar(e)
-	if not certo:
+	if certo:
+		var faltam := NOITE.size() - 2 - turno
+		legenda.emit(tr("O fogo o segurou. Olhe ele ir embora. Faltam %d.") % faltam if faltam > 0 else tr("O fogo segurou o último."), 3.6)
+	else:
 		_errar("Fogo do lado errado. A manada se assustou.")
 
 func _aprendeu() -> void:
@@ -909,6 +958,10 @@ func _limpar_onda() -> void:
 			e.v.queue_free()
 	vindo.clear()
 
+## Quem vem passa ao lado da fogueira, nunca atras dela: da torre se ve o bicho inteiro.
+func _via(q: String, d: float) -> Vector2:
+	return CENTRO + LADOS[q] * d + (Vector2(0, -1) if q == "leste" else Vector2(1, 0)) * 11.0
+
 func _acender(sim: bool) -> void:
 	acesa = sim
 	_luz_torre.visible = sim
@@ -945,6 +998,16 @@ func _vigia(dt: float) -> void:
 			e.voz = 3.0
 		var d := v.distancia(_em(CENTRO))
 		if e.foge:
+			if e.susto > 0:                               # ve o fogo, empina e grita; so entao corre
+				e.susto -= dt
+				acabou = false
+				v.rotation.y = rotate_toward(v.rotation.y, atan2(v.global_position.x - CENTRO.x, v.global_position.z - CENTRO.y), dt * 3.0)
+				if e.susto <= 0:
+					v.ocupado = false
+					v._acao += 1
+					v.giro = 3.5
+					v.ir(_em(_via(e.lado, 82.0)), 6.2)
+				continue
 			acabou = acabou and (d > 74 or v.destino == Vector3.INF)
 			continue
 		acabou = false
@@ -964,7 +1027,7 @@ func _vigia(dt: float) -> void:
 		_limpar_onda()
 		turno += 1
 		_t_onda = 0.0
-		_pausa = _sorte.randf_range(5.0, 9.0)
+		_pausa = _sorte.randf_range(3.0, 5.0)
 
 func _mandar(especie: String, n: int) -> void:
 	var lados: Array = LADOS.keys()
@@ -975,34 +1038,37 @@ func _mandar(especie: String, n: int) -> void:
 		lados[j] = x
 	for k in n:
 		var q: String = lados[k]
-		var v := _novo(especie, _em(CENTRO + LADOS[q] * 78.0), 1.25 if especie == "deinonychus" else 1.0)
-		v.colocar(_em(CENTRO + LADOS[q] * 78.0), _em(CENTRO))
+		var v := _novo(especie, _em(_via(q, 68.0)), 1.5 if especie == "deinonychus" else 1.25)
+		v.colocar(_em(_via(q, 68.0)), _em(CENTRO))
 		v.visible = false
 		var s: float = [34.0, 30.0, 25.0, 18.0][Nivel.atual]
-		v.ir(_em(CENTRO + LADOS[q] * RAIO), 46.0 / s)
+		v.ir(_em(_via(q, RAIO - 2)), 38.0 / s)
 		if k:                                         # o segundo so parte depois
 			v.set_physics_process(false)
 			get_tree().create_timer(k * (RECARGA + 2.0), false, true).timeout.connect(func() -> void:
 				if is_instance_valid(v):
 					v.set_physics_process(true))
-		vindo.append({"v": v, "lado": q, "t": -k * (RECARGA + 2.0), "foge": false, "voz": 0.0})
+		vindo.append({"v": v, "lado": q, "t": -k * (RECARGA + 2.0), "foge": false, "voz": 0.0, "susto": 0.0, "foi": 0.0})
 
 func _espantar(e: Dictionary) -> void:
 	e.foge = true
+	e.foi = e.t
 	var v: Vulto = e.v
 	v.falar({"deinonychus": "assobio", "dilophosaurus": "chiado", "carnotaurus": "urro"}[v.especie], 6)
-	v.giro = 3.5
-	v.ir(_em(CENTRO + LADOS[e.lado] * 80.0), 6.0)
+	e.susto = 1.7
+	v.parar()
+	v.ocupado = false
+	v._acao += 1
+	v.agir("Rugir" if v.anim.has_animation("Rugir") else "Alerta")
 
 func _errar(texto: String) -> void:
 	if Nivel.paz():
 		return
 	erros += 1
-	legenda.emit(texto, 3.0)
+	legenda.emit(tr(texto) + "  " + tr("Erro %d de %d.") % [erros, ERROS], 3.4)
 	if erros < ERROS:
 		return
-	_limpar_onda()                                    # a noite recomeca
-	turno = 0
+	_limpar_onda()                                    # repete so este bicho: o que ja foi espantado nao volta
 	erros = 0
 	_t_onda = 0.0
 	_pausa = 9.0
@@ -1039,6 +1105,8 @@ func _silencio(dt: float) -> void:
 		legenda.emit("— Davi. Eu estou aqui embaixo.", 4.0)
 	if _t_onda < 5.0:
 		return
+	if claro and _t_onda > 6.5:
+		_dizer("cala", "Apague a lamparina e a lanterna, e fique parado até os insetos voltarem.", 5.5)
 	if claro or mexe:
 		exposto += dt * (1.0 if claro else 0.6) * Nivel.sente()
 		quieto = maxf(0.0, quieto - dt)
@@ -1059,11 +1127,6 @@ func _silencio(dt: float) -> void:
 			_vulto_branco.parar()
 			_t_onda = 0.0
 			_errar("Ela sabe onde você está. Apague tudo e não se mexa.")
-			if turno == 0:                             # terceiro erro: a noite voltou ao comeco
-				calou = false
-				_vulto_branco.visible = false
-				for q: String in LADOS:
-					cordas[q].ativo = true
 		return
 	quieto += dt
 	_vulto_branco.parar()
@@ -1129,14 +1192,16 @@ func _levar_caio(dt: float, p: Vector3) -> void:
 			_dizer("abaixa", "Agachado, eles se incomodam menos. Se um levantar a cabeça, pare.", 6.0)
 		return
 	if de_mao:
-		_corre = _corre + dt if davi.mov.correndo_de_fato() else 0.0
-		if _corre > 0.35 or d > SEGUE:
+		# so perto da manada correr solta a mao; fora dali ele corre junto
+		var entre := Vector2(p.x, p.z).distance_to(_campina()) < 27.0
+		_corre = _corre + dt if entre and davi.mov.correndo_de_fato() else 0.0
+		if _corre > 0.6 or d > SEGUE:
 			_soltar_caio("espera", "CAIO — Espera!")
 			return
 		var baixo := davi.mov.agachado
 		var alvo_ := p + (caio.global_position - p).normalized() * 1.25
 		if d > 1.7:
-			caio.ir(Vector3(alvo_.x, 0, alvo_.z), clampf((d - 0.6) * 1.5, 0.9, 2.6))
+			caio.ir(Vector3(alvo_.x, 0, alvo_.z), clampf((d - 0.6) * 1.7, 0.9, 6.5))
 		elif d < 1.35:
 			caio.parar()
 		var anda := caio.destino != Vector3.INF

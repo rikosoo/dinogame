@@ -180,10 +180,20 @@ func _segurar() -> void:
 			lugar.add_child(m)
 	_camada(_vista)
 
+const SEGURA := 0.35            # menos que isso larga o gravador no chao; mais, toca na mao
+var tocando := 0.0              # ha quanto tempo ele segura o botao
+var ouvido := ""                # o ultimo som ao alcance que ele ja tinha, so para a tela dizer
+var _ouvido_t := 0.0
+var _fala := AudioStreamPlayer.new()
+var _chama_t := 0.0
+
 func _ouvir_animal(_especie: String, som: String, pos: Vector3) -> void:
-	if Missoes.sons.has(som) and not davi.get_parent() is Treino:      # essa ele ja tem
+	if not Mochila.FITAS.has(som) or not Mochila.tem("gravador") or pos.distance_to(davi.global_position) >= 70:
 		return
-	if Mochila.FITAS.has(som) and Mochila.tem("gravador") and pos.distance_to(davi.global_position) < 70:
+	if Missoes.sons.has(som) and not davi.get_parent() is Treino:      # essa ele ja tem
+		ouvido = som
+		_ouvido_t = 4.0
+	else:
 		chamado = som
 		_chamado_t = 6.0
 
@@ -212,8 +222,12 @@ func _physics_process(dt: float) -> void:
 	_chamado_t -= dt
 	if _chamado_t < 0:
 		chamado = ""
+	_ouvido_t -= dt
+	if _ouvido_t < 0:
+		ouvido = ""
 	_lanterna(dt)
 	if not davi.controle:
+		_calar()
 		mirando = false
 		binoculo = false
 		progresso = 0
@@ -229,13 +243,15 @@ func _physics_process(dt: float) -> void:
 			ponto.usar(dt, Input.is_action_just_pressed("pegar"))
 	elif alvo and Input.is_action_just_pressed("pegar"):
 		_pegar()
-	if chamado != "" and Input.is_action_just_pressed("gravar"):
-		Mochila.fita = chamado
-		_tocar("clique")
-		dica.emit(tr("Gravado: %s") % tr(Mochila.FITAS[chamado]) + "\n" + tr("Com o gravador na mão, [R] escolhe qual som tocar."))
-		chamado = ""
-		Mochila.mudou.emit()
-	if Mochila.atual == "gravador" and Mochila.tem("gravador") and Input.is_action_just_pressed("fita"):
+	var na_mao := Mochila.atual == "gravador" and Mochila.tem("gravador")
+	if Input.is_action_just_pressed("gravar"):
+		if chamado != "":
+			_captar()
+		elif na_mao:
+			Mochila.captar = not Mochila.captar
+			_tocar("clique")
+	if na_mao and not Mochila.captar and Input.is_action_just_pressed("fita"):
+		_calar()
 		Mochila.trocar_fita(1)
 		_tocar("clique", -10)
 	for i in 4:
@@ -256,6 +272,8 @@ func _physics_process(dt: float) -> void:
 
 func _usar(dt: float) -> void:
 	var q: String = Mochila.atual
+	if q != "gravador" or not Mochila.tem(q) or binoculo or davi.carregando:
+		_calar()
 	if binoculo or davi.carregando or not Mochila.tem(q):
 		mirando = false
 		progresso = 0
@@ -268,8 +286,7 @@ func _usar(dt: float) -> void:
 				mirando = false
 				arremessar()
 		"gravador":
-			if Input.is_action_just_pressed("usar"):
-				largar_gravador()
+			_usar_gravador(dt)
 		"curativo":
 			if Input.is_action_pressed("usar") and davi.ferimentos > 0 and davi.mov.velocidade() < 0.3:
 				if progresso == 0:
@@ -290,6 +307,58 @@ func arremessar() -> void:
 		_tocar("sinalizador_acende", -2)
 	Arremesso.lancar(davi.get_parent(), q, _origem(), _impulso())
 	Mochila.por(q, -1)
+
+## Captar: o botao grava o que acabou de soar. Reproduzir: um toque larga no chao, tocando; segurar toca na mao.
+func _usar_gravador(dt: float) -> void:
+	if Mochila.captar:
+		_calar()
+		if Input.is_action_just_pressed("usar"):
+			if chamado != "":
+				_captar()
+			else:
+				_tocar("clique", -10)
+				dica.emit(tr("Esse som você já tem.") if ouvido != "" else tr("Nada para captar agora. Espere um animal chamar."))
+		return
+	if Input.is_action_just_pressed("usar"):
+		tocando = 0.001
+	elif tocando > 0:
+		if not Input.is_action_pressed("usar"):
+			var curto := tocando < SEGURA
+			_calar()
+			if curto:
+				largar_gravador()
+			return
+		tocando += dt
+		if tocando < SEGURA:
+			return
+		if not _fala.is_inside_tree():
+			_fala.volume_db = 0
+			add_child(_fala)
+		if not _fala.playing:
+			_fala.stream = Kit.som(Mochila.fita)
+			_fala.play()
+		_chama_t -= dt
+		if _chama_t < 0:
+			_chama_t = 2.0
+			Ruido.distrair(davi.global_position, 30, Mochila.fita)
+
+func _calar() -> void:
+	tocando = 0.0
+	_chama_t = 0.0
+	if _fala.playing:
+		_fala.stop()
+
+func _captar() -> void:
+	Mochila.fita = chamado
+	_tocar("clique")
+	dica.emit(tr("Gravado: %s") % tr(Mochila.FITAS[chamado]) + "\n" + tr("Com o gravador na mão, [R] escolhe qual som tocar."))
+	chamado = ""
+	Mochila.captar = false             # ja fica pronto para tocar o que captou
+	Mochila.mudou.emit()
+
+func _exit_tree() -> void:
+	if not _fala.is_inside_tree():
+		_fala.free()
 
 func largar_gravador() -> void:
 	_tocar("clique")
@@ -390,6 +459,18 @@ func enquadrado(v: Vulto) -> Vector2:
 		return Vector2.ZERO
 	return Vector2(dentro / 10.0, clampf(maxf(ate.x - de.x, ate.y - de.y) / 0.28, 0, 1))
 
+## O que tapa a vista entre os dois pontos. As paredes invisiveis, que so barram o corpo, nao contam.
+func _na_frente(de: Vector3, ate: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(de, ate, 1)
+	var fora: Array[RID] = []
+	for i in 6:
+		q.exclude = fora
+		var h := get_world_3d().direct_space_state.intersect_ray(q)
+		if not h or not h.collider.has_meta("invisivel"):
+			return h
+		fora.append(h.rid)
+	return {}
+
 ## Animal a vista, perto do centro da tela e sem nada na frente: a pagina dele vai enchendo.
 func _observar(dt: float) -> void:
 	observado = ""
@@ -406,7 +487,7 @@ func _observar(dt: float) -> void:
 		var k := (-c.global_basis.z).dot(d.normalized())
 		if d.length() > longe or k < melhor:
 			continue
-		var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c.global_position, p, 1))
+		var h := _na_frente(c.global_position, p)
 		if h and h.position.distance_to(p) > 2.5 * v.scale.x + 0.5:
 			continue
 		melhor = k

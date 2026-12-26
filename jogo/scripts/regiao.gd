@@ -40,6 +40,10 @@ func _devolver() -> void:
 	for f in get_tree().get_nodes_in_group("fogo"):
 		f.queue_free()
 
+## O que o mapa de papel desenha deste lugar: area, ruas, vias, agua, casas, marcas e saidas. Vazio: nao ha planta.
+func folha() -> Dictionary:
+	return {}
+
 func altura(_x: float, _z: float) -> float:
 	return 0.0
 
@@ -70,6 +74,7 @@ func _parede(centro: Vector3, tam: Vector3, giro := 0.0) -> StaticBody3D:
 	c.add_child(f)
 	c.position = centro
 	c.rotation.y = giro
+	c.set_meta("invisivel", true)
 	add_child(c)
 	return c
 

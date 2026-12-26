@@ -12,6 +12,9 @@ func _ready() -> void:
 	if a[1].begins_with("tra_"):
 		await _travessia(a)
 		return
+	if a[1].begins_with("rel_"):
+		await _relato(a)
+		return
 	if a[1].begins_with("a_"):
 		await _aldeia(a)
 		return
@@ -1295,3 +1298,77 @@ func _novidade(n: String) -> void:
 	_ui._objetivo = 9
 	_ui._feito = 0.0
 	_ui._aviso.text = ""
+
+## rel_*: mapa de cada regiao, menu da pausa, clarao da vigia, manadas e gravador, dentro do jogo de verdade.
+func _relato(a: PackedStringArray) -> void:
+	Missoes.arquivo = "user://teste_foto.dat"
+	Missoes.zerar()
+	Missoes.gravar = false
+	Caderno.gravar = false
+	Partidas.pasta = "user://teste_f_"
+	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7}
+	var ordem := {1: "amanhecer", 5: "ficaram", 7: "estrada", 8: "mesa", 9: "sirene"}
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
+	j.qual_cena = cenas[a[1].split(",")[0]]
+	for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa"]:
+		if id == ordem[j.qual_cena]:
+			break
+		Missoes.passo[id] = Missoes.total(id)
+	add_child(j)
+	Missoes.gravar = false
+	await get_tree().create_timer(2.5).timeout
+	for n in a[1].split(","):
+		var c: Node3D = j.cena
+		var d: Davi = c.davi
+		j.ui._preto.color.a = 0
+		j.ui._ajuda.visible = false
+		j.ui._titulo.visible = false
+		j.ui._sub.visible = false
+		var por := func(x: float, z: float, yaw: float, pitch: float) -> void:
+			d.global_position = c._em(Vector2(x, z), 0.05)
+			d.rotation.y = yaw
+			d.cam.yaw = yaw
+			d.cam.pitch = pitch
+			d.reset_physics_interpolation()
+		j.ui.mapa.visible = false
+		get_tree().paused = false
+		match n:
+			"rel_vale", "rel_aldeia", "rel_planicie", "rel_cidade", "rel_centro": j._mapa(true)
+			"rel_pausa": j._pausar(true)
+			"rel_controles":
+				j._pausar(true)
+				j._ver_controles()
+			"rel_praca": por.call(8.5, 27.0, -1.65, -0.02)
+			"rel_manada": por.call(-3.0, 106.0, 1.2, -0.02)
+			"rel_grava", "rel_capta":
+				por.call(-3.0, 106.0, 1.2, -0.02)
+				Mochila.por("gravador", 1)
+				for t: String in ["assobio", "rugido", "trombone"]:
+					Mochila.fita = t
+				Mochila.escolher("gravador")
+				Mochila.captar = n == "rel_capta"
+				if n == "rel_capta":
+					await get_tree().create_timer(0.5).timeout
+					d.ferramentas._ouvir_animal("", "alarme", d.global_position)
+			"rel_vigia", "rel_foge":
+				Missoes.passo["ficaram"] = 3
+				c._noite_em(1)
+				c._subir()
+				c._comecar_vigia()
+				c.turno = 2
+				c._t_onda = 99.0
+				await get_tree().create_timer(1.0).timeout
+				var e: Dictionary = c.vindo[0]
+				e.v.colocar(c._em(c._via(e.lado, c.RAIO + 11)), c._em(c.CENTRO))
+				d.cam.yaw = atan2(-c.LADOS[e.lado].x, -c.LADOS[e.lado].y) - (0.30 if e.lado != "leste" else -0.32)
+				d.cam.pitch = -0.12
+				c.recarga = 0.0
+				c._puxar(e.lado)
+				await get_tree().create_timer(1.1 if n == "rel_vigia" else 3.2).timeout
+				var fc: SpotLight3D = c.fogueiras[e.lado].facho
+				print("WARN luz ", fc.light_energy, fc.visible, fc.global_position, -fc.global_basis.z, " bicho ", e.v.global_position, e.v.visible, e.v.anim.current_animation, " cam ", d.cam.global_position, " fumo ", c.fogueiras[e.lado].t)
+		await get_tree().create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
