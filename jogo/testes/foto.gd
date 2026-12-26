@@ -259,6 +259,35 @@ func _foto(n: String) -> void:
 			if n == "min_estouro":
 				Engine.time_scale = 0.22
 				k.explodir(8)
+		"tea_palco", "tea_varal", "tea_conta", "tea_sombra", "tea_saida", "tea_atras", "tea_lanterna", "tea_sem":
+			var k := campo.lugares.teatro
+			Missoes.passo["teatro"] = {"tea_palco": -1, "tea_varal": 1, "tea_conta": 1, "tea_sombra": 2, "tea_saida": 3, "tea_atras": 3, "tea_lanterna": 5, "tea_sem": 5}[n]
+			Missoes.teatro = "levou" if n == "tea_lanterna" else ""
+			Missoes.seguida = "teatro"
+			k.repor()
+			_ui._aviso.text = ""
+			var o := Teatro.CENTRO
+			var v: Array = {"tea_palco": [2.2, 9.2, 0.25, -0.02], "tea_varal": [1.7, 6.6, -0.35, -0.12], "tea_conta": [0.9, 6.0, 0.08, 0.02], "tea_sombra": [-0.4, 5.3, -0.95, 0.10], "tea_saida": [0.8, 4.6, 0.05, 0.02], "tea_atras": [3.2, -10.4, 2.35, -0.14], "tea_lanterna": [-6.0, 2.0, 1.4, -0.75], "tea_sem": [-6.0, 2.0, 1.4, -0.75]}[n]
+			_por(o.x + v[0], o.y + v[1], v[2], v[3], true)
+			campo.davi._facho.visible = n in ["tea_lanterna", "tea_sem"]
+			if n == "tea_conta":
+				k.na_maquina = "menino"
+				k._mostra = 9.0
+			if n == "tea_saida":
+				k._saida = 8.8
+			if n == "tea_sombra":
+				k._cabeca.rotation.y = -0.95
+				k.dilo.ativar(k._chao(Teatro.MAQUINA + Vector2(0.95, -0.55).normalized() * 12.5), campo.davi.global_position)
+				k.dilo.set_physics_process(false)
+				k.dilo.anim.play("Alerta")
+				k.dilo.anim.seek(0.4, true)
+				k.dilo.anim.pause()
+				k.girar.ativo = true
+			for i in 8:
+				if n == "tea_sombra":
+					k._gira = 2.0
+					campo.davi.cam.yaw = -0.95
+				k.vigiar(0.1, campo.davi.global_position)
 		"bal_placa", "bal_bote", "bal_meio", "bal_show", "bal_nomes":
 			var k := campo.lugares.balsa
 			Missoes.passo["balsa"] = {"bal_placa": -1, "bal_bote": 0, "bal_meio": 3, "bal_show": 4, "bal_nomes": 5}[n]

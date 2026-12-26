@@ -13,6 +13,7 @@ var perto_de := Vector3.INF     # manada que resolveu seguir
 var longe_de: Array = []        # [centro, raio]: abrigos e o comeco do jogo
 var trava := 0.0                # a menos disto do alvo a investida nao corrige mais o rumo
 var chega := 9.0                # a que distancia do barulho ele para e olha
+var afoito := false             # perdeu o medo da lanterna
 var sossego := false            # em trechos guiados ninguem se mete
 var pedradas := 0               # nesta investida
 var _parada := 0.0
@@ -80,6 +81,16 @@ func visitar(r: Array) -> void:
 	_parada = 0.0
 	ativar(Vector3(r[0][0], 0, r[0][1]), Vector3(r[1][0], 0, r[1][1]))
 
+## Um ponto a mais de 60 m do jogador, o mais em frente possivel.
+func _saida_de(p: Vector3) -> Array:
+	var fora := Vector2(global_position.x - p.x, global_position.z - p.z).normalized()
+	for g: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var q := Vector2(p.x, p.z) + fora.rotated(g) * 66.0
+		var l := limitar(Vector3(q.x, 0, q.y))
+		if absf(l.x) < 232 and l.z > -84 and l.z < 88 and l.distance_to(Vector3(p.x, 0, p.z)) > 56:
+			return [l.x, l.z]
+	return [_rota_dele[0][0], _rota_dele[0][1]]
+
 func _ir_embora() -> void:
 	rota = _rota_dele
 	_rota_dele = []
@@ -128,9 +139,13 @@ func _physics_process(dt: float) -> void:
 	t += dt
 	if not _rota_dele.is_empty():
 		visita -= dt
-		if visita <= 0 and rota.size() > 1:           # ja passou: segue so para longe
-			rota = [rota[-1]]
+		if estado == DESISTE:                         # espantado nao volta a passar por perto
+			visita = minf(visita, 0.0)
+		if visita <= 0 and estado == ROTINA and (rota.size() > 1 or distancia(Vector3(rota[0][0], 0, rota[0][1])) < 5.0):
+			rota = [_saida_de(davi.global_position)]
 			i = 0
+			parar()
+			_parada = 0.0
 		if (visita <= 0 or estado == DESISTE and t > 4.0) and not cacando() and distancia(davi.global_position) > 48:
 			_ir_embora()
 			return
@@ -231,11 +246,11 @@ func _alertar() -> void:
 
 ## Encarado com luz, perde a coragem: vale desde a hora em que ele repara no jogador, de pe ou agachado.
 func _luz_nos_olhos(dt: float) -> bool:
-	if especie not in ["dilophosaurus", "deinonychus"] or _golpe >= 0 or davi.morto:
+	if afoito or especie not in ["dilophosaurus", "deinonychus"] or _golpe >= 0 or davi.morto:
 		return false
-	var olhando := davi.lanterna() and distancia(davi.global_position) < 16 and davi.encara(global_position + Vector3.UP * centro(), 0.93)
+	var olhando := davi.lanterna() and distancia(davi.global_position) < (26 if Missoes.teatro == "levou" else 16) and davi.encara(global_position + Vector3.UP * centro(), 0.93)
 	_encarado = _encarado + dt if olhando else maxf(0.0, _encarado - dt * 0.5)
-	if _encarado <= (0.8 if _rota_dele.is_empty() else 0.5):
+	if _encarado <= (0.3 if Missoes.teatro == "levou" else 0.8 if _rota_dele.is_empty() else 0.5):
 		return false
 	_encarado = 0.0
 	falar(VOZ[especie], 4)

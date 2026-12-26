@@ -118,6 +118,9 @@ const LISTA := {
 	"minas": {"nome": "O Último Passo", "pista": Minas.ENTRADA,
 		"fim": "Inácio esperou quatro metros por uma pedra. Davi levou.",
 		"passos": ["Pegue o aparelho e as bandeiras, na tábua da entrada.", "Ache cinco minas. Quanto mais perto, mais depressa o aparelho apita. Se ouvir um clique, não tire o pé.", "Vá até o homem sentado no meio do campo.", "Traga uma pedra. A mais perto está a quatro metros dele.", "Ponha a pedra no lugar de Inácio.", "O Carnotauro vem vindo. Deixe uma bandeira entre você e ele.", "Decida, na entrada: estoure todas as minas ou deixe as bandeiras."]},
+	"teatro": {"nome": "Teatro de Sombras", "pista": Teatro.MAQUINA,
+		"fim": "Oito crianças saíram da mata. Cecília ficou girando a manivela.",
+		"passos": ["Ache as quatro figuras de papel que as crianças esconderam em volta do lençol.", "Ponha as figuras na máquina, na ordem do cartaz.", "Este Dilofossauro perdeu o medo de lanterna. Segure a manivela e vire a sombra grande para ele, três vezes.", "Há uma sombra no lençol que não é de papel. Veja quem está atrás dele.", "Decida, na máquina: leve a figura grande ou deixe a sombra ali."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -168,6 +171,7 @@ var fita := ""                   # Antes do Silencio: "levou" a fita a Tome ou "
 var matraca := ""                # Os Cinco de Helena: "deixou" com ela ou "levou"
 var rui := ""                    # Quem Responde: "vigia" ou "casa"
 var balsa := ""                  # O Balseiro: "amarrou" a corda no sino ou "soltou"
+var teatro := ""                 # Teatro de Sombras: "levou" ou "deixou"
 var minas := ""                  # O Ultimo Passo: "limpou" ou "deixou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
 var itens := {}                  # coisas achadas para uma tarefa: "volante", "alicate_torre"...
@@ -203,6 +207,7 @@ func zerar() -> void:
 	rui = ""
 	balsa = ""
 	minas = ""
+	teatro = ""
 	cacadores_no_mapa = []
 	itens = {}
 	rex_no_mapa = Vector2.INF
@@ -246,6 +251,7 @@ func aplicar(v: Dictionary) -> void:
 	rui = v.get("rui", "")
 	balsa = v.get("balsa", "")
 	minas = v.get("minas", "")
+	teatro = v.get("teatro", "")
 	itens = v.get("itens", {}).duplicate()
 
 func salvar() -> void:
@@ -256,7 +262,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "itens": itens.duplicate(), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "itens": itens.duplicate(), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -380,6 +386,7 @@ func alvo(id: String) -> Vector2:
 		"rui": return [Vector2(180, -67), Rui.CAIXAS[1], Rui.JAULA, Rui.ESTRADA, Rui.ESTRADA][p]
 		"balsa": return [Balsa.BOTE, Balsa.A, Balsa.boia(), Balsa.boia(), Balsa.B, Balsa.NOMES, Balsa.B][p]
 		"minas": return [Minas.ENTRADA, Minas.CENTRO, Minas.INACIO, Minas.PEDRA, Minas.INACIO, Minas.CENTRO, Minas.ENTRADA][p]
+		"teatro": return [Teatro.MAQUINA, Teatro.MAQUINA, Teatro.MAQUINA, Vector2.INF if Teatro.espera_ver else Teatro.ATRAS, Teatro.MAQUINA][p]
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

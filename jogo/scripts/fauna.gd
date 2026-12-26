@@ -218,11 +218,13 @@ func _avisar(e: String) -> void:
 
 func vigiar(dt: float, p: Vector3) -> void:
 	var onde := Vector2(p.x, p.z)
-	var calma: bool = not ligados or campo.licoes.em != "" or campo.lugares.cinco.em_cena() or campo.lugares.rui.em_cena() or campo.lugares.balsa.em_cena() or campo.lugares.minas.em_cena() or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
+	var calma: bool = not ligados or campo.licoes.em != "" or campo.lugares.cinco.em_cena() or campo.lugares.rui.em_cena() or campo.lugares.balsa.em_cena() or campo.lugares.minas.em_cena() or campo.lugares.teatro.em_cena() or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
 	_respiro = 35.0 if campo.bando.ativo else maxf(0.0, _respiro - dt)
 	calma = calma or _respiro > 0
+	# na primeira missao a trilha ja tem o T. rex, o bando e o lago: o Carnotauro nao caca quem anda por ela
+	var primeira: bool = not Missoes.feita("principal") and absf(p.x - campo.trilha(p.z)) < 9.0
 	for c in cacadores:
-		c.sossego = calma
+		c.sossego = calma or (primeira and c.especie == "carnotaurus")
 		if c.ativo:
 			if c.lugar().distance_to(onde) > SOME or not ligados:
 				c.dormir()

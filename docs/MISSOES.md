@@ -54,6 +54,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | 10 | Cabo de bateria | Na mesa do salão da central |
 | 12 | Volante da comporta | Dentro da casa de bombas |
 | 17 | Correia e pilhas | Na cabana de Lia |
+| Teatro de Sombras | Quatro figuras de papel; a grande vai para a lanterna | Escondidas em volta do lençol |
 | O Último Passo | Detector com bandeiras e pedra pesada | Na tábua da entrada e a quatro metros de Inácio |
 | O Balseiro | Roldana e caderno de Damião | Ao lado do bote virado e na boia do sino |
 | Quem Responde | Rádio do caçador e pé de cabra | Com o morto junto da estrada e na caixa a leste |
@@ -70,6 +71,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
 - **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 20.
 - **As cinco lições** (Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente) ficam no caminho da missão 2. Os desenhos são de Iara criança, e ela fala deles na missão 17 se Davi os tiver achado.
+- **Teatro de Sombras** mostra o mesmo medo pelo lado das crianças: uma história contada para que ninguém olhasse para trás.
 - **O Último Passo** mostra que a Gênesis fechou a região para os dois lados, e que a saída foi aberta por gente comum, um metro por vez.
 - **O Balseiro** mostra a noite do colapso pelo lado de quem fugiu a pé, e que um som pode salvar gente: o contrário das caixas dos caçadores.
 - **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 19.

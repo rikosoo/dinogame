@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -6806,7 +6806,9 @@ func novidades() -> void:
 					ok("nasce longe e em bom lugar", onde.distance_to(lugar) > 32 and v.ativo, "%s a %.0f m" % [lugar, onde.distance_to(lugar)])
 					var perto := 99.0
 					d.baixo = true
-					for i in 900:
+					for i in 2400:                    # 90 s de jogo, pelo relogio dele: sob carga o do teste corre mais
+						if v.visita < -58.0:
+							break
 						await _seg(0.1)
 						perto = minf(perto, v.distancia(d.global_position))
 						if i % 60 == 0:
@@ -6903,3 +6905,141 @@ func _nov_trofeus() -> void:
 	ok("todas de novo", Missoes.visiveis().size() == n)
 	Missoes.zerar()
 	Caderno.visto = visto
+
+## Teatro de Sombras. "" faz tudo e leva a figura; "erros": ordem errada, lanterna, morte, e deixa a sombra; "paz".
+func teatro() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	var m := Teatro.MISSAO
+	var c := Campo.new()
+	add_child(c)
+	var falas := []
+	var disse := func(x: String) -> bool: return falas.any(func(f: String) -> bool: return x in f)
+	c.legenda.connect(func(x: String, _s: float) -> void: falas.append(x))
+	c.fauna.ligados = false
+	var k := c.lugares.teatro
+	var d := c.davi
+	var aqui := func() -> Vector2: return Vector2(d.global_position.x, d.global_position.z)
+	await _seg(0.5)
+	d.reviver(k._chao(Teatro.CENTRO + Vector2(7, 6), 0.1), 0)
+	await _seg(0.4)
+	await _ate_ponto(c, Teatro.MAQUINA + Vector2(-1.3, 1.6), false, 8)
+	ok("lê o cartaz", await _segurar(c, k.cartaz) and Missoes.passo[m] == 0 and disse.call("Hoje, às oito"), str(d.global_position))
+	for n: String in Teatro.FIGURAS:
+		var onde: Vector2 = Teatro.CENTRO + Teatro.ONDE[n]
+		var dir: Vector2 = (Teatro.CENTRO - onde).normalized()
+		for i in 3:
+			await _ate_ponto(c, onde + dir * 1.5, false, 12)
+		ok("acha a figura " + n, await _segurar(c, k.pegar[n]) and not k.pegar[n].visible, str(aqui.call() - onde))
+	ok("as quatro abrem a máquina", Missoes.passo[m] == 1 and c.levando().has("Figuras de papel") and disse.call("oito nomes"))
+	await _ate_ponto(c, Teatro.MAQUINA + Vector2(2.9, 1.9), false, 14)
+	if como == "erros":
+		ok("a figura errada não conta", await _segurar(c, k.por["trex"]) and k._posta == 0 and disse.call("ainda não"))
+		await _seg(3)
+	for n: String in Teatro.FIGURAS:
+		var x: float = k.por[n].global_position.x
+		await _ate_ponto(c, Vector2(x, k.por[n].global_position.z + 1.4), false, 4)
+		var foi := await _segurar(c, k.por[n])
+		await _seg(0.8)
+		ok("põe " + n, foi and k.na_maquina == n and k._luz > 0.9 and float(k._pano.get_shader_parameter("luz")) > 0.9 and disse.call(Teatro.CONTA[n]), "%s %.1f" % [k.na_maquina, k._luz])
+		await _seg(5.6)
+	await _seg(1.5)
+	ok("a história acaba e o chiado vem", Missoes.passo[m] == 2 and disse.call("Um chiado na mata") and k.girar.ativo)
+	await _ate_ponto(c, Teatro.MAQUINA + Vector2(0, 1.7), false, 6)
+	if como == "erros":
+		d._facho.visible = true
+		for i in 200:
+			await _seg(0.1)
+			if k.dilo.ativo:
+				_virar(d, k.dilo.global_position)
+			if d.morto or d.ferimentos > 0:
+				break
+		ok("este não teme a lanterna", d.ferimentos > 0 or d.morto, Predador.NOMES[k.dilo.estado])
+		if not d.morto:
+			d.ferir(9, d.global_position, "")
+		await _seg(2)
+		c.renascer()
+		await _seg(1)
+		ok("a morte volta ao teatro, sem o bicho", not d.morto and Missoes.passo[m] == 2 and k.vez == 0 and not k.dilo.ativo and aqui.call().distance_to(Teatro.SEGURO) < 3, str(aqui.call()))
+		c._tregua = 0
+		d._facho.visible = false
+		await _ate_ponto(c, Teatro.MAQUINA + Vector2(0, 1.7), false, 6)
+	var t := 0.0
+	var veio := []
+	var viu := 0.0
+	while Missoes.passo[m] == 2 and t < 150 and not d.morto:
+		await _seg(0.05)
+		t += 0.05
+		if k.dilo.ativo and k.dilo.estado != Predador.DESISTE:
+			if veio.size() <= k.vez:
+				veio.append(int(rad_to_deg((Vector2(k.dilo.global_position.x, k.dilo.global_position.z) - Teatro.CENTRO).angle())))
+			var v: Vector3 = k.dilo.global_position - d.global_position
+			d.cam.yaw = rotate_toward(d.cam.yaw, atan2(-v.x, -v.z), 0.05 * 3.5)
+			Input.action_press("pegar")
+			viu = maxf(viu, float(k._nevoa.get_shader_parameter("forca")))
+		else:
+			Input.action_release("pegar")
+	_soltar()
+	ok("a sombra o espanta três vezes", Missoes.passo[m] == 3 and d.ferimentos == 0 and veio.size() == 3, "%.0f s, de %s, feridas %d, morto %s" % [t, veio, d.ferimentos, d.morto])
+	ok("a sombra apareceu na névoa", viu > 0.9, "%.2f" % viu)
+	await _seg(10)
+	ok("a máquina gira sozinha, e uma sombra fica", k._saida > 9 and float(k._pano.get_shader_parameter("tem_outra")) > 0.9 and float(k._pano.get_shader_parameter("luz")) > 0.9)
+	for q: Vector2 in [Teatro.CENTRO + Vector2(5.0, -1), Teatro.CENTRO + Vector2(4.8, -8.0), Teatro.ATRAS + Vector2(0.8, -1.7)]:
+		await _ate_ponto(c, q, false, 10)
+	ok("lê o diário", await _segurar(c, k.diario) and Missoes.passo[m] == 4, str(aqui.call() - Teatro.ATRAS))
+	await _seg(18)
+	ok("os nove nomes", disse.call("saiu") and disse.call("nono nome"))
+	for q: Vector2 in [Teatro.CENTRO + Vector2(4.8, -8.0), Teatro.CENTRO + Vector2(5.0, -1), Teatro.MAQUINA + Vector2(-0.8 if como == "erros" else 0.8, 1.9)]:
+		await _ate_ponto(c, q, false, 10)
+	var outro: Cacador = c.fauna.cacadores.filter(func(x: Cacador) -> bool: return x.especie == "dilophosaurus")[0]
+	c.fauna.ligados = true
+	if como == "erros":
+		ok("deixa a sombra", await _segurar(c, k.deixar) and Missoes.feita(m) and Missoes.teatro == "deixou" and k.girar.ativo and d._facho.light_projector == null)
+		outro.ativar(k._chao(Teatro.CENTRO + Vector2(16, 2)), d.global_position)
+		outro.longe_de = []
+		c._tregua = 0
+		await _seg(0.05)
+		outro.ultimo = d.global_position
+		outro.mudar(Predador.ATAQUE)
+		for i in 90:
+			var v: Vector3 = outro.global_position - d.global_position
+			d.cam.yaw = atan2(-v.x, -v.z)
+			Input.action_press("pegar")
+			await _seg(0.05)
+			if outro.estado == Predador.DESISTE:
+				break
+		_soltar()
+		ok("depois ela ainda espanta quem vier", outro.estado == Predador.DESISTE and d.ferimentos == 0, Predador.NOMES[outro.estado])
+	else:
+		ok("leva a figura", await _segurar(c, k.levar) and Missoes.feita(m) and Missoes.teatro == "levou" and d._facho.light_projector != null and not k.girar.ativo)
+		var guardado := bytes_to_var(var_to_bytes(Missoes.dados())) as Dictionary
+		Missoes.zerar()
+		ok("jogo novo não lembra", Missoes.teatro == "")
+		Missoes.aplicar(guardado)
+		ok("a partida guardada lembra", Missoes.teatro == "levou" and Missoes.feita(m))
+		d.reviver(k._chao(Vector2(150, 40), 0.1), 0)
+		d._facho.visible = true
+		await _seg(0.5)
+		outro.longe_de = []
+		c._tregua = 0
+		await _seg(0.05)
+		outro.ativar(k._chao(Vector2(150, 18)), d.global_position)
+		outro.ultimo = d.global_position
+		outro.mudar(Predador.ALERTA)
+		var s := -1.0
+		for i in 60:
+			outro.sossego = false
+			_virar(d, outro.global_position)
+			await _seg(0.05)
+			if outro.estado == Predador.DESISTE:
+				s = i * 0.05
+				break
+		ok("a sombra na lanterna espanta de longe", s >= 0 and outro.distancia(d.global_position) > 14, "%.1f s, a %.0f m" % [s, outro.distancia(d.global_position)])
+	_soltar()
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()

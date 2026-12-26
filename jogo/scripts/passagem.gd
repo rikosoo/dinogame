@@ -83,7 +83,7 @@ func _fechar(folga: float) -> void:
 
 func _montar_pecas() -> void:
 	l.campo = self
-	for q: Node in [l.crias, l.chifres, l.guia, l.torres, l.eremita, l.promessa, l.cinco, l.rui, l.balsa, l.minas]:      # aqui so servem as pecas de montar
+	for q: Node in [l.crias, l.chifres, l.guia, l.torres, l.eremita, l.promessa, l.cinco, l.rui, l.balsa, l.minas, l.teatro]:      # aqui so servem as pecas de montar
 		q.free()
 	add_child(l)
 

@@ -93,6 +93,7 @@ func _ready() -> void:
 	_facho.top_level = true
 	_facho.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_facho)
+	vidro()
 	ferramentas = Ferramentas.new()
 	ferramentas.davi = self
 	(func() -> void: add_child(ferramentas)).call_deferred()   # depois da camera
@@ -218,6 +219,10 @@ func _animar(dt: float, sentido: int) -> void:
 			_anim.seek(mov.fase * t, true)
 	else:
 		_anim.speed_scale = 1.0
+
+## Quem levou a figura de Teatro de Sombras tem um T. rex no vidro da lanterna.
+func vidro() -> void:
+	_facho.light_projector = load("res://texturas/teatro_lanterna.png") if Missoes.teatro == "levou" else null
 
 func lanterna() -> bool:
 	return _facho.visible and Mochila.bateria > 0.02

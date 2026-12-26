@@ -407,3 +407,11 @@ a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R; e=lp(np.abs(a),12); a=lp(
 save("davi_imitado_sem",rev(a,2.2,.5),.85)
 a=fala("Desce. Já passou.",58,96,"pt-br+f3"); a=resample(a,int(len(a)*1.16)); x=np.arange(len(a))/R; e=lp(np.abs(a),12)
 save("ela_desce_sem",rev(lp(a*(.8+.2*np.sin(2*np.pi*27*x))+.27*np.roll(a,int(.021*R))+bp(rng.standard_normal(len(a)),300,1600)*e*.4,3000),2.4,.5),.8)
+# ---- teatro ----
+# Cecilia na fita da maquina, e a propria maquina rodando
+rng=np.random.default_rng(34)
+def cecilia(s): a=fala(s,56,112,"pt-br+f2"); x=np.arange(len(a))/R; return rev(np.tanh(bp(a/np.abs(a).max(),240,3800)*1.8)*(1+.10*np.sin(2*np.pi*1.7*x))+bp(rng.standard_normal(len(a)),900,5200)*.035,.6,.10)
+for k,f in enumerate(["A casa dormia. Eram oito lá dentro, e ninguém fazia barulho.","O de crista veio cheirar a porta. Ele ouve até quem prende a respiração.","Então o menor de todos acendeu a luz.","E a maior sombra da floresta era a deles."]): save(f"cecilia_{k+1}",cecilia(f),.8)
+d=3.0; x=t(d); a=bp(rng.standard_normal(len(x)),300,2600)*.10
+for k in range(int(d*16)): i=int(k/16*R); n=int(.03*R); a[i:i+n]+=(bp(rng.standard_normal(n),700,4200)*np.exp(-np.arange(n)/R*150)*(1 if k%2 else .7))[:len(a)-i]
+save("projetor_loop",loop(a+.05*np.sin(2*np.pi*98*x),.25),.45,False)
