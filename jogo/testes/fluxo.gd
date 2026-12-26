@@ -46,7 +46,11 @@ func _ready() -> void:
 		e = e.duplicate()
 		e.pressed = false
 		Input.parse_input_event(e)
-		await _seg(4)
+		for i in 60:                      # a cena demora mais em maquina ocupada
+			if j.cena is Cerca and Missoes.partida.get("cena", -1) == 6:
+				break
+			await _seg(1)
+		await _seg(2)
 		ok("o treino leva à cerca e fica marcado", j.cena is Cerca and Treino.feito() and Missoes.partida.get("cena", -1) == 6)
 		j.cena.abrigar(Cerca.ROMBO + Vector2(0, -5))
 		Missoes.passo["cerca"] = 3
