@@ -250,7 +250,7 @@ func _foto(n: String) -> void:
 				k.carno.anim.seek(0.3, true)
 				k.carno.anim.pause()
 			if n == "min_estouro":
-				Engine.time_scale = 0.12
+				Engine.time_scale = 0.22
 				k.explodir(8)
 		"bal_placa", "bal_bote", "bal_meio", "bal_show", "bal_nomes":
 			var k := campo.lugares.balsa

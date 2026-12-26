@@ -53,6 +53,7 @@ var _pe := Vector3.ZERO
 var _t_vem := 0.0
 var _fugiu := false
 var _cena := 0
+var _fumaca: GradientTexture2D
 var _t_pasto := 3.0
 
 static func limpo(p: Vector2) -> bool:
@@ -463,6 +464,20 @@ func _acertou(c: Cacador, p: Vector3) -> void:
 		_t_vem = 4.0
 		campo.legenda.emit("O Carnotauro não sabe ler bandeiras. Ele foge, mancando.", 4.5)
 
+## Uma mancha redonda que some nas bordas.
+func _nuvem() -> GradientTexture2D:
+	if _fumaca == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+		_fumaca = GradientTexture2D.new()
+		_fumaca.gradient = g
+		_fumaca.fill = GradientTexture2D.FILL_RADIAL
+		_fumaca.fill_from = Vector2(0.5, 0.5)
+		_fumaca.fill_to = Vector2(0.98, 0.5)
+	return _fumaca
+
 func _estouro(p: Vector3) -> void:
 	var g := Node3D.new()
 	add_child(g)
@@ -478,24 +493,37 @@ func _estouro(p: Vector3) -> void:
 	luz.position.y = 1.4
 	g.add_child(luz)
 	create_tween().tween_property(luz, "light_energy", 0.0, 0.45)
-	for q: Array in [[170, Color(0.09, 0.065, 0.045), 0.055, 12.0, 1.8, -13.0, 22.0], [22, Color(0.24, 0.21, 0.18, 0.55), 1.5, 3.6, 3.2, 0.4, 38.0], [70, Color(1.0, 0.50, 0.14), 0.022, 8.0, 0.5, -6.0, 60.0]]:
+	for q: Array in [[190, Color(0.09, 0.065, 0.045), 0.04, 13.0, 1.8, -13.0, 22.0], [26, Color(0.20, 0.17, 0.145, 0.42), 1.5, 5.0, 3.4, 0.4, 55.0], [16, Color(1.0, 0.46, 0.13, 0.85), 1.1, 4.5, 0.45, 0.4, 60.0], [90, Color(1.0, 0.50, 0.14), 0.022, 12.0, 0.8, -6.0, 60.0]]:
 		var f := CPUParticles3D.new()                         # terra, fumaca e fogo
 		var m := SphereMesh.new()
 		m.radius = q[2]
 		m.height = q[2] * 2.0
 		m.radial_segments = 8 if q[2] > 1.0 else 4        # os torroes e as faiscas tem quinas
 		m.rings = 4 if q[2] > 1.0 else 1
-		var cor := l._cor(q[1], 5.0 if q[2] < 0.03 else 0.0, 1.0)
+		var cor := l._cor(q[1], 5.0 if q[2] < 0.03 else 3.0 if q[4] == 0.45 else 0.0, 1.0)
 		if (q[1] as Color).a < 1.0:
 			cor.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			cor.proximity_fade_enabled = true
+			cor.proximity_fade_distance = 0.8
+			cor.render_priority = 1 if q[4] == 0.45 else 0     # o fogo na frente da fumaca
 			cor.vertex_color_use_as_albedo = true
+			cor.albedo_texture = _nuvem()
+			cor.emission_texture = _nuvem()
+			cor.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			cor.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			cor.billboard_keep_scale = true
+			f.angle_max = 360.0
 			var some := Gradient.new()
 			some.set_color(0, Color(1, 1, 1, 1))
 			some.set_color(1, Color(1, 1, 1, 0))
 			f.color_ramp = some
 		m.material = cor
 		f.mesh = m
+		if (q[1] as Color).a < 1.0:
+			var plano := QuadMesh.new()
+			plano.size = Vector2.ONE * q[2] * 2.0
+			plano.material = cor
+			f.mesh = plano
 		f.amount = q[0]
 		f.one_shot = true
 		f.explosiveness = 0.96
