@@ -230,6 +230,28 @@ func _foto(n: String) -> void:
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false
 			_por(Mundo.GIGANTE.x - 8.0, Mundo.GIGANTE.y - 0.6, 0.15, -0.35, true)
+		"min_entrada", "min_detector", "min_inacio", "min_carno", "min_estouro", "min_paz":
+			var k := campo.lugares.minas
+			Missoes.passo["minas"] = {"min_entrada": -1, "min_detector": 1, "min_inacio": 2, "min_carno": 5, "min_estouro": 5, "min_paz": 7}[n]
+			Missoes.minas = "limpou" if n == "min_paz" else ""
+			Missoes.seguida = "minas"
+			k.repor()
+			var v: Array = {"min_entrada": [-140.7, 27.0, 0.12, -0.12], "min_detector": [-142.2, 18.6, -0.75, -0.30], "min_inacio": [-146.6, 6.6, -0.38, -0.16], "min_carno": [-143.6, 9.6, 0.30, -0.05], "min_estouro": [-143.2, 4.4, 0.30, 0.06], "min_paz": [-142.2, 21.0, 0.15, -0.10]}[n]
+			_por(v[0], v[1], v[2], v[3], true)
+			k.vigiar(0.02, campo.davi.global_position)
+			if n == "min_detector":
+				k.situacao[1] = Minas.MARCADA
+				k.acertar()
+			if n in ["min_carno", "min_estouro"]:
+				var o := Vector2(-149, -8.5) if n == "min_carno" else Vector2(-147.6, -6.2)
+				k.carno.ativar(Vector3(o.x, 0, o.y), campo.davi.global_position)
+				k.carno.set_physics_process(false)
+				k.carno.anim.play("Correr")
+				k.carno.anim.seek(0.3, true)
+				k.carno.anim.pause()
+			if n == "min_estouro":
+				Engine.time_scale = 0.12
+				k.explodir(8)
 		"bal_placa", "bal_bote", "bal_meio", "bal_show", "bal_nomes":
 			var k := campo.lugares.balsa
 			Missoes.passo["balsa"] = {"bal_placa": -1, "bal_bote": 0, "bal_meio": 3, "bal_show": 4, "bal_nomes": 5}[n]

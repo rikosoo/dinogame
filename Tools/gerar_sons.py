@@ -380,3 +380,8 @@ save("rui_volta",radio(fala("Nei, volta. É só a caixa.",30,126,"pt-br+m1")),.7
 rng=np.random.default_rng(30)
 d=3.4; x=t(d); save("sino_boia",rev(sum(a*np.sin(2*np.pi*f*x+i)*np.exp(-x*k) for i,(f,a,k) in enumerate(((412,1,1.1),(497,.5,1.5),(824,.7,1.9),(1236,.45,2.8),(1702,.3,4.2),(2260,.2,6))))*np.minimum(1,x/.002)+bp(nz(d),1500,5000)*np.exp(-x*60)*.5,1.8,.3),.85)
 d=.55; x=t(d); g=np.cumsum(38+16*np.sin(2*np.pi*2.3*x)+rng.standard_normal(len(x)).cumsum()*.02)/R; p=(np.mod(g,1)<.12)*1.; save("balsa_range",rev((bp(p*(.6+.4*nz(d)),260,1500)*1.6+bp(nz(d),300,900)*.10)*np.sin(np.pi*x/d)**.7,.5,.12),.6)
+# ---- minas ----
+rng=np.random.default_rng(31)
+d=.09; x=t(d); save("bipe",(np.sin(2*np.pi*1450*x)+.3*np.sin(2*np.pi*2900*x))*np.minimum(1,x/.003)*np.minimum(1,(d-x)/.02),.5)
+d=.35; x=t(d); save("clique_mina",rev(sum(np.sin(2*np.pi*f*x)*np.exp(-x*k)*a for f,k,a in ((2100,60,1),(3650,90,.6),(820,45,.7)))+bp(nz(d),1200,7000)*np.exp(-x*140)*1.2,.4,.12),.85)
+d=3.6; x=t(d); save("explosao",rev(np.tanh((bp(nz(d),25,160)*np.exp(-x*3.2)*9+np.sin(2*np.pi*np.cumsum(30+60*np.exp(-x*9))/R)*np.exp(-x*3.5)*1.6+bp(nz(d),300,6000)*np.exp(-x*16)*3+bp(nz(d),700,4000)*np.exp(-x*1.7)*(rng.random(len(x))<.02)*1.5)*1.3),2.2,.35),.95)

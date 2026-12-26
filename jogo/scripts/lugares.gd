@@ -28,6 +28,7 @@ var promessa := Promessa.new()
 var cinco := Cinco.new()
 var rui := Rui.new()
 var balsa := Balsa.new()
+var minas := Minas.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -642,6 +643,9 @@ func animais() -> void:
 	balsa.l = self
 	add_child(balsa)
 	balsa.montar()
+	minas.l = self
+	add_child(minas)
+	minas.montar()
 
 # ---------- andamento ----------
 
@@ -716,6 +720,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 	cinco.vigiar(dt, p)
 	rui.vigiar(dt, p)
 	balsa.vigiar(dt, p)
+	minas.vigiar(dt, p)
 	_t_pasto -= dt
 	if _t_pasto < 0:
 		_t_pasto = 5.0

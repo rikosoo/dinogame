@@ -415,7 +415,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -589,7 +589,7 @@ func _mata_nova() -> void:
 			z = _rng.randf_range(Mundo.CHARNECA.position.y - 4, Mundo.CHARNECA.end.y + 4)
 		if vaga.call(x, z, 1.4):
 			var s: Transform3D = planta.call(x, z, _rng.randf_range(0.8, 1.7), 0.0, 0.0)
-			var fora := not Eremita.limpo(Vector2(x, z)) and not aberto(Vector2(x, z)) and Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
+			var fora := not Eremita.limpo(Vector2(x, z)) and (not aberto(Vector2(x, z)) or Minas.capim(Vector2(x, z))) and Vector2(x, z).distance_to(Torres.MORTO) > 2.6 and Mundo.TORRES.all(func(t: Vector2) -> bool: return t.distance_to(Vector2(x, z)) > 3.6)
 			cap.append(s if fora else s.scaled_local(Vector3.ONE * 0.001))
 	_espalhar("samambaia", sam, 60.0, false)
 	_espalhar("capim", cap, 38.0, false)
@@ -642,6 +642,7 @@ func levando() -> Array:
 	t.append_array(lugares.cinco.levando())
 	t.append_array(lugares.rui.levando())
 	t.append_array(lugares.balsa.levando())
+	t.append_array(lugares.minas.levando())
 	return t
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
@@ -704,6 +705,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.cinco.repor()
 	lugares.rui.repor()
 	lugares.balsa.repor()
+	lugares.minas.repor()
 	cabecas.repor()
 	licoes.repor()
 
@@ -740,7 +742,7 @@ func abrigar(p: Vector2, estaca := false) -> void:
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.minas.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -960,6 +962,7 @@ func renascer() -> void:
 	lugares.cinco.repor()
 	lugares.rui.repor()
 	lugares.balsa.repor()
+	lugares.minas.repor()
 	cabecas.repor()
 	licoes.repor()
 	_rex.recolher()
@@ -998,7 +1001,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.minas.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
