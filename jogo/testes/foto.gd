@@ -12,7 +12,7 @@ func _ready() -> void:
 	if a[1].begins_with("tra_"):
 		await _travessia(a)
 		return
-	if a[1].begins_with("rel_"):
+	if a[1].begins_with("rel_") or a[1].begins_with("vento_"):
 		await _relato(a)
 		return
 	if a[1].begins_with("a_"):
@@ -1306,7 +1306,7 @@ func _relato(a: PackedStringArray) -> void:
 	Missoes.gravar = false
 	Caderno.gravar = false
 	Partidas.pasta = "user://teste_f_"
-	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7, "rel_est0": 0, "rel_est8": 8, "rel_est5": 5, "rel_est12": 12, "rel_est15": 15, "rel_dentro": 5, "rel_mapa0": 0, "rel_mapa5": 0}
+	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7, "rel_est0": 0, "rel_est8": 8, "rel_est5": 5, "rel_est12": 12, "rel_est15": 15, "rel_dentro": 5, "rel_mapa0": 0, "rel_mapa5": 0, "vento_balao": 7, "vento_bicho": 7, "vento_posto": 7, "vento_enche": 7, "vento_sobe": 7}
 	var ordem := {1: "amanhecer", 5: "ficaram", 7: "estrada", 8: "mesa", 9: "sirene"}
 	var j: Node = load("res://cenas/jogo.tscn").instantiate()
 	j.direto = true
@@ -1340,6 +1340,28 @@ func _relato(a: PackedStringArray) -> void:
 		match n:
 			"rel_vale", "rel_aldeia", "rel_planicie", "rel_cidade", "rel_centro": j._mapa(true)
 			"rel_pausa": j._pausar(true)
+			"vento_balao", "vento_bicho", "vento_posto", "vento_enche", "vento_sobe":
+				var v: Vento = c.vento
+				Missoes.passo["estrada"] = 6
+				Missoes.passo["vento"] = {"vento_balao": 0, "vento_bicho": 1, "vento_posto": 2, "vento_enche": 4, "vento_sobe": 5}[n]
+				if n == "vento_balao":
+					Missoes.passo["vento"] = 1
+				Missoes.seguida = "vento"
+				Missoes.itens.erase("balao_3")
+				if n == "vento_bicho":
+					Missoes.itens["balao_3"] = true
+				c.repor()
+				var q: Array = {"vento_balao": [Vento.BALOES["balao_3"] + Vector2(2.6, 2.6), 0.75, -0.22], "vento_bicho": [Vento.PASTO + Vector2(9, -13), 2.55, -0.05], "vento_posto": [Vento.POSTO + Vector2(4.5, 9.5), 0.42, 0.10], "vento_enche": [Vento.BALAO + Vector2(-0.9, 2.6), -0.25, 0.08], "vento_sobe": [Vento.BALAO + Vector2(-2.0, 5.0), -0.1, 0.42]}[n]
+				por.call(q[0].x, q[0].y, q[1], q[2])
+				if n == "vento_bicho":
+					c.bicho.acordar(d.global_position)
+				if n == "vento_enche":
+					v.valvula.progresso = 0.7
+					v._virou = true
+				await get_tree().create_timer(1.5).timeout
+				if n == "vento_sobe":
+					v._decidir("soltou")
+					v._voa = 5.0
 			"rel_mapa0":
 				j._mapa(true)
 				await get_tree().create_timer(0.3).timeout

@@ -7,6 +7,7 @@ uniform float altura = 1.0;       // onde a folha ja esta na cor da ponta
 uniform float aspereza = 0.6;
 uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
 instance uniform float vento = 1.0;
+uniform vec2 sopro = vec2(0.0);      // para onde o vento leva, na planicie
 varying vec3 pw;
 varying float sobe;
 void vertex() {
@@ -17,6 +18,8 @@ void vertex() {
 	float f = min(h * h, h * 1.2) * 0.035 * vento * rajada;
 	vec3 d = vec3(sin(TIME * 1.5 + o.x * 0.7 + w.y * 0.6), 0.0, cos(TIME * 1.2 + o.z * 0.8 + w.x * 0.5)) * min(f, 0.16);
 	d += vec3(sin(TIME * 4.3 + w.x * 5.0), cos(TIME * 5.1 + w.z * 5.0), 0.0) * 0.006 * vento * clamp(h, 0.0, 1.0);
+	float onda = 0.5 + 0.5 * sin(dot(o.xz, sopro) * 0.35 - TIME * 2.6);
+	d.xz += sopro * min(h * h, h) * (0.10 + 0.32 * onda);
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * d;
 	pw = w;
 	sobe = clamp(h / altura, 0.0, 1.0);

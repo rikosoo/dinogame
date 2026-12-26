@@ -121,6 +121,9 @@ const LISTA := {
 	"teatro": {"nome": "Teatro de Sombras", "pista": Teatro.MAQUINA,
 		"fim": "Oito crianças saíram da mata. Cecília ficou girando a manivela.",
 		"passos": ["Ache as quatro figuras de papel que as crianças esconderam em volta do lençol.", "Ponha as figuras na máquina, na ordem do cartaz.", "Este Dilofossauro perdeu o medo de lanterna. Segure a manivela e vire a sombra grande para ele, três vezes.", "Há uma sombra no lençol que não é de papel. Veja quem está atrás dele.", "Decida, na máquina: leve a figura grande ou deixe a sombra ali."]},
+	"vento": {"nome": "Contra o Vento", "pista": Vector2.INF,
+		"fim": "Moacir soltou quarenta balões. Todos caíram na planície.",
+		"passos": ["Um balão vermelho caiu no capim, a oeste da Estrada Reta. Veja o que ele traz.", "Ache os outros dois balões. Ande com o vento no rosto: o Carnotauro caça pelo cheiro.", "Os bilhetes vêm de um posto a oeste da estrada. Entre nele e leia o diário.", "Pegue uma lata de peixe no posto e abra na estaca de onde o vento sopra para o Carnotauro.", "Encha o balão, ao lado do posto. Se o vento virar para ele, entre no posto até passar.", "Decida, junto do balão: solte com o bilhete ou amarre no telhado do posto."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
@@ -174,6 +177,7 @@ var matraca := ""                # Os Cinco de Helena: "deixou" com ela ou "levo
 var rui := ""                    # Quem Responde: "vigia" ou "casa"
 var balsa := ""                  # O Balseiro: "amarrou" a corda no sino ou "soltou"
 var teatro := ""                 # Teatro de Sombras: "levou" ou "deixou"
+var vento := ""                  # Contra o Vento: "soltou" ou "amarrou"
 var minas := ""                  # O Ultimo Passo: "limpou" ou "deixou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
 var itens := {}                  # coisas achadas para uma tarefa: "volante", "alicate_torre"...
@@ -210,6 +214,7 @@ func zerar() -> void:
 	balsa = ""
 	minas = ""
 	teatro = ""
+	vento = ""
 	cacadores_no_mapa = []
 	itens = {}
 	parada = {}
@@ -256,6 +261,7 @@ func aplicar(v: Dictionary) -> void:
 	balsa = v.get("balsa", "")
 	minas = v.get("minas", "")
 	teatro = v.get("teatro", "")
+	vento = v.get("vento", "")
 	itens = v.get("itens", {}).duplicate()
 	parada = v.get("parada", {}).duplicate()
 	floresta = v.get("floresta", {}).duplicate(true)
@@ -268,7 +274,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -379,7 +385,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

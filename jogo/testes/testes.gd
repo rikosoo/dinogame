@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7406,3 +7406,143 @@ func bonde() -> void:
 	j.queue_free()
 	Caderno.visto = caderno
 	Missoes.zerar()
+
+## Contra o Vento. "" com o vento no rosto e solta o balao; "erros": entra no vento, estaca errada, fica na rajada, morre
+## e amarra o balao; "paz".
+func vento() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	Missoes.passo["estrada"] = 5
+	var m := Vento.MISSAO
+	var c := Planicie.new()
+	add_child(c)
+	var d := c.davi
+	var v := c.vento
+	var b := c.bicho
+	var dito := []
+	c.legenda.connect(func(t: String, _s: float) -> void: dito.append(t))
+	d.reviver(c._em(Vector2(0, -78), 0.05), 0)
+	await _seg(6)
+	ok("o balão chama, sem tomar o lugar da história", Missoes.passo[m] == 0 and Missoes.seguida == "estrada" and not dito.is_empty(), Missoes.seguida)
+	await _ate_ponto(c, Vento.BALOES["balao_1"] + Vector2(1.6, 0.8), false, 25)
+	ok("lê o primeiro bilhete", await _segurar(c, v.ponto_balao["balao_1"]) and Missoes.passo[m] == 1 and c.alvo(m) != Vector2.INF)
+	await _seg(1)
+	ok("a fita mostra o vento", v._pulso.visible and v.sopro.dot(Vento.SUL.normalized()) > 0.99)
+	var junto := func(n: String, mais: Vector2) -> Vector2: return Vector2(v.ponto_balao[n].global_position.x, v.ponto_balao[n].global_position.z) + mais
+	var anda := func(l: Array) -> void:
+		for q: Vector2 in l:
+			await _ate_ponto(c, q, false, 60)
+	if como == "erros":                                   # de frente, com o vento nas costas
+		await anda.call([Vento.PASTO + Vector2(-4, -36)])
+		var sentiu := false
+		for i in 1500:
+			await get_tree().physics_frame
+			sentiu = sentiu or b.cacando()
+			if sentiu:
+				break
+		ok("com o vento nas costas ele acha quem está parado", sentiu, "%.1f m, cheiro %.2f" % [b.distancia(d.global_position), v.cheiro])
+		d.ferir(9, b.global_position, "x")
+		await _seg(1)
+		c.renascer()
+		await _seg(1)
+		ok("a morte volta ao primeiro balão", not d.morto and Missoes.passo[m] == 1 and not b.cacando() and d.global_position.distance_to(c._em(Vento.BALOES["balao_1"])) < 4)
+	var feridas := 0
+	await anda.call([Vector2(0.5, -72), Vector2(0.5, 26), Vector2(-14, 24)])
+	Input.action_press("agachar")
+	await _ate_ponto(c, junto.call("balao_3", Vector2(0.4, 1.0)), false, 30)
+	ok("com o vento no rosto chega ao balão do sul", not v.entrega() and d.ferimentos == 0 and not b.cacando(), "%.1f m" % b.distancia(d.global_position))
+	ok("lê o do sul e o vento vira", await _segurar(c, v.ponto_balao["balao_3"]) and v.alvo_sopro.y < -0.9 and Missoes.passo[m] == 1)
+	Input.action_release("agachar")
+	await anda.call([Vector2(-10, 24), Vector2(0.5, 14), Vector2(0.5, -66), Vector2(-30, -66)])
+	Input.action_press("agachar")
+	await _ate_ponto(c, junto.call("balao_2", Vector2(0.6, -1.0)), false, 60)
+	if Missoes.tem("balao_3"):
+		ok("e ao do norte pelo outro lado", not v.entrega() and not b.cacando() and d.ferimentos == 0, "%.1f m" % b.distancia(d.global_position))
+	ok("lê o do norte", await _segurar(c, v.ponto_balao["balao_2"]) and Missoes.passo[m] == 2)
+	Input.action_release("agachar")
+	await anda.call([Vector2(-68, -46), Vector2(-76, -10), Vector2(-74, 22), Vector2(-70, 40), Vector2(-62, 39), Vector2(-62, 35), Vento.DIARIO + Vector2(0.4, 0.8)])
+	if Missoes.passo[m] != 2:
+		ok("parou no segundo balão", false)
+		return
+	ok("chega ao posto sem ser achado", d.ferimentos == 0 and not d.morto and v.dentro(d.global_position), str(d.global_position))
+	ok("lê o diário", await _segurar(c, v.diario) and Missoes.passo[m] == 3)
+	await _ate_ponto(c, Vento.POSTO + Vector2(1.4, -0.5), false, 10)
+	ok("pega a lata", await _segurar(c, v.lata) and Missoes.tem("lata") and v.estacas[0].ativo)
+	var saida := [Vento.POSTO + Vector2(0, 0.8), Vento.POSTO + Vector2(0, 4.0)]
+	if como == "erros":
+		await anda.call(saida + [Vento.ESTACAS[2] + Vector2(0.8, 1.0)])
+		await _segurar(c, v.estacas[2])
+		await _seg(3)
+		ok("na estaca errada nada acontece", Missoes.passo[m] == 3 and v.isca < 0 and Missoes.tem("lata") and v.estacas[0].ativo)
+		await anda.call([Vento.POSTO + Vector2(-2, 5)])
+	else:
+		await anda.call(saida)
+	await anda.call([Vector2(-44, 42), Vento.ESTACAS[0] + Vector2(0.2, 1.6)])
+	ok("abre a lata na estaca do vento", await _segurar(c, v.estacas[0]) and v.isca == 0, "%s %.2f" % [d.global_position, v.cheiro])
+	if v.isca != 0:
+		return
+	await anda.call([Vector2(-34, 44), Vento.POSTO + Vector2(9, 8), Vento.POSTO + Vector2(4.4, 5), Vento.BALAO + Vector2(-0.6, 0.8)])
+	for i in 60 * 40:
+		if Missoes.passo[m] == 4:
+			break
+		await get_tree().physics_frame
+	ok("ele larga a carcaça e vai para a lata", Missoes.passo[m] == 4 and d.ferimentos == 0, "%.1f m" % b.distancia(c._em(Vento.ESTACAS[0])))
+	var enche := func(ate: float) -> void:
+		_virar(d, v.valvula.global_position)
+		Input.action_press("pegar")
+		for i in 60 * 15:
+			await get_tree().physics_frame
+			if v.valvula.progresso >= ate or Missoes.passo[m] == 5 or d.morto or v.rajada > 0 and ate < 0.9:
+				break
+		Input.action_release("pegar")
+	await enche.call(0.6)
+	ok("no meio, o vento vira", v.rajada > 0 and v._bola.visible, "%.2f %s %s" % [v.valvula.progresso, Vector2(d.global_position.x, d.global_position.z) - Vento.BALAO, d.ferramentas.ponto.texto if d.ferramentas.ponto else "nada"])
+	if como == "erros":
+		var veio := false
+		for i in 60 * 13:
+			await get_tree().physics_frame
+			veio = veio or b.cacando()
+		ok("quem fica do lado de fora é achado", veio, "cheiro %.2f" % v.cheiro)
+		if not d.morto:
+			d.ferir(9, b.global_position, "x")
+		await _seg(1)
+		c.renascer()
+		await _seg(1)
+		ok("volta ao posto com ele na lata", not d.morto and Missoes.passo[m] == 4 and v.dentro(d.global_position) and v.valvula.progresso == 0)
+		await anda.call(saida + [Vento.BALAO + Vector2(-0.6, 0.8)])
+		await enche.call(0.6)
+	await anda.call([Vento.POSTO + Vector2(3.2, 4.0), Vento.POSTO + Vector2(0, 4.0), Vento.POSTO + Vector2(0, 0.6)])
+	await _seg(15)
+	ok("dentro do posto ele não acha ninguém", v.rajada <= 0 and d.ferimentos == 0 and not b.cacando(), "%.2f" % v.cheiro)
+	await anda.call(saida.slice(1) + [Vento.BALAO + Vector2(-0.6, 0.8)])
+	await enche.call(1.0)
+	ok("enche o balão", Missoes.passo[m] == 5 and v._bola.scale.x > 0.95 and v.soltar.ativo and v.amarrar.ativo)
+	await _seg(0.5)
+	if como == "erros":
+		ok("amarra o balão", await _segurar(c, v.amarrar) and Missoes.vento == "amarrou" and Missoes.feita(m))
+		await _seg(1)
+		ok("ele fica no alto e afasta o bicho", v._bola.position.y > 6 and b.limitar(c._em(Vento.POSTO + Vector2(5, 0))).distance_to(c._em(Vento.POSTO)) > 30)
+	else:
+		await _ate_ponto(c, Vento.BALAO + Vector2(1.5, 1.2), false, 5)
+		ok("solta o balão", await _segurar(c, v.soltar) and Missoes.vento == "soltou" and Missoes.feita(m))
+		await _seg(5)
+		ok("ele sobe", v._bola.position.y > 5 and not v.resposta.ativo)
+		var g := Missoes.dados()
+		Missoes.zerar()
+		ok("jogo novo não lembra", Missoes.vento == "")
+		Missoes.aplicar(g)
+		c.queue_free()
+		await c.tree_exited
+		c = Planicie.new()
+		add_child(c)
+		d = c.davi
+		await _seg(1)
+		await _ate_ponto(c, Vento.CAIXA + Vector2(0.7, 0.8), false, 20)
+		ok("na volta há uma resposta", await _segurar(c, c.vento.resposta) and Mochila.itens.sinalizador >= 1 and not c.vento.resposta.ativo, str(Mochila.itens))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()

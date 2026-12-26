@@ -9,6 +9,9 @@ const TAM_CAMINHAO := Vector2(2.7, 7.6)         # largura e comprimento
 const PORTAO := Vector2(0, -118)
 const FIM_Z := -138.0
 
+const ROTA := [[-24, 44], [-14, 30], [-30, -4], [-8, -26], [-36, 6]]
+
+var vento := Vento.new()                        # a secundaria Contra o Vento
 var bicho: Cacador
 var batentes: Array[Rect2] = []                 # onde ele pode bater
 var porta: Ponto                                # so no Passeio: ali ele nao investe
@@ -77,7 +80,7 @@ func _ready() -> void:
 	bicho.dados = bicho.dados.duplicate()
 	bicho.dados.folego = 10.0                       # aqui nao ha arvores: ele corre mais tempo
 	bicho.recolher()
-	bicho.comecar([[-24, 44], [-14, 30], [-30, -4], [-8, -26], [-36, 6]], 2)
+	bicho.comecar(ROTA, 2)
 	bicho.avisou.connect(func(_e: String) -> void: if not Licoes.sabe("carnotaurus"): _dizer("carno", "Carnotauro: ele corre reto e quase não faz curva. Saia de lado."))
 	predadores.append(bicho)
 	_coracao = Kit.fonte(self, "coracao", -20)
@@ -96,7 +99,9 @@ func _ready() -> void:
 		terminou.emit())
 	Missoes.achar(missao)
 	Missoes.avancar(missao, 0)
-	Missoes.seguida = missao
+	if not Missoes.feita(missao):
+		Missoes.seguida = missao
+	vento.montar(self)
 	repor()
 
 ## Fim de tarde seco: sol baixo a oeste e poeira no ar.
@@ -306,7 +311,9 @@ func _mato() -> void:
 		var z := _rng.randf_range(-210, 165)
 		if absf(x) < 4.4 + _rng.randf() * 3.0 or Vector2(x, z).distance_to(CAMINHAO) < 5.5:
 			continue
-		cap.append(_tr(x, z, _rng.randf_range(0.7, 1.4)))
+		var t := _tr(x, z, _rng.randf_range(0.7, 1.4))
+		if Vector2(x, z).distance_to(Vento.POSTO) > 3.6 and Vector2(x, z).distance_to(Vento.PASTO) > 2.4:
+			cap.append(t)
 	_espalhar("capim", cap, 52.0, false, Color(3.4, 2.3, 0.9))
 	var corpo := StaticBody3D.new()
 	add_child(corpo)
@@ -318,6 +325,8 @@ func _mato() -> void:
 				continue
 			var e := _rng.randf_range(0.8, 2.2)
 			var t := _tr(p.x, p.y, e, 0.2, 0.3)
+			if Vento.limpo(p):
+				continue
 			li.append(t)
 			var f := CollisionShape3D.new()
 			f.shape = Kit.casco(nome)
@@ -331,7 +340,10 @@ func _mato() -> void:
 		if p.distance_to(CAMINHAO) < 24 or absf(p.y - PORTAO.y) < 5:
 			continue
 		var e := _rng.randf_range(0.6, 1.0)
-		arv.append(_tr(p.x, p.y, e, 0.2, 0.05))
+		var t := _tr(p.x, p.y, e, 0.2, 0.05)
+		if Vento.limpo(p):
+			continue
+		arv.append(t)
 		_tronco_fisico(corpo, p.x, p.y, e)
 	_espalhar("arvore3", arv, 0.0, true, Color(1.3, 1.1, 0.8))
 
@@ -352,7 +364,8 @@ func repor() -> void:
 	_abrir_portao(s >= 5)
 	if bicho.ativo:
 		bicho.dormir()
-	bicho.comecar(bicho.rota, 2 if davi.global_position.z > 40 else 0)
+	bicho.comecar(ROTA, 2 if davi.global_position.z > 40 else 0)
+	vento.repor()
 
 func _abrir_portao(sim: bool) -> void:
 	_barra.collision_layer = 0 if sim else 8
@@ -361,9 +374,11 @@ func _abrir_portao(sim: bool) -> void:
 			f.rotation.y = -float(f.get_meta("lado")) * 1.7 if sim else 0.0
 
 func levando() -> Array:
-	return [tr("Alicate de corte")] if Missoes.passo[missao] == 4 else []
+	return ([tr("Alicate de corte")] if Missoes.passo[missao] == 4 else []) + vento.levando()
 
 func alvo(id: String) -> Vector2:
+	if id == Vento.MISSAO:
+		return vento.alvo()
 	if id != missao:
 		return Vector2.INF
 	match Missoes.passo[id]:
@@ -375,7 +390,7 @@ func alvo(id: String) -> Vector2:
 
 func folha() -> Dictionary:
 	return {"area": Rect2(-70, -146, 140, 276), "mato": 150, "vias": [[Vector2(0, 128), Vector2(0, -145)]],
-		"marcas": [["Caminhão da Gênesis", CAMINHAO], ["Portão", PORTAO]], "saidas": [["Aldeia do Rio", COMECO + Vector2(4.6, 3.0)], ["Cidade Abandonada", Vector2(0, FIM_Z)]]}
+		"marcas": [["Caminhão da Gênesis", CAMINHAO], ["Portão", PORTAO]] + ([["Posto do tempo", Vento.POSTO]] if Missoes.passo["vento"] > 2 else []), "saidas": [["Aldeia do Rio", COMECO + Vector2(4.6, 3.0)], ["Cidade Abandonada", Vector2(0, FIM_Z)]]}
 
 func guia(id: String) -> PackedVector2Array:
 	var a := alvo(id)
@@ -402,6 +417,7 @@ func _physics_process(dt: float) -> void:
 		if f.has_meta("pisca"):
 			f.visible = fmod(_t, 1.4) < 0.7
 	_vigiar(dt, p)
+	vento.vigiar(dt, p)
 	porta.ativo = s == 2 and tonto <= 0 and not bicho.cacando()
 	if s in [2, 3] and p.z < PORTAO.y + 14:
 		_dizer("tranca", "O portão da cidade está acorrentado. O alicate está no caminhão, lá atrás na estrada.", 6.0)

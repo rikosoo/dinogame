@@ -423,3 +423,9 @@ for q in (.05,.55): y=np.maximum(0,x-q); a+=(x>=q)*sum(g*np.sin(2*np.pi*f*y)*np.
 v=np.minimum(1,np.maximum(0,(x-.7)/1.6)); fase=np.cumsum(5+13*v)/R; bate=np.exp(-np.mod(fase,1)*9)
 a+=v*(bp(nz(d),70,420)*1.4+bp(nz(d),900,2600)*bate*.8+.16*np.sin(2*np.pi*np.cumsum(48+34*v)/R)+.05*np.sin(2*np.pi*np.cumsum(420+160*v)/R))
 save("bonde",rev(a*np.minimum(1,(d-x)/.8),1.0,.16),.8)
+# ---- vento ----
+# a rajada que muda de lado, e o gas entrando no balao
+rng=np.random.default_rng(36)
+d=4.2; x=t(d); e=np.exp(-((x-1.5)/.85)**2); f=np.cumsum(260+420*e)/R
+save("rajada",rev(bp(nz(d),120,900)*e*1.2+bp(nz(d),900,3200)*e**2*.5+np.sin(2*np.pi*f)*lp(np.abs(nz(d)),6)*e*.35,1.0,.15),.7)
+d=3.0; x=t(d); save("gas_loop",loop(bp(nz(d),1800,7000)*(.8+.2*np.sin(2*np.pi*3.1*x))+bp(nz(d),200,600)*.25,.25),.4,False)

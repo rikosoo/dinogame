@@ -46,6 +46,8 @@ static func pontos(c: int) -> Array:
 		7:
 			if Missoes.feita("estrada"):
 				l.append(["Portão", Planicie.PORTAO + Vector2(0, 7)])
+			if Missoes.passo["vento"] > 2:
+				l.append(["Posto do tempo", Vento.SEGURO])
 		8:
 			if Missoes.feita("mesa"):
 				l.append(["Praça", Vector2(15, 20)])
