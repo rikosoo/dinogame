@@ -323,7 +323,7 @@ func acertar() -> void:
 	resposta.ativo = Missoes.vento == "soltou" and _voa < 0 and not Missoes.tem("resposta")
 	resposta.get_parent().visible = Missoes.vento == "soltou" and _voa < 0
 	resposta.get_parent().process_mode = Node.PROCESS_MODE_INHERIT if resposta.get_parent().visible else Node.PROCESS_MODE_DISABLED
-	c.bicho.longe_de = [[Planicie.COMECO, 30.0]] + ([[POSTO, 34.0]] if Missoes.vento == "amarrou" else [])
+	c.bicho.longe_de = [[Planicie.COMECO, 30.0], Patio.FORA] + ([[POSTO, 34.0]] if Missoes.vento == "amarrou" else [])
 	_inflar()
 
 ## Com a historia deste lugar pronta, ele passa o dia na carcaca; na hora do balao, na estaca da lata.
@@ -594,6 +594,6 @@ func _mover_ar(dt: float, p: Vector3) -> void:
 	_poeira.global_position = p + Vector3(0, 1.0, 0) - dir * 7.0
 	(_poeira.process_material as ParticleProcessMaterial).direction = dir
 	var cam: CameraJogador = c.davi.cam
-	_pulso.visible = passo() >= 1 and cam.primeira and not cam.zoom and not c.davi.morto
+	_pulso.visible = passo() >= 1 and em_curso() and cam.primeira and not cam.zoom and not c.davi.morto
 	if _pulso.visible:
 		_pulso.get_parent().global_transform = Transform3D(Basis(Vector3.UP, giro), cam.global_transform * Vector3(-0.27, -0.17, -0.62))

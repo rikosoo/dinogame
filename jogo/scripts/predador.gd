@@ -133,6 +133,49 @@ func cansou_de_olhar(dt: float, parado: bool) -> bool:
 	parar()
 	return true
 
+## O T. rex ruge toda vez que aparece na tela, depois de um tempo fora dela. Parado ou na ronda, ele para e abre a boca;
+## no meio de outra coisa, so a voz.
+const SUMIDO := 5.0
+const CALADO := 11.0
+var _fora_da_tela := 99.0
+var _rugiu_ha := 99.0
+var _olhada := 0.0
+
+func falar(som: String, db := 4.0) -> void:
+	super(som, db)
+	if som == "rugido":
+		_rugiu_ha = 0.0
+
+func na_tela() -> bool:
+	var c := get_viewport().get_camera_3d()
+	var meio := global_position + Vector3.UP * centro()
+	if not c or not visible or c.global_position.distance_to(meio) > 62.0 or not c.is_position_in_frustum(meio):
+		return false
+	for q: Vector3 in [meio, meio + frente() * 2.5 * scale.x + Vector3.UP * 1.3 * scale.x]:
+		if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c.global_position, q, 1)).is_empty():
+			return true
+	return false
+
+func rugir_ao_aparecer(dt: float, com_gesto := true) -> void:
+	_rugiu_ha += dt
+	_fora_da_tela += dt
+	_olhada -= dt
+	if _olhada > 0:
+		return
+	_olhada = 0.15
+	if not na_tela():
+		return
+	var novo := _fora_da_tela > SUMIDO
+	_fora_da_tela = 0.0
+	if not novo or _rugiu_ha < CALADO or davi.morto:
+		return
+	var d := distancia(davi.global_position)
+	davi.cam.tremor = maxf(davi.cam.tremor, clampf(1.25 - d / 55.0, 0.15, 1.0))
+	if com_gesto and estado == ROTINA and not ocupado and _golpe < 0:
+		agir("Rugir", "rugido", 12)
+	else:
+		falar("rugido", 12)
+
 ## Ate onde o corpo pode ir. O T. rex fica preso ao campo.
 func limitar(p: Vector3) -> Vector3:
 	return p

@@ -12,6 +12,7 @@ const FIM_Z := -138.0
 const ROTA := [[-24, 44], [-14, 30], [-30, -4], [-8, -26], [-36, 6]]
 
 var vento := Vento.new()                        # a secundaria Contra o Vento
+var patio := Patio.new()                        # a secundaria Busca, Pingo
 var bicho: Cacador
 var batentes: Array[Rect2] = []                 # onde ele pode bater
 var porta: Ponto                                # so no Passeio: ali ele nao investe
@@ -34,7 +35,7 @@ var _bate := 0.0
 
 func _alt(x: float, z: float) -> float:
 	var h := _r.get_noise_2d(x, z) * 2.2 * smoothstep(5.0, 24.0, absf(x))
-	return h + pow(maxf(0.0, absf(x) - 82.0) / 14.0, 2.0) * 6.0
+	return h * (1.0 - Patio.plano(x, z)) + pow(maxf(0.0, absf(x) - 82.0) / 14.0, 2.0) * 6.0
 
 func piso(p: Vector3) -> Array:
 	return ["Concreto", 1.0] if absf(p.x) < 3.4 else ["Capim", 0.9]
@@ -74,7 +75,7 @@ func _ready() -> void:
 	bicho = _novo("carnotaurus", _em(Vector2(-20, 20)), 1.0, Cacador.new())
 	bicho.desviar = desviar
 	bicho.coberto = no_capim
-	bicho.longe_de = [[COMECO, 30.0]]
+	bicho.longe_de = [[COMECO, 30.0], Patio.FORA]
 	bicho.preparar(davi)
 	bicho.trava = 10.0
 	bicho.dados = bicho.dados.duplicate()
@@ -102,6 +103,7 @@ func _ready() -> void:
 	if not Missoes.feita(missao):
 		Missoes.seguida = missao
 	vento.montar(self)
+	patio.montar(self)
 	repor()
 
 ## Fim de tarde seco: sol baixo a oeste e poeira no ar.
@@ -312,7 +314,7 @@ func _mato() -> void:
 		if absf(x) < 4.4 + _rng.randf() * 3.0 or Vector2(x, z).distance_to(CAMINHAO) < 5.5:
 			continue
 		var t := _tr(x, z, _rng.randf_range(0.7, 1.4))
-		if Vector2(x, z).distance_to(Vento.POSTO) > 3.6 and Vector2(x, z).distance_to(Vento.PASTO) > 2.4:
+		if Vector2(x, z).distance_to(Vento.POSTO) > 3.6 and Vector2(x, z).distance_to(Vento.PASTO) > 2.4 and not Patio.sem_grama(Vector2(x, z)):
 			cap.append(t)
 	_espalhar("capim", cap, 52.0, false, Color(3.4, 2.3, 0.9))
 	var corpo := StaticBody3D.new()
@@ -325,7 +327,7 @@ func _mato() -> void:
 				continue
 			var e := _rng.randf_range(0.8, 2.2)
 			var t := _tr(p.x, p.y, e, 0.2, 0.3)
-			if Vento.limpo(p):
+			if Vento.limpo(p) or Patio.limpo(p):
 				continue
 			li.append(t)
 			var f := CollisionShape3D.new()
@@ -341,7 +343,7 @@ func _mato() -> void:
 			continue
 		var e := _rng.randf_range(0.6, 1.0)
 		var t := _tr(p.x, p.y, e, 0.2, 0.05)
-		if Vento.limpo(p):
+		if Vento.limpo(p) or Patio.limpo(p):
 			continue
 		arv.append(t)
 		_tronco_fisico(corpo, p.x, p.y, e)
@@ -366,6 +368,7 @@ func repor() -> void:
 		bicho.dormir()
 	bicho.comecar(ROTA, 2 if davi.global_position.z > 40 else 0)
 	vento.repor()
+	patio.repor()
 
 func _abrir_portao(sim: bool) -> void:
 	_barra.collision_layer = 0 if sim else 8
@@ -374,11 +377,13 @@ func _abrir_portao(sim: bool) -> void:
 			f.rotation.y = -float(f.get_meta("lado")) * 1.7 if sim else 0.0
 
 func levando() -> Array:
-	return ([tr("Alicate de corte")] if Missoes.passo[missao] == 4 else []) + vento.levando()
+	return ([tr("Alicate de corte")] if Missoes.passo[missao] == 4 else []) + vento.levando() + patio.levando()
 
 func alvo(id: String) -> Vector2:
 	if id == Vento.MISSAO:
 		return vento.alvo()
+	if id == Patio.MISSAO:
+		return patio.alvo()
 	if id != missao:
 		return Vector2.INF
 	match Missoes.passo[id]:
@@ -390,19 +395,21 @@ func alvo(id: String) -> Vector2:
 
 func folha() -> Dictionary:
 	return {"area": Rect2(-70, -146, 140, 276), "mato": 150, "vias": [[Vector2(0, 128), Vector2(0, -145)]],
-		"marcas": [["Caminhão da Gênesis", CAMINHAO], ["Portão", PORTAO]] + ([["Posto do tempo", Vento.POSTO]] if Missoes.passo["vento"] > 2 else []), "saidas": [["Aldeia do Rio", COMECO + Vector2(4.6, 3.0)], ["Cidade Abandonada", Vector2(0, FIM_Z)]]}
+		"marcas": [["Caminhão da Gênesis", CAMINHAO], ["Portão", PORTAO]] + ([["Posto do tempo", Vento.POSTO]] if Missoes.passo["vento"] > 2 else []) + ([["Pátio de carga", Patio.AREA.get_center()]] if Missoes.passo["pingo"] >= 0 else []), "saidas": [["Aldeia do Rio", COMECO + Vector2(4.6, 3.0)], ["Cidade Abandonada", Vector2(0, FIM_Z)]]}
 
 func guia(id: String) -> PackedVector2Array:
 	var a := alvo(id)
 	if a == Vector2.INF:
 		return PackedVector2Array()
 	var p := Vector2(davi.global_position.x, davi.global_position.z)
-	if p.distance_to(a) < 10:
+	if p.distance_to(a) < 10 or id == Vento.MISSAO or id == Patio.MISSAO and p.x > Patio.ENTRADA.x:
 		return PackedVector2Array([p, a])
+	if id == Patio.MISSAO:                           # so se entra pelo portico
+		return PackedVector2Array([p, Patio.ENTRADA, a])
 	return PackedVector2Array([p, Vector2(0, move_toward(p.y, a.y, minf(absf(p.x), 12.0))), Vector2(0, a.y), a])
 
 func em_perigo() -> bool:
-	return bicho.cacando()
+	return bicho.cacando() or patio.pingo.cacando()
 
 ## Ele nao passa do portao nem sobe as encostas.
 func desviar(p: Vector3, raio: float) -> Vector3:
@@ -418,6 +425,7 @@ func _physics_process(dt: float) -> void:
 			f.visible = fmod(_t, 1.4) < 0.7
 	_vigiar(dt, p)
 	vento.vigiar(dt, p)
+	patio.vigiar(dt, p)
 	porta.ativo = s == 2 and tonto <= 0 and not bicho.cacando()
 	if s in [2, 3] and p.z < PORTAO.y + 14:
 		_dizer("tranca", "O portão da cidade está acorrentado. O alicate está no caminhão, lá atrás na estrada.", 6.0)

@@ -200,11 +200,14 @@ func abrir() -> void:
 	if Bonde.ONDE.has(qual_cena) and not _demo:
 		cena.bonde = Bonde.criar(cena, cena.lugares if cena is Campo else cena.l, qual_cena)
 		cena.bonde.pediu.connect(_embarcar)
-	if qual_cena in [5, 8, 9, 12] and Missoes.feita("estrada") and not Missoes.achada("vento"):      # quem ja passou da estrada tambem fica sabendo
+	if qual_cena in [5, 8, 9, 12] and Missoes.feita("estrada") and not (Missoes.achada("vento") and Missoes.achada("pingo")):      # quem ja passou da estrada tambem fica sabendo
 		var esta := cena
 		get_tree().create_timer(14.0, false).timeout.connect(func() -> void:
-			if is_instance_valid(esta) and cena == esta and not Missoes.achada("vento"):
-				Vento.chamar(esta))
+			if is_instance_valid(esta) and cena == esta:
+				if not Missoes.achada("vento"):
+					Vento.chamar(esta)
+				elif not Missoes.achada("pingo"):
+					Patio.chamar(esta))
 	_acender()
 	ui.cena = cena
 	ui.depurar = qual_cena == 2

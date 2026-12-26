@@ -121,6 +121,8 @@ func _cacar(dt: float) -> void:
 		bote(j)
 
 func _physics_process(dt: float) -> void:
+	if ativo:
+		rugir_ao_aparecer(dt, not na_janela() and _vai.is_empty())
 	if na_janela():
 		_no_vao(dt)
 		return

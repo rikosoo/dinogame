@@ -11,6 +11,8 @@ uniform sampler2D manchas : repeat_enable, filter_linear_mipmap;
 uniform bool pintada = false;
 uniform sampler2D cor_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D relevo_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float fino = 0.0;          // escamas miudas por cima da textura propria
+uniform sampler2D escamas_n : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 varying float cima;
 varying float alto;
 void vertex() {
@@ -23,11 +25,20 @@ void fragment() {
 		vec4 mm = texture(manchas, UV * 6.0 / (escala * escala * escala));
 		vec3 p = texture(cor_tex, UV * escala).rgb;
 		p = mix(vec3(dot(p, vec3(0.33))), p, 1.15) * cor * 2.0 * v.r * 1.15 * (0.80 + 0.4 * mm.a);
+		vec3 rn = texture(relevo_tex, UV * escala).rgb;
+		if (fino > 0.0) {
+			vec2 u = UV * 15.0;
+			vec3 e = texture(escamas, u).rgb;
+			vec3 d = texture(escamas_n, u).rgb;
+			vec3 d2 = texture(escamas_n, UV * 37.0 + 0.3).rgb;
+			p *= mix(1.0, 0.45 + 1.9 * e.g, 0.65 * fino);
+			rn = vec3(rn.xy * 0.45 + 0.275 + (d.xy - 0.5) * 0.85 * fino + (d2.xy - 0.5) * 0.45 * fino, 1.0);
+		}
 		p = mix(p, vec3(0.070, 0.053, 0.038) * (0.7 + 0.6 * mm.g), v.g * 0.85);
 		p = mix(p, vec3(0.085, 0.008, 0.006), v.b * 0.80);
 		ALBEDO = p;
 		ROUGHNESS = clamp(mix(aspereza + (mm.r - 0.5) * 0.4, 0.28, max(v.b * 0.8, v.g * mm.b)), 0.22, 1.0);
-		NORMAL_MAP = texture(relevo_tex, UV * escala).rgb;
+		NORMAL_MAP = rn;
 		NORMAL_MAP_DEPTH = 1.6;
 		SPECULAR = 0.5;
 		RIM = 0.25;

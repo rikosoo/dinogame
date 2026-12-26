@@ -429,3 +429,23 @@ rng=np.random.default_rng(36)
 d=4.2; x=t(d); e=np.exp(-((x-1.5)/.85)**2); f=np.cumsum(260+420*e)/R
 save("rajada",rev(bp(nz(d),120,900)*e*1.2+bp(nz(d),900,3200)*e**2*.5+np.sin(2*np.pi*f)*lp(np.abs(nz(d)),6)*e*.35,1.0,.15),.7)
 d=3.0; x=t(d); save("gas_loop",loop(bp(nz(d),1800,7000)*(.8+.2*np.sin(2*np.pi*3.1*x))+bp(nz(d),200,600)*.25,.25),.4,False)
+# ---- pedra por pedra ----
+# o rugido do T. rex, refeito em tres camadas: o grito agudo, o rosnado aspero e o grave que treme no peito.
+# Tambem a chapa batida, a porta do conteiner e a voz de Dalva atras da janela da guarita
+rng=np.random.default_rng(37)
+def rugido(d=4.4,tom=1.0):
+    x=t(d); trem=lp(nz(d),55); trem/=np.abs(trem).max(); lento=lp(nz(d),6); lento/=np.abs(lento).max()
+    f=np.interp(x,[0,.10,.30,.55,1.35,1.9,2.7,3.5,d],[150,210,430,505,455,330,215,120,80])*tom*(1+.10*trem+.05*lento); F=2*np.pi*np.cumsum(f)/R
+    grito=np.tanh(2.6*sum(np.sin(k*F+.7*k+1.6*np.sin(F*.5))/k**.75 for k in range(1,9))); aspero=.55+.45*np.sign(np.sin(F*.25+3*lento))*lp(np.abs(nz(d)),90)*2
+    grito=(bp(grito,380,1050)*1.3+bp(grito,1300,2900)*.75+bp(grito,120,380)*.6)*aspero*np.interp(x,[0,.08,.32,1.5,2.2,3.0,d],[0,.35,1,.92,.45,.12,0])
+    P=np.cumsum(np.interp(x,[0,.4,1.6,3,d],[34,62,55,36,24])*tom*(1+.12*lento))/R; pulso=np.exp(-np.mod(P,1)*6)
+    ronco=(bp(nz(d),110,700)*1.5+bp(nz(d),700,2400)*.45)*pulso*np.interp(x,[0,.05,.5,1.8,3.0,d],[0,.9,.75,1.1,.85,0])*2.4
+    grave=(np.sin(2*np.pi*np.cumsum(np.interp(x,[0,.5,2,d],[44,66,52,30])*tom)/R)*(.65+.35*np.sin(2*np.pi*17*x))+lp(nz(d),95)*3)*np.interp(x,[0,.15,1.0,2.4,d],[0,.8,.9,1,0])*.9
+    return rev(np.tanh(1.5*(grito*2.1+bp(grito,1200,3400)*1.6+ronco+grave*.5)),3.0,.42)
+save("rugido",rugido(),.97)
+save("rugido_novo",rugido(2.4,1.7),.85)
+d=1.5; x=t(d); f=np.interp(x,[0,.2,.9,d],[520,760,610,400])*(1+.04*np.sin(2*np.pi*23*x)); save("pingo_pia",rev((tone(f)+.5*tone(f*2.02)+bp(nz(d),500,1600)*.35)*np.interp(x,[0,.08,.8,d],[0,1,.6,0]),1.2,.3),.6)
+d=1.6; a=sum(np.where(t(d)>=q,np.exp(-np.maximum(0,t(d)-q)*26),0)*g for q,g in((.02,1),(.42,.8),(.82,1))); x=t(d); save("chapa",rev((bp(nz(d),220,1500)+.6*np.sin(2*np.pi*187*x)+.4*np.sin(2*np.pi*411*x)+.3*np.sin(2*np.pi*733*x))*a,1.0,.25),.75)
+d=2.2; x=t(d); b=np.where(x>=.45,np.exp(-np.maximum(0,x-.45)*5),0); save("conteiner_fecha",rev(bp(np.sin(2*np.pi*np.cumsum(180+260*x)/R)*np.abs(nz(d)),200,3000)*np.interp(x,[0,.1,.42,.46,d],[0,.4,.8,0,0])+b*(lp(nz(d),260)*2+sum(np.sin(2*np.pi*q*x)*g for q,g in((61,1.4),(118,1),(243,.6),(517,.3))))+np.where(x>=.95,np.exp(-np.maximum(0,x-.95)*30),0)*bp(nz(d),900,4000),1.6,.35),.95)
+def dalva(s,v=135): a=fala(s,62,v,"pt-br+f4"); return rev(np.tanh(bp(a/np.abs(a).max(),320,3000)*2.4),.7,.22)
+for k,f in enumerate(["Não corre! Joga uma pedra!","Isso! De pedra em pedra! Leva ele pro contêiner!","Agora lá dentro! Joga lá dentro!"]): save(f"dalva_{k+1}",dalva(f),.8)

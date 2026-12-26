@@ -117,6 +117,8 @@ carne=me.materials[[m.name for m in me.materials].index("gengiva")]
 q=fundir("bochecha",[[(-.20,-1.60,3.25,.11,.13),(.20,-1.60,3.25,.11,.13)],[(-.22,-1.62,3.25,.10,.13),(-.33,-1.86,3.26,.04,.07)],[(.22,-1.62,3.25,.10,.13),(.33,-1.86,3.26,.04,.07)]],carne,.022,2600,.01,9,1); P2=pontos(q); t=sm(P2[:,2],3.14,3.40); novas.append(peca(q,{"cabeca":t,"mandibula":1-t},(.8,0,0,1)))
 q=fundir("garganta",[[(0,-1.20,3.14,.32,.24),(0,-1.50,3.10,.31,.14),(0,-1.78,3.02,.32,.08)]],me.materials[[m.name for m in me.materials].index("dino_trex_mao")],.024,2600,.004,9,1.2); P2=pontos(q); t=sm(-P2[:,1],1.28,1.68); vestir_pele(q,(0,-1,0)); novas.append(peca(q,{"pescoco2":1-t,"mandibula":t},(.72,0,0,1)))
 juntar(o,novas); me=o.data
+from esculpir_trex import esculpir
+esculpir(o); me=o.data
 for v in me.vertices: v.co*=ESC
 o.name=me.name="trex"; arm=esqueleto([(a,V(b)*ESC,V(c)*ESC,p) for a,b,c,p in B]); md=o.modifiers.new("Esqueleto","ARMATURE"); md.object=arm; o.parent=arm
 Q_=Pose(arm,["peE","peD"]); r=Q_.rot

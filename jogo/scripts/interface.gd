@@ -635,7 +635,7 @@ func _desenhar_itens() -> void:
 				_itens.draw_rect(Rect2(m + Vector2(-6.5, -1.5), Vector2(13, 4)), Color(0.6, 0.08, 0.06, c.a))
 		_itens.draw_string(ThemeDB.fallback_font, o + Vector2(4, 50), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, 20, 11, Color(osso, a * 0.6))
 		if tem and Mochila.MAXIMO[q] > 1:
-			_itens.draw_string(ThemeDB.fallback_font, o + Vector2(30, 50), "x%d" % Mochila.itens[q], HORIZONTAL_ALIGNMENT_RIGHT, 21, 13, c)
+			_itens.draw_string(ThemeDB.fallback_font, o + Vector2(18, 50), "x%d" % Mochila.itens[q], HORIZONTAL_ALIGNMENT_RIGHT, 33, 13, c)
 	if Mochila.atual == "gravador" and Mochila.tem("gravador"):
 		_desenhar_fitas(tela, osso)
 	for g: Pegavel in get_tree().get_nodes_in_group("pegaveis"):      # onde ele largou o gravador

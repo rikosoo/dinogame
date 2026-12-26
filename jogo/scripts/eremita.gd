@@ -307,7 +307,7 @@ func _olhos(abertos: bool) -> void:
 	for mi: MeshInstance3D in velha.find_children("*", "MeshInstance3D", true, false):
 		for k in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(k)
-			if m and m.resource_name.get_slice(".", 0) in ["olho_dino", "pupila"]:
+			if m and m.resource_name.get_slice(".", 0) in ["olho_dino", "olho_rex", "pupila"]:
 				if not abertos:
 					mi.set_meta("olho%d" % k, mi.get_surface_override_material(k))
 				mi.set_surface_override_material(k, mi.get_meta("olho%d" % k, null) if abertos else _palpebra)

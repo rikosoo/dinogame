@@ -76,6 +76,7 @@ func _physics_process(dt: float) -> void:
 	if not ativo:
 		return
 	t += dt
+	rugir_ao_aparecer(dt)
 	_conduzir_golpe(dt)
 	if estado != DESISTE:
 		perceber(dt)

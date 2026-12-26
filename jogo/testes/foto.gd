@@ -12,7 +12,7 @@ func _ready() -> void:
 	if a[1].begins_with("tra_"):
 		await _travessia(a)
 		return
-	if a[1].begins_with("rel_") or a[1].begins_with("vento_"):
+	if a[1].begins_with("rel_") or a[1].begins_with("vento_") or a[1].begins_with("pingo_"):
 		await _relato(a)
 		return
 	if a[1].begins_with("a_"):
@@ -1306,10 +1306,11 @@ func _relato(a: PackedStringArray) -> void:
 	Missoes.gravar = false
 	Caderno.gravar = false
 	Partidas.pasta = "user://teste_f_"
-	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7, "rel_est0": 0, "rel_est8": 8, "rel_est5": 5, "rel_est12": 12, "rel_est15": 15, "rel_dentro": 5, "rel_mapa0": 0, "rel_mapa5": 0, "vento_balao": 7, "vento_bicho": 7, "vento_posto": 7, "vento_enche": 7, "vento_sobe": 7}
+	var cenas := {"rel_vale": 1, "rel_aldeia": 5, "rel_planicie": 7, "rel_cidade": 8, "rel_centro": 9, "rel_pausa": 8, "rel_controles": 8, "rel_praca": 8, "rel_manada": 7, "rel_vigia": 5, "rel_foge": 5, "rel_grava": 7, "rel_capta": 7, "rel_est0": 0, "rel_est8": 8, "rel_est5": 5, "rel_est12": 12, "rel_est15": 15, "rel_dentro": 5, "rel_mapa0": 0, "rel_mapa5": 0, "vento_balao": 7, "vento_bicho": 7, "vento_posto": 7, "vento_enche": 7, "vento_sobe": 7, "pingo_ruge": 7, "pingo_busca": 7, "pingo_dentro": 7, "pingo_serra": 7, "pingo_rex": 7, "pingo_guarita": 7}
 	var ordem := {1: "amanhecer", 5: "ficaram", 7: "estrada", 8: "mesa", 9: "sirene"}
 	var j: Node = load("res://cenas/jogo.tscn").instantiate()
 	j.direto = true
+	Bonde._avisou = true
 	j.qual_cena = cenas[a[1].split(",")[0]]
 	if j.qual_cena in [0, 12, 15]:
 		Missoes.passo["pantano"] = 0
@@ -1362,6 +1363,40 @@ func _relato(a: PackedStringArray) -> void:
 				if n == "vento_sobe":
 					v._decidir("soltou")
 					v._voa = 5.0
+			"pingo_ruge", "pingo_busca", "pingo_dentro", "pingo_serra", "pingo_rex", "pingo_guarita":
+				var v: Patio = c.patio
+				Missoes.passo["estrada"] = 6
+				Missoes.passo["vento"] = 6
+				Missoes.pingo = "solto" if n == "pingo_serra" else ""
+				Missoes.passo["pingo"] = {"pingo_ruge": 1, "pingo_busca": 3, "pingo_dentro": 5, "pingo_serra": 6, "pingo_rex": 6, "pingo_guarita": 1}[n]
+				Missoes.seguida = "pingo"
+				Mochila.por("pedra", 6)
+				j.ui._legenda.text = ""
+				c.bicho.recolher()
+				c.repor()
+				var q: Array = {"pingo_ruge": [Vector2(31, 74), -2.35, 0.0], "pingo_busca": [Vector2(51.5, 70.5), -1.29, -0.01], "pingo_dentro": [Vector2(57.5, 72.5), -1.10, 0.03], "pingo_serra": [Vector2(80, 73), -1.02, 0.17], "pingo_rex": [Vector2(21, 40), -0.95, 0.13], "pingo_guarita": [Vector2(36.6, 82.5), 2.95, -0.02]}[n]
+				por.call(q[0].x, q[0].y, q[1], q[2])
+				var b: Pingo = v.pingo
+				if n == "pingo_ruge":
+					b.colocar(c._em(Vector2(37, 80)), d.global_position)
+					b._encarar()
+					await get_tree().create_timer(0.75).timeout
+				elif n == "pingo_busca":
+					b.colocar(c._em(Vector2(59, 68)), c._em(Patio.PORTA))
+					b._buscar(c._em(Vector2(61.5, 66.8)))
+					await get_tree().create_timer(1.5).timeout
+				elif n == "pingo_guarita":
+					b.recolher()
+				elif n == "pingo_rex":
+					var r: Rex = c._novo("trex", c._em(Vector2(30, 33.5)), 1.0, Rex.new())
+					r.preparar(d)
+					r.campo = Rect2(10, 20, 40, 40)
+					r.ronda.append(c._em(Vector2(34, 36)))
+					r.ativo = true
+					r._parada = 60.0
+					r.colocar(c._em(Vector2(30, 33.5)), d.global_position + Vector3(4, 0, 6))
+					r.agir("Rugir", "rugido", 12)
+					await get_tree().create_timer(1.3).timeout
 			"rel_mapa0":
 				j._mapa(true)
 				await get_tree().create_timer(0.3).timeout

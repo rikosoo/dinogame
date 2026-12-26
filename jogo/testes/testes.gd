@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4685,7 +4685,7 @@ func placas() -> void:
 	var lingua := Idioma.atual
 	Missoes.zerar()
 	var a := OS.get_cmdline_user_args()
-	var iguais := ["DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL"]        # nomes e palavras que nao mudam
+	var iguais := ["DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL", "PINGO"]        # nomes e palavras que nao mudam
 	for cl in ([Campo, Cidade, Centro, Central, Sirene, Pantano, Planicie] if a.size() < 2 else [Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Sala, Treino, Cerca]):
 		Idioma.usar("pt", false)
 		var c: Node = cl.new()
@@ -7546,3 +7546,172 @@ func vento() -> void:
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## Busca, Pingo. "" de pedra em pedra, e solta; "erros": corre, apanha, entra no conteiner com ele, morre e prende; "paz".
+func pingo() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	Missoes.passo["estrada"] = 5
+	Missoes.passo["vento"] = Missoes.total("vento")
+	var m := Patio.MISSAO
+	var c := Planicie.new()
+	add_child(c)
+	var d := c.davi
+	var v := c.patio
+	var b := v.pingo
+	var dito := []
+	c.legenda.connect(func(t: String, _s: float) -> void: dito.append(t))
+	var joga := func(q: Vector2) -> void:
+		var de := d.global_position + Vector3.UP * 1.5
+		var para := c._em(q, 0.1)
+		var tempo := maxf(0.35, de.distance_to(para) / 14.0)
+		var vel := (para - de) / tempo
+		vel.y = (para.y - de.y + 0.5 * Arremesso.GRAVIDADE * tempo * tempo) / tempo
+		Arremesso.lancar(c, "pedra", de, vel)
+		Mochila.por("pedra", -1)
+	var ate := func(cond: Callable, s: float) -> bool:
+		for i in int(60 * s):
+			if cond.call():
+				return true
+			await get_tree().physics_frame
+		return cond.call()
+	d.reviver(c._em(Vector2(4, 74), 0.05), 0)
+	await _seg(1)
+	ok("a batida na chapa chama quem passa", Missoes.passo[m] == 0 and b.ativo and b.estado == Predador.ROTINA and Missoes.seguida == "estrada")
+	await _ate_ponto(c, Patio.MONTES[0] + Vector2(-0.6, 0.6), false, 25)
+	ok("enche a mochila na brita", await _segurar(c, v.montes[0]) and Mochila.itens.pedra == Mochila.MAXIMO["pedra"], str(Mochila.itens))
+	ok("de fora ele não ataca", b.estado == Predador.ROTINA and not d.morto)
+	await _ate_ponto(c, Vector2(28, 72), false, 15)
+	ok("quem entra é visto", await ate.call(func() -> bool: return Missoes.passo[m] == 1 and b.cacando(), 4.0), "%d" % b.estado)
+	if como == "erros":
+		await ate.call(func() -> bool: return d.ferimentos > 0, 12.0)
+		ok("sem pedra ele morde", d.ferimentos == 1 and not d.morto, str(d.ferimentos))
+		await _ate_ponto(c, Vector2(16, 69), true, 15)
+		await _seg(5)
+		ok("fora do pátio ele desiste", not b.cacando() and d.ferimentos <= 2, "%d %s" % [d.ferimentos, b.global_position])
+		d.ferir(9, b.global_position, "x")
+		await _seg(1)
+		c.renascer()
+		await _seg(1)
+		ok("a morte volta à entrada", not d.morto and Missoes.passo[m] == 1 and Vector2(d.global_position.x, d.global_position.z).distance_to(Patio.ENTRADA) < 3 and b.estado == Predador.ROTINA)
+		Mochila.por("pedra", 10)
+		await _ate_ponto(c, Vector2(28, 72), false, 15)
+		await ate.call(func() -> bool: return b.cacando(), 4.0)
+	elif como == "paz":
+		await _seg(14)
+		ok("no Passeio ele só acompanha", d.ferimentos == 0 and b.distancia(d.global_position) < 9, "%.1f" % b.distancia(d.global_position))
+	else:
+		await ate.call(func() -> bool: return b.distancia(d.global_position) < 9.0, 8.0)
+	# a pedra corta o ataque
+	await joga.call(Vector2(44, 70))
+	ok("larga o ataque e busca a pedra", await ate.call(func() -> bool: return b.buscando(), 3.0) and Missoes.passo[m] == 2 and v.levando().size() == 1)
+	var t0 := b.calma
+	var feridas := d.ferimentos
+	await ate.call(func() -> bool: return b.estado != Predador.CURIOSO, 12.0)
+	ok("cinco segundos sem atacar", d.ferimentos == feridas and t0 > 3.5 and b.distancia(c._em(Vector2(44, 70))) < 4.5, "%.1f a %.1f m" % [t0, b.distancia(c._em(Vector2(44, 70)))])
+	if como != "paz":
+		ok("e depois ataca de novo", await ate.call(func() -> bool: return b.estado == Predador.ATAQUE, 3.0))
+	# de pedra em pedra, andando atras dele
+	for q: Vector2 in [Vector2(52, 68), Vector2(61, 66)]:
+		await joga.call(q)
+		await ate.call(func() -> bool: return b.buscando(), 3.0)
+		await _ate_ponto(c, q + Vector2(-9, 3), false, 5)
+	ok("chega à frente do contêiner", Missoes.passo[m] == 3 and d.ferimentos <= feridas + 1, "passo %d feridas %d bicho %s" % [Missoes.passo[m], d.ferimentos, b.global_position])
+	if como == "erros":                                      # entra com ele: a porta nao fecha
+		d.reviver(c._em(Vector2(76.6, 66), 0.1), 0)
+		await joga.call(Vector2(75, 66))
+		await ate.call(func() -> bool: return b.global_position.x > 71.8, 12.0)
+		await _seg(0.5)
+		ok("com o jogador dentro a porta não fecha", not v.fechado and Missoes.passo[m] == 3 and dito.any(func(t: String) -> bool: return t.begins_with("Saia daí")), str(b.global_position))
+		d.reviver(c._em(Vector2(56, 70), 0.1), 0)
+		ok("quando sai, fecha", await ate.call(func() -> bool: return v.fechado, 4.0), str(b.global_position))
+	else:
+		var jogadas := 0
+		while not v.fechado and jogadas < 6 and not d.morto:     # se acerta o bicho no caminho, chega para o lado e joga de novo
+			jogadas += 1
+			await _ate_ponto(c, Vector2(57, 66.5 + (1.6 if jogadas % 2 else -1.6)), true, 4)
+			await joga.call(Vector2(71, 66))
+			await ate.call(func() -> bool: return v.fechado, 5.0)
+		ok("a pedra cai lá dentro e ele entra", v.fechado, "%d jogadas, %s" % [jogadas, b.global_position])
+	ok("preso", b.preso and Missoes.passo[m] == 4 and v.na_boca(b.global_position) and not b.cacando() and v._tranca.collision_layer == 1)
+	await _seg(3)
+	ok("Dalva vem até o contêiner", await ate.call(func() -> bool: return v.falar.ativo, 25.0) and v.dalva.distancia(c._em(Patio.PORTA)) < 6, str(v.dalva.global_position))
+	var pd := v.dalva.global_position
+	await _ate_ponto(c, Vector2(pd.x - 1.5, pd.z + 0.6), false, 20)
+	ok("ela conta", await _segurar(c, v.falar) and await ate.call(func() -> bool: return Missoes.passo[m] == 5, 30.0) and v.pino.ativo and v.fundos.ativo)
+	if como == "erros":
+		await _ate_ponto(c, Patio.PORTA + Vector2(-1.3, 2.9), false, 8)
+		ok("passa o pino", await _segurar(c, v.pino) and Missoes.pingo == "preso" and Missoes.feita(m))
+	else:
+		await _ate_ponto(c, Patio.PORTA + Vector2(4, 4), false, 8)
+		await _ate_ponto(c, Patio.PORTA + Vector2(12.4, 3.2), false, 12)
+		ok("abre os fundos", await _segurar(c, v.fundos) and Missoes.pingo == "solto" and Missoes.feita(m), str(d.global_position))
+		await _seg(5)
+		ok("ele sai e não ataca", b.global_position.x > 78 and not b.cacando(), str(b.global_position))
+		ok("e vai para a serra", await ate.call(func() -> bool: return not b.ativo, 40.0), str(b.global_position))
+	var g := Missoes.dados()
+	Missoes.zerar()
+	ok("jogo novo não lembra", Missoes.pingo == "")
+	Missoes.aplicar(g)
+	c.queue_free()
+	await c.tree_exited
+	c = Planicie.new()
+	add_child(c)
+	d = c.davi
+	v = c.patio
+	await _seg(1)
+	if como == "erros":
+		ok("na volta ele continua lá dentro", v.fechado and v.pingo.preso and v._serra.is_empty())
+	else:
+		ok("na volta há dois vultos na serra", v._serra.size() == 2 and not v.pingo.ativo and not v.fechado)
+	d.reviver(c._em(Patio.GUARITA + Vector2(0.2, -4.4), 0.05), 0)
+	await _seg(0.5)
+	await _ate_ponto(c, Patio.GUARITA + Vector2(0.6, -3.0), false, 8)
+	ok("Dalva deixou coisas", await _segurar(c, v.presente) and Mochila.itens.sinalizador >= 2 and not v.presente.ativo, str(Mochila.itens))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+## O T. rex ruge quando aparece na tela, e nao fica repetindo.
+func rugido() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Nivel.usar(2, false)
+	Missoes.passo["estrada"] = 5
+	var c := Planicie.new()
+	add_child(c)
+	var d := c.davi
+	d.reviver(c._em(Vector2(0, -40), 0.05), 0.0)
+	c.bicho.recolher()
+	var r: Rex = c._novo("trex", c._em(Vector2(0, -80)), 1.0, Rex.new())
+	r.preparar(d)
+	r.campo = Rect2(-30, -110, 60, 60)
+	var pontos: Array[Vector3] = [c._em(Vector2(12, -80)), c._em(Vector2(-12, -80)), c._em(Vector2(12, -84)), c._em(Vector2(-12, -84))]
+	var vezes := [0]
+	Ruido.chamado.connect(func(_e: String, som: String, _p: Vector3) -> void: if som == "rugido": vezes[0] += 1)
+	d.rotation.y = PI
+	d.cam.yaw = PI
+	r.entrar(c._em(Vector2(0, -80)), pontos)
+	await _seg(7)
+	ok("de costas para ele, nada", vezes[0] == 0 and not r.na_tela())
+	d.cam.yaw = 0.0
+	await _seg(1)
+	ok("ruge quando aparece na tela", vezes[0] == 1 and r.na_tela() and r.anim.current_animation == "Rugir", "%d %s" % [vezes[0], r.anim.current_animation])
+	await _seg(8)
+	ok("sem repetir enquanto está à vista", vezes[0] == 1, str(vezes[0]))
+	d.cam.yaw = PI
+	await _seg(2)
+	d.cam.yaw = 0.0
+	await _seg(1)
+	ok("nem a cada olhada", vezes[0] == 1, str(vezes[0]))
+	d.cam.yaw = PI
+	await _seg(7)
+	d.cam.yaw = 0.0
+	await _seg(1)
+	ok("sumiu e voltou: ruge de novo", vezes[0] == 2, str(vezes[0]))
+	c.queue_free()
+	Missoes.zerar()
