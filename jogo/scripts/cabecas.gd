@@ -3,6 +3,8 @@ extends Node3D
 ## Um grupo de Pachycephalosaurus. Os machos disputam a cabecadas; quem chega perto demais leva um aviso
 ## e, se insiste, uma investida reta. Contra um tronco, quem fica tonto e ele.
 
+signal bateu(tronco: int)          # a testa encontrou uma destas arvores
+
 enum {CALMO, MEDE, CHOQUE, AVISO, PREPARO, CARGA, TONTO, FOGE}
 const CASA := Vector2(-15, 61)
 const LONGE := 78.0
@@ -19,6 +21,9 @@ var batidas := 0                     # nesta disputa
 var disputas := 0
 var bravo: Vulto                     # quem encara o jogador
 var acordado := false
+var troncos: Array[Vector2] = []
+var provocado := false               # levou uma pedrada: agora vem, de onde estiver
+var _tronco := -1                    # a arvore no caminho desta investida
 var _falta := 14.0                   # segundos ate a proxima disputa
 var _pasto := 2.0
 var _tregua := 0.0
@@ -27,7 +32,7 @@ var _onde := Vector3.ZERO
 var _mira := Vector3.ZERO
 
 static func limpo(p: Vector2) -> bool:
-	return p.distance_to(CASA) < 7.5
+	return p.distance_to(CASA) < 9.5 or Sacos.limpo(p)
 
 func montar(c: Node3D) -> void:
 	campo = c
@@ -37,8 +42,13 @@ func montar(c: Node3D) -> void:
 		v.corpo = 0.55 * e
 		v.giro = 3.0
 		grupo.append(v)
-	for k in 2:
-		grupo[k].atingido.connect(func(_q: String) -> void: _irritar(grupo[k], 1.0))
+	for k in 4:                          # mexer com a femea ou com o jovem irrita o macho mais perto
+		grupo[k].atingido.connect(func(q: String) -> void:
+			var v := grupo[k] if k < 2 else _mais_perto(grupo[k].global_position)
+			if q == "pedra":
+				_provocar(v)
+			else:
+				_irritar(v, 1.0))
 	Ruido.ouvido.connect(func(p: Vector3, alcance: float) -> void:
 		if alcance > 13 and acordado and _perto(p) < 12:
 			_irritar(_mais_perto(p), 0.2))
@@ -51,6 +61,7 @@ func _p(q: Vector2) -> Vector3:
 
 func repor() -> void:
 	raiva = 0.0
+	provocado = false
 	_tregua = 0.0
 	_falta = 14.0
 	bravo = null
@@ -110,6 +121,15 @@ func _irritar(v: Vulto, k: float) -> void:
 	if raiva > 0.3 and estado != AVISO:
 		_encarar(v)
 
+func _provocar(v: Vulto) -> void:
+	if estado in [PREPARO, CARGA, TONTO, FOGE]:
+		return
+	provocado = true
+	raiva = 1.0
+	_tregua = 0.0
+	if estado != AVISO:
+		_encarar(v)
+
 func _encarar(v: Vulto) -> void:
 	for k in 2:
 		_soltar(grupo[k])
@@ -133,6 +153,7 @@ func _fugir(de: Vector3) -> void:
 	if estado == FOGE:
 		return
 	raiva = 0.0
+	provocado = false
 	_tregua = 10.0
 	_mudar(FOGE)
 	var fora := ((_p(Vector2.ZERO) - de) * Vector3(1, 0, 1)).normalized()
@@ -178,7 +199,12 @@ func vigiar(dt: float, p: Vector3) -> void:
 				_soltar(bravo)
 				bravo.solido(false)
 				bravo.giro = 0.4
-				_correr(bravo, _mira + ((_mira - bravo.global_position) * Vector3(1, 0, 1)).normalized() * 5.0, 6.6)
+				_tronco = _no_caminho()
+				var fim := _mira + ((_mira - bravo.global_position) * Vector3(1, 0, 1)).normalized() * 5.0
+				if _tronco >= 0:                        # ha uma arvore atras de quem ele mira: e nela que vai dar
+					bravo.giro = 1.2
+					fim = Vector3(troncos[_tronco].x, 0, troncos[_tronco].y)
+				_correr(bravo, fim, 6.6)
 				_preso = 0.0
 				_onde = bravo.global_position
 				_mudar(CARGA)
@@ -190,8 +216,20 @@ func vigiar(dt: float, p: Vector3) -> void:
 			if t > 14.0:
 				_voltar()
 
+## A arvore logo atras de onde o jogador estava, quase na mesma linha.
+func _no_caminho() -> int:
+	var de := Vector2(bravo.global_position.x, bravo.global_position.z)
+	var ate := Vector2(_mira.x, _mira.z) - de
+	var melhor := -1
+	for k in troncos.size():
+		var v := troncos[k] - de
+		if v.length() > ate.length() - 0.8 and v.length() < ate.length() + 7.0 and absf(ate.angle_to(v)) < 0.30 and (melhor < 0 or v.length() < (troncos[melhor] - de).length()):
+			melhor = k
+	return melhor
+
 func _voltar() -> void:
 	raiva = 0.0
+	provocado = false
 	_tregua = 5.0
 	_falta = randf_range(16, 30)
 	_mudar(CALMO)
@@ -226,7 +264,7 @@ func _avisar(dt: float, p: Vector3) -> void:
 	_virar(bravo, p, dt, 2.2)
 	if raiva < 0.06:
 		_voltar()
-	elif raiva >= 1.0 and t > 1.5 and not Nivel.paz() and _tregua <= 0:
+	elif provocado and t > 1.2 or raiva >= 1.0 and t > 1.5 and not Nivel.paz() and _tregua <= 0:
 		_soltar(bravo)
 		bravo.agir("Baixar", "bufo", 6)
 		bravo.anim.speed_scale = 1.8
@@ -243,23 +281,37 @@ func _investir(dt: float, p: Vector3) -> void:
 		davi.cam.tremor = maxf(davi.cam.tremor, 0.9)
 		_fim_da_carga()
 		return
+	for k in troncos.size():
+		var o := Vector3(troncos[k].x, 0, troncos[k].y)
+		if bravo.distancia(o) < Sacos.BATE and bravo.frente().dot(((o - bravo.global_position) * Vector3(1, 0, 1)).normalized()) > 0.6:
+			_no_tronco()
+			davi.cam.tremor = maxf(davi.cam.tremor, 0.7 * clampf(1.0 - bravo.distancia(p) / 30.0, 0.0, 1.0))
+			bateu.emit(k)
+			return
 	_preso += dt
 	if _preso > 0.3:
 		if bravo.distancia(_onde) < 0.8:                        # achou um tronco
-			_soltar(bravo)
-			bravo.falar("cabecada", 6)
-			bravo.agir("Baixar")
-			bravo.anim.speed_scale = 0.45
-			campo._dizer("tonto", "Ele bateu no tronco e ficou tonto.")
-			bravo.solido(true)
-			_mudar(TONTO)
+			_no_tronco()
 			return
 		_preso = 0.0
 		_onde = bravo.global_position
-	if bravo.destino == Vector3.INF or t > 3.0:
+	if bravo.destino == Vector3.INF or t > (4.5 if provocado else 3.0):
 		_fim_da_carga()
 
+## De testa no tronco: o estalo, e ele fica tonto.
+func _no_tronco() -> void:
+	_soltar(bravo)
+	bravo.falar("cabecada", 6)
+	bravo.agir("Baixar")
+	bravo.anim.speed_scale = 0.45
+	campo._dizer("tonto", "Ele bateu no tronco e ficou tonto.")
+	bravo.solido(true)
+	raiva = 0.0
+	provocado = false
+	_mudar(TONTO)
+
 func _fim_da_carga() -> void:
+	provocado = false
 	bravo.passo = ""
 	bravo.solido(true)
 	raiva = 0.0

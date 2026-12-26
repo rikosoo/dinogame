@@ -41,6 +41,7 @@ var _troncos: Array[Vector2] = []
 var lugares := Lugares.new()
 var fauna := Fauna.new()
 var cabecas := Cabecas.new()
+var sacos := Sacos.new()                         # a secundaria Cabeca Dura
 var licoes := Licoes.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
 var _caindo := false
@@ -306,6 +307,7 @@ func _ready() -> void:
 	fauna.montar(self)
 	add_child(cabecas)
 	cabecas.montar(self)
+	sacos.montar(self)
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
@@ -689,6 +691,7 @@ func levando() -> Array:
 	t.append_array(lugares.balsa.levando())
 	t.append_array(lugares.minas.levando())
 	t.append_array(lugares.teatro.levando())
+	t.append_array(sacos.levando())
 	return t
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
@@ -709,7 +712,7 @@ func _erguer_posto() -> void:
 
 ## Tudo que precisa sobreviver a uma visita ao posto.
 func estado() -> Dictionary:
-	var levados := range(_n_itens) + range(1000, 1000 + _n_extras)
+	var levados := range(_n_itens) + range(1000, 1000 + _n_extras) + sacos.ids()
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.has_meta("id") and not p.pego and not p.is_queued_for_deletion():
 			levados.erase(p.get_meta("id"))
@@ -754,6 +757,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.minas.repor()
 	lugares.teatro.repor()
 	cabecas.repor()
+	sacos.repor()
 	licoes.repor()
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
@@ -954,6 +958,8 @@ func _fartar_o_chao() -> void:
 	rng.seed = 77
 	var ocupado := []
 	for n: Node3D in get_tree().get_nodes_in_group("pontos") + get_tree().get_nodes_in_group("pegaveis"):
+		if n.has_meta("fora_da_conta"):
+			continue
 		ocupado.append([Vector2(n.global_position.x, n.global_position.z), 5.0 if n is Ponto else 2.2])
 	for q: Vector2 in Licoes.ONDE.values():
 		ocupado.append([q, 6.0])
@@ -1113,6 +1119,7 @@ func renascer() -> void:
 	lugares.minas.repor()
 	lugares.teatro.repor()
 	cabecas.repor()
+	sacos.repor()
 	licoes.repor()
 	_rex.recolher()
 	_caindo = false
@@ -1167,6 +1174,7 @@ func _physics_process(dt: float) -> void:
 	mansos.vigiar(dt, p)
 	_brotar(dt, p)
 	cabecas.vigiar(dt, p)
+	sacos.vigiar(dt, p)
 	licoes.vigiar(dt, p)
 	if _caindo:
 		return

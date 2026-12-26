@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -4685,7 +4685,7 @@ func placas() -> void:
 	var lingua := Idioma.atual
 	Missoes.zerar()
 	var a := OS.get_cmdline_user_args()
-	var iguais := ["DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL", "PINGO"]        # nomes e palavras que nao mudam
+	var iguais := ["DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL", "PINGO", "ZÉLIA"]        # nomes e palavras que nao mudam
 	for cl in ([Campo, Cidade, Centro, Central, Sirene, Pantano, Planicie] if a.size() < 2 else [Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Sala, Treino, Cerca]):
 		Idioma.usar("pt", false)
 		var c: Node = cl.new()
@@ -7715,3 +7715,124 @@ func rugido() -> void:
 	ok("sumiu e voltou: ruge de novo", vezes[0] == 2, str(vezes[0]))
 	c.queue_free()
 	Missoes.zerar()
+
+## Cabeca Dura: pedrada, investida, cabecada, e o saco cai. "" as cinco arvores, morte e partida guardada; "paz".
+func sacos() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	var m := Sacos.MISSAO
+	var c := Campo.new()
+	add_child(c)
+	c.fauna.ligados = false
+	var d := c.davi
+	var s := c.sacos
+	var k := c.cabecas
+	await _seg(0.5)
+	c._tregua = 9999
+	d.reviver(c.licoes._em(Vector2(-10.5, 80.5), 0.1), 0)
+	await _seg(1)
+	ok("da estrada se vê o paraquedas", Missoes.passo[m] == 0 and c.levando().is_empty())
+	await _ate_ponto(c, Sacos.RASGADO + Vector2(0.6, 1.4), false, 10)
+	ok("lê a etiqueta", await _segurar(c, s.ler) and Missoes.passo[m] == 1 and Mochila.itens.pedra >= 4, str(Mochila.itens))
+	ok("há pedra à vontade", await _segurar(c, s.brita) and Mochila.itens.pedra == 10)
+	Mochila.itens.pedra = 0
+	var h := {"c": c, "d": d, "k": k}                       # a cena troca no meio do teste
+	var no_chao := func() -> int: return get_tree().get_nodes_in_group("pegaveis").filter(func(p: Pegavel) -> bool: return p.get_meta("id", 0) >= Sacos.ID and not p.pego and not p.is_queued_for_deletion()).size()
+	var lanca := func(v: Vulto) -> void:                       # uma pedra de verdade, na direcao dele
+		var de: Vector3 = h.d.global_position + Vector3.UP * 1.5
+		var para := v.global_position + Vector3.UP * v.centro()
+		var tempo := maxf(0.3, de.distance_to(para) / 15.0)
+		var vel: Vector3 = (para - de) / tempo
+		vel.y += 0.5 * Arremesso.GRAVIDADE * tempo
+		Arremesso.lancar(h.c, "pedra", de, vel)
+	var derruba := func(i: int) -> int:                        # vai para a frente da arvore, joga, espera, sai de lado
+		for vez in 5:
+			var o := Sacos.ONDE[i]
+			var dentro := (Cabecas.CASA - o).normalized()
+			h.d.reviver(h.c.licoes._em(o + dentro * 2.6, 0.1), 0)
+			h.d.ferimentos = 0
+			for n in 200:
+				if h.k.estado in [Cabecas.CALMO, Cabecas.MEDE]:
+					break
+				await _seg(0.1)
+			await _seg(0.3)
+			lanca.call(h.k._mais_perto(h.d.global_position))
+			for n in 80:
+				await _seg(0.05)
+				if h.k.estado == Cabecas.CARGA:
+					break
+			var lado := o + dentro * 2.6 + dentro.orthogonal() * 3.2
+			await _ate_ponto(h.c, lado, true, 1.2)
+			for n in 60:
+				await _seg(0.1)
+				if h.k.estado != Cabecas.CARGA:
+					break
+			if i in Missoes.sacos:
+				return vez + 1
+		return 0
+	# quem nao sai da frente leva a cabecada, e o saco nao cai
+	if como != "paz":
+		d.reviver(c.licoes._em(Sacos.ONDE[1] + (Cabecas.CASA - Sacos.ONDE[1]).normalized() * 2.6, 0.1), 0)
+		await _seg(1)
+		lanca.call(k._mais_perto(d.global_position))
+		for n in 120:
+			await _seg(0.1)
+			if d.ferimentos > 0:
+				break
+		ok("quem fica na frente apanha", d.ferimentos == 1 and Missoes.sacos.is_empty(), str(d.ferimentos))
+	var vezes: int = await derruba.call(0)
+	ok("a cabeçada derruba o saco", vezes > 0 and Missoes.passo[m] == 2 and no_chao.call() == 4 and not s._presos[0].visible and k.estado == Cabecas.TONTO, "%d tentativas, %s, estado %d" % [vezes, Missoes.sacos, k.estado])
+	ok("sem se machucar", d.ferimentos == 0, str(d.ferimentos))
+	ok("e aparece no canto", c.levando().size() == 1 and "1/5" in c.levando()[0])
+	await _seg(1.5)
+	s._bateu(0)
+	await _seg(0.2)
+	ok("a mesma árvore não dá duas vezes", Missoes.sacos.size() == 1 and no_chao.call() == 4)
+	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if p.get_meta("id", 0) >= Sacos.ID:
+			ok("cai no chão: " + p.tipo, absf(p.global_position.y - c.altura(p.global_position.x, p.global_position.z)) < 0.15)
+			if p.tipo == "curativo":
+				p.pegar()
+	c.guardar()
+	await _seg(0.2)
+	if como != "paz":
+		d.ferir(9, d.global_position + Vector3(1, 0, 0), "x")
+		await _seg(1)
+		c.renascer()
+		await _seg(0.5)
+		ok("depois de morrer, o resto continua no chão", no_chao.call() == 3 and Missoes.sacos == [0] and not d.morto, str(no_chao.call()))
+	var g := Missoes.dados()
+	var e: Dictionary = Missoes.partida.duplicate(true)
+	c.queue_free()
+	await c.tree_exited
+	Missoes.zerar()
+	ok("jogo novo não lembra", Missoes.sacos.is_empty())
+	Missoes.aplicar(g)
+	c = Campo.new()
+	add_child(c)
+	c.fauna.ligados = false
+	c.continuar(e)
+	d = c.davi
+	s = c.sacos
+	k = c.cabecas
+	h.c = c
+	h.d = d
+	h.k = k
+	await _seg(0.5)
+	c._tregua = 9999
+	ok("a partida guardada lembra", no_chao.call() == 3 and not s._presos[0].visible and s._presos[1].visible and Mochila.itens.curativo >= 1, "%d %s" % [no_chao.call(), Mochila.itens])
+	for i in range(1, 5):
+		vezes = await derruba.call(i)
+		ok("árvore %d" % (i + 1), vezes > 0 and Missoes.sacos.size() == i + 1, "%d tentativas" % vezes)
+	ok("cinco, e acabou", Missoes.passo[m] == 3 and s.etiqueta.ativo and no_chao.call() == 19, "%d %d" % [Missoes.passo[m], no_chao.call()])
+	await _seg(5)
+	d.reviver(s._p(Missoes.sacos.back(), Vector2(3.0, 2.2), 0.1), 0)
+	await _seg(0.3)
+	ok("lê a última", await _segurar(c, s.etiqueta) and Missoes.feita(m))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()

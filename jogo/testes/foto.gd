@@ -236,6 +236,35 @@ func _foto(n: String) -> void:
 				v.anim.seek(v.anim.get_animation(v.anim.current_animation).length * 0.45, true)
 				v.anim.pause()
 			campo.cabecas.set_meta("foto", true)
+		"sac_rasgado", "sac_arvore", "sac_vem", "sac_cai", "sac_resto":
+			var k := campo.cabecas
+			var s := campo.sacos
+			Missoes.passo["sacos"] = {"sac_rasgado": 0, "sac_arvore": 1, "sac_vem": 1, "sac_cai": 1, "sac_resto": 2}[n]
+			Missoes.seguida = "sacos"
+			Missoes.sacos = [1] if n == "sac_resto" else []
+			s.repor()
+			campo.fauna.ligados = false
+			Mochila.por("pedra", 6)
+			campo.davi._facho.visible = true
+			var o: Vector2 = Sacos.ONDE[1]
+			var dentro := (Cabecas.CASA - o).normalized()
+			var q: Vector2 = {"sac_rasgado": Vector2(-11.0, 79.0), "sac_arvore": o + dentro * 8.0 + dentro.orthogonal() * 2.0, "sac_vem": o + dentro * 2.6, "sac_cai": o + dentro * 4.2 + dentro.orthogonal() * 5.2, "sac_resto": o + dentro * 6.0}[n]
+			var para: Vector2 = {"sac_rasgado": Sacos.RASGADO, "sac_vem": o + dentro * 9.0, "sac_cai": o + dentro * 1.6}.get(n, o)
+			_por(q.x, q.y, atan2(q.x - para.x, q.y - para.y), {"sac_rasgado": -0.16, "sac_arvore": 0.20, "sac_vem": -0.04, "sac_cai": 0.06, "sac_resto": -0.12}[n], true)
+			k.vigiar(0.01, campo.davi.global_position)
+			if n in ["sac_vem", "sac_cai"]:
+				k.bravo = k.grupo[0]
+				k.bravo.colocar(campo.licoes._em(o + dentro * (8.5 if n == "sac_vem" else 5.0)), campo.licoes._em(o))
+				k.provocado = true
+				k._mira = campo.licoes._em(o + dentro * 2.6)
+				k._mudar(Cabecas.PREPARO)
+				k.t = 0.95
+				k.vigiar(0.01, campo.davi.global_position)
+				if n == "sac_cai":
+					k.bravo.colocar(campo.licoes._em(o + dentro * 1.8), campo.licoes._em(o))
+					k._no_tronco()
+					s._bateu(1)
+				await get_tree().create_timer(0.35 if n == "sac_vem" else 0.6).timeout
 		"i_alicate":
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false
