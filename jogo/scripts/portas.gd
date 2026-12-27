@@ -191,7 +191,7 @@ func _banca(i: int) -> void:
 		var m := l._ponto(g, Vector3(2.35, 0.4, 0.1), "Encher a mochila de pedras", 0.0, 2.2)
 		m.usado.connect(func() -> void:
 			c.davi._tocar(Kit.som("pedra_bate"), -10, 1.2)
-			Mochila.por("pedra", Mochila.MAXIMO["pedra"])
+			Mochila.por("pedra", Mochila.maximo("pedra"))
 			Mochila.escolher("pedra"))
 		montes.append(m)
 		return

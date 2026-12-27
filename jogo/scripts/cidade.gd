@@ -38,6 +38,9 @@ var _bate := 0.0
 var _coracao: AudioStreamPlayer
 var _ao_longe: Vulto
 var caos: Caos
+var escola: Ponto                                # a porta da escola, para A Ultima Chamada
+var _sino: AudioStreamPlayer3D
+var _t_sino := 6.0
 var portas := Portas.new()                      # a secundaria Chave de Oito Toneladas
 
 func piso(p: Vector3) -> Array:
@@ -71,6 +74,7 @@ func _ready() -> void:
 	_a_praca()
 	_na_rua()
 	_mato()
+	_porta_da_escola()
 	portas.montar(self)
 	_criar_davi(seguro, 0)
 	caos = Caos.criar(self)
@@ -155,6 +159,41 @@ func _quarteiroes() -> void:
 	l._bola(g, Vector3(0, 54.6, 0), 0.4, l._cor(Color(1, 0.12, 0.05), 5.0))
 	for q: Array in [[4.0, 33.0, 9.0, Color(1, 0.72, 0.36), 26.0]]:
 		l._luz(g, Vector3(q[0], q[1], q[2]), q[3], 3.0, q[4])
+
+## No fim da rua leste, uma porta entreaberta e um sino que ainda toca.
+func _porta_da_escola() -> void:
+	var g := l._grupo(Vector2(72.9, -20), -PI / 2)
+	l._bloco(g, Vector3(0, 1.25, 0.02), Vector3(2.4, 2.6, 0.10), l._cor(Color(0.015, 0.018, 0.024), 0, 1.0), false)
+	l._bloco(g, Vector3(-0.62, 1.2, 0.12), Vector3(1.16, 2.4, 0.07), Sala.velho("madeira"), false)
+	l._bloco(g, Vector3(1.05, 1.2, 0.55), Vector3(1.16, 2.4, 0.07), Sala.velho("madeira"), false, Vector3(0, -1.2, 0))
+	l._luz(g, Vector3(0.5, 1.6, 0.9), Color(1.0, 0.72, 0.44), 1.3, 6.0)
+	escola = l._ponto(g, Vector3(0.3, 1.1, 0.9), "Segure para entrar na escola", 0.8, 2.6)
+	escola.usado.connect(func() -> void:
+		escola.progresso = 0.0
+		if dono.ativo and dono.estado == Predador.ATAQUE:
+			legenda.emit("Agora não.", 2.0)
+			return
+		if eventos.has("escola"):
+			return
+		eventos["escola"] = true
+		davi.controle = false
+		Missoes.achar(Chamada.MISSAO)
+		abrigar(Chamada.PORTA - Vector2(1.6, 0))
+		terminou.emit())
+	_sino = Kit.fonte3d(g, 90, -4)
+	_sino.position = Vector3(0, 6.0, 0.5)
+
+## De longe ja se ouve. Quem chega perto fica sabendo da tarefa.
+func _ouvir_sino(dt: float, p: Vector3) -> void:
+	_t_sino -= dt
+	if _t_sino > 0 or Missoes.feita(Chamada.MISSAO):
+		return
+	_t_sino = Chamada.DE_SINO
+	_sino.stream = Kit.som("sino_escola")
+	_sino.play()
+	if p.distance_to(_sino.global_position) < 75 and not Missoes.achada(Chamada.MISSAO) and absf(p.z + 20) < 14:
+		Missoes.achar(Chamada.MISSAO)
+		legenda.emit("Um sino de escola, no fim da rua leste. A cidade está vazia há vinte e dois anos.", 5.0)
 
 ## A mesa servida, vinte e dois anos depois.
 func _a_casa() -> void:
@@ -395,6 +434,8 @@ func _porta_aberta(sim: bool) -> void:
 func alvo(id: String) -> Vector2:
 	if id == Portas.MISSAO:
 		return portas.alvo()
+	if id == Chamada.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
+		return Chamada.PORTA
 	if id != missao or Missoes.passo[id] < 1 or Missoes.feita(id):
 		return Vector2.INF
 	var p := davi.global_position
@@ -519,6 +560,7 @@ func _physics_process(dt: float) -> void:
 		_pequeno(v, dt, p, s)
 	_do_dono(dt, p)
 	portas.vigiar(dt, p)
+	_ouvir_sino(dt, p)
 	if s == 1 and dentro(p):
 		Missoes.avancar(missao, 1)
 		abrigar(CASA + Vector2(0.6, 1.6))

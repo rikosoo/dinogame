@@ -516,3 +516,24 @@ for c in range(10):
             if n: nota_m(q+j*2,n-(12 if c<5 else 0),2.6,1,.13*f)
     for j in range(4): nota_m(q+j*2,0,1.4,2,.30*f); nota_m(q+j*2+.42,0,1.1,2,.15*f)
 M=rev(M,4.5,.5)[:len(M)]; M[-6*R:]*=np.linspace(1,0,6*R); save("musica_migracao",M,.75)
+
+# ---- chamada ----
+rng=np.random.default_rng(44)
+# o sino da escola: um martelo eletrico numa campana de ferro, com o eco do corredor
+d=5.0; x=t(d); b=np.zeros(len(x))
+for k in range(int(4.2*17)):
+    i=int((k/17+rng.normal(0,.0012))*R)
+    if i<0: continue
+    y=x[:len(x)-i]; b[i:]+=sum(a*np.sin(2*np.pi*f*y+f)*np.exp(-y*q) for f,a,q in((1180,1,5),(1874,.7,7),(2960,.5,10),(4410,.3,16)))*(.8+.2*rng.random())
+save("sino_escola",rev(np.tanh(b/np.abs(b).max()*1.6),2.2,.35),.75)
+# talheres e panelas no azulejo
+d=1.4; x=t(d); p=np.zeros(len(x))
+for k in range(16):
+    i=int(rng.uniform(0,.55)*R*(k/16)**.6); y=x[:len(x)-i]; f=rng.uniform(1900,6200); p[i:]+=np.sin(2*np.pi*f*y)*np.exp(-y*rng.uniform(14,40))*rng.uniform(.3,1)
+save("talheres",rev(p+bp(nz(d),2500,9000)*np.exp(-x*30)*.5,1.1,.22),.7)
+# o corpo do bicho contra a porta de aco da camara fria
+d=1.6; x=t(d); save("batida_aco",rev(np.tanh(2*(tone(np.interp(x,[0,.1,1.6],[96,58,44]))*np.exp(-x*7)+.5*np.sin(2*np.pi*213*x)*np.exp(-x*9)+.3*np.sin(2*np.pi*371*x)*np.exp(-x*13)+lp(nz(d),500)*np.exp(-x*22)*1.6)),1.6,.3),.9)
+def longe(a,k=2.0): a=np.pad(a,(int(.2*R),int(.3*R))); return np.tanh(bp(a/np.abs(a).max(),280,3200)*k)+bp(nz(len(a)/R+.01)[:len(a)],900,5000)*.06
+for n,v,p,s,f in(("cha_1","pt-br+f2",44,112,"Presente. Quem está lendo isso?"),("cha_2","pt-br+m1",30,122,"Presente."),("cha_3","pt-br+f5",54,118,"Presente, professora."),("cha_4","pt-br+m4",24,110,"Presente."),("cha_5","pt-br+m7",38,108,"Aqui. Presente."),
+    ("cha_6","pt-br+f4",40,112,"Somos dezenove. Nunca desligamos o rádio."),("cha_nino1","pt-br+m2",34,96,"Presente."),("cha_nino2","pt-br+m2",34,106,"Ela apitou três vezes, lá longe. Eu corri para o outro lado, como ela mandou."),("cha_nino3","pt-br+m2",34,104,"Vinte e dois anos esperando alguém terminar essa chamada.")):
+    save(n,longe(fala(f,p,s,v)),.78)

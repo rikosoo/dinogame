@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7595,7 +7595,7 @@ func pingo() -> void:
 	await _seg(1)
 	ok("a batida na chapa chama quem passa", Missoes.passo[m] == 0 and b.ativo and b.estado == Predador.ROTINA and Missoes.seguida == "estrada")
 	await _ate_ponto(c, Patio.MONTES[0] + Vector2(-0.6, 0.6), false, 25)
-	ok("enche a mochila na brita", await _segurar(c, v.montes[0]) and Mochila.itens.pedra == Mochila.MAXIMO["pedra"], str(Mochila.itens))
+	ok("enche a mochila na brita", await _segurar(c, v.montes[0]) and Mochila.itens.pedra == Mochila.maximo("pedra"), str(Mochila.itens))
 	ok("de fora ele não ataca", b.estado == Predador.ROTINA and not d.morto)
 	await _ate_ponto(c, Vector2(28, 72), false, 15)
 	ok("quem entra é visto", await ate.call(func() -> bool: return Missoes.passo[m] == 1 and b.cacando(), 4.0), "%d" % b.estado)
@@ -8041,7 +8041,7 @@ func portas() -> void:
 		Mochila.zerar()
 		Nivel.usar(2, false)
 		return
-	ok("enche a mochila de pedras", await _ate_ponto(c, Portas.BANCAS[0][0] + Vector2(-2.35, -0.9), false, 10) and await _segurar(c, v.montes[0]) and Mochila.itens.pedra == Mochila.MAXIMO["pedra"])
+	ok("enche a mochila de pedras", await _ate_ponto(c, Portas.BANCAS[0][0] + Vector2(-2.35, -0.9), false, 10) and await _segurar(c, v.montes[0]) and Mochila.itens.pedra == Mochila.maximo("pedra"))
 	await jogar.call(Vector3(-31, 0.1, -24))
 	ok("pedra no asfalto não toca nada", v.alarme < 0 and not c.dono.ativo)
 	await _ate_ponto(c, b0 + Vector2(0, -3.0), false, 10)
@@ -8405,6 +8405,173 @@ func gigante() -> void:
 	Mochila.zerar()
 
 ## Nao Apague as Luzes: salas acesas, gravacoes, codigo, a voz ao vivo e a fuga no escuro. "escuro", "paz" e "mata" sao outras corridas.
+## A Ultima Chamada: "chamada" joga do comeco ao fim, "chamada ronda" confere os dois bichos, "chamada jogo" a ida e a volta.
+func chamada() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Chamada.MISSAO
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	if como == "jogo":
+		await _chamada_jogo(esperar)
+		return
+	var c := Chamada.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	d.ferido.connect(func(_a = null, _b = null, _c = null) -> void: print("  ferido em ", d.global_position, " passo ", Missoes.passo[m], " sino ", c.tocando, " ", c.sino)) if d.has_signal("ferido") else print("  sem sinal")
+	var anda := func(pontos: Array, agachado := false) -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			Input.action_press("frente")
+			if agachado:
+				Input.action_press("agachar")
+			for i in 900:
+				var r := Vector2(q.x - d.global_position.x, q.y - d.global_position.z)
+				foi = r.length() < 0.35
+				if foi or d.morto:
+					break
+				d.cam.yaw = atan2(-r.x, -r.y)
+				await get_tree().physics_frame
+			Input.action_release("frente")
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q)
+				break
+		Input.action_release("agachar")
+		return foi
+	ok("começa na entrada", Missoes.passo[m] == 1 and c.bichos.size() == 2 and c._pronto and not d.morto)
+	if como == "ronda":
+		var sem := []
+		for q: Vector2 in Chamada.RONDA_SALAS + Chamada.RONDA_COZINHA + [Vector2(16, 0), Vector2(5.5, 3)]:
+			if c._rota(c.bichos[0], c._em(q)).is_empty():
+				sem.append(q)
+		ok("eles chegam a todas as salas", sem.is_empty(), str(sem))
+		ok("a despensa fica fora do caminho deles", c._grade.get_point_path(c._livre_em(Vector2(0, 0)), c._livre_em(Vector2(13.5, 6))).is_empty())
+		await _seg(3)
+		c.sino = 0.1
+		ok("o sino leva os dois ao fim do corredor", await esperar.call(func() -> bool: return c.bichos.all(func(b: Vulto) -> bool: return b.distancia(c._em(Chamada.SINO)) < 4.5), 9), str(c.bichos.map(func(b: Vulto) -> Vector3: return b.global_position)))
+		await _seg(18)
+		for b in c.bichos:
+			ok("e depois voltam a rondar", b.get_meta("modo") == Chamada.RONDA)
+		# atras da bancada, agachado, ninguem ve; em pe, ve
+		var b0 := c.bichos[0]
+		c.set_physics_process(false)
+		c.bichos[1].colocar(c._em(Vector2(15, 0)))
+		d.reviver(c._em(Vector2(4.2, 8.0), 0.05), 0)
+		b0.colocar(c._em(Vector2(4.2, 5.9)), d.global_position)
+		b0.set_meta("rota", [])
+		await _seg(0.5)
+		ok("em pé, ele vê por cima da bancada", c._ve(b0))
+		Input.action_press("agachar")
+		await _seg(0.5)
+		ok("agachado, não vê", d.mov.agachado and not c._ve(b0))
+		Input.action_release("agachar")
+		await _seg(0.5)
+		c.set_physics_process(true)
+		var viu_foi := await esperar.call(func() -> bool: return d.ferimentos > 0 or d.morto, 25) as bool
+		ok("visto de perto, é atacado", viu_foi, "%s %s %s" % [d.global_position, c.bichos.map(func(b: Vulto) -> Array: return [b.global_position, b.get_meta("modo"), b.get_meta("viu")]), d.ferimentos])
+		ok("e ele se afasta depois do golpe", await esperar.call(func() -> bool: return b0.distancia(d.global_position) > 5, 12))
+		var ruido := [0.0]
+		Ruido.ouvido.connect(func(_p: Vector3, r: float) -> void: ruido[0] = maxf(ruido[0], r))
+		ok("os talheres são barulhentos", c.piso(Vector3(0.4, 0, 8))[1] > 2 and c.piso(Vector3(4, 0, 8.3))[1] == 1.0)
+		d.reviver(c._em(Vector2(-20.5, 0), 0.05), 0)
+		await _seg(20)
+		ok("na entrada ninguém ataca", d.ferimentos == 0, str(d.ferimentos))
+		c.queue_free()
+		Missoes.zerar()
+		return
+	var toque := func() -> void:                     # espera o sino e o tempo de eles passarem
+		Input.action_press("agachar")
+		await esperar.call(func() -> bool: return c.tocando > 0 and c.tocando < 6.5, 70)
+		Input.action_release("agachar")
+	await toque.call()
+	ok("chega à sala 3", await anda.call([Vector2(-11.5, 0), Vector2(-11.5, -2.6), Vector2(-10.4, -4), Vector2(-10.4, -7.4)]))
+	ok("abre o diário", await _segurar(c, c.diario) and Missoes.passo[m] == 2)
+	await toque.call()
+	await anda.call([Vector2(-10.4, -4), Vector2(-11.5, -2.6), Vector2(-11.5, 0), Vector2(-12, 0), Vector2(-12, 2.8), Vector2(-12.2, 7), Vector2(-16.9, 7)])
+	ok("o desenho do refeitório", await _segurar(c, c.papeis[2]) and Missoes.tem("cha_papel_2"), str(d.global_position))
+	await toque.call()
+	await anda.call([Vector2(-12.2, 7), Vector2(-12, 2.8), Vector2(-12, 0), Vector2(-3, 0), Vector2(-3, -2.6), Vector2(-3.8, -5), Vector2(-3.8, -7.3), Vector2(-1.1, -7.5)])
+	ok("o desenho da biblioteca", await _segurar(c, c.papeis[0]) and Missoes.tem("cha_papel_0"), str(d.global_position))
+	await toque.call()
+	await anda.call([Vector2(-3.8, -7.3), Vector2(-3.8, -5), Vector2(-3, -2.6), Vector2(-3, 0), Vector2(6, 0), Vector2(6, -2.6), Vector2(8.2, -4), Vector2(8.2, -7.0)])
+	ok("o desenho da sala de artes", await _segurar(c, c.papeis[1]) and Missoes.passo[m] == 3, str(d.global_position))
+	await anda.call([Vector2(8.2, -8.7), Vector2(6.6, -8.7)], true)      # espera atras da mesa
+	await toque.call()
+	ok("entra na câmara fria", await anda.call([Vector2(8.2, -8.7), Vector2(8.2, -4), Vector2(6, -2.6), Vector2(6, 0), Vector2(-3, 0), Vector2(-3, 2.7), Vector2(1.8, 2.8), Vector2(1.8, 5.8), Vector2(5, 5.9), Vector2(5, 4), Vector2(7.4, 3.4)]))
+	ok("não foi ferido usando o sino", d.ferimentos == 0, str(d.ferimentos))
+	ok("a despensa ainda não abre", c.despensa.segurar == 0.0)
+	ok("pega a chave", await _segurar(c, c.chave) and Missoes.passo[m] == 4)
+	await anda.call([Vector2(5.5, 3.3), Vector2(4.6, 3.3)], true)
+	ok("dá corda no relógio", await _segurar(c, c.relogio) and c.toca_em > 12)
+	ok("se esconde atrás da bancada", await anda.call([Vector2(5, 4), Vector2(5.2, 5.9), Vector2(7.1, 6.1), Vector2(7.1, 8.1), Vector2(6.0, 8.3)], true))
+	Input.action_press("agachar")
+	ok("um deles entra na câmara", await esperar.call(func() -> bool: return c.bichos.any(func(b: Vulto) -> bool: return c._na_camara(b.global_position)), 25), str(c.bichos.map(func(b: Vulto) -> Vector3: return b.global_position)))
+	Input.action_release("agachar")
+	await anda.call([Vector2(7.1, 8.0), Vector2(7.1, 6.3)], true)
+	ok("fecha a porta com ele dentro", await _segurar(c, c.tranca) and Missoes.passo[m] == 5 and c.bichos[0].get_meta("modo") == Chamada.PRESO and c._barra_fria.collision_layer == 1, "%s %d" % [d.global_position, d.ferimentos])
+	await anda.call([Vector2(7.7, 9.1)], true)
+	ok("abre a despensa", await _segurar(c, c.despensa) and Missoes.passo[m] == 6, str(d.global_position))
+	await _seg(1.2)
+	ok("chega à carta", await anda.call([Vector2(10.5, 9.1), Vector2(15.2, 8.6)]))
+	ok("lê a carta", await _segurar(c, c.carta) and Missoes.passo[m] == 7 and c.bichos.all(func(b: Vulto) -> bool: return not b.visible))
+	await anda.call([Vector2(16.4, 7.8)])
+	var antes := Mochila.maximo("pedra")
+	ok("a mochila de Nino leva mais", await _segurar(c, c.bolsa) and Mochila.maximo("pedra") == antes + 4 and Mochila.maximo("curativo") == Mochila.MAXIMO["curativo"] + 1)
+	ok("chega à secretaria", await anda.call([Vector2(13.5, 5), Vector2(13.5, -3), Vector2(12.9, -7.3)]))
+	var falou := []
+	c.legenda.connect(func(t: String, _s: float) -> void: falou.append(t))
+	ok("começa a chamada", await _segurar(c, c.microfone))
+	ok("Nino responde", await esperar.call(func() -> bool: return Missoes.feita(m), 90) and falou.any(func(t: String) -> bool: return "Ela apitou" in t))
+	ok("vinte luzes acesas, três apagadas", c._lampadas.filter(func(k: StandardMaterial3D) -> bool: return k.emission_enabled and k.emission_energy_multiplier > 3).size() == 20)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	await anda.call([Vector2(13.5, -2.6), Vector2(13.5, 0), Vector2(0, 0), Vector2(-17, 0), Vector2(-21.6, 0)])
+	ok("e sai pela porta da frente", await _segurar(c, c.saida) and fim[0], str(d.global_position))
+	ok("vivo", not d.morto)
+	c.queue_free()
+	Missoes.zerar()
+
+func _chamada_jogo(esperar: Callable) -> void:
+	Missoes.passo["mesa"] = 1
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.qual_cena = 8
+	add_child(j)
+	j.abrir()
+	await _seg(1.5)
+	var c := j.cena as Cidade
+	Mochila.itens["pedra"] = 3
+	c.davi.reviver(c._em(Chamada.PORTA, 0.05), 0)
+	await _seg(0.5)
+	ok("a porta da escola abre", await _segurar(c, c.escola) and Missoes.achada(Chamada.MISSAO), str(c.davi.global_position))
+	ok("entra na escola", await esperar.call(func() -> bool: return j.cena is Chamada, 20))
+	await _seg(1)
+	var e := j.cena as Chamada
+	ok("com a mochila que trazia", Mochila.itens["pedra"] == 3, str(Mochila.itens))
+	Mochila.por("pedra", 2)
+	Missoes.pegar("mochila_nino")
+	e.davi.controle = true
+	e.davi.reviver(e._em(Vector2(-21.4, 0), 0.05), 0)
+	await _seg(0.5)
+	ok("a saída funciona no meio da tarefa", await _segurar(e, e.saida))
+	ok("volta à rua da escola", await esperar.call(func() -> bool: return j.cena is Cidade, 20))
+	await _seg(1)
+	var p: Vector3 = j.cena.davi.global_position
+	ok("ao lado da porta", Vector2(p.x, p.z).distance_to(Chamada.PORTA) < 3, str(p))
+	ok("com tudo o que pegou lá", Mochila.itens["pedra"] == 5, str(Mochila.itens))
+	ok("e o mapa aponta a escola", j.cena.alvo(Chamada.MISSAO) == Chamada.PORTA)
+	j.queue_free()
+	Missoes.zerar()
+
 func luzes() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""

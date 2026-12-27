@@ -5,6 +5,8 @@ signal mudou
 
 const ORDEM := ["pedra", "sinalizador", "gravador", "curativo"]
 const MAXIMO := {"pedra": 10, "sinalizador": 5, "gravador": 1, "curativo": 5}
+## Com a mochila de Nino cabe mais.
+const A_MAIS := {"pedra": 4, "sinalizador": 1, "gravador": 0, "curativo": 1}
 const NOMES := {"pedra": "pedra", "sinalizador": "sinalizador", "gravador": "gravador", "curativo": "curativo"}
 const FITAS := {"radio_socorro": "pedido de socorro", "assobio": "assobio do Deinonychus", "rugido": "rugido do T. rex", "matraca": "bico do Quetzalcoatlus", "bramido": "bramido do Espinossauro", "canto_gigante": "canto do Brachiosaurus", "canto_filhote": "chamado do filhote", "trombone": "chamado do Parassaurolofo", "alarme": "alarme da manada", "grunhido": "grunhido do Estegossauro", "ronco": "ronco do Anquilossauro", "urro": "urro do Carnotauro", "chiado": "chiado do Dilofossauro", "pio_grito": "grito do Compsognathus", "voz_imitada": "a voz que pede socorro", "davi_imitado": "a sua voz, na boca dela", "lia_chama": "a voz de Lia"}
 
@@ -42,14 +44,17 @@ func zerar() -> void:
 	guardar()
 	mudou.emit()
 
+func maximo(q: String) -> int:
+	return MAXIMO[q] + (A_MAIS[q] if Missoes.itens.has("mochila_nino") else 0)
+
 func tem(q: String) -> bool:
 	return itens[q] > 0
 
 func cabe(q: String) -> bool:
-	return itens[q] < MAXIMO[q]
+	return itens[q] < maximo(q)
 
 func por(q: String, n := 1) -> void:
-	itens[q] = clampi(itens[q] + n, 0, MAXIMO[q])
+	itens[q] = clampi(itens[q] + n, 0, maximo(q))
 	if q == "gravador" and n > 0 and get_tree().get_nodes_in_group("treino").is_empty():
 		Missoes.itens["gravador"] = true
 	if n > 0 and not tem(atual):

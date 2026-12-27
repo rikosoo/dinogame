@@ -269,7 +269,7 @@ func _monte(q: Vector2) -> void:
 	var p := l._ponto(g, Vector3(0, 0.6, 0), "Encher a mochila de pedras", 0.0, 3.0)
 	p.usado.connect(func() -> void:
 		c.davi._tocar(Kit.som("pedra_bate"), -10, 1.2)
-		Mochila.por("pedra", Mochila.MAXIMO["pedra"])
+		Mochila.por("pedra", Mochila.maximo("pedra"))
 		Mochila.atual = "pedra")
 	montes.append(p)
 

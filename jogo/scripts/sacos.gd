@@ -137,7 +137,7 @@ func _o_rasgado() -> void:
 	brita = l._ponto(g, Vector3(0.9, 0.4, 1.35), "Encher a mochila de pedras", 0.0, 2.6)
 	brita.usado.connect(func() -> void:
 		campo.davi._tocar(Kit.som("pedra_bate"), -10, 1.2)
-		Mochila.por("pedra", Mochila.MAXIMO["pedra"])
+		Mochila.por("pedra", Mochila.maximo("pedra"))
 		Mochila.escolher("pedra"))
 	etiqueta = l._ponto(self, Vector3.ZERO, "Ler a etiqueta do saco", 0.0, 2.8)
 	etiqueta.usado.connect(_fim)

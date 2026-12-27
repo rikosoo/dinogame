@@ -124,6 +124,9 @@ const DESENHOS := {
 	"desenho_escuta": ["Psiu", "“Regra da professora: quando ele levanta a cabeça, ninguém respira.”"],
 	"desenho_radio": ["A moça do rádio", "“Ela sabe o meu nome. A voz é da vovó, mas a vovó morreu.”"],
 	"desenho_mapa": ["Onde ele passa", "“Azul é a minha casa. O X é onde ele dorme. Não vai no X.”"],
+	"desenho_sino": ["O sino", "“O sino toca sozinho. Eles vão ver quem é. Aí a gente anda.”\nNino, 7 anos"],
+	"desenho_frio": ["A porta grande", "“A profe disse: a porta grande só abre por fora.”\nNino, 7 anos"],
+	"desenho_apito": ["O apito", "“Se eu ouvir o apito longe, eu corro para o outro lado.”\nNino, 7 anos"],
 	"muro_rex": ["Na parede, a carvão", ""], "muro_olhos": ["Na parede, a carvão", ""], "muro_maos": ["Na parede, com as mãos", ""], "muro_fila": ["Na parede, a carvão", ""],
 }
 

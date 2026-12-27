@@ -139,6 +139,9 @@ const LISTA := {
 	"luzes": {"nome": "Não Apague as Luzes", "pista": Vector2.INF,
 		"fim": "O pedido era uma fita de vinte anos. Quem respondeu está viva. O rádio agora reconhece os outros sinais.",
 		"passos": ["Abra o alçapão atrás da estação de escuta e desça.", "Ouça as três gravações dos pesquisadores. Eles não entram na luz, mas o gerador só acende duas salas por vez.", "Digite o código numa das portas do transmissor.", "Desligue a transmissão.", "Suba a escada, no escuro. Toque a voz numa sala vazia para mandar os dois para lá e saia pelo outro lado."]},
+	"chamada": {"nome": "A Última Chamada", "pista": Vector2.INF,
+		"fim": "Vinte presentes. Três silêncios. Nenhum nome em branco.",
+		"passos": ["Entre na escola, no fim da rua leste da cidade.", "Ache o diário de classe, na sala 3.", "Um aluno não subiu no ônibus: Nino. Ache os três desenhos dele. Quando o sino toca, os dois correm para ele.", "Pegue a chave da despensa, na câmara fria da cozinha.", "Dê corda no relógio dentro da câmara, esconda-se fora dela e feche a porta com um deles lá dentro.", "Abra a despensa, no fundo da cozinha.", "Leia a carta da professora Marta.", "Leia a chamada no microfone da secretaria, do outro lado do corredor."]},
 	"migracao": {"nome": "A Última Migração", "pista": Iris.BARRACA,
 		"fim": "Onze anos e um dia. A última página do caderno tem a sua letra.",
 		"passos": ["Fale com a mulher da barraca, perto do mirante velho.", "Ache os três postos de observação no vale. Desça pela trilha ao lado da barraca.", "Fotografe três espécies diferentes: segure o botão direito e clique com o esquerdo.", "Identifique as três pegadas ao lado da trilha. As anotações do primeiro posto ensinam.", "Atravesse o território do Carnotauro. Vá agachado, pelo capim alto.", "Suba ao ponto mais alto do vale antes do pôr do sol.", "Fique o quanto quiser. Quando quiser, volte à barraca.", "Conte a Íris o que você viu."]},
@@ -420,7 +423,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "portas", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)
