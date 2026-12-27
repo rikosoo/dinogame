@@ -44,6 +44,7 @@ var cabecas := Cabecas.new()
 var retratos := Retratos.new()                   # a secundaria O Album de Otto
 var lembrancas := Lembrancas.new()               # a secundaria A Ultima Promessa
 var sinais := Sinais.new()
+var iris := Iris.new()
 var sacos := Sacos.new()                         # a secundaria Cabeca Dura
 var licoes := Licoes.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
@@ -314,6 +315,7 @@ func _ready() -> void:
 	retratos.montar(self)
 	lembrancas.montar(self)
 	sinais.montar(self)
+	iris.montar(self)
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
@@ -468,7 +470,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or Lembrancas.corre(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q) or Gigante.limpo(q) or Sinais.limpo(q)
+	return Iris.limpo(q) or Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q) or Gigante.limpo(q) or Sinais.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}

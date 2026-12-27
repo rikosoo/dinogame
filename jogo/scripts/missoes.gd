@@ -139,6 +139,9 @@ const LISTA := {
 	"luzes": {"nome": "Não Apague as Luzes", "pista": Vector2.INF,
 		"fim": "O pedido era uma fita de vinte anos. Quem respondeu está viva. O rádio agora reconhece os outros sinais.",
 		"passos": ["Abra o alçapão atrás da estação de escuta e desça.", "Ouça as três gravações dos pesquisadores. Eles não entram na luz, mas o gerador só acende duas salas por vez.", "Digite o código numa das portas do transmissor.", "Desligue a transmissão.", "Suba a escada, no escuro. Toque a voz numa sala vazia para mandar os dois para lá e saia pelo outro lado."]},
+	"migracao": {"nome": "A Última Migração", "pista": Iris.BARRACA,
+		"fim": "Onze anos e um dia. A última página do caderno tem a sua letra.",
+		"passos": ["Fale com a mulher da barraca, perto do mirante velho.", "Ache os três postos de observação no vale. Desça pela trilha ao lado da barraca.", "Fotografe três espécies diferentes: segure o botão direito e clique com o esquerdo.", "Identifique as três pegadas ao lado da trilha. As anotações do primeiro posto ensinam.", "Atravesse o território do Carnotauro. Vá agachado, pelo capim alto.", "Suba ao ponto mais alto do vale antes do pôr do sol.", "Fique o quanto quiser. Quando quiser, volte à barraca.", "Conte a Íris o que você viu."]},
 	"lembrancas": {"nome": "A Última Promessa", "pista": Lembrancas.CABANA,
 		"fim": "A caixa está na mesa e a luz continua acesa. A cabana é sua.",
 		"passos": ["Fale com o homem da cabana.", "Vá até o casarão, a leste. Um T. rex dá voltas na casa: espere ele virar a esquina e entre.", "Procure as pistas nos quatro cômodos. Ande devagar. Se ele parar numa janela, agache-se.", "A caixa está embaixo da cama de Clara, no quarto dos desenhos.", "Saia da propriedade com a caixa. Ele não passa da cerca.", "Leve a caixa a Joaquim, na cabana."]},
@@ -435,6 +438,7 @@ func alvo(id: String) -> Vector2:
 		"retratos": return Retratos.alvo(p)
 		"lembrancas": return onde_lembra
 		"luzes": return Luzes.ALCAPAO
+		"migracao": return Iris.BARRACA
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

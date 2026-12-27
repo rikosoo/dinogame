@@ -490,3 +490,29 @@ save("luz_pedido",radio(fala("Se alguém estiver ouvindo. Por favor. Não apague
 for n,f in dict(g1="Dia três. Somos onze aqui embaixo. Eles não entram onde tem luz. O primeiro número é um.",g2="Dia dezenove. O gerador só aguenta duas salas. Hoje sorteamos quem dorme no escuro. O segundo número é sete.",g3="Dia quarenta. Sobrei eu. Vou deixar a mensagem tocando. Ninguém deve desligar. O último número é zero.").items(): save("luz_"+n,radio(fala(f,50,122 if n!="g3" else 100,"pt-br+f2")),.75)
 for n,f in dict(parou="Parou. Seis anos escutando essa fita, e hoje ela parou. Quem está aí?",saia="Você apagou as luzes. Saia daí. Agora.",nome="Você saiu. Meu nome é Íris. Estou numa barraca ao pé do mirante velho. Minhas pernas não sobem mais. Preciso de alguém que suba por mim.").items():
     a=fala(f,38,112,"pt-br+f4"); a=np.pad(a,(int(.25*R),int(.3*R))); save("iris_"+n,np.tanh(bp(a/np.abs(a).max(),260,3600)*2.2)+bp(nz(len(a)/R+.01)[:len(a)],900,5000)*.05,.75)      # ao vivo: mais limpa que a fita
+# ---- migracao ----
+rng=np.random.default_rng(43)
+for n,f in dict(conta="Onze anos contando patas. Minhas pernas desistiram antes de mim.",hoje="Eles passam hoje, no fim da tarde. Acho que é a última vez. Se ninguém registrar, é como se não tivesse acontecido.",tres="Três postos. Três pegadas. Três espécies na foto. E o alto do vale, antes do sol cair.",leve="Leve o meu caderno e a câmera. Eles pesam menos que as minhas pernas.",chao="Eu senti daqui. O chão contou antes de você.",sempre="Ele sempre olha. Achei que ninguém ia acreditar em mim.",diario="O caderno é seu. Agora são onze anos e um dia.").items():
+    a=fala(f,38,108,"pt-br+f4"); save("iris_"+n,rev(bp(a/np.abs(a).max(),110,6000),.5,.10),.8)
+for n,f in dict(olha="Não me conte agora. Só olha.",corre="Já ouço daqui. Suba. Suba!").items():
+    a=fala(f,38,112,"pt-br+f4"); a=np.pad(a,(int(.25*R),int(.3*R))); save("iris_"+n,np.tanh(bp(a/np.abs(a).max(),260,3600)*2.2)+bp(nz(len(a)/R+.01)[:len(a)],900,5000)*.05,.75)
+# 88 s: cordas largas em re maior, uma trompa distante e o tambor surdo dos passos
+d=88; M=np.zeros(int(d*R))
+def nota_m(q,n,dur,tipo,a):
+    k=int(q*R); y=t(dur); h=440*2**((n-69)/12)
+    if tipo==0: w=sum(np.sin(2*np.pi*h*j*(1+e)*y+j+.25*np.sin(2*np.pi*4.8*y))/j**1.7 for j in range(1,6) for e in(-.0018,.0016))*.5*np.sin(np.pi*np.clip(y/dur,0,1))**.8
+    elif tipo==1: w=np.tanh(1.3*sum(np.sin(2*np.pi*h*j*y)/j**1.4 for j in range(1,6)))*np.interp(y,[0,.35,dur*.6,dur],[0,1,.8,0])
+    else: w=np.sin(2*np.pi*np.cumsum(np.interp(y,[0,.12,dur],[82,46,38]))/R)*np.exp(-y*4.5)
+    m=min(len(w),len(M)-k); M[k:k+m]+=w[:m]*a
+ac=[(38,57,62,66),(35,54,62,66),(43,59,62,67),(45,57,61,64)]; mel=[69,74,78,76,74,71,69,None,71,74,79,78,76,73,69,None]
+for c in range(10):
+    q=1+c*8; f=min(1,.45+.12*c)*(1 if c<8 else .6)
+    for j,n in enumerate(ac[c%4]): nota_m(q-.6,n,9.6,0,(.30 if j==0 else .16)*f)
+    if c>3:
+        for n in ac[c%4][1:]: nota_m(q-.6,n+12,9.6,0,.07*f)
+    if c>1:
+        for j in range(4):
+            n=mel[(c*4+j)%16]
+            if n: nota_m(q+j*2,n-(12 if c<5 else 0),2.6,1,.13*f)
+    for j in range(4): nota_m(q+j*2,0,1.4,2,.30*f); nota_m(q+j*2+.42,0,1.1,2,.15*f)
+M=rev(M,4.5,.5)[:len(M)]; M[-6*R:]*=np.linspace(1,0,6*R); save("musica_migracao",M,.75)

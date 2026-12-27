@@ -7,6 +7,7 @@ const GASTO := 1.0 / 170.0
 const CORDA := 0.10
 
 signal dica(texto: String)
+signal fotografou(especie: String)      # toda foto com um animal, mesmo a que nao entra no album
 
 var davi: Davi
 var mirando := false
@@ -489,6 +490,7 @@ func fotografar() -> void:
 	var img: Image = await Retratos.revelar(davi.cam, v)
 	if img == null or not is_inside_tree():
 		return
+	fotografou.emit(e)
 	var nova: bool = not Missoes.fotos.has(e)
 	if not Retratos.guardar(e, img, n):
 		dica.emit(tr("A foto que você já tem de %s é melhor. Ficou com ela.") % Caderno.PAGINAS[e][0])

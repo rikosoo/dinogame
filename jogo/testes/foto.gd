@@ -9,6 +9,9 @@ func _ready() -> void:
 	if a[1].begins_with("v_"):
 		await _vale(a)
 		return
+	if a[1].begins_with("mig_"):
+		await _migracao(a)
+		return
 	if a[1].begins_with("tra_"):
 		await _travessia(a)
 		return
@@ -585,6 +588,9 @@ func _foto(n: String) -> void:
 				_por(-29.6, -46.4, 0.95, -0.42, true)
 			else:
 				_por(-18.0, -52.6, 1.7, -0.30, true)
+		"iris_barraca", "iris_perto":
+			var q := campo.iris._g.to_global(Vector3(-0.6, 0, 6.4) if n == "iris_barraca" else Vector3(0.1, 0, 3.4))
+			_por(q.x, q.z, 0.55 - (0.0 if n == "iris_barraca" else 0.28), -0.08, true)
 		"h_pegadas": _por(100.4, 50.5, -2.35, -0.42, true)
 		"h_elias", "h_chega", "h_velha", "h_dardo", "h_levaram":
 			var er := campo.lugares.eremita
@@ -1741,4 +1747,42 @@ func _luzes(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
+	get_tree().quit()
+
+func _migracao(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Missoes.passo["migracao"] = 1
+	var v := Migracao.new()
+	add_child(v)
+	v.qualidade(2)
+	var d := v.davi
+	d.set_physics_process(false)
+	for i in 4:
+		await get_tree().physics_frame
+	for n in a[1].split(","):
+		var p0 := v._lado(Migracao.POSTOS[0][0], 1.5)
+		var p1 := v._lado(Migracao.PES[0][1], 2.4)
+		var p2 := v._lado(Migracao.PES[1][1], 2.4)
+		var p3 := v._lado(Migracao.PES[2][1], 2.4)
+		var q: Array = {"mig_inicio": [51, 31, 0.75, 0.0, 0.0, 0], "mig_posto": [p0.x, p0.y + 1.0, 1.35, 0.0, 0.1, 0], "mig_pe1": [p1.x, p1.y, -PI / 2, -0.30, 0.2, 0], "mig_pe2": [p2.x, p2.y, -PI / 2, -0.30, 0.2, 0], "mig_pe3": [p3.x, p3.y, -PI / 2, -0.30, 0.2, 0],
+			"mig_mato": [v._lado(-60, 0).x, -58, 0.0, -0.02, 0.35, 0], "mig_vista": [78.5, -52, PI / 2, -0.20, 0.9, 1], "mig_vista2": [76.6, -51, 1.0, -0.20, 0.9, 1], "mig_vista3": [76.6, -53, 2.2, -0.20, 0.9, 1], "mig_perto": [v._lado(-60, 4).x + 14, -62, PI / 2 + 0.3, 0.02, 1.0, 1]}[n]
+		v._sol_t = q[4]
+		if q[5] == 1:
+			v._limpo = 1.0
+			if v.fila.is_empty():
+				await v._convocar()
+				for i in 80:
+					await get_tree().physics_frame
+				for b in v.fila:
+					v._andar_da_fila(Vector3(0, 500, 0))
+		v._poente()
+		d.global_position = Vector3(q[0], v.altura(q[0], q[1]) + 0.05, q[1])
+		d.rotation.y = q[2]
+		d.cam.primeira = n != "mig_vista"
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.reset_physics_interpolation()
+		for i in 9:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()

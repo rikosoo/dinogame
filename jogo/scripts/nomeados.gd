@@ -2,6 +2,9 @@ class_name Nomeados
 ## As frases em que o nome de Davi aparece. Quem escolhe outro nome le o seu no lugar. O teste "idiomas" confere a lista.
 
 const CHAVES := [
+	"DAVI — O que eu preciso fazer?",
+	"DAVI — O Carnotauro ficou parado, olhando. Não atacou ninguém.",
+	"DAVI — Perdi a conta. Acho que ela ia gostar disso.",
 	"DAVI — O senhor mora sozinho aqui?",
 	"DAVI — Eu trago.",
 	"DAVI — Joaquim?",

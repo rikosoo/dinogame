@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1016,7 +1016,7 @@ func idiomas() -> void:
 				var x := q.get_string(1).c_unescape()
 				if x.length() > 2 and (x.length() > 14 or " " in x):
 					usadas[x] = 1
-	for cola: String in ["[rádio] — ", " m: “", " x%d", ": ", ". ", ", ", "%d / %d"]:      # pedacos que so juntam frases
+	for cola: String in ["[rádio] — ", " m: “", " x%d", ": ", ". ", ", ", "%d / %d", "  %d/3"]:      # pedacos que so juntam frases
 		usadas.erase(cola)
 	var faltam := usadas.keys().filter(func(x: String) -> bool: return x.replace("%s", "").replace("%d", "").replace("%", "").strip_edges() != "" and not tab.has(x) and not x.begins_with("Português    English"))
 	ok("nenhuma frase fora da planilha", faltam.is_empty(), "%d usadas, faltam %s" % [usadas.size(), faltam])
@@ -1032,7 +1032,7 @@ func idiomas() -> void:
 			if y - 34 > 268 - 16:
 				cheio.append([e, y])
 		for x: String in tab:
-			if x.length() < 45 and not x.begins_with("“") and not x.ends_with(".") and not "\n" in x and fonte.get_string_size("[E] " + tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > 400:
+			if x.length() < 45 and not x.begins_with("“") and not x.begins_with("[") and not x.ends_with(".") and not "\n" in x and fonte.get_string_size("[E] " + tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > 400:
 				cheio.append(tr(x))
 		for x in ["Observe de longe com o binóculo para completar a página.", "%d de %d      {A} / {D} vira a página      Tab fecha"]:
 			if fonte.get_string_size(Idioma.t(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 480:
@@ -2504,6 +2504,8 @@ func _segurar(c: Node3D, n: Ponto) -> bool:
 	n.usado.connect(func() -> void: feito[0] = true, CONNECT_ONE_SHOT)
 	var v: Vector3 = n.global_position - c.davi.global_position
 	c.davi.cam.yaw = atan2(-v.x, -v.z)
+	for i in 2:                                      # o que ele olha muda no quadro seguinte
+		await get_tree().physics_frame
 	Input.action_press("pegar")
 	for i in int(60 * (n.segurar + 2)):
 		await get_tree().physics_frame
@@ -2576,7 +2578,7 @@ func cerca() -> void:
 	while Missoes.passo["cerca"] == 3 and t < 20:
 		t += 1.0 / 60
 		await get_tree().physics_frame
-	ok("o primeiro ataque leva a mochila", Missoes.passo["cerca"] == 4 and Mochila.itens.values().max() == 0 and d.ferimentos == 0 and not d.morto, "%s %d" % [Mochila.itens, d.ferimentos])
+	ok("o primeiro ataque leva a mochila, menos o gravador", Missoes.passo["cerca"] == 4 and Mochila.itens.pedra + Mochila.itens.sinalizador + Mochila.itens.curativo == 0 and Mochila.itens.gravador == 1 and d.ferimentos == 0 and not d.morto, "%s %d" % [Mochila.itens, d.ferimentos])
 	if como == "foge":
 		t = 0.0
 		Input.action_press("frente")
@@ -4695,7 +4697,7 @@ func placas() -> void:
 	var lingua := Idioma.atual
 	Missoes.zerar()
 	var a := OS.get_cmdline_user_args()
-	var iguais := ["DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL", "PINGO", "ZÉLIA"]        # nomes e palavras que nao mudam
+	var iguais := [">", "DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL", "PINGO", "ZÉLIA"]        # nomes e palavras que nao mudam
 	for cl in ([Campo, Cidade, Centro, Central, Sirene, Pantano, Planicie] if a.size() < 2 else [Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Sala, Treino, Cerca]):
 		Idioma.usar("pt", false)
 		var c: Node = cl.new()
@@ -5672,7 +5674,7 @@ func vespera() -> void:
 		c.oleo = 0.004
 		await _seg(4)
 		ok("o querosene acaba", not c.aceso and disse.call("querosene acabou"))
-		await _ate_ponto(c, Vector2(-49.4, 11.6), false, 20)
+		await _ate_ponto(c, Vector2(-49.0, 11.9), false, 20)
 		ok("e o galão enche de novo", await _segurar(c, c.galoes[1]) and c.oleo > 0.95 and c.aceso, str(d.global_position))
 		d.ferir(9, d.global_position + Vector3.RIGHT)
 		await _seg(1)
@@ -8677,3 +8679,166 @@ func _tecla_j(k: int) -> void:
 		Input.parse_input_event(e)
 		await get_tree().process_frame
 		await get_tree().process_frame
+
+## A Ultima Migracao. "" a tarefa inteira a pe; "barraca" a conversa com Iris na floresta; "jogo" a ida e a volta.
+func migracao() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	if como == "barraca":
+		await _mig_barraca()
+		return
+	if como == "jogo":
+		await _mig_jogo()
+		return
+	Missoes.passo["migracao"] = 1
+	var v := Migracao.new()
+	var tela := [false]
+	v.cinema.connect(func(x: bool) -> void: tela[0] = x)
+	var foi := [false]
+	v.terminou.connect(func() -> void: foi[0] = true)
+	add_child(v)
+	var d := v.davi
+	await _seg(1)
+	ok("nasce no vale, com a câmera", Retratos.tem_camera() and d.global_position.y < 8 and d.global_position.z > 20, str(d.global_position))
+	ok("o Carnotauro está longe", v.bicho.lugar().distance_to(Vector2(d.global_position.x, d.global_position.z)) > 70)
+	for i in 3:
+		var q := v._lado(Migracao.POSTOS[i][0], Migracao.POSTOS[i][1])
+		await _ate_ponto(v, v._lado(Migracao.POSTOS[i][0], 0), false, 60)
+		await _ate_ponto(v, q + Vector2(0.4 * signf(Migracao.POSTOS[i][1]), -0.6 * signf(Migracao.POSTOS[i][1])), false, 8)
+		ok("lê o posto %d" % (i + 1), await _segurar(v, v.postos[i]), str(d.global_position - v.postos[i].global_position))
+		await _ate_ponto(v, v._lado(Migracao.POSTOS[i][0], 0), false, 10)
+		var c := v._lado(Migracao.PES[i][1], 5.0)
+		await _ate_ponto(v, c + Vector2(0.6, -1.45), false, 30)
+		if i > 0:
+			await _segurar(v, v.estacas[i][0])
+			ok("a estaca errada só explica", not Missoes.tem("mig_pe_%d" % i))
+		await _ate_ponto(v, c + Vector2(0.9, (i - 1) * 1.45), false, 10)
+		ok("reconhece a pegada %d" % (i + 1), await _segurar(v, v.estacas[i][i]) and Missoes.tem("mig_pe_%d" % i), str(d.global_position))
+	ok("faltam as fotos", Missoes.passo["migracao"] == 2 and v.levando().size() == 3, str(v.levando()))
+	d.reviver(v._em(v.pastos[0].centro + Vector2(-13, 0), 0.05), -PI / 2)
+	await _seg(1)
+	for e: String in ["parasaurolophus", "stegosaurus"]:
+		d.ferramentas.fotografou.emit(e)
+		d.ferramentas.fotografou.emit(e)
+	ok("a mesma espécie conta uma vez", v.especies() == 2, str(Missoes.itens))
+	d.ferramentas.fotografou.emit("brachiosaurus")
+	ok("três espécies e o caminho segue", Missoes.passo["migracao"] == 4)
+	d.reviver(v._em(v._lado(-54, 0), 0.05), 0)
+	var viu := 0.0
+	var acordou := false
+	for z in range(-60, -118, -6):
+		var q := v._lado(z, 4.5)
+		Input.action_press("agachar")
+		Input.action_press("frente")
+		for i in 60 * 14:                             # agachado o tempo todo
+			var w := q - Vector2(d.global_position.x, d.global_position.z)
+			if w.length() < 1.2 or d.morto:
+				break
+			d.cam.yaw = atan2(-w.x, -w.y)
+			await get_tree().physics_frame
+		Input.action_release("frente")
+		viu = maxf(viu, v.bicho.atencao)
+		print("  perna ", z, " estado ", v.bicho.estado, " dist %.0f at %.2f" % [v.bicho.distancia(d.global_position), v.bicho.atencao], " baixo ", d.mov.agachado, " p ", d.global_position, " feridas ", d.ferimentos)
+		acordou = acordou or v.bicho.ativo
+	_soltar()
+	ok("ele ronda o capim", acordou)
+	ok("agachado no capim alto, atravessa", not d.morto and d.ferimentos == 0, "atenção %.2f" % viu)
+	await _ate_ponto(v, Vector2(50, -124), false, 40)
+	await _ate_ponto(v, Migracao.SOBE, false, 40)
+	await _seg(1)
+	ok("na encosta começa a subida", Missoes.passo["migracao"] == 5 and not v.fila.is_empty(), "%d %s" % [Missoes.passo["migracao"], d.global_position])
+	var t0 := v._sol_t
+	for q: Vector2 in [Vector2(64, -117), Vector2(75, -99), Vector2(79, -76), Migracao.TOPO_]:
+		await _ate_ponto(v, q, false, 60)
+	_soltar()
+	await _seg(2)
+	ok("chega ao alto antes do sol", v.no_fim and v._sol_t < 0.94 and Missoes.passo["migracao"] == 6, "sol %.2f -> %.2f  %s" % [t0, v._sol_t, d.global_position])
+	ok("dezenas de animais, nenhum predador", v.fila.size() == Migracao.TOTAL and v.predadores.is_empty() and not v.em_perigo())
+	ok("a tela fica limpa", tela[0] and v.alvo("migracao") == Vector2.INF and v.levando().is_empty())
+	var antes := v.fila.map(func(b: Vulto) -> float: return b.global_position.z)
+	await _seg(45)
+	ok("a névoa abre", v._limpo >= 1.0)
+	var parados := 0
+	for i in v.fila.size():
+		if absf(antes[i] - v.fila[i].global_position.z) < 8:
+			parados += 1
+	ok("todos seguem para o norte", parados == 0, str(parados))
+	var perto := 999.0
+	for i in 40:
+		await _seg(4)
+		for b in v.fila:
+			if absf(b.global_position.x) > 62:
+				perto = -1
+	ok("ninguém sai do vale e a fila não acaba", perto > 0 and v.fila.any(func(b: Vulto) -> bool: return b.global_position.z > 0), str(perto))
+	ok("e nada acontece com ele", d.ferimentos == 0 and not d.morto and v.no_fim)
+	await _ate_ponto(v, Vector2(v.sair.global_position.x, v.sair.global_position.z), false, 10)
+	ok("vai embora quando quer", await _segurar(v, v.sair) and foi[0] and Missoes.passo["migracao"] == 7)
+	v.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+func _mig_barraca() -> void:
+	var c := Campo.new()
+	add_child(c)
+	await _seg(1)
+	var d := c.davi
+	var g := Iris.BARRACA
+	d.reviver(c.iris.iris.global_position + c.iris.iris.frente() * 1.8 + Vector3.UP * 0.1, 0)
+	await _seg(0.5)
+	ok("a barraca está de pé e a trilha fechada", not c.iris.descer.ativo and c.iris.falar.ativo and absf(d.global_position.y - c.altura(g.x, g.y)) < 1.2, str(d.global_position))
+	ok("dá para falar com ela", await _segurar(c, c.iris.falar))
+	await _seg(36)
+	ok("ela entrega a câmera", Missoes.passo["migracao"] == 1 and Retratos.tem_camera() and Missoes.passo["retratos"] < 1 and c.iris.descer.ativo, str(Missoes.passo["migracao"]))
+	var saiu := [false]
+	c.viajar.connect(func() -> void: saiu[0] = true)
+	await _ate_ponto(c, Vector2(c.iris.descer.global_position.x, c.iris.descer.global_position.z), false, 10)
+	ok("desce ao vale", await _segurar(c, c.iris.descer) and saiu[0] and c.eventos.ir[0] == 25)
+	d.controle = true
+	Missoes.passo["migracao"] = 7
+	c.iris.repor()
+	d.reviver(c.iris.iris.global_position + c.iris.iris.frente() * 1.8 + Vector3.UP * 0.1, 0)
+	await _seg(0.5)
+	await _segurar(c, c.iris.falar)
+	await _seg(21)
+	ok("ela dá o caderno", Missoes.feita("migracao") and Missoes.tem("caderno_iris") and Caderno.visto["brachiosaurus"] >= 0.5)
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+func _mig_jogo() -> void:
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
+	j.qual_cena = 0
+	add_child(j)
+	Missoes.gravar = false
+	Caderno.gravar = false
+	await _seg(3)
+	for id: String in ["cerca", "principal", "iara"]:
+		Missoes.passo[id] = Missoes.total(id)
+	Missoes.passo["migracao"] = 1
+	Missoes.itens["gravador"] = true
+	Mochila.por("gravador", 1)
+	j.cena.iris.repor()
+	j.cena.iris._descer()
+	await _seg(10)
+	ok("entra no vale da migração", j.cena is Migracao and j.qual_cena == 25 and Mochila.tem("gravador"), str(j.qual_cena))
+	j._mapa(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok("o mapa abre lá", j.ui.mapa.visible)
+	j._mapa(false)
+	Missoes.passo["migracao"] = 6
+	j.cena.repor()
+	await _seg(3)
+	ok("quem volta fica direto no alto", j.cena.no_fim and j.cena.davi.global_position.y > 18)
+	j.cena._ir_embora()
+	await _seg(12)
+	var p: Vector3 = j.cena.davi.global_position
+	ok("volta para a barraca", j.cena is Campo and Vector2(p.x, p.z).distance_to(Iris.BARRACA) < 6 and Missoes.passo["migracao"] == 7, "%s %d" % [p, Missoes.passo["migracao"]])
+	j.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()

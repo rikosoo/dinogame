@@ -348,6 +348,12 @@ func _marcas() -> void:
 	_escrito(Vector2(t.x + 12, QUADRO.position.y - 7), tr("Vale dos Gigantes"), 14, c)
 	var seta := Vector2(t.x - 62, QUADRO.position.y - 12)
 	draw_colored_polygon(PackedVector2Array([seta + Vector2(0, -7), seta + Vector2(6, 5), seta + Vector2(-6, 5)]), c)
+	if Missoes.tem("caderno_iris"):                       # onde cada animal costuma estar, segundo ela
+		for e: String in Retratos.ONDE:
+			var o: Vector2 = Retratos.ONDE[e][0]
+			if o != Vector2.INF:
+				draw_circle(_em(o), 3.0, Color(0.16, 0.32, 0.13))
+				_escrito(_em(o) + Vector2(0, 15), Caderno.PAGINAS[e][0], 11, Color(0.16, 0.32, 0.13))
 	# o que ainda nao foi descoberto
 	for id: String in Missoes.LISTA:
 		if not Missoes.achada(id):

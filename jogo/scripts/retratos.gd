@@ -55,7 +55,7 @@ static func limpo(q: Vector2) -> bool:
 	return q.distance_to(LUGAR) < 4.6
 
 static func tem_camera() -> bool:
-	return Missoes.passo[MISSAO] >= 1
+	return Missoes.passo[MISSAO] >= 1 or Missoes.tem("camera_iris")
 
 static func quantos() -> int:
 	return Missoes.fotos.size()
@@ -276,7 +276,7 @@ func repor() -> void:
 	_maquina.visible = pegar.ativo
 
 func levando() -> Array:
-	return [tr("Retratos") + "  " + str(quantos()) + "/13"] if tem_camera() and not Missoes.feita(MISSAO) else []
+	return [tr("Retratos") + "  " + str(quantos()) + "/13"] if Missoes.passo[MISSAO] >= 1 and not Missoes.feita(MISSAO) else []
 
 func _pegou() -> void:
 	Missoes.achar(MISSAO)

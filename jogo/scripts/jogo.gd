@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5, 0]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris)
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5, 0, 0]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -194,7 +194,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	if Bonde.ONDE.has(qual_cena) and not _demo:
@@ -236,7 +236,7 @@ func abrir() -> void:
 			cena.continuar(Missoes.partida)
 		else:
 			cena.guardar()
-	elif cena is Vale and not cena is Travessia:
+	elif cena is Vale and not cena is Travessia and not cena is Migracao:
 		if Missoes.partida.get("cena", -1) == 1 and Missoes.partida.has("mochila"):
 			Mochila.carregar(Missoes.partida.mochila)
 		Missoes.guardar_partida({"cena": 1, "mochila": Mochila.copia()})
@@ -275,6 +275,7 @@ func abrir() -> void:
 		22: ui.abrir("", "O Abrigo de Lia", "", false)
 		23: ui.abrir("", "Antes do Silêncio", "Dentro, a luz protege. Na rua, ela chama.", false)
 		24: ui.abrir("", "Não Apague as Luzes", "Eles não entram na luz. O gerador só acende duas salas.", false)
+		25: ui.abrir("", "A Última Migração", "", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -337,7 +338,7 @@ func _fim() -> void:
 		await ui.escurecer()
 		qual_cena = 1
 		abrir()
-	elif qual_cena in [20, 24]:
+	elif qual_cena in [20, 24, 25]:
 		await ui.escurecer(2.5)
 		_voltando = not viagem.is_empty()
 		qual_cena = 0
@@ -567,6 +568,8 @@ func _mapa(abrir_: bool) -> void:
 			q = Mundo.MIRANTE
 		elif cena is Luzes:
 			q = Luzes.ALCAPAO
+		elif cena is Migracao:
+			q = Iris.BARRACA
 		elif cena is Sala:
 			q = Mundo.POSTO
 		elif cena is Treino or cena is Cerca:
@@ -588,7 +591,7 @@ func _mapa(abrir_: bool) -> void:
 
 ## Por que nao da para viajar agora; vazio se da.
 func _nao_viaja() -> String:
-	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is Luzes or cena is AreaTeste or not Viagem.chegou(0):
+	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is Luzes or cena is Migracao or cena is AreaTeste or not Viagem.chegou(0):
 		return "Daqui ainda não dá para viajar."
 	if cena.davi.morto or not cena.davi.controle or _viajando:
 		return "Agora não dá para viajar."
