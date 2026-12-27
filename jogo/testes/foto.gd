@@ -1771,7 +1771,7 @@ func _migracao(a: PackedStringArray) -> void:
 			v._limpo = 1.0
 			if v.fila.is_empty():
 				await v._convocar()
-				for i in 80:
+				for i in 24:
 					await get_tree().physics_frame
 				for b in v.fila:
 					v._andar_da_fila(Vector3(0, 500, 0))
