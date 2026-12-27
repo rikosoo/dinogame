@@ -2362,3 +2362,49 @@ Ele está de costas. De frente ou de lado vale mais uma estrela.,Ele está de co
 "Corpo inteiro, mas pequeno. Aproxime com a roda do mouse.","Corpo inteiro, mas pequeno. Aproxime com a roda do mouse.","Whole body, but small. Zoom in with the mouse wheel.","Corps entier, mais petit. Rapproche avec la molette.","Cuerpo entero, pero pequeño. Acerca con la rueda del ratón."
 Botão esquerdo: fotografar      Roda do mouse: zoom,Botão esquerdo: fotografar      Roda do mouse: zoom,Left button: take photo      Mouse wheel: zoom,Bouton gauche : photographier      Molette : zoom,Botón izquierdo: fotografiar      Rueda del ratón: zoom
 Sem foto.,Sem foto.,No photo.,Pas de photo.,Sin foto.
+Chave de Oito Toneladas,Chave de Oito Toneladas,The Eight-Ton Key,La clé de huit tonnes,La llave de ocho toneladas
+"Três portas abertas, vinte e dois anos atrasadas.","Três portas abertas, vinte e dois anos atrasadas.","Three doors opened, twenty-two years late.","Trois portes ouvertes, avec vingt-deux ans de retard.","Tres puertas abiertas, con veintidós años de retraso."
+"Veja a banca do chaveiro, na avenida da Cidade Abandonada.","Veja a banca do chaveiro, na avenida da Cidade Abandonada.","Look at the locksmith's stand, on the avenue in the Abandoned City.","Va voir le kiosque du serrurier, sur l'avenue de la Ville abandonnée.","Mira el puesto del cerrajero, en la avenida de la Ciudad abandonada."
+"Abra a padaria, na travessa a oeste. Jogue uma pedra no carro da frente: o alarme chama o T. rex. Espere dentro da banca de lata.","Abra a padaria, na travessa a oeste. Jogue uma pedra no carro da frente: o alarme chama o T. rex. Espere dentro da banca de lata.","Open the bakery, on the cross street to the west. Throw a stone at the car in front: the alarm calls the T. rex. Wait inside the metal kiosk.","Ouvre la boulangerie, dans la rue transversale à l'ouest. Lance une pierre sur la voiture devant : l'alarme attire le T. rex. Attends dans le kiosque en tôle.","Abre la panadería, en la calle transversal al oeste. Tira una piedra al coche de enfrente: la alarma llama al T. rex. Espera dentro del quiosco de chapa."
+"Veja o que há na padaria. Depois abra a relojoaria, a leste. O alarme desse carro dura pouco: tenha outra pedra na mão.","Veja o que há na padaria. Depois abra a relojoaria, a leste. O alarme desse carro dura pouco: tenha outra pedra na mão.","See what's in the bakery. Then open the watchmaker's, to the east. That car's alarm is short: keep another stone ready.","Regarde ce qu'il y a dans la boulangerie. Puis ouvre l'horlogerie, à l'est. L'alarme de cette voiture dure peu : garde une autre pierre en main.","Mira qué hay en la panadería. Luego abre la relojería, al este. La alarma de ese coche dura poco: ten otra piedra a mano."
+"Veja a relojoaria. Falta o chaveiro, na avenida. Ali não há carro: deixe um sinalizador ou o gravador tocando na frente da porta.","Veja a relojoaria. Falta o chaveiro, na avenida. Ali não há carro: deixe um sinalizador ou o gravador tocando na frente da porta.","See the watchmaker's. The locksmith's is left, on the avenue. There's no car there: leave a flare or the playing recorder in front of the door.","Regarde l'horlogerie. Il reste le serrurier, sur l'avenue. Là, pas de voiture : laisse une fusée ou le magnétophone allumé devant la porte.","Mira la relojería. Falta el cerrajero, en la avenida. Allí no hay coche: deja una bengala o la grabadora sonando frente a la puerta."
+"Leia a última página de Osmar, dentro da loja.","Leia a última página de Osmar, dentro da loja.","Read Osmar's last page, inside the shop.","Lis la dernière page d'Osmar, dans la boutique.","Lee la última página de Osmar, dentro de la tienda."
+PADARIA,PADARIA,BAKERY,BOULANGERIE,PANADERÍA
+RELOJOARIA,RELOJOARIA,WATCHMAKER,HORLOGERIE,RELOJERÍA
+CHAVEIRO,CHAVEIRO,LOCKSMITH,SERRURIER,CERRAJERO
+JORNAIS,JORNAIS,NEWS,JOURNAUX,PERIÓDICOS
+CHAVES,CHAVES,KEYS,CLÉS,LLAVES
+Portas,Portas,Doors,Portes,Puertas
+Ler o caderno do chaveiro,Ler o caderno do chaveiro,Read the locksmith's notebook,Lire le carnet du serrurier,Leer el cuaderno del cerrajero
+Pegar um sinalizador,Pegar um sinalizador,Take a flare,Prendre une fusée,Tomar una bengala
+Pegar os mantimentos,Pegar os mantimentos,Take the supplies,Prendre les provisions,Tomar los suministros
+Ler o bilhete no balcão,Ler o bilhete no balcão,Read the note on the counter,Lire le mot sur le comptoir,Leer la nota del mostrador
+Ler a última página de Osmar,Ler a última página de Osmar,Read Osmar's last page,Lire la dernière page d'Osmar,Leer la última página de Osmar
+"“O Osmar disse no rádio que já vem. Hoje faz trinta e um dias.
+Acabou a farinha.”","“O Osmar disse no rádio que já vem. Hoje faz trinta e um dias.
+Acabou a farinha.”","“Osmar said on the radio he's on his way. That was thirty-one days ago.
+The flour is gone.”","« Osmar a dit à la radio qu'il arrivait. Ça fait trente et un jours.
+Il n'y a plus de farine. »","“Osmar dijo por la radio que ya viene. Hoy hace treinta y un días.
+Se acabó la harina.”"
+"“Dei corda em todos, para não ficar sozinha com o silêncio.
+Hoje minha mão não fechou mais.”","“Dei corda em todos, para não ficar sozinha com o silêncio.
+Hoje minha mão não fechou mais.”","“I wound every one of them, so I wouldn't be alone with the silence.
+Today my hand wouldn't close.”","« Je les ai tous remontés, pour ne pas rester seule avec le silence.
+Aujourd'hui, ma main ne s'est plus refermée. »","“Les di cuerda a todos, para no quedarme sola con el silencio.
+Hoy mi mano ya no cerró.”"
+"“Chamados. 1: padaria, gente presa. 2: relojoaria, gente presa. 3: a minha, por último.
+Porta de aço sem luz não sobe. Só derrubando.” — Osmar","“Chamados. 1: padaria, gente presa. 2: relojoaria, gente presa. 3: a minha, por último.
+Porta de aço sem luz não sobe. Só derrubando.” — Osmar","“Calls. 1: bakery, people trapped. 2: watchmaker's, people trapped. 3: mine, last.
+A steel shutter won't rise without power. You'd have to knock it down.” — Osmar","« Appels. 1 : boulangerie, gens bloqués. 2 : horlogerie, gens bloqués. 3 : la mienne, en dernier.
+Un rideau de fer sans courant ne monte pas. Il faut l'abattre. » — Osmar","“Llamadas. 1: panadería, gente atrapada. 2: relojería, gente atrapada. 3: la mía, al final.
+Una puerta de acero sin luz no sube. Solo derribándola.” — Osmar"
+"“Eu tinha a chave de todas. Ouvi os dois me chamarem no rádio, até pararem.
+Ele estava na rua. Eu não fui.”","“Eu tinha a chave de todas. Ouvi os dois me chamarem no rádio, até pararem.
+Ele estava na rua. Eu não fui.”","“I had the key to every one. I heard them both call me on the radio, until they stopped.
+He was out in the street. I didn't go.”","« J'avais la clé de toutes. Je les ai entendus m'appeler à la radio, jusqu'à ce qu'ils s'arrêtent.
+Il était dans la rue. Je n'y suis pas allé. »","“Yo tenía la llave de todas. Los oí llamarme por la radio, hasta que pararon.
+Él estaba en la calle. No fui.”"
+Ele ouviu. Entre na banca de lata e fique lá dentro.,Ele ouviu. Entre na banca de lata e fique lá dentro.,He heard. Get into the metal kiosk and stay inside.,Il a entendu. Entre dans le kiosque en tôle et restes-y.,Lo oyó. Entra en el quiosco de chapa y quédate dentro.
+"Uma banca de chaveiro, com a luz acesa e um caderno aberto.","Uma banca de chaveiro, com a luz acesa e um caderno aberto.","A locksmith's stand, its light on and a notebook open.","Un kiosque de serrurier, la lumière allumée et un carnet ouvert.","Un puesto de cerrajero, con la luz encendida y un cuaderno abierto."
+O alarme parou antes de ele chegar. Jogue outra pedra no carro.,O alarme parou antes de ele chegar. Jogue outra pedra no carro.,The alarm stopped before he got here. Throw another stone at the car.,L'alarme s'est arrêtée avant qu'il arrive. Lance une autre pierre sur la voiture.,La alarma paró antes de que llegara. Tira otra piedra al coche.
+A porta cedeu. Espere ele ir embora.,A porta cedeu. Espere ele ir embora.,The door gave way. Wait for him to leave.,La porte a cédé. Attends qu'il s'en aille.,La puerta cedió. Espera a que se vaya.

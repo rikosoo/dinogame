@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7953,3 +7953,143 @@ func retratos() -> void:
 	Missoes.arquivo = arq
 	Missoes.gravar = gravava
 	Missoes.zerar()
+
+## Chave de Oito Toneladas: o T. rex abre as tres portas de aco. "paz" no Explorador; "rua" fica fora da banca; "guarda" as partidas.
+func portas() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	Missoes.passo["mesa"] = Missoes.total("mesa")
+	var m := Portas.MISSAO
+	var c := Cidade.new()
+	add_child(c)
+	var d := c.davi
+	var v := c.portas
+	var jogar := func(ate: Vector3) -> void:          # uma pedrada de verdade, em arco
+		var de := d.global_position + Vector3.UP * 1.5
+		var r := ate - de
+		var plano := Vector2(r.x, r.z).length()
+		var t := plano / 11.0
+		Arremesso.lancar(c, "pedra", de, Vector3(r.x / t, r.y / t + 6.0 * t, r.z / t))
+		await _seg(t + 0.4)
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	var ate_lugar := func(q: Vector2) -> void:
+		d.global_position = c._em(q, 0.05)
+		await _seg(0.2)
+	await _seg(0.5)
+	ok("as portas estão fechadas", v._trancas.all(func(t: StaticBody3D) -> bool: return t.collision_layer == 1))
+	await ate_lugar.call(Vector2(0, -36))
+	await _seg(0.5)
+	ok("quem passa pela avenida descobre a banca", Missoes.passo[m] == 0 and c.alvo(m).distance_to(Portas.BANCAS[2][0]) < 0.1)
+	await _ate_ponto(c, Portas.BANCAS[2][0] + Vector2(-3.2, 0), false, 20)
+	ok("entra na banca a pé", await _ate_ponto(c, Portas.BANCAS[2][0] + Vector2(0.4, 0), false, 20) and v.na_banca(d.global_position) == 2, "%s" % d.global_position)
+	ok("lê o caderno", await _segurar(c, v.caderno) and Missoes.passo[m] == 1)
+	if como == "guarda":
+		Missoes.portas = [0, 1]
+		v._conferir()
+		c.repor()
+		ok("com duas abertas, falta o chaveiro", Missoes.passo[m] == 3 and v._trancas[0].collision_layer == 0 and v._trancas[2].collision_layer == 1)
+		var g := Missoes.dados()
+		Missoes.zerar()
+		ok("jogo novo começa fechado", Missoes.portas.is_empty())
+		Missoes.aplicar(g)
+		ok("a partida guarda as portas", Missoes.portas == [0, 1])
+		ok("o carro virado fica fora da passagem", v._carros[0].position.distance_to(c._em(Portas.LOJAS[0][1])) > 4.5)
+		ok("pega um sinalizador na banca", await _segurar(c, v.fogo) and Mochila.itens.sinalizador == 1 and not v.fogo.ativo)
+		c._t = 0.0
+		c._gritar(c.pequenos[0], c.pequenos[0].global_position)
+		ok("a missão da mesa continua igual", c.gritos == 1)
+		c.queue_free()
+		Missoes.zerar()
+		Mochila.zerar()
+		return
+	# a padaria
+	var b0: Vector2 = Portas.BANCAS[0][0] + Vector2(0, -0.2)
+	await ate_lugar.call(Vector2(-31, -19))
+	if como == "rua":
+		await jogar.call(v._carros[0].global_position + Vector3.UP * 0.6)
+		ok("o alarme toca e ele vem", v.alarme == 0 and c.dono.ativo)
+		await ate_lugar.call(Vector2(-22, -20))
+		var ferido: bool = await esperar.call(func() -> bool: return d.ferimentos > 0 or d.morto, 45)
+		ok("na rua ele alcança", ferido)
+		await esperar.call(func() -> bool: return d.morto, 30)
+		c.renascer()
+		await _seg(1)
+		ok("renasce na banca, sem alarme e sem T. rex", v.na_banca(d.global_position) == 2 and v.alarme < 0 and not c.dono.ativo and not d.morto, "%s" % d.global_position)
+		c.queue_free()
+		Missoes.zerar()
+		Mochila.zerar()
+		Nivel.usar(2, false)
+		return
+	ok("enche a mochila de pedras", await _ate_ponto(c, Portas.BANCAS[0][0] + Vector2(-2.35, -0.9), false, 10) and await _segurar(c, v.montes[0]) and Mochila.itens.pedra == Mochila.MAXIMO["pedra"])
+	await jogar.call(Vector3(-31, 0.1, -24))
+	ok("pedra no asfalto não toca nada", v.alarme < 0 and not c.dono.ativo)
+	await _ate_ponto(c, b0 + Vector2(0, -3.0), false, 10)
+	await jogar.call(v._carros[0].global_position + Vector3.UP * 0.6)
+	ok("a pedrada dispara o alarme", v.alarme == 0 and v._som.playing and c.dono.ativo, "%s" % v.alarme)
+	ok("o rumo passa a ser a banca", c.alvo(m).distance_to(Portas.BANCAS[0][0]) < 0.1)
+	ok("volta para a banca a pé", await _ate_ponto(c, b0 + Vector2(0, 0.6), true, 12) and v.na_banca(d.global_position) == 0, "%s" % d.global_position)
+	var t0 := c._t
+	ok("ele cala o carro e a porta cede", await esperar.call(func() -> bool: return Portas.aberta(0), 60), "%.0f s, falta %.0f, ele em %s, %s" % [c._t - t0, v.falta, c.dono.global_position, c.dono.estado])
+	ok("vem a tempo do primeiro toque", c._t - t0 < 32.0, "%.0f s" % (c._t - t0))
+	ok("vai embora", await esperar.call(func() -> bool: return not c.dono.ativo, 70), "%s" % c.dono.global_position)
+	ok("na banca, ileso", d.ferimentos == 0 and not d.morto)
+	ok("passo seguinte, sem pular a loja", Missoes.passo[m] == 2 and c.alvo(m).distance_to(Portas.LOJAS[0][1]) < 3)
+	await _ate_ponto(c, Vector2(-31, -18), false, 10)
+	await _ate_ponto(c, Vector2(-40, -23.5), false, 20)
+	ok("entra na padaria", await _ate_ponto(c, Vector2(-39.6, -30), false, 15) and v.na_loja(0, d.global_position) and c.abrigado(d.global_position), "%s" % d.global_position)
+	ok("pega os mantimentos", await _segurar(c, v.sacolas[0]) and Mochila.itens.curativo >= 1 and Mochila.itens.sinalizador >= 1, "%s" % (v.sacolas[0].global_position - d.global_position))
+	ok("e a loja vira ponto seguro", v.na_loja(0, c._em(c.seguro)))
+	ok("o rumo agora é a relojoaria", c.alvo(m).distance_to(Portas.LOJAS[1][1]) < 4)
+	# a relojoaria: o alarme dura pouco
+	await ate_lugar.call(Portas.BANCAS[1][0] + Vector2(0, -0.3))
+	await jogar.call(v._carros[1].global_position + Vector3.UP * 0.6)
+	ok("o segundo alarme toca", v.alarme == 1 and c.dono.ativo)
+	await _seg(11)
+	ok("e para sozinho antes de ele chegar", v.alarme < 0 and not Portas.aberta(1))
+	var pedras := 1
+	for i in 6:
+		if Portas.aberta(1):
+			break
+		await jogar.call(v._carros[1].global_position + Vector3.UP * 0.6)
+		pedras += 1
+		await esperar.call(func() -> bool: return Portas.aberta(1) or v.alarme < 0 and not c.dono.na_janela(), 14)
+	ok("com mais pedras, a relojoaria abre", Portas.aberta(1), "%d pedras" % pedras)
+	ok("ninguém se machuca na banca", d.ferimentos == 0 and not d.morto)
+	await esperar.call(func() -> bool: return not c.dono.ativo, 70)
+	ok("vai embora de novo", not c.dono.ativo)
+	await ate_lugar.call(Vector2(42, -23.5))
+	ok("entra na relojoaria", await _ate_ponto(c, Vector2(42.8, -30), false, 15) and v.na_loja(1, d.global_position), "%s" % d.global_position)
+	ok("pega os mantimentos dali", await _segurar(c, v.sacolas[1]) and Missoes.tem("portas_1"))
+	# o chaveiro: sem carro, com fogo ou gravador
+	await ate_lugar.call(Vector2(-3.5, -46))
+	await jogar.call(c._em(Vector2(-6, -50), 0.1))
+	ok("pedra não chama ele ali", v.alarme < 0 and not c.dono.ativo)
+	Ruido.distrair(c._em(Vector2(-6, -50), 0.1), 42, "fogo")
+	ok("sinalizador na porta chama", v.alarme == 2 and c.dono.ativo)
+	await ate_lugar.call(Portas.BANCAS[2][0] + Vector2(-0.3, 0))
+	for i in 60:
+		if Portas.aberta(2):
+			break
+		if i < 26:
+			Ruido.distrair(c._em(Vector2(-6, -50), 0.1), 42, "fogo")
+		await _seg(1)
+	ok("ele derruba a última porta", Portas.aberta(2) and Missoes.passo[m] == 4, "%s %s" % [c.dono.global_position, c.dono.estado])
+	ok("de novo, ileso", d.ferimentos == 0 and not d.morto)
+	await esperar.call(func() -> bool: return not c.dono.ativo, 70)
+	await _ate_ponto(c, Vector2(-4, -50), false, 15)
+	ok("entra na loja do chaveiro", await _ate_ponto(c, Vector2(-12, -49.6), false, 15) and v.na_loja(2, d.global_position), "%s" % d.global_position)
+	ok("lê a última página", await _segurar(c, v.fim) and Missoes.feita(m), "%s" % (v.fim.global_position - d.global_position))
+	ok("nada sobra no mapa", c.alvo(m) == Vector2.INF and c.levando().all(func(q: String) -> bool: return not q.begins_with("Portas")))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)

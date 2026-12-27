@@ -456,3 +456,11 @@ d=.75; x=t(d); a=np.zeros(len(x))
 for q,g,k in ((.01,1,70),(.075,.8,85)): y=np.maximum(0,x-q); a+=(x>=q)*(bp(nz(d),900,6500)*1.3+.5*np.sin(2*np.pi*1450*y)+.4*np.sin(2*np.pi*410*y))*np.exp(-y*k)*g
 for k in range(11): y=np.maximum(0,x-.25-k*.031); a+=(x>=.25+k*.031)*bp(nz(d),1800,6000)*np.exp(-y*190)*.28
 save("obturador",rev(a,.3,.08),.8)
+# ---- portas ----
+# o alarme de um carro com vinte e dois anos de bateria, e a porta de aco que cede com o carro junto
+rng=np.random.default_rng(39)
+d=2.48; x=t(d); f=np.where(np.mod(x,.62)<.31,610,455)*(1-.02*np.sin(2*np.pi*.8*x)); a=np.tanh(3*tone(f)+1.6*tone(f*1.26)); save("alarme_carro_loop",loop(bp(a,350,3200)*(.85+.15*np.sin(2*np.pi*31*x))+bp(nz(d),800,3000)*.03,.04),.75,False)
+d=3.4; x=t(d); a=np.zeros(len(x))
+for q,g in ((.0,1),(.10,.7),(.34,.8),(.72,1),(.95,.6),(1.3,.45),(1.62,.3)): y=np.maximum(0,x-q); a+=(x>=q)*g*(bp(nz(d),180,2600)*np.exp(-y*9)*1.5+lp(nz(d),120)*np.exp(-y*7)*5+sum(np.sin(2*np.pi*fr*(1+.02*g)*y)*np.exp(-y*k)*m for fr,k,m in ((143,5,.5),(317,6,.35),(689,8,.25),(1270,11,.15))))
+f=np.interp(x,[0,.5,1.2,d],[900,1500,700,400]); a+=bp(np.tanh(4*tone(f*(1+.05*lp(nz(d),30)/.05*.02)))*np.abs(nz(d)),500,5000)*np.interp(x,[0,.05,.5,1.1,d],[0,.6,.5,0,0])
+save("porta_aco",rev(np.tanh(a*1.2),2.4,.4),.95)

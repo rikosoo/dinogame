@@ -136,6 +136,9 @@ const LISTA := {
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
+	"portas": {"nome": "Chave de Oito Toneladas", "pista": Vector2.INF,
+		"fim": "Três portas abertas, vinte e dois anos atrasadas.",
+		"passos": ["Veja a banca do chaveiro, na avenida da Cidade Abandonada.", "Abra a padaria, na travessa a oeste. Jogue uma pedra no carro da frente: o alarme chama o T. rex. Espere dentro da banca de lata.", "Veja o que há na padaria. Depois abra a relojoaria, a leste. O alarme desse carro dura pouco: tenha outra pedra na mão.", "Veja a relojoaria. Falta o chaveiro, na avenida. Ali não há carro: deixe um sinalizador ou o gravador tocando na frente da porta.", "Leia a última página de Osmar, dentro da loja."]},
 	"foto": {"nome": "A Última Fotografia", "pista": Vector2(-3, 88),
 		"fim": "A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.",
 		"passos": ["Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”", "Ache o lugar da foto: “A margem leste do lago. Não entre na água.”", "Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”"]},
@@ -189,6 +192,7 @@ var teatro := ""                 # Teatro de Sombras: "levou" ou "deixou"
 var vento := ""                  # Contra o Vento: "soltou" ou "amarrou"
 var sacos := []                  # Cabeca Dura: as arvores que ja largaram o saco, na ordem
 var fotos := {}                  # O Album de Otto: {especie: [arquivo, estrelas]}
+var portas := []                 # Chave de Oito Toneladas: as lojas que o T. rex abriu
 var pingo := ""                  # Busca, Pingo: "preso" ou "solto"
 var minas := ""                  # O Ultimo Passo: "limpou" ou "deixou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
@@ -229,6 +233,7 @@ func zerar() -> void:
 	vento = ""
 	pingo = ""
 	sacos = []
+	portas = []
 	fotos = {}
 	cacadores_no_mapa = []
 	itens = {}
@@ -279,6 +284,7 @@ func aplicar(v: Dictionary) -> void:
 	vento = v.get("vento", "")
 	pingo = v.get("pingo", "")
 	sacos = v.get("sacos", []).duplicate()
+	portas = v.get("portas", []).duplicate()
 	fotos = v.get("fotos", {}).duplicate(true)
 	itens = v.get("itens", {}).duplicate()
 	parada = v.get("parada", {}).duplicate()
@@ -292,7 +298,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "pingo": pingo, "sacos": sacos.duplicate(), "fotos": fotos.duplicate(true), "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "pingo": pingo, "sacos": sacos.duplicate(), "portas": portas.duplicate(), "fotos": fotos.duplicate(true), "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -403,7 +409,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "portas", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

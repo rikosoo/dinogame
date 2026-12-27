@@ -37,14 +37,19 @@ var _fica := 0.0
 var _bate := 0.0
 var _coracao: AudioStreamPlayer
 var _ao_longe: Vulto
+var portas := Portas.new()                      # a secundaria Chave de Oito Toneladas
 
 func piso(p: Vector3) -> Array:
-	if dentro(p):
+	if abrigado(p):
 		return ["Madeira", 1.0]
 	return ["Capim", 0.9] if Rect2(10, -11, 32, 43).has_point(Vector2(p.x, p.z)) else ["Concreto", 1.0]
 
 func dentro(p: Vector3) -> bool:
 	return absf(p.x - CASA.x) < 3.5 and absf(p.z - CASA.y) < 4.5 or absf(p.x - CORREIO.x) < 6.0 and absf(p.z - CORREIO.y) < 4.0
+
+## Onde o dono nao alcanca: os predios da historia, as lojas abertas e as bancas.
+func abrigado(p: Vector3) -> bool:
+	return dentro(p) or portas.dentro(p)
 
 func _ready() -> void:
 	numero = 8
@@ -65,6 +70,7 @@ func _ready() -> void:
 	_a_praca()
 	_na_rua()
 	_mato()
+	portas.montar(self)
 	_criar_davi(seguro, 0)
 	Rugidos.criar(self, davi, ["urro", "bramido"], 50, 110)
 	for i in 9:
@@ -85,7 +91,7 @@ func _ready() -> void:
 	l._bloco(_brilho, Vector3(0.045, 0.05, 0), Vector3(0.07, 0.012, 0.014), l._cor(Color(1, 0.75, 0.25), 1.6), false)
 	dono = _novo("trex", _em(Vector2(-64, -20)), 1.0, Dono.new())
 	dono.desviar = _na_rua_larga
-	dono.abrigado = dentro
+	dono.abrigado = abrigado
 	dono.longe_de = [[COMECO, 16.0]]
 	dono.preparar(davi)
 	dono.usar_regra(REGRA)
@@ -120,8 +126,14 @@ func _quarteiroes() -> void:
 	_fileira(Vector2(-23, -13), Vector2(-72, -13), Vector2.DOWN, 13, 2, 4)
 	_fileira(Vector2(57, -13), Vector2(72, -13), Vector2.DOWN, 13, 2, 3)
 	for s: float in [-1.0, 1.0]:                      # rua de travessa, lado norte, e o centro
-		_fileira(Vector2(8 * s, -27), Vector2(72 * s, -27), Vector2.UP, 14, 3, 5)
-		_fileira(Vector2(8 * s, -42), Vector2(8 * s, -104), Vector2(s, 0), 15, 3, 6)
+		var v := Portas.borda(0 if s < 0 else 1).abs()      # o buraco da padaria e o da relojoaria
+		_fileira(Vector2(8 * s, -27), Vector2(minf(v.x, v.y) * s, -27), Vector2.UP, 14, 3, 5)
+		_fileira(Vector2(maxf(v.x, v.y) * s, -27), Vector2(72 * s, -27), Vector2.UP, 14, 3, 5)
+		if s < 0:
+			_fileira(Vector2(-8, -42), Vector2(-8, Portas.borda(2).y), Vector2.LEFT, 15, 3, 4)
+			_fileira(Vector2(-8, Portas.borda(2).x), Vector2(-8, -104), Vector2.LEFT, 15, 3, 6)
+		else:
+			_fileira(Vector2(8, -42), Vector2(8, -104), Vector2.RIGHT, 15, 3, 6)
 		_fileira(Vector2(8 * s, -120), Vector2(8 * s, -200), Vector2(s, 0), 16, 4, 8)
 		_fileira(Vector2(24 * s, -104), Vector2(74 * s, -104), Vector2.DOWN, 13, 3, 6)
 		_fileira(Vector2(24 * s, -120), Vector2(74 * s, -120), Vector2.UP, 13, 4, 7)
@@ -316,7 +328,7 @@ func _mato() -> void:
 	for q: Array in [["arvore2", Vector2(13, 14), 0.75], ["arvore1", Vector2(38, 12), 0.85], ["arvore2", Vector2(36, 28), 0.7], ["arvore1", Vector2(16, -8.5), 0.7], ["arvore3", Vector2(-6.8, 24), 0.5], ["arvore3", Vector2(6.9, -50), 0.6]]:
 		_espalhar(q[0], [_tr(q[1].x, q[1].y, q[2], 0.1, 0.05)])
 		_tronco_fisico(corpo, q[1].x, q[1].y, q[2])
-	for q: Array in [["sala_hera1", Vector2(-8.0, 20), PI / 2], ["sala_hera2", Vector2(8.0, 50), -PI / 2], ["sala_hera1", Vector2(8.0, -34), -PI / 2], ["sala_hera2", Vector2(-8.0, -48), PI / 2]]:
+	for q: Array in [["sala_hera1", Vector2(-8.0, 20), PI / 2], ["sala_hera2", Vector2(8.0, 50), -PI / 2], ["sala_hera1", Vector2(8.0, -34), -PI / 2], ["sala_hera2", Vector2(-8.0, -61), PI / 2]]:
 		l._modelo(l._grupo(q[1], q[2]), q[0], Vector3.ZERO)
 
 # ---------- por onde os bichos andam ----------
@@ -363,6 +375,7 @@ func repor() -> void:
 	planta.ativo = s == 7
 	planta.visible = s <= 7
 	_porta_aberta(s >= 7)
+	portas.repor()
 	_brilho.visible = s in [3, 4]
 	for i in pequenos.size():
 		var v := pequenos[i]
@@ -377,6 +390,8 @@ func _porta_aberta(sim: bool) -> void:
 	_folha.rotation.y = 1.9 if sim else 0.0
 
 func alvo(id: String) -> Vector2:
+	if id == Portas.MISSAO:
+		return portas.alvo()
 	if id != missao or Missoes.passo[id] < 1 or Missoes.feita(id):
 		return Vector2.INF
 	var p := davi.global_position
@@ -392,7 +407,7 @@ func alvo(id: String) -> Vector2:
 
 func folha() -> Dictionary:
 	var f := super()
-	f.marcas = [["Casa aberta", CASA + Vector2(3, 0)], ["Correio", CORREIO + Vector2(5, 0)], ["Praça", LARGO], ["HOSPITAL", Vector2(-68, -20)], ["ESCOLA", Vector2(68, -20)]]
+	f.marcas = [["Casa aberta", CASA + Vector2(3, 0)], ["Correio", CORREIO + Vector2(5, 0)], ["Praça", LARGO], ["HOSPITAL", Vector2(-68, -20)], ["ESCOLA", Vector2(68, -20)]] + portas.marcas()
 	f.saidas = [["Aldeia do Rio", Vector2(5.8, 76)], ["O Centro", Vector2(0, NORTE)]]
 	return f
 
@@ -413,7 +428,7 @@ func guia(id: String) -> PackedVector2Array:
 	return PackedVector2Array(l_)
 
 func levando() -> Array:
-	return {4: [tr("Lata de comida")], 6: [tr("Chave do correio")], 8: [tr("Mapa da cidade")]}.get(Missoes.passo[missao], [])
+	return portas.levando() + {4: [tr("Lata de comida")], 6: [tr("Chave do correio")], 8: [tr("Mapa da cidade")]}.get(Missoes.passo[missao], [])
 
 func em_perigo() -> bool:
 	return dono.ativo
@@ -500,6 +515,7 @@ func _physics_process(dt: float) -> void:
 	for v in pequenos:
 		_pequeno(v, dt, p, s)
 	_do_dono(dt, p)
+	portas.vigiar(dt, p)
 	if s == 1 and dentro(p):
 		Missoes.avancar(missao, 1)
 		abrigar(CASA + Vector2(0.6, 1.6))

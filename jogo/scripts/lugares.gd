@@ -280,7 +280,7 @@ func _vila() -> void:
 	_modelo(_grupo(Vector2(-160, 40.5)), "Barril", Vector3.ZERO)
 	_festa()
 
-func _carro(p: Vector2, giro: float) -> void:
+func _carro(p: Vector2, giro: float) -> Node3D:
 	var g := _grupo(p, giro)
 	var lata := Sala.velho("metal")
 	var esc := Sala.velho("escuro")
@@ -292,6 +292,7 @@ func _carro(p: Vector2, giro: float) -> void:
 		for z: float in [-1.25, 1.25]:
 			_roda(g, Vector3(x, 0.26, z), 0.30, 0.2, esc).rotation.z = PI / 2
 	campo._obstaculo(p.x, p.y, 1.8)
+	return g
 
 ## Vinte e dois anos depois, as luzes da festa continuam acesas.
 func _festa() -> void:
