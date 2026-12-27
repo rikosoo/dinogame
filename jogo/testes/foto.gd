@@ -15,6 +15,9 @@ func _ready() -> void:
 	if a[1].begins_with("rel_") or a[1].begins_with("vento_") or a[1].begins_with("pingo_"):
 		await _relato(a)
 		return
+	if a[1].begins_with("dino_"):
+		await _dinos(a)
+		return
 	if a[1].begins_with("a_"):
 		await _aldeia(a)
 		return
@@ -1480,4 +1483,86 @@ func _relato(a: PackedStringArray) -> void:
 		await get_tree().create_timer(0.6).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
+
+## Um retrato de cada especie no lugar onde ela aparece, sem nada escrito. dino_<especie>,... (da mesma cena)
+func _dinos(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	# cena, x, z, olhar, altura do olhar, distancia, para o lado, quanto vira, escala, animacao, instante, lanterna
+	var onde := {
+		"trex": ["cidade", -2.0, 26.0, 0.02, 0.20, 7.6, 0.7, 0.75, 1.0, "Rugir", 1.2, 0],
+		"stegosaurus": ["cidade", -2.0, 26.0, 0.02, 0.0, 6.2, 0.2, 1.0, 1.0, "Parado", 0.6, 0],
+		"compsognathus": ["cidade", -1.0, 30.0, 0.02, -0.20, 1.35, 0.0, 0.8, 1.05, "Alerta", 0.5, 0],
+		"carnotaurus": ["planicie", 2.0, 24.0, 0.45, 0.08, 5.2, 0.2, 0.7, 1.0, "Rugir", 0.8, 0],
+		"triceratops": ["vale", 24.0, -76.0, -1.0, -0.04, 6.2, 0.2, 0.8, 1.0, "Alerta", 0.6, 0],
+		"brachiosaurus": ["vale", 24.0, -76.0, -1.0, 0.24, 15.0, 1.0, 0.9, 1.0, "Parado", 0.6, 0],
+		"parasaurolophus": ["aldeia", 0.0, 0.0, 0.5, 0.03, 5.6, 0.1, 0.9, 1.0, "Alerta", 0.8, 0],
+		"spinosaurus": ["pantano", -19.0, -38.0, 0.15, 0.10, 7.0, 0.0, 0.8, 1.0, "Rugir", 1.0, 1],
+		"quetzalcoatlus": ["nuvens", 0.0, -24.0, 0.0, 0.26, 5.6, 0.2, 1.1, 1.12, "Alerta", 0.5, 1],
+		"deinonychus": ["campo", 0.0, 72.0, 0.0, -0.08, 3.0, 0.2, 0.8, 1.3, "Alerta", 0.4, 1],
+		"dilophosaurus": ["campo", 116.0, 32.0, -0.78, 0.05, 4.2, 0.2, 0.75, 1.0, "Rugir", 0.8, 1],
+		"ankylosaurus": ["campo", 116.0, 32.0, -0.78, -0.16, 4.0, 0.1, 0.8, 1.0, "Alerta", 0.6, 1],
+		"pachycephalosaurus": ["campo", -15.0, 68.0, 0.0, -0.02, 3.4, 0.1, 0.45, 1.0, "Alerta", 0.6, 1],
+	}
+	var c: Node3D = {"cidade": Cidade, "planicie": Planicie, "vale": Vale, "aldeia": Aldeia, "pantano": Pantano, "nuvens": Nuvens, "campo": Campo}[onde[a[1].split(",")[0].trim_prefix("dino_")][0]].new()
+	add_child(c)
+	c.qualidade(2)
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	if c is Vale:
+		c._amanhecer(1.0)
+	if c is Nuvens:
+		c.fase = 0.5
+		c._tempo(0.0)
+	var d: Davi = c.davi
+	d.set_physics_process(false)
+	for v: Node3D in get_tree().get_nodes_in_group("animais"):
+		v.visible = false
+	for n in a[1].split(","):
+		var e := n.trim_prefix("dino_")
+		var q: Array = onde[e]
+		var x: float = q[1] + (c.rio(q[2]) if c is Vale else 0.0)
+		var z: float = q[2]
+		if c is Aldeia:
+			x = Aldeia.PASTO.x
+			z = Aldeia.PASTO.y + 6.0
+		if e == "deinonychus":
+			x = c.trilha(z)
+		d.global_position = Vector3(x, c.altura(x, z) + 0.05, z)
+		d.rotation.y = q[3]
+		d.cam.yaw = q[3]
+		d.cam.pitch = q[4]
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.ferramentas._olhar = Vector2(q[3], q[4])
+		d.ferramentas._bracos.scale = Vector3.ONE * 0.0001
+		d._facho.visible = q[11] == 1
+		d.reset_physics_interpolation()
+		if e == "compsognathus":                                # agachado
+			d.global_position.y -= 0.85
+		if c is Pantano:
+			d.global_position.y = maxf(d.global_position.y, 0.2)
+		var postos := [[0.0, 0.0, 0.0]] if e != "compsognathus" else [[0.0, 0.0, 0.0], [-0.75, 0.5, -1.4], [0.7, 0.8, 0.9]]
+		var novos := []
+		for k: Array in postos:
+			var p := d.global_position + Basis(Vector3.UP, q[3]) * Vector3(q[6] + k[0], 0, -q[5] - k[1])
+			var v: Vulto = c._novo(e, Vector3(p.x, c.altura(p.x, p.z), p.z), q[8])
+			v.colocar(p, d.global_position)
+			v.rotation.y += q[7] + k[2]
+			v.reset_physics_interpolation()
+			v.set_physics_process(false)
+			if c is Pantano:                                   # com agua pela barriga
+				v.global_position.y = c.espino._nivel(p.x, p.z) + 1.1
+			var nome: String = q[9] if v.anim.has_animation(q[9]) else "Parado"
+			v.anim.play(nome)
+			v.anim.seek(q[10] + absf(k[0]), true)
+			v.anim.pause()
+			novos.append(v)
+		for i in 14:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+		for v: Vulto in novos:
+			v.queue_free()
 	get_tree().quit()
