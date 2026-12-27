@@ -142,6 +142,7 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 
 | Missão | História | O que revela ou muda |
 |---|---|---|
+| Carga Viva (feita) | Davi dirige à noite com um filhote de T. rex no baú e a mãe no retrovisor | A Gênesis usava filhotes de isca; um motorista desistiu no meio do caminho e abriu a porta |
 | Ninguém Cortou o Bolo (feita) | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
 | Não Responda (feita) | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |
 | O Gigante Ferido (feita) | Brachiosaurus preso em uma estrutura; o sangue atrai predadores | Ele reaparece no Vale, com a cicatriz |

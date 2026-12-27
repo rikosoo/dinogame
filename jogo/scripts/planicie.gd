@@ -107,6 +107,7 @@ func _ready() -> void:
 		Missoes.seguida = missao
 	vento.montar(self)
 	patio.montar(self)
+	Carga.montar(self)
 	repor()
 
 ## Fim de tarde seco: sol baixo a oeste e poeira no ar.
@@ -317,7 +318,7 @@ func _mato() -> void:
 		if absf(x) < 4.4 + _rng.randf() * 3.0 or Vector2(x, z).distance_to(CAMINHAO) < 5.5:
 			continue
 		var t := _tr(x, z, _rng.randf_range(0.7, 1.4))
-		if Vector2(x, z).distance_to(Vento.POSTO) > 3.6 and Vector2(x, z).distance_to(Vento.PASTO) > 2.4 and not Patio.sem_grama(Vector2(x, z)):
+		if Vector2(x, z).distance_to(Vento.POSTO) > 3.6 and Vector2(x, z).distance_to(Vento.PASTO) > 2.4 and not Patio.sem_grama(Vector2(x, z)) and Vector2(x, z).distance_to(Carga.ONDE) > 5.0:
 			cap.append(t)
 	_espalhar("capim", cap, 52.0, false, Color(3.4, 2.3, 0.9))
 	var corpo := StaticBody3D.new()
@@ -330,7 +331,7 @@ func _mato() -> void:
 				continue
 			var e := _rng.randf_range(0.8, 2.2)
 			var t := _tr(p.x, p.y, e, 0.2, 0.3)
-			if Vento.limpo(p) or Patio.limpo(p):
+			if Vento.limpo(p) or Patio.limpo(p) or p.distance_to(Carga.ONDE) < 7.0:
 				continue
 			li.append(t)
 			var f := CollisionShape3D.new()
@@ -346,7 +347,7 @@ func _mato() -> void:
 			continue
 		var e := _rng.randf_range(0.6, 1.0)
 		var t := _tr(p.x, p.y, e, 0.2, 0.05)
-		if Vento.limpo(p) or Patio.limpo(p):
+		if Vento.limpo(p) or Patio.limpo(p) or p.distance_to(Carga.ONDE) < 7.0:
 			continue
 		arv.append(t)
 		_tronco_fisico(corpo, p.x, p.y, e)
@@ -387,6 +388,8 @@ func alvo(id: String) -> Vector2:
 		return vento.alvo()
 	if id == Patio.MISSAO:
 		return patio.alvo()
+	if id == Carga.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
+		return Carga.ONDE + Vector2(-2.6, -2.4)
 	if id != missao:
 		return Vector2.INF
 	match Missoes.passo[id]:

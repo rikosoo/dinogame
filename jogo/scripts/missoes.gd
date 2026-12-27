@@ -130,6 +130,9 @@ const LISTA := {
 	"vento": {"nome": "Contra o Vento", "pista": Vector2.INF,
 		"fim": "Moacir soltou quarenta balões. Todos caíram na planície.",
 		"passos": ["Um balão vermelho caiu no capim, a oeste da Estrada Reta. Veja o que ele traz.", "Ache os outros dois balões. Ande com o vento no rosto: o Carnotauro caça pelo cheiro.", "Os bilhetes vêm de um posto a oeste da estrada. Entre nele e leia o diário.", "Pegue uma lata de peixe no posto e abra na estaca de onde o vento sopra para o Carnotauro.", "Encha o balão, ao lado do posto. Se o vento virar para ele, entre no posto até passar.", "Decida, junto do balão: solte com o bilhete ou amarre no telhado do posto."]},
+	"carga": {"nome": "Carga Viva", "pista": Vector2.INF,
+		"fim": "Ela nunca correu atrás de você. Correu atrás do que era dela.",
+		"passos": ["Há um caminhão parado no começo da Estrada Reta. Alguma coisa chora dentro dele.", "Ligue o motor.", "Leve o caminhão pela estrada velha. O filhote chora quando você bate ou passa em buraco, e a mãe segue o choro.", "O motor morreu na ponte. Fique quieto, espere ela empurrar e pegue no tranco.", "Leve o filhote até a clareira e pare o caminhão.", "Abra o baú.", "Apague os faróis e fique quieto. Ela quer ver quem está no banco.", "Leia o caderno que caiu do porta-luvas."]},
 	"pingo": {"nome": "Busca, Pingo", "pista": Vector2.INF,
 		"fim": "Pingo ainda busca a pedra. Só não traz mais de volta.",
 		"passos": ["Alguém bate numa chapa no pátio de carga, a leste da Estrada Reta. Encha a mochila de pedras na entrada e veja quem é.", "Jogue uma pedra para longe de você. Ele vai atrás dela e, por cinco segundos, não ataca.", "Leve o bicho de pedra em pedra até o contêiner vermelho, no fundo do pátio.", "Jogue uma pedra dentro do contêiner e fique do lado de fora.", "Fale com Dalva, ao lado do contêiner.", "Decida: passe o pino na porta ou abra a porta dos fundos."]},
@@ -423,7 +426,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

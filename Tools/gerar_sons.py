@@ -537,3 +537,21 @@ def longe(a,k=2.0): a=np.pad(a,(int(.2*R),int(.3*R))); return np.tanh(bp(a/np.ab
 for n,v,p,s,f in(("cha_1","pt-br+f2",44,112,"Presente. Quem está lendo isso?"),("cha_2","pt-br+m1",30,122,"Presente."),("cha_3","pt-br+f5",54,118,"Presente, professora."),("cha_4","pt-br+m4",24,110,"Presente."),("cha_5","pt-br+m7",38,108,"Aqui. Presente."),
     ("cha_6","pt-br+f4",40,112,"Somos dezenove. Nunca desligamos o rádio."),("cha_nino1","pt-br+m2",34,96,"Presente."),("cha_nino2","pt-br+m2",34,106,"Ela apitou três vezes, lá longe. Eu corri para o outro lado, como ela mandou."),("cha_nino3","pt-br+m2",34,104,"Vinte e dois anos esperando alguém terminar essa chamada.")):
     save(n,longe(fala(f,p,s,v)),.78)
+
+# ---- carga ----
+rng=np.random.default_rng(45)
+# o motor a diesel, em marcha lenta; o jogo muda o tom com a velocidade
+d=3.0; x=t(d); g=np.zeros(len(x))
+for k in range(int(d*14)):
+    i=int((k/14+rng.normal(0,.0015))*R)
+    if i<0: continue
+    y=x[:len(x)-i]; g[i:]+=(np.sin(2*np.pi*58*y)*np.exp(-y*26)+.6*np.sin(2*np.pi*131*y)*np.exp(-y*40))*(1+.25*(k%4==0))
+save("motor_loop",loop(np.tanh(g*1.5)+lp(nz(d),260)*.5+bp(nz(d),900,2600)*.05*(.6+.4*np.sin(2*np.pi*14*x)),.3),.7)
+# o arranque: a bateria fraca gira, gira, e pega
+d=2.2; x=t(d); f=np.interp(x,[0,.4,1.3,1.5,2.2],[5,7,8.5,14,17]); ph=2*np.pi*np.cumsum(f)/R; b=np.maximum(0,np.sin(ph))**3
+save("motor_pega",np.tanh(1.8*(b*(tone(np.interp(x,[0,1.4,2.2],[70,95,62]))+.5*bp(nz(d),300,1400))+lp(nz(d),220)*np.interp(x,[0,1.4,1.6,2.2],[0,0,1,.6])))*np.interp(x,[0,.05,2.0,2.2],[0,1,1,0]),.8)
+d=1.6; x=t(d); f=np.interp(x,[0,1.6],[13,2]); ph=2*np.pi*np.cumsum(f)/R; save("motor_morre",np.tanh(1.6*np.maximum(0,np.sin(ph))**3*(tone(np.interp(x,[0,1.6],[62,30]))+.4*bp(nz(d),200,900)))*np.interp(x,[0,1.3,1.6],[1,.5,0]),.8)
+# o filhote: um choro rouco, que quebra no fim
+for n,(d,a,b_,c) in enumerate(((1.5,330,470,250),(1.1,390,520,310),(2.0,300,430,190))):
+    x=t(d); f=np.interp(x,[0,d*.25,d*.6,d],[a,b_,(a+b_)/2,c])*(1+.05*np.sin(2*np.pi*27*x)+.02*np.sin(2*np.pi*6*x))
+    save(f"choro_rex{n+1}",rev(np.tanh(1.6*(tone(f)+.6*tone(f*2)+.35*tone(f*3)+bp(nz(d),400,1900)*.5))*np.interp(x,[0,.07,d*.7,d],[0,1,.7,0]),1.0,.25),.65)

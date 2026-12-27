@@ -203,10 +203,13 @@ func _ouvir_animal(_especie: String, som: String, pos: Vector3) -> void:
 		chamado = som
 		_chamado_t = 6.0
 
+## No banco do caminhao: so usa o que esta no painel.
+var ocupadas := false
+
 func _process(dt: float) -> void:
 	_mover_bracos(dt)
 	_mao.visible = davi.cam._visivel and not davi.morto
-	_bracos.visible = not davi.cam._visivel and not binoculo and not davi.morto
+	_bracos.visible = not davi.cam._visivel and not binoculo and not davi.morto and not ocupadas
 	if not mirando:
 		_pontos.multimesh.visible_instance_count = 0
 		return
@@ -262,6 +265,8 @@ func _physics_process(dt: float) -> void:
 			ponto.usar(dt, Input.is_action_just_pressed("pegar"))
 	elif alvo and Input.is_action_just_pressed("pegar"):
 		_pegar()
+	if ocupadas:
+		return
 	var na_mao := Mochila.atual == "gravador" and Mochila.tem("gravador")
 	if Input.is_action_just_pressed("gravar"):
 		if chamado != "":

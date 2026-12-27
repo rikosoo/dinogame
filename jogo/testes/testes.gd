@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -8583,6 +8583,166 @@ func _chamada_jogo(esperar: Callable) -> void:
 	ok("com tudo o que pegou lá", Mochila.itens["pedra"] == 5, str(Mochila.itens))
 	ok("e o mapa aponta a escola", j.cena.alvo(Chamada.MISSAO) == Chamada.PORTA)
 	j.queue_free()
+	Missoes.zerar()
+
+## Carga Viva. "" dirige do comeco ao fim com cuidado; "ruim" bate em tudo; "jogo" a ida e a volta pela Estrada Reta.
+func carga() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Carga.MISSAO
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	if como == "jogo":
+		for id: String in ["cerca", "principal", "iara", "amanhecer", "estrada"]:
+			Missoes.passo[id] = Missoes.total(id)
+		var j: Node = load("res://cenas/jogo.tscn").instantiate()
+		j.direto = true
+		j.qual_cena = 7
+		add_child(j)
+		Missoes.gravar = false
+		await _seg(2)
+		var e: Planicie = j.cena
+		Mochila.itens["pedra"] = 4
+		var entra: Ponto
+		for n: Ponto in get_tree().get_nodes_in_group("pontos"):
+			if n.texto == "Segure para entrar no caminhão":
+				entra = n
+		ok("o caminhão está na Estrada Reta", entra != null)
+		e.davi.reviver(e._em(Vector2(entra.global_position.x - 1.3, entra.global_position.z), 0.05), 0)
+		await _seg(9.5)
+		ok("o choro apresenta a tarefa", Missoes.achada(m) and e.alvo(m) != Vector2.INF)
+		ok("entra no caminhão", await _segurar(e, entra), str(e.davi.global_position))
+		ok("vai para a estrada velha", await esperar.call(func() -> bool: return j.cena is Carga, 20))
+		await _seg(1)
+		var k: Carga = j.cena
+		ok("sentado no banco", Missoes.passo[m] == 1 and not k.davi.is_physics_processing() and k.chave.ativo)
+		j._mapa(true)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		ok("o mapa abre", j.ui.mapa.visible)
+		j._mapa(false)
+		Missoes.passo[m] = 8
+		k.repor()
+		await _seg(0.5)
+		ok("dá para voltar", await _segurar(k, k.voltar))
+		ok("volta à Estrada Reta", await esperar.call(func() -> bool: return j.cena is Planicie, 20))
+		await _seg(1)
+		var p: Vector3 = j.cena.davi.global_position
+		ok("ao lado do caminhão, com a mochila", Vector2(p.x, p.z).distance_to(Carga.ONDE) < 6 and Mochila.itens["pedra"] == 4, "%s %s" % [p, Mochila.itens])
+		j.queue_free()
+		Missoes.zerar()
+		return
+	var c := Carga.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	ok("começa no banco, com o motor parado", Missoes.passo[m] == 1 and not c.ligado and c.chave.ativo)
+	ok("liga o motor", await _segurar(c, c.chave) and c.ligado and Missoes.passo[m] == 2)
+	# quem dirige: olha adiante e escolhe o lado livre
+	var guiar := func(cuidado: bool) -> void:
+		var livre := 0.0
+		var topo := 20.0
+		for q: Array in Carga.PERIGOS:
+			var f: float = c.p.y - q[0]
+			if f > -7 and f < 34 and cuidado:
+				livre = -signf(q[1]) * 1.35
+				break
+		if cuidado:
+			for b in c.manada:
+				var f: float = c.p.y - b.global_position.z
+				if f > 0 and f < 26 and absf(b.global_position.x - Carga.meio(b.global_position.z)) < 6.5:
+					topo = 1.0
+		var olhe := c.p.y - maxf(7.0, c.v * 0.9)
+		var alvo := Vector2(Carga.meio(olhe) + livre, olhe) - c.p
+		var erro := wrapf(atan2(-alvo.x, -alvo.y) - c.g, -PI, PI)
+		_soltar()
+		Input.action_release("esquerda")
+		Input.action_release("direita")
+		if absf(erro) > 0.03:
+			Input.action_press("esquerda" if erro > 0 else "direita", clampf(absf(erro) * 5.0, 0.1, 1.0))
+		if c.v < topo:
+			Input.action_press("frente")
+		else:
+			Input.action_press("tras")
+	if como == "ruim":
+		for i in 60 * 150:
+			guiar.call(false)
+			await get_tree().physics_frame
+			if d.morto:
+				break
+		_soltar()
+		ok("quem bate em tudo perde o baú", d.morto and c.trombadas >= 4, "%s %s" % [c.p, c.trombadas])
+		await _seg(2)
+		c.renascer()
+		await _seg(0.5)
+		ok("e volta ao banco", not d.morto and c.bau == 4 and not d.is_physics_processing() and absf(c.carro.rotation.z) < 0.1)
+		Nivel.usar(0, false)
+		for i in 60 * 40:
+			guiar.call(false)
+			await get_tree().physics_frame
+		_soltar()
+		ok("no Passeio o baú não quebra", not d.morto and c.bau == 4)
+		Nivel.usar(2, false)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	var perto := INF
+	var longe := 0.0
+	var t0 := c._t
+	for i in 60 * 260:
+		guiar.call(true)
+		await get_tree().physics_frame
+		if c.p.y < -80:
+			perto = minf(perto, c._atras())
+			longe = maxf(longe, c._atras())
+		if Missoes.passo[m] != 2 or d.morto:
+			break
+	_soltar()
+	print("  ate a ponte: %.0f s, trombadas %d, ela entre %.0f e %.0f m, medo %.2f, z %.0f" % [c._t - t0, c.trombadas, perto, longe, c.medo, c.p.y])
+	ok("chega à ponte dirigindo com cuidado", Missoes.passo[m] == 3 and not d.morto, str(c.p))
+	ok("sem levar trombada", c.trombadas == 0, "%d %s" % [c.trombadas, c.eventos.get("tromba")])
+	ok("o motor morreu", not c.ligado and not c.farol and not c.chave.ativo)
+	ok("ela vem e empurra", await esperar.call(func() -> bool: return c.modo == Carga.EMPURRA, 40), str([c.modo, c._atras()]))
+	await _seg(2.0)
+	ok("o caminhão anda sem motor", c.v > 1.0, str(c.v))
+	ok("pega no tranco", await _segurar(c, c.chave) and c.ligado and Missoes.passo[m] == 4, str([c.modo, c.p]))
+	for i in 60 * 200:
+		if c.p.y < Carga.CLAREIRA_Z + 14:
+			_soltar()
+			if c.v > 0.5:
+				Input.action_press("tras")
+		else:
+			guiar.call(true)
+		await get_tree().physics_frame
+		if Missoes.passo[m] != 4 or d.morto:
+			break
+	_soltar()
+	print("  ate a clareira: %.0f s, trombadas %d, bau %d" % [c._t - t0, c.trombadas, c.bau])
+	ok("para na clareira", Missoes.passo[m] == 5 and not d.morto, str([c.p, c.v]))
+	ok("abre o baú", await _segurar(c, c.alavanca) and Missoes.passo[m] == 6)
+	ok("o filhote sai", await esperar.call(func() -> bool: return c.filhote.visible and c.filhote.destino == Vector3.INF and c.filhote.distancia(c.carro.global_position) > 8, 30))
+	await _seg(8)
+	ok("com o farol aceso ela não chega", c.modo == Carga.LONGE and c._atras() > 15, str([c.modo, c._atras()]))
+	Input.action_press("lanterna")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("lanterna")
+	ok("apaga os faróis", not c.farol)
+	ok("ela vem até a janela", await esperar.call(func() -> bool: return c.modo == Carga.PERTO and c.eventos.has("olhou") and c._quieto > 0, 40), str([c.modo, c.mae.global_position]))
+	ok("e vai embora com o filhote", await esperar.call(func() -> bool: return Missoes.passo[m] == 7, 60) and not c.mae.visible)
+	ok("lê o caderno", await _segurar(c, c.caderno) and Missoes.feita(m))
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	ok("e volta", await _segurar(c, c.voltar) and fim[0])
+	c.queue_free()
 	Missoes.zerar()
 
 func luzes() -> void:

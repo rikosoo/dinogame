@@ -82,6 +82,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **O Balseiro** mostra a noite do colapso pelo lado de quem fugiu a pé, e que um som pode salvar gente: o contrário das caixas dos caçadores.
 - **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 19.
 - **Os Cinco de Helena** mostra o Deinonychus sem medo dele, e que a Gênesis queria chamar os animais por um som, como na missão 13.
+- **Carga Viva** mostra como a Gênesis pegava as mães: com o filhote de isca. Ela persegue o caminhão, e nunca Davi. Prepara a escolha final entre prender e soltar.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
 ## As seis regiões

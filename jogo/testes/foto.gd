@@ -61,6 +61,9 @@ func _ready() -> void:
 	if a[1].begins_with("ves_"):
 		await _vespera(a)
 		return
+	if a[1].begins_with("car_"):
+		await _carga(a)
+		return
 	if a[1].begins_with("cha_"):
 		await _chamada(a)
 		return
@@ -1064,7 +1067,7 @@ func _passagem(a: PackedStringArray) -> void:
 	for n in a[1].split(","):
 		# x, z, yaw, pitch, lanterna
 		var q: Array = {"sirene_muro": [7.6, -57.6, -1.5, 0.0, 0], "sirene_livro": [-4.6, -65.4, 0.25, -0.35, 0], "sirene_rua": [1.0, 60, 0.05, 0, 0], "sub_maos": [-3.4, 26.4, 1.75, 0.0, 0], "sub_ficha": [4.6, 26.6, -2.7, -0.3, 0], "pantano_olhos": [-3.6, 71.0, 2.95, 0.02, 0], "pantano_livro": [10.4, -19.0, 3.6, -0.3, 0], "cidade_desenhos": [60.0, -18.2, 3.1, 0.0, 0], "cidade_carcaca": [39.5, -18.5, -1.1, -0.12, 0], "cidade_dilo": [-37.0, -20.0, 1.45, -0.02, 0], "cidade_muro": [2.5, -38, -1.57, 0.02, 0], "cidade_lampiao": [2.0, 41.2, -0.95, -0.04, 0], "centro_palco": [15.6, -80.5, -0.15, -0.05, 0], "centro_maos": [15.0, -27.0, -1.25, 0.04, 0], "centro_rua": [2.0, 26.0, 0.1, 0.0, 0], "plan_acampa": [2.6, -27.0, -0.75, -0.08, 0], "plan_barreira": [0.0, -80.0, 0.0, -0.04, 0], "plan_estrada": [1.0, 70.0, 0.1, 0.0, 0], "cidade_exame": [2.0, 41.2, -0.95, -0.04, 0], "cidade_exame_t": [2.0, 41.2, -0.95, -0.04, 0], "cidade_exame_m": [2.0, 41.2, -0.95, -0.04, 0], "cerca_inicio": [0, 26, 0.3, 0.0, 0], "cerca_portao": [1.5, -30, 0.05, 0.08, 0], "cerca_caixa": [7.0, -34.0, -0.6, -0.05, 0], "cerca_rombo": [35.0, -34.0, -0.35, 0.0, 0], "cerca_roubo": [30, -58, 0.6, -0.08, 1], "cerca_encara": [28, -60, 0.6, -0.05, 1],
-			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0],
+			"plan_inicio": [0, 140, 0.0, 0.0, 0], "plan_viva": [2.6, 143.5, -0.62, 0.03, 0], "plan_caminhao": [-2.0, 28, -0.75, 0.0, 0], "plan_carga": [2.0, 24, 0.45, 0.02, 0], "plan_bate": [0.0, 24, -0.75, 0.0, 0], "plan_portao": [0.5, -109, 0.0, 0.05, 0], "plan_alicate": [3.3, 19.6, -1.35, -0.05, 0],
 			"cidade_sino": [66.0, -19.4, -1.50, 0.06, 0], "cidade_banca": [2.4, -46.4, -1.42, 0.0, 0], "cidade_padaria": [-33.4, -18.6, 0.72, 0.06, 0], "cidade_morde": [-30.9, -15.4, 0.83, 0.05, 0], "cidade_dentro_p": [-39.6, -28.6, 0.05, -0.12, 0], "cidade_dentro_r": [42.0, -28.4, -0.10, -0.06, 0], "cidade_dentro_c": [-10.0, -49.2, 1.45, -0.05, 0], "cidade_porta_c": [5.2, -47.0, 1.34, 0.10, 0], "cidade_aberta": [-37.2, -20.6, 0.50, 0.0, 0], "cidade_inicio": [0.5, 72, 0.03, 0.03, 0], "cidade_casa": [-10.6, 47.6, 0.75, -0.18, 0], "cidade_porta": [-4.5, 50, 0.9, 0.03, 0], "cidade_praca": [12.4, 20.4, -0.95, -0.22, 0], "cidade_ninho": [27.0, 8.6, -0.35, -0.42, 0], "cidade_rex": [-2.0, 26, 0.02, 0.06, 0], "cidade_correio": [-11.5, -5.6, 1.45, -0.02, 0], "cidade_norte": [0.4, -62, 0.0, 0.06, 0], "cidade_fachada": [1, 6, 0.75, 0.10, 0], "sil_controles": [0.6, -33.6, 0.06, -0.12, 0], "sil_elevador": [-2.0, -34.5, 1.05, -0.02, 0], "sil_escuro": [5.6, -20.6, 0.45, 0.0, 1], "sil_tranca": [0.5, 3.2, 0.0, -0.05, 1], "sil_amp": [-18.6, -14.2, 1.15, -0.02, 0], "sil_fala": [0.8, -36.4, 0.1, -0.05, 0], "sil_tunel": [12.4, -34.5, 0.0, 0.0, 0], "sil_segue": [12.4, -57.0, 3.1, 0.0, 0], "sil_gruta": [12.6, -75.0, 0.0, 0.04, 0], "sil_pedra": [9.2, -85.6, -0.75, -0.08, 0], "sil_grade": [12.3, -67.4, 0.0, 0.02, 0], "epi_silencio": [14.6, -55.0, -0.2, -0.04, 0], "epi_porta": [14.6, -55.0, -0.15, 0.16, 0], "epi_coexistencia": [13.6, -57.2, -0.45, -0.08, 0], "voz_entrada": [-1.6, 35.6, -0.6, -0.15, 0], "voz_galeria": [3.4, 28.2, 0.2, -0.02, 0], "voz_lab": [-14.0, 22.4, 0.7, -0.2, 0], "voz_arquivo": [1.8, 7.0, 0.35, -0.12, 0], "voz_reator": [-6.5, -4.6, -0.45, 0.04, 0], "voz_porta": [5.6, -19.6, 0.5, -0.03, 0], "voz_nucleo": [2.6, -30.4, 0.25, -0.02, 0], "com_poco": [1.2, 26.4, 0.2, -0.05, 0], "com_salao": [-2.6, 19.8, -0.12, 0.0, 0], "com_ela": [-7.6, 17.6, -0.35, -0.02, 0], "com_energia": [-23.0, 15.6, 1.25, 0.0, 0], "com_trava": [-28.4, 3.2, -0.75, -0.05, 0], "com_vozes": [19.4, 17.6, -0.95, -0.08, 0], "com_cabine": [25.6, 22.2, 2.3, -0.12, 0], "com_bercario": [6.4, -9.0, -0.65, -0.05, 0], "com_dorme": [12.6, -15.6, -1.0, -0.12, 0], "com_porta": [1.2, 11.0, 0.12, 0.03, 0], "abr_inicio": [0, 56, 0.05, 0.02, 0], "abr_lago": [-9.5, 6, 0.55, 0.0, 0], "abr_cabana": [-3.5, -10.5, -0.5, 0.02, 0], "abr_sala": [3.4, -23.8, 0.45, -0.1, 0], "abr_desenhos": [2.6, -25.6, 1.57, 0.0, 0], "abr_mesa": [5.2, -24.6, 0.0, -0.45, 0], "abr_porta": [5.0, -25.4, 3.5, -0.1, 0], "abr_tumulo": [15.2, -55.5, -0.25, -0.04, 0], "abr_fim": [17.2, -57.6, 0.0, -0.12, 0], "ant_inicio": [0, 40, 0.0, 0.05, 0], "ant_posto": [1.6, 6.0, 1.35, -0.04, 0], "ant_oeste": [-44, 2, 0.35, 0.12, 0], "ant_caixa": [-48, -8.0, 0.0, -0.12, 0], "ant_carno": [-40, 4, 0.55, 0.06, 0], "ant_gelo": [-13, -68.5, 0.2, 0.05, 0], "ant_poco": [22, -84.5, 0.0, -0.22, 0], "ant_iara": [22, -87, 3.05, 0.0, 0], "ant_vista": [40, -10, 0.55, 0.06, 0], "nuv_base": [1.5, 37, 0.12, 0.10, 0], "nuv_parede": [2.0, 21.5, -0.1, 0.42, 0], "nuv_ronda": [4.5, 10.6, 1.15, 0.10, 0], "nuv_mergulho": [2.0, 4.0, 1.25, 0.22, 0], "nuv_chega": [6.0, 9.0, 0.75, 0.02, 0], "nuv_dentro": [1.0, -20.0, 0.12, 0.05, 0], "nuv_crista": [3.4, -24.5, 0.25, 0.02, 0], "nuv_ninho": [4.6, -61.5, -0.72, -0.10, 0], "nuv_torre": [2.6, -76, 0.16, 0.22, 0], "nuv_vista": [-7.4, -72, 1.45, -0.08, 0], "den_rombo": [-6, 18.2, 0.0, -0.12, 0], "den_curral": [-7.5, 11.4, -0.55, 0.0, 0], "den_cauda": [-12.7, 2.4, -1.25, -0.02, 0], "den_quebra": [-8.5, 5.6, 0.95, 0.02, 0], "den_vigia": [-15.5, 1.6, 1.40, -0.05, 0], "den_quarto": [7.6, -14.4, 0.28, -0.05, 0], "den_alturas": [8.6, -17.4, -1.45, 0.0, 0], "den_portao": [2.0, 3.4, -1.40, 0.02, 0], "den_fora": [16.5, 2.2, -1.50, 0.06, 0], "sub_vidro": [-0.6, 19.4, -0.55, 0.05, 0], "sub_borda": [-14.2, 13.4, -0.25, 0.05, 0], "sub_treino": [-17.5, 1.5, 1.45, 0.0, 0], "sub_arquivo": [-7, -17.5, -0.25, 0.0, 1], "sub_auditorio": [18, 3.0, -1.0, 0.03, 0], "sub_selada": [27.6, 0, -1.57, 0.06, 0], "sub_ataque": [-14.2, -9.0, -1.9, 0.10, 0], "pantano_gigante": [13.9, 2.1, -1.7, 0.12, 0], "pantano_inicio": [0.5, 63, 0.1, -0.05, 0], "pantano_pedras": [-2, 51.8, 0.35, -0.16, 0], "pantano_bombas": [13.9, 0.1, 0.35, -0.02, 0], "pantano_volante": [8.7, -17.3, -0.69, -0.35, 0], "central_cabo": [2.6, -12.2, -0.6, -0.5, 0], "abr_pecas": [4.5, -26.5, 0.0, -0.30, 0], "pantano_folhas": [-5.2, -26.0, 1.15, -0.20, 0], "pantano_espino": [-19.0, -38.0, 0.15, -0.02, 0], "pantano_predio": [-18, -50, -0.45, -0.03, 0], "pantano_teto": [-12, -62, -0.55, -0.14, 0], "sirene_poste": [-13, 3.5, 2.22, 0.14, 0], "sirene_rex": [-1.0, 7.5, -1.25, 0.10, 0], "sirene_quartel": [-8, -41, -0.5, 0.22, 0], "sirene_dentro": [-6, -64.5, -1.45, 0.02, 0], "sirene_patio": [-9.0, -72.5, -0.55, -0.08, 0], "sirene_janela": [-1.5, -60.5, 2.45, 0.08, 0], "central_entrada": [-1.5, -8.0, 2.45, 0.05, 0], "central_salao": [6.5, -10.2, 0.75, -0.06, 0], "central_mesa": [6.9, -17.0, 0.62, 0.02, 0], "central_baterias": [-10.5, -22.4, -0.9, -0.06, 0], "central_arquivo": [11.2, -22.0, 0.35, -0.05, 0], "central_quebra": [8.6, -13.2, -0.85, 0.06, 0], "central_escuro": [5.0, -11.0, 0.2, -0.02, 0], "centro_inicio": [0.5, 38, 0.1, 0.05, 0], "centro_farmacia": [-10.6, 27.5, 0.35, -0.08, 0], "centro_relogio": [-11.6, 21.6, -1.0, -0.1, 0], "centro_mercado": [11.4, -5, -0.35, -0.06, 0], "centro_cinema": [16.2, -69.5, 0.05, 0.02, 0], "centro_recepcao": [-12.5, -92, 0.75, -0.05, 0], "centro_janelas": [-11.6, -106.4, -0.35, 0.10, 0], "centro_central": [1.5, -138, 0.06, 0.14, 0], "centro_avenida": [-4, -64, 0.0, 0.05, 0], "cidade_hospital": [-40, -20, 1.57, 0.10, 0], "cidade_escola": [40, -20, -1.57, 0.10, 0], "cidade_capa": [-1.2, 29, 0.10, 0.13, 0], "cidade_fuga": [-9.4, 44.9, -1.75, 0.05, 0]}[n]
 		d.global_position = c._em(Vector2(q[0], q[1]), 0.05)
 		d.rotation.y = q[2]
@@ -1704,6 +1707,56 @@ func _dinos(a: PackedStringArray) -> void:
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 		for v: Vulto in novos:
 			v.queue_free()
+	get_tree().quit()
+
+func _carga(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Carga.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for b in c.manada + [c.mae, c.filhote]:
+		b.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, z, yaw, pitch, distancia dela]
+		var q: Array = {"car_foge": [2, -150.0, 0.16, -0.02, 15.0], "car_espelho": [2, -150.0, 0.62, -0.02, 13.0], "car_manada": [2, -414.0, -0.05, -0.02, 40.0], "car_gigante": [2, -578.0, -0.05, 0.10, 40.0], "car_ponte": [3, -776.0, 0.30, -0.04, 8.4], "car_janela": [6, -1262.0, 1.45, 0.10, 0.0], "car_tronco": [2, -240.0, -0.05, -0.02, 30.0], "car_fora": [2, -150.0, 0, 0, 14.0]}[n]
+		Missoes.passo["carga"] = q[0]
+		c.eventos["ck"] = q[1]
+		c.repor()
+		c._porta_bau.rotation.x = 2.2 if q[0] == 6 else 0.0
+		c.mae.colocar(c._em(c._na_via(c.p.y + q[4], -2.3 if n != "car_ponte" else -0.9)), c._em(c.p))
+		c.mae.anim.play("Correr" if n != "car_ponte" else "Andar")
+		c.v = 9.0
+		if n == "car_manada":
+			for i in 5:
+				c.manada[i].colocar(c._em(c._na_via(Carga.MANADA_Z - 6 + i * 3.0, -5.0 + i * 2.6)))
+				c.manada[i].rotation.y = -PI / 2
+				c.manada[i].anim.play("Andar")
+		elif n == "car_janela":
+			c.farol = false
+			c._acender_farois()
+			var w := c.carro.global_transform * Carga.JANELA
+			c.mae.colocar(c._em(Vector2(w.x, w.z)), c.carro.global_transform * Vector3(0, 0, -2.3))
+			c.mae.anim.play("Parado")
+			c.mae.rotation.y += 0.32
+			c.mae.rotation.x = Carga.BAIXA
+			c._vela.light_energy = 0.7
+		c.davi.cam.yaw = c.g + q[2]
+		c.davi.cam.pitch = q[3]
+		if n == "car_fora":
+			c.davi.cam.set_process(false)
+			c.davi.cam.global_transform = Transform3D(Basis(), c.carro.global_transform * Vector3(-7.5, 2.0, -9.0)).looking_at(c.carro.global_transform * Vector3(0, 2.3, 5.0))
+		for i in 16:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
 	get_tree().quit()
 
 func _chamada(a: PackedStringArray) -> void:
