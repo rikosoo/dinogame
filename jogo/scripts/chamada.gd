@@ -859,7 +859,7 @@ func _bicho(b: Vulto, dt: float) -> void:
 	var ve := _ve(b)
 	var ganho := 1.5 if davi.lanterna() else 0.75 if davi.mov.agachado else 1.1
 	var viu := clampf(float(b.get_meta("viu")) + (dt * ganho * Nivel.sente() if ve else -dt * 0.4), 0.0, 1.0)
-	if b.get_meta("isca", false) and m == OUVIR and b.distancia(p) > 2.0:
+	if b.get_meta("isca", false) and m == OUVIR and (tocando > 0 or b.distancia(p) > 1.5):      # com o sino tocando, passam direto por ele
 		viu = minf(viu, 0.6)
 	b.set_meta("viu", viu)
 	match m:
