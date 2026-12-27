@@ -24,6 +24,8 @@ var escolhido := []              # [nome, ponto] do primeiro clique
 var _alvos := []                 # [onde no papel, [nome, ponto]]
 var _abas := []                  # [retangulo, cena]
 var _sobre := -1
+var _botoes := []                # [retangulo, tarefa, "seguir" ou "ocultar"]
+var _botao := -1
 var quem := Vector2.INF          # onde o jogador esta; INF esconde a seta
 var rumo := 0.0
 var _arvores: Array[Vector3] = []
@@ -93,10 +95,24 @@ func _gui_input(e: InputEvent) -> void:
 	for i in _alvos.size():
 		if _alvos[i][0].distance_to(p) < 13 and (k < 0 or _alvos[i][0].distance_to(p) < _alvos[k][0].distance_to(p)):
 			k = i
-	if k != _sobre:
+	var b := -1
+	for i in _botoes.size():
+		if _botoes[i][0].has_point(p):
+			b = i
+			break
+	if k != _sobre or b != _botao:
+		_botao = b
 		_sobre = k
 		queue_redraw()
 	if not clicou:
+		return
+	if b >= 0:
+		var id: String = _botoes[b][1]
+		if _botoes[b][2] == "seguir":
+			Missoes.seguir(id)
+		else:
+			Missoes.esconder(id)
+		queue_redraw()
 		return
 	for a: Array in _abas:
 		if a[0].has_point(p):
@@ -120,6 +136,10 @@ func _pontos(em: Callable) -> void:
 		while _alvos.any(func(a: Array) -> bool: return a[0].distance_to(q) < 15):        # dois no mesmo canto nao se cobrem
 			q.x += 16
 		_alvos.append([q, x])
+	for p: Vector2 in Paradas.apagadas(folha):          # lampioes que ele ainda nao acendeu
+		var q: Vector2 = em.call(p)
+		draw_circle(q, 5.0, Color(0.93, 0.90, 0.80, 0.8))
+		draw_arc(q, 5.0, 0, TAU, 20, Color(AZUL, 0.75), 1.6, true)
 	for i in _alvos.size():
 		var q: Vector2 = _alvos[i][0]
 		var forte: bool = escolhido == _alvos[i][1] or i == _sobre
@@ -552,6 +572,7 @@ func _textos() -> void:
 	var y := -214.0
 	var abertas := Missoes.ativas()
 	var cabem := 9
+	_botoes.clear()
 	var de := clampi(abertas.find(Missoes.seguida) - 4, 0, maxi(0, abertas.size() - cabem))
 	for id: String in abertas.slice(de, de + cabem):
 		var some := Missoes.ocultas.has(id)
@@ -562,7 +583,10 @@ func _textos() -> void:
 		_olho(Vector2(x + 12, y - 1), some, cor)
 		draw_string(f, Vector2(x + 30, y - 1), tr(Missoes.LISTA[id].nome), HORIZONTAL_ALIGNMENT_LEFT, larg - 74, 18, cor)
 		draw_string(f, Vector2(x, y - 1), "%d/%d" % [Missoes.caminho(id).find(Missoes.passo[id]), Missoes.caminho(id).size()], HORIZONTAL_ALIGNMENT_RIGHT, larg, 16, cor)
-		draw_string(f, Vector2(x + 30, y + 15), (tr("história: siga esta") if Missoes.LISTA[id].has("historia") else tr("secundária, opcional")) + ("    " + tr("escondida") if some else ""), HORIZONTAL_ALIGNMENT_LEFT, larg - 74, 12, Color(cor, 0.65))
+		draw_string(f, Vector2(x + 30, y + 15), (tr("história: siga esta") if Missoes.LISTA[id].has("historia") else tr("secundária, opcional")) , HORIZONTAL_ALIGNMENT_LEFT, larg - 196, 12, Color(cor, 0.65))
+		_botao_da_tarefa(Rect2(x + larg - 158, y + 2, 76, 18), id, "seguir", tr("Seguindo") if id == Missoes.seguida and not some else tr("Seguir"), id == Missoes.seguida and not some)
+		_botao_da_tarefa(Rect2(x + larg - 78, y + 2, 76, 18), id, "ocultar", tr("Mostrar") if some else tr("Ocultar"), false)
+		_botoes.append([Rect2(x - 8, y - 20, larg + 12, 22), id, "seguir"])          # o nome tambem e botao
 		y += 47
 	if abertas.size() > cabem:
 		draw_string(f, Vector2(x + 6, y - 6), tr("%d tarefas abertas") % abertas.size(), HORIZONTAL_ALIGNMENT_LEFT, larg - 6, 13, Color(TINTA, 0.7))
@@ -597,7 +621,14 @@ func _textos() -> void:
 		y += 25
 	if Missoes.feita(s):
 		draw_multiline_string(f, Vector2(-562, y + 4), tr(Missoes.LISTA[s].fim), HORIZONTAL_ALIGNMENT_LEFT, 770, 17, -1, TINTA)
-	draw_string(f, Vector2(-592, 318), Idioma.t("{W} / {S} escolhe a tarefa    E mostra ou esconde    F só esta ou todas    M fecha"), HORIZONTAL_ALIGNMENT_LEFT, 800, 14, Color(TINTA, 0.65))
+	draw_string(f, Vector2(-592, 318), Idioma.t("{W} / {S} escolhe a tarefa    E oculta ou mostra    F só esta ou todas    M fecha    (ou clique nos botões)"), HORIZONTAL_ALIGNMENT_LEFT, 800, 14, Color(TINTA, 0.65))
+
+func _botao_da_tarefa(r: Rect2, id: String, o_que: String, t: String, cheio: bool) -> void:
+	var sobre := _botao == _botoes.size()
+	_botoes.append([r, id, o_que])
+	draw_rect(r, SANGUE if cheio else Color(TINTA, 0.32 if sobre else 0.12))
+	draw_rect(r, Color(TINTA, 0.75 if sobre else 0.45), false, 1.0)
+	draw_string(ThemeDB.fallback_font, r.position + Vector2(2, 13), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 4, 12, Color(0.95, 0.91, 0.80) if cheio else TINTA)
 
 ## Olho aberto: a tarefa aparece na tela. Riscado: escondida.
 func _olho(c: Vector2, fechado: bool, cor: Color) -> void:

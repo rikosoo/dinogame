@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1016,6 +1016,8 @@ func idiomas() -> void:
 				var x := q.get_string(1).c_unescape()
 				if x.length() > 2 and (x.length() > 14 or " " in x):
 					usadas[x] = 1
+	for cola: String in ["[rádio] — ", " m: “", " x%d", ": ", ". ", ", ", "%d / %d"]:      # pedacos que so juntam frases
+		usadas.erase(cola)
 	var faltam := usadas.keys().filter(func(x: String) -> bool: return x.replace("%s", "").replace("%d", "").replace("%", "").strip_edges() != "" and not tab.has(x) and not x.begins_with("Português    English"))
 	ok("nenhuma frase fora da planilha", faltam.is_empty(), "%d usadas, faltam %s" % [usadas.size(), faltam])
 	var fonte := ThemeDB.fallback_font
@@ -1030,7 +1032,7 @@ func idiomas() -> void:
 			if y - 34 > 268 - 16:
 				cheio.append([e, y])
 		for x: String in tab:
-			if x.length() < 45 and not x.ends_with(".") and not "\n" in x and fonte.get_string_size("[E] " + tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > 400:
+			if x.length() < 45 and not x.begins_with("“") and not x.ends_with(".") and not "\n" in x and fonte.get_string_size("[E] " + tr(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > 400:
 				cheio.append(tr(x))
 		for x in ["Observe de longe com o binóculo para completar a página.", "%d de %d      {A} / {D} vira a página      Tab fecha"]:
 			if fonte.get_string_size(Idioma.t(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > 480:
@@ -3182,7 +3184,10 @@ func central() -> void:
 			await _segurar(c, c.linhas[k].ponto)
 		await ligar.call(0)
 		await ligar.call(3)
-		ok("ordem errada apaga tudo e chama o T. rex", c.certas == 0 and c.erros == 1 and Missoes.passo[m] == 5 and c.dono.distraido > 0)
+		if como == "passeio":
+			ok("no Explorador, errar não apaga nada", c.certas == 1 and c.erros == 1 and Missoes.passo[m] == 5)
+		else:
+			ok("ordem errada apaga tudo e chama o T. rex", c.certas == 0 and c.erros == 1 and Missoes.passo[m] == 5 and c.dono.distraido > 0)
 		for k in 5:
 			await ligar.call(k)
 		ok("na ordem certa a sexta linha acende", Missoes.passo[m] == 6 and c.sexta.ativo, "%d certas" % c.certas)
@@ -8545,3 +8550,130 @@ func luzes() -> void:
 	Missoes.zerar()
 	Mochila.zerar()
 	Nivel.usar(2, false)
+
+## O que se ve de perto, os lampioes azuis, os botoes do mapa e o gravador que nao se perde. "tela" usa o jogo inteiro.
+func achados() -> void:
+	var a := OS.get_cmdline_user_args()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	if a.size() > 1:
+		await _achados_na_tela()
+		return
+	_acelerar()
+	var c := Cidade.new()
+	add_child(c)
+	Paradas.criar(c, c.l, 8)
+	var viu := []
+	c.ver.connect(func(o: Dictionary) -> void: viu.append(o))
+	await _seg(1)
+	var d := c.davi
+	ok("a cidade tem o que revirar", c.caos.buscas.size() >= 15, str(c.caos.buscas.size()))
+	var ler: Array = get_tree().get_nodes_in_group("pontos").filter(func(n: Ponto) -> bool: return n.texto in ["Ver o desenho", "Ver o desenho na parede", "Ver a fotografia", "Ler o registro"])
+	ok("e o que olhar de perto", ler.size() >= 9, str(ler.size()))
+	for n: Ponto in ler:
+		n.usado.emit()
+	ok("todos abrem na tela", viu.size() == ler.size(), str(viu.size()))
+	ok("com imagem ou texto de verdade", viu.all(func(o: Dictionary) -> bool: return o.tipo == "texto" and o.folhas.size() > 0 or ResourceLoader.exists("res://texturas/%s.png" % o.get("tex", "")) or ResourceLoader.exists("res://texturas/%s.jpg" % o.get("tex", ""))))
+	var antes: int = Mochila.itens.pedra
+	var n0: Ponto = c.caos.busca(d.global_position + Vector3(0, 0.6, -1.0), "Segure para revirar o lixo", "pedra", 2)
+	n0.usado.emit()
+	ok("revirar dá o item, uma vez", Mochila.itens.pedra == antes + 2 and not n0.ativo, str(Mochila.itens))
+	var v: Vulto = c.caos.bichos[0]
+	d.reviver(v.global_position + Vector3(3.0, 0.05, 0), 0)
+	await _seg(2.0)
+	ok("o pequeno larga a carcaça e foge", v.distancia(d.global_position) > 5.0, "%.1f" % v.distancia(d.global_position))
+	d.reviver(c._em(Vector2(5.0, -17), 0.05), 0)
+	await _seg(1)
+	ok("o lampião acende quando ele passa", Paradas.acesa("cid_cruz") and Paradas.pontos(8).size() == 1)
+	# o gravador
+	Mochila.por("gravador", 1)
+	Mochila.escolher("gravador")
+	d.ferramentas.largar_gravador()
+	Mochila.guardar()
+	ok("largou no chão", not Mochila.tem("gravador") and Mochila.copia().itens.gravador == 1)
+	d.reviver(c._em(Vector2(5.0, 40), 0.05), 0)
+	await _seg(0.5)
+	ok("de longe, ele volta para a mochila", Mochila.tem("gravador"))
+	d.ferramentas.largar_gravador()
+	await _seg(0.3)
+	await _aperta("item3")
+	ok("a tecla 3 chama de volta", Mochila.tem("gravador") and Mochila.atual == "gravador" and get_tree().get_nodes_in_group("pegaveis").filter(func(g: Pegavel) -> bool: return g is Gravador and not g.pego).is_empty())
+	d.ferramentas.largar_gravador()
+	var velho := Mochila.copia()
+	velho.itens.gravador = 0                          # um jogo salvo de antes, sem o gravador
+	Missoes.itens.erase("gravador")
+	Missoes.passo["cerca"] = 1
+	Mochila.carregar(velho)
+	Mochila.restaurar()
+	ok("um jogo antigo recebe o dele de volta", Mochila.tem("gravador"), str(Mochila.itens))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+
+func _achados_na_tela() -> void:
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
+	j.qual_cena = 8
+	add_child(j)
+	Missoes.gravar = false
+	await _seg(3)
+	for id: String in ["cerca", "principal", "iara", "amanhecer", "caio", "estrada"]:
+		Missoes.passo[id] = Missoes.total(id)
+	Missoes.achar("mesa")
+	Missoes.achar("vento")
+	Missoes.achar("pingo")
+	j.cena.ler("Bilhete no balcão", ["um", "dois"])
+	await get_tree().process_frame
+	ok("ler abre a folha e para o jogo", j.ui.exame.visible and get_tree().paused and j.ui.exame.paginas() == 2)
+	await _tecla_j(KEY_D)
+	ok("D vira a página", j.ui.exame.folha == 1)
+	await get_tree().create_timer(0.4).timeout
+	await _tecla_j(KEY_E)
+	await get_tree().create_timer(0.3).timeout
+	ok("E guarda, e o jogo volta", not j.ui.exame.visible and not get_tree().paused)
+	j.cena.mostrar({"tipo": "foto", "titulo": "x", "tex": "velha_rua", "verso": "y"})
+	await get_tree().process_frame
+	await _tecla_j(KEY_W)
+	await _tecla_j(KEY_F)
+	ok("a foto aproxima e vira", j.ui.exame.virada and j.ui.exame._tex != null)
+	await get_tree().create_timer(0.4).timeout
+	await _tecla_j(KEY_ESCAPE)
+	await get_tree().create_timer(0.3).timeout
+	ok("Esc também guarda", not j.ui.exame.visible and not get_tree().paused and not j.ui.escolha.visible)
+	j._mapa(true)
+	await get_tree().create_timer(0.3).timeout
+	j.ui.mapa.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bs: Array = j.ui.mapa._botoes
+	ok("cada tarefa tem os botões", bs.size() == Missoes.ativas().size() * 3, "%d para %d" % [bs.size(), Missoes.ativas().size()])
+	var clica := func(id: String, qual: String) -> void:
+		for b: Array in j.ui.mapa._botoes:
+			if b[1] == id and b[2] == qual:
+				var e := InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT
+				e.pressed = true
+				var m: Control = j.ui.mapa
+				e.position = (b[0] as Rect2).get_center().rotated(-0.004) * minf(m.size.x / 1280.0, m.size.y / 720.0) + m.size / 2
+				m._gui_input(e)
+				return
+	clica.call("pingo", "seguir")
+	ok("clicar em Seguir escolhe", Missoes.seguida == "pingo", Missoes.seguida)
+	clica.call("vento", "ocultar")
+	ok("clicar em Ocultar esconde", Missoes.ocultas.has("vento") and not Missoes.ocultas.has("pingo"))
+	clica.call("vento", "ocultar")
+	ok("e Mostrar traz de volta", not Missoes.ocultas.has("vento"))
+	j._mapa(false)
+	j.queue_free()
+	Missoes.zerar()
+
+func _tecla_j(k: int) -> void:
+	for p: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = p
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+		await get_tree().process_frame

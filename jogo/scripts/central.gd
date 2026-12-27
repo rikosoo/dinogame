@@ -46,6 +46,8 @@ var _bate := 0.0
 var _tranco := 12.0
 var _ronda := 30.0
 var _tocando := false                            # uma gravacao de cada vez
+var _linha := -1                                 # a que esta tocando
+var _fita := 0                                   # troca quando a gravacao acaba ou e cortada
 
 func piso(p: Vector3) -> Array:
 	return ["Madeira", 1.0] if dentro(p) else ["Concreto", 1.0]
@@ -348,14 +350,18 @@ func repor() -> void:
 	eventos.erase("saida")
 	davi.controle = true
 	_tocando = false
+	_linha = -1
+	_fita += 1
 	_voz.stop()
 	_tranco = 14.0
 	_ronda = 30.0
 	certas = 0
-	if s != 4:
-		ouvidas.clear()
-	for k in 5:
-		linhas[k].lamp.material_override = _aceso if s > 5 and s < 8 or ouvidas.has(k) and s == 4 else _apagado
+	ouvidas.clear()
+	if s == 4:                                         # o que ele ja ouviu fica guardado com a partida
+		for k in 5:
+			if Missoes.itens.has("linha_%d" % k):
+				ouvidas[k] = true
+	_acender_linhas()
 	for j in janelas:
 		if j.has("pano"):
 			_cortina(j, s >= 3 or s == 2 and j.fechada)
@@ -387,7 +393,8 @@ func _pontos() -> void:
 	saida.progresso = 0.0
 	for q in linhas:
 		q.ponto.ativo = s in [4, 5]
-		q.ponto.texto = "Ligar esta linha" if s == 5 else "Ouvir esta linha"
+		var faz := "Parar" if q.i == _linha else "Ligar" if s == 5 else "Ouvir de novo" if ouvidas.has(q.i) else "Ouvir"
+		q.ponto.texto = tr(faz) + ": " + tr(ORDEM[q.i])
 	for j in janelas:
 		if j.has("ponto"):
 			j.ponto.ativo = not j.fechada and s >= 2 and s < 7
@@ -445,10 +452,22 @@ func alvo(id: String) -> Vector2:
 						melhor = q
 			return melhor
 		3: return Vector2(9.6, -23.2) if sala_ == 3 else Vector2(10.4, FUNDOS) if sala_ != 2 else Vector2(-10.4, FUNDOS)
-		4, 5: return Vector2(0, FUNDOS + 1.4) if sala_ == 1 else Vector2(0, SALAO) if sala_ == 0 else Vector2(10.4 if sala_ == 3 else -10.4, FUNDOS)
+		4, 5: return Vector2(_x_da_vez(), FUNDOS + 1.4) if sala_ == 1 else Vector2(0, SALAO) if sala_ == 0 else Vector2(10.4 if sala_ == 3 else -10.4, FUNDOS)
 		6: return Vector2(6.75, FUNDOS + 1.0)
 		8: return Vector2(8, NORTE) if sala_ == 3 else Vector2(10.4, FUNDOS) if sala_ == 1 else Vector2(-10.4, FUNDOS)
 	return Vector2.INF
+
+## Diante de qual linha ele deve parar: a que falta ouvir e, depois de um erro, a proxima a ligar.
+func _x_da_vez() -> float:
+	var k := _linha
+	if Missoes.passo[missao] == 5:
+		k = certas if erros > 0 or Nivel.paz() else -1
+	elif k < 0:
+		for i in 5:
+			if not ouvidas.has(i):
+				k = i
+				break
+	return 0.0 if k < 0 or k > 4 else -6.75 + LUGAR[k] * 2.7
 
 func em_perigo() -> bool:
 	return dono.cacando()
@@ -495,7 +514,8 @@ func _baixar(j: Dictionary) -> void:
 
 func _ler() -> void:
 	davi._tocar(Kit.som("pagina"), -6, 1)
-	legenda.emit("“Dia 12. Cinco ligações, todas da mesma voz, uma puxando a outra.\nPediu a mesa emprestada e nos mandou para casa.” O acidente foi no dia 14.", 9.0)
+	if not ler("Registro da noite", ["“Dia 12. Cinco ligações, todas da mesma voz, uma puxando a outra.\nPediu a mesa emprestada e nos mandou para casa.” O acidente foi no dia 14."]):
+		legenda.emit("“Dia 12. Cinco ligações, todas da mesma voz, uma puxando a outra.\nPediu a mesa emprestada e nos mandou para casa.” O acidente foi no dia 14.", 9.0)
 	if _passar(3):
 		abrigar(Vector2(9.0, -22.4))
 
@@ -508,48 +528,75 @@ func _falar(som: String, texto: String) -> float:
 	return dura
 
 func _na_linha(i: int) -> void:
-	if _tocando:
-		return
 	davi._tocar(Kit.som("clique"), -4, 0.9)
 	if Missoes.passo[missao] == 5:
 		_ligar(i)
 		return
-	_tocando = true
-	var esta := _cena
-	linhas[i].lamp.material_override = _aceso
-	await _esperar(_falar(SONS[i], "[" + tr(ORDEM[i]) + "]\n" + tr(FALAS[i])))
-	if esta != _cena or not is_inside_tree():
+	if _linha == i:                                    # E de novo: desliga
+		_fim_da_linha()
 		return
-	_tocando = false
-	ouvidas[i] = true
-	if ouvidas.size() == 1:
+	var primeira := ouvidas.is_empty()
+	_fita += 1
+	var esta := _fita
+	_linha = i
+	_tocando = true
+	ouvidas[i] = true                                  # vale desde o comeco: cortar nao faz perder
+	Missoes.itens["linha_%d" % i] = true
+	_acender_linhas()
+	_pontos()
+	await _esperar(_falar(SONS[i], "[" + tr(ORDEM[i]) + "]\n" + tr(FALAS[i])))
+	if esta != _fita or not is_inside_tree():
+		return
+	_fim_da_linha()
+	if primeira:
 		legenda.emit("DAVI — Essa voz… Lia?", 3.5)
+
+func _fim_da_linha() -> void:
+	_fita += 1
+	_linha = -1
+	_tocando = false
+	_voz.stop()
+	_acender_linhas()
 	if ouvidas.size() == 5 and _passar(4):
 		_apagar_linhas()
-		legenda.emit("Cada ligação fala da anterior. Ligue as cinco na ordem em que foram feitas.", 6.0)
+		legenda.emit("Cada ligação fala da anterior. Ligue as cinco na ordem em que foram feitas.", 7.0)
 		abrigar(Vector2(0, -15.5))
+		return
+	_pontos()
+	legenda.emit(tr("Ligações ouvidas: %d de 5.") % ouvidas.size(), 3.0)
+
+func _acender_linhas() -> void:
+	var s: int = Missoes.passo[missao]
+	for k in 5:
+		linhas[k].lamp.material_override = _aceso if s > 5 and s < 8 or s == 4 and ouvidas.has(k) or s == 5 and k < certas else _apagado
 
 func _apagar_linhas() -> void:
 	certas = 0
-	for q in linhas:
-		q.lamp.material_override = _apagado
+	_acender_linhas()
 
 func _ligar(i: int) -> void:
 	if i < certas:
+		legenda.emit(tr("%s já está ligada. Falta a que veio depois dela.") % tr(ORDEM[i]), 3.5)
 		return
 	if i == certas:
 		certas += 1
-		linhas[i].lamp.material_override = _aceso
+		_acender_linhas()
 		davi._tocar(Kit.som("item"), -8, 0.8 + certas * 0.08)
-		if certas == 5 and _passar(5):
-			legenda.emit("As cinco linhas acesas. E mais uma, sem nome.", 4.5)
-			abrigar(Vector2(0, -15.5))
+		if certas == 5:
+			if _passar(5):
+				legenda.emit("As cinco linhas acesas. E mais uma, sem nome.", 4.5)
+				abrigar(Vector2(0, -15.5))
+			return
+		legenda.emit(tr("Linhas ligadas: %d de 5.") % certas, 3.0)
 		return
 	erros += 1
-	_apagar_linhas()
 	davi._tocar(Kit.som("sineta"), -2, 1.0)
+	if Nivel.paz():                                    # no Explorador, nada se perde
+		legenda.emit("Ainda não é essa. O losango dourado mostra a próxima.", 4.0)
+		return
+	_apagar_linhas()
 	Ruido.distrair(Vector3(0, 1, FUNDOS + 1), 70.0, "sineta")
-	legenda.emit("Ordem errada: a sineta tocou, e ele ouviu. Comece de novo." if erros < 2 else "Escute o que cada uma diz: hospital, escola, bairro, hotel. A Gênesis ligou por último.", 5.0)
+	legenda.emit("Ordem errada: a sineta tocou, e ele ouviu. Comece de novo pela linha do losango." if erros < 2 else "Escute o que cada uma diz: hospital, escola, bairro, hotel. A Gênesis ligou por último.", 5.0)
 
 func _ouvir_sexta() -> void:
 	if _tocando:
@@ -616,6 +663,8 @@ func _physics_process(dt: float) -> void:
 	_pulso(dt, p)
 	if davi.morto or eventos.has("saida"):
 		return
+	if _linha >= 0:                                    # a que esta tocando pisca
+		linhas[_linha].lamp.material_override = _aceso if fmod(_t, 0.7) < 0.45 else _apagado
 	if s == 0 and _t > 4.0:                            # o telefone chama os dois
 		_t = 0.0
 		Ruido.distrair(Vector3(-13, 1, -13), 60.0, "telefone")

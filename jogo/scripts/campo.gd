@@ -288,7 +288,7 @@ func _ready() -> void:
 		nt.append(altura(q.x, q.y))
 	_niveis_t = nt
 	_noite()
-	_volume_nevoa(Vector3(96, 22, 112), Vector3(129, 7, 2), 0.075, 4.6, -0.5, Color(0.50, 0.80, 0.80))
+	_volume_nevoa(Vector3(96, 22, 112), Vector3(129, 7, 2), 0.11, 4.6, -0.5, Color(0.50, 0.80, 0.80))
 	_terreno()
 	_montanhas([[390.0, 74.0, 8.0], [620.0, 138.0, 20.0], [960.0, 250.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
 	_encher_lago()
@@ -326,7 +326,7 @@ func _ready() -> void:
 func qualidade(n: int) -> void:
 	_amb.volumetric_fog_enabled = n > 0
 	_amb.ssao_enabled = n == 2
-	_amb.fog_density = 0.0085 if n > 0 else 0.022
+	_amb.fog_density = 0.0125 if n > 0 else 0.026
 	for c in _capim:
 		c.visibility_range_end = [22.0, 38.0, 55.0][n]
 
@@ -502,7 +502,7 @@ func _mata() -> void:
 		var tipo: String = "arvore3" if charco or _rng.randf() < 0.12 else ["arvore1", "arvore2"][_rng.randi() % 2]
 		var e := _rng.randf_range(0.8, 1.3)
 		var onde := _tr(x, z, e, 0.1, 0.05)
-		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Mundo.CAMPINA) < 14.5 or Guia.limpo(Vector2(x, z)) or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
+		if _do_posto(x, z) < 5.5 or _do_caminho(x, z) < 2 or fundura(x, z) > 0.22 or Vector2(x, z).distance_to(Mundo.BEBEDOURO) < 11 or Vector2(x, z).distance_to(Mundo.CAMPINA) < 14.5 or Guia.limpo(Vector2(x, z)) or Paradas.limpo(Vector2(x, z)) or Vector2(x, z).distance_to(Crias.ONDE_FILHOTE) < 5.5:
 			continue                    # o sorteio segue igual, so nao planta
 		if corre(Vector2(x, z)):
 			arv[tipo].append(onde.scaled_local(Vector3.ONE * 0.001))
@@ -544,7 +544,7 @@ func _mata() -> void:
 			if absf(x - trilha(z)) < 3.4 or Vector2(x - torre_x(), z + 84).length() < 6:
 				continue
 			var t := _tr(x, z, _rng.randf_range(0.5, 1.5), 0.1, 0.3)
-			if _do_posto(x, z) < 7 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1 or Guia.limpo(Vector2(x, z)):
+			if _do_posto(x, z) < 7 or _do_caminho(x, z) < 1.8 or fundura(x, z) > 0.1 or Guia.limpo(Vector2(x, z)) or Paradas.limpo(Vector2(x, z)):
 				continue
 			if corre(Vector2(x, z)):
 				l.append(t.scaled_local(Vector3.ONE * 0.001))
@@ -654,7 +654,7 @@ func _mata_nova() -> void:
 			if not vaga.call(x, z, 4.6) or Vector2(x, z).distance_to(Mundo.GIGANTE) < 9:
 				continue
 			var t: Transform3D = planta.call(x, z, _rng.randf_range(0.5, 1.6), 0.1, 0.3)
-			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)):
+			if Vector2(x, z).distance_to(Mundo.CAMPINA) < 14 or Guia.limpo(Vector2(x, z)) or Paradas.limpo(Vector2(x, z)):
 				continue
 			if Torres.limpo(Vector2(x, z)) or Eremita.limpo(Vector2(x, z)) or aberto(Vector2(x, z)):
 				l.append(t.scaled_local(Vector3.ONE * 0.001))
@@ -976,7 +976,7 @@ func _fartar_o_chao() -> void:
 		ocupado.append([q, 6.0])
 	ocupado.append([Mundo.INICIO, 2.0])
 	var bom := func(q: Vector2) -> bool:
-		if absf(q.x) > 236 or absf(q.y) > 90 or fundura(q.x, q.y) > 0.02 or aberto(q) or Guia.limpo(q) or _do_posto(q.x, q.y) < 2.0:
+		if absf(q.x) > 236 or absf(q.y) > 90 or fundura(q.x, q.y) > 0.02 or aberto(q) or Guia.limpo(q) or Paradas.limpo(q) or _do_posto(q.x, q.y) < 2.0:
 			return false
 		var v := Vector3(q.x, 0, q.y)
 		return desviar(v, 0.35).distance_to(v) < 0.01 and ocupado.all(func(o: Array) -> bool: return q.distance_to(o[0]) > o[1])

@@ -208,10 +208,14 @@ func abrir() -> void:
 					Vento.chamar(esta)
 				elif not Missoes.achada("pingo"):
 					Patio.chamar(esta))
+	if not _demo:
+		Paradas.criar(cena, cena.lugares if cena is Campo else cena.get("l"), qual_cena)
 	_acender()
 	ui.cena = cena
 	ui.depurar = qual_cena == 2
 	cena.legenda.connect(ui.legendar)
+	if cena is Regiao:
+		cena.ver.connect(_examinar)
 	cena.cinema.connect(ui.cinema)
 	cena.terminou.connect(_fim)
 	cena.viajar.connect(_entrar_no_posto)
@@ -615,8 +619,9 @@ func _destinos(de_bonde: bool) -> void:
 		faz.append(_ir.bind(-1, Vector2.INF, de_bonde))
 	for c: int in Viagem.paginas():
 		var grupos := [[tr(Viagem.NOMES[c]), Viagem.pontos(c)]]
-		if c == 0 and grupos[0][1].size() > 9:                 # cabe na tela em duas metades
-			grupos = [[tr("Floresta, lado oeste"), grupos[0][1].filter(func(p: Array) -> bool: return p[1].x < -30)], [tr("Floresta, lado leste"), grupos[0][1].filter(func(p: Array) -> bool: return p[1].x >= -30)]]
+		if c == 0 and grupos[0][1].size() > 9:                 # cabe na tela em tres pedacos
+			var todos: Array = grupos[0][1]
+			grupos = [[tr("Floresta, lado oeste"), todos.filter(func(p: Array) -> bool: return p[1].x < -60)], [tr("Floresta, trilha do meio"), todos.filter(func(p: Array) -> bool: return absf(p[1].x) <= 60)], [tr("Floresta, lado leste"), todos.filter(func(p: Array) -> bool: return p[1].x > 60)]].filter(func(g: Array) -> bool: return g[1].size() > 0)
 		for g: Array in grupos:
 			var pts: Array = g[1]
 			l.append([g[0], tr("você está aqui") if c == qual_cena and grupos.size() == 1 else tr(pts[0][0]) if pts.size() == 1 else tr("%d pontos") % pts.size()])
@@ -768,6 +773,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if not is_instance_valid(cena):
 		return
+	if ui.exame.visible:
+		_no_exame(e)
+		return
 	if ui.pagina.visible:
 		if e.is_action_pressed("idioma"):
 			Idioma.proximo()
@@ -805,6 +813,43 @@ func _unhandled_input(e: InputEvent) -> void:
 			ui.som("clique")
 		return
 	_atalho(e)
+
+## O que ele pega para ver de perto para o jogo ate ser guardado.
+func _examinar(o: Dictionary) -> void:
+	ui.exame.abrir(o)
+	ui.som("pagina")
+	get_tree().paused = true
+
+func _guardar_exame() -> void:
+	if ui.exame.ha < 0.25:
+		return
+	ui.exame.fechar()
+	ui.som("pagina")
+	while Input.is_action_pressed("pegar"):             # o mesmo E nao pode pegar de novo
+		await get_tree().process_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not ui.exame.visible and not ui.escolha.visible and not ui.mapa.visible and not ui.pagina.visible:
+		get_tree().paused = false
+
+func _no_exame(e: InputEvent) -> void:
+	var x := ui.exame
+	if e is InputEventMouseMotion:
+		x.arrastar(-e.relative if x.zoom > 1.01 else Vector2.ZERO)
+	elif e.is_action_pressed("idioma"):
+		Idioma.proximo()
+	elif e.is_action_pressed("pegar") or e.is_action_pressed("pausa") or e.is_action_pressed("confirmar"):
+		_guardar_exame()
+	elif e.is_action_pressed("item_mais") or e.is_action_pressed("frente"):
+		x.aproximar(1)
+	elif e.is_action_pressed("item_menos") or e.is_action_pressed("tras"):
+		x.aproximar(-1)
+	elif e.is_action_pressed("esquerda") or e.is_action_pressed("direita"):
+		if x.virar(1 if e.is_action_pressed("direita") else -1):
+			ui.som("pagina")
+	elif e.is_action_pressed("lanterna"):
+		x.virar_foto()
+		ui.som("pagina")
 
 func _atalho(e: InputEvent) -> void:
 	if e.is_action_pressed("mapa") and not get_tree().paused and cena.davi.controle and not cena is AreaTeste:

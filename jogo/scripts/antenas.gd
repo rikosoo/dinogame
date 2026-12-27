@@ -150,9 +150,9 @@ func _madrugada() -> void:
 	_noite()
 	_amb.ambient_light_color = Color(0.40, 0.50, 0.62)
 	_amb.ambient_light_energy = 1.5
-	_amb.fog_density = 0.0075
+	_amb.fog_density = 0.011
 	_amb.fog_light_color = Color(0.125, 0.185, 0.225)
-	_amb.volumetric_fog_density = 0.006
+	_amb.volumetric_fog_density = 0.010
 	_amb.volumetric_fog_albedo = Color(0.62, 0.74, 0.84)
 	_montanhas([[330.0, 95.0, 0.0], [600.0, 190.0, 10.0], [950.0, 330.0, 30.0]], Color(0.13, 0.20, 0.245), Color(0.035, 0.055, 0.070), 16)
 

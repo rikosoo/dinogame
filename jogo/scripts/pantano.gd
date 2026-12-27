@@ -84,7 +84,7 @@ func _ready() -> void:
 	add_to_group("lago")
 	_noite()
 	_amb.fog_light_color = Color(0.085, 0.125, 0.095)
-	_amb.fog_density = 0.017
+	_amb.fog_density = 0.021
 	_amb.ambient_light_color = Color(0.36, 0.46, 0.38)
 	_amb.volumetric_fog_albedo = Color(0.60, 0.74, 0.60)
 	_volume_nevoa(Vector3(120, 5, 200), Vector3(0, 1.6, -6), 0.11, 1.5, 0.0, Color(0.55, 0.80, 0.66))      # rente a agua
@@ -128,6 +128,7 @@ func _ready() -> void:
 	Kit.fonte(self, "vento_loop", -20).play()
 	Missoes.achar(missao)
 	Missoes.seguida = missao
+	Caos.criar(self).pantano()
 	repor()
 
 func _encher() -> void:

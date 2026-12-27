@@ -29,6 +29,10 @@ var _caco := 0.0
 var _cabeca := 0                                 # o susto do hotel: 1 a tabua caiu, 2 ele ja rugiu
 var _atras := 25.0                               # de vez em quando a ronda passa perto do jogador
 var _marcado := -1
+var caos: Caos
+var _exposto := 0.0                              # ha quanto tempo esta de pe diante de uma vitrine
+var _folga := 0.0                                # ate a proxima cabeca na janela
+var _susto := false                              # a primeira, no mercado, e certa
 
 func piso(p: Vector3) -> Array:
 	if _no_vidro(p):
@@ -87,6 +91,8 @@ func _ready() -> void:
 	_a_central()
 	_na_rua()
 	_criar_davi(seguro, 0)
+	caos = Caos.criar(self)
+	caos.centro()
 	Rugidos.criar(self, davi, ["urro", "bramido"], 60, 120)
 	dono = _novo("trex", _em(Vector2(0, -90)), 1.0, Dono.new())
 	dono.desviar = _na_rua_larga
@@ -239,7 +245,7 @@ func _o_hotel() -> void:
 			l._bola(l, Vector3(-21.70, 2.2 - y * 0.32, -98.0 + k * 0.5), 0.035, Kit.material("latao"), 1.6)
 	livro = l._ponto(l, Vector3(-18.4, 1.14, -96), "Ler o livro do hotel", 0.0, 2.2)
 	l._bloco(livro, Vector3(0, 0, 0), Vector3(0.36, 0.05, 0.50), l._cor(Color(0.60, 0.55, 0.42)), false)
-	livro.usado.connect(func() -> void: legenda.emit("“Saída às 14h, todos os quartos. A moça da central ligou de novo: não esperem pelo caminhão.”", 7.0))
+	livro.usado.connect(func() -> void: if not ler("Livro do hotel", ["“Saída às 14h, todos os quartos. A moça da central ligou de novo: não esperem pelo caminhão.”"]): legenda.emit("“Saída às 14h, todos os quartos. A moça da central ligou de novo: não esperem pelo caminhão.”", 7.0))
 	for k in 6:                                       # malas em fila, etiquetadas
 		l._bloco(l, Vector3(-13.6 - k * 0.55, 0.32, -89.0), Vector3(0.34, 0.56, 0.7), l._cor([Color(0.26, 0.15, 0.08), Color(0.14, 0.18, 0.22), Color(0.30, 0.24, 0.14)][k % 3]))
 		l._bloco(l, Vector3(-13.6 - k * 0.55, 0.45, -89.4), Vector3(0.10, 0.07, 0.01), l._cor(Color(0.70, 0.66, 0.54)), false)
@@ -300,6 +306,9 @@ func repor() -> void:
 	eventos.erase("saida")
 	davi.controle = true
 	_cabeca = 0
+	_susto = false
+	_exposto = 0.0
+	_folga = 0.0
 	_atras = 30.0
 	_marcado = sala(_em(seguro))
 	entrada.progresso = 0.0
@@ -445,11 +454,33 @@ func _physics_process(dt: float) -> void:
 	elif _cabeca == 1 and onde == 3 and dono.distancia(p) < 14.0 and not dono.ocupado and not dono.cacando():
 		_cabeca = 2
 		dono.espiar(_vao(p, true))                    # enfia o focinho na janela
+	_vigiar_vitrines(dt, p, onde)
 	_atras -= dt
 	if _atras < 0:
 		_atras = 45.0
 		if dono.estado == Predador.ROTINA and dono.distancia(p) > 45:
 			dono.perto_de = _nas_ruas(p, 2.0)
+
+## De pe na janela, ele vem logo e enfia a cabeca. No mercado, a primeira vez e certa, esteja ele onde estiver.
+func _vigiar_vitrines(dt: float, p: Vector3, onde: int) -> void:
+	_folga -= dt
+	var j := _vao(p)
+	var de_pe := not j.is_empty() and not davi.mov.agachado
+	_exposto = _exposto + dt if de_pe else maxf(0.0, _exposto - dt * 2.0)
+	if _folga > 0 or j.is_empty() or dono.ocupado or dono.cacando() or dono.na_janela() or relogios.any(func(r: Dictionary) -> bool: return r.t >= 0):
+		return
+	var estreia := onde == 1 and not _susto and p.z < -12.0
+	if not estreia and (_exposto < 1.0 or dono.distancia(p) > 75.0):
+		return
+	if estreia or dono.distancia(p) > 32.0:          # chega por fora da vista, a poucos passos
+		var lado := -1.0 if p.z > -30.0 else 1.0
+		var q := _em(Vector2(0, p.z + lado * 24.0))
+		if not davi.cam.is_position_in_frustum(q + Vector3.UP * 3.0) or absf(p.x) > 8.4:
+			dono.colocar(q, j[0])
+	_susto = _susto or estreia
+	_folga = 14.0
+	_exposto = 0.0
+	dono.espiar(j, 8.0, 7.5)
 
 func _ao_entrar(onde: int) -> void:
 	match onde:

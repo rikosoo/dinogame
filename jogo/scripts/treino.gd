@@ -99,6 +99,7 @@ func piso(p: Vector3) -> Array:
 	return ["Água", 1.15] if molhado(p) else ["Terra", 1.0]
 
 func _ready() -> void:
+	add_to_group("treino")
 	_rng.seed = 5
 	_r.seed = 3
 	_r.frequency = 0.03

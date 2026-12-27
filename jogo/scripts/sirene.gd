@@ -119,6 +119,7 @@ func _ready() -> void:
 		Missoes.achar("antes")
 	Missoes.achar(missao)
 	Missoes.seguida = missao
+	Caos.criar(self).sirene()
 	repor()
 
 # ---------- por onde andam ----------

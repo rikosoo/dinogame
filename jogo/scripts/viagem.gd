@@ -2,7 +2,7 @@ class_name Viagem
 extends RefCounted
 ## Para onde ja da para voltar: os lugares do mundo, os pontos de cada um e ate onde a historia chegou.
 
-const NOMES := ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia", "Antes do Silêncio"]
+const NOMES := ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia", "Antes do Silêncio", "Não Apague as Luzes", "A Última Migração"]
 const ORDEM := [0, 1, 5, 7, 8, 23, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22]          # do comeco ao fim
 const PAGINAS := [0, 5, 7, 8, 9, 11, 12, 15, 16, 17]                  # os lugares abertos, que tem folha no mapa
 ## A missao que leva a cada cena: achada, ele ja esteve la.
@@ -54,7 +54,7 @@ static func pontos(c: int) -> Array:
 			if Missoes.feita("mesa"):
 				l.append(["Praça", Vector2(15, 20)])
 		11: l.append(["Começo da rua", Sirene.COMECO])
-	return l
+	return l + Paradas.pontos(c)
 
 ## A folha de um lugar onde ele nao esta agora.
 static func folha(c: int) -> Dictionary:

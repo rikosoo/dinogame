@@ -144,6 +144,9 @@ var _olhada := 0.0
 func falar(som: String, db := 4.0) -> void:
 	super(som, db)
 	if som == "rugido":
+		if db >= 12.0 and voz:                      # inteiro, para os momentos grandes
+			voz.stream = Kit.som("rugido_inteiro")
+			voz.play()
 		_rugiu_ha = 0.0
 
 func na_tela() -> bool:

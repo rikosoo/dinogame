@@ -294,7 +294,8 @@ func _parar() -> void:
 
 func _leu() -> void:
 	campo.davi._tocar(Kit.som("pagina"), -10, 0.9)
-	campo.legenda.emit("“A casa. O bicho. A luz. A sombra. Hoje, às oito. Tragam os pequenos.”", 5.5)
+	if not campo.ler("Cartaz", ["“A casa. O bicho. A luz. A sombra. Hoje, às oito. Tragam os pequenos.”"]):
+		campo.legenda.emit("“A casa. O bicho. A luz. A sombra. Hoje, às oito. Tragam os pequenos.”", 5.5)
 	if passo() < 0:
 		Missoes.achar(MISSAO)
 		campo.abrigar(SEGURO, true)
@@ -355,6 +356,8 @@ func _ler_diario() -> void:
 	campo.guardar()
 	_cena += 1
 	var esta := _cena
+	if campo.ler("Diário de classe", DIARIO):
+		return
 	for f: Array in DIARIO:
 		campo.davi._tocar(Kit.som("pagina"), -14, 1.0)
 		campo.legenda.emit(f[0], f[1])

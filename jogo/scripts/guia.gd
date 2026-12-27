@@ -521,7 +521,8 @@ func _chegar(d: float) -> void:
 
 func _ver_desenho() -> void:
 	campo.davi._tocar(Kit.som("pagina"), -4, 1)
-	campo.legenda.emit("Uma menina e uma mulher de cabelo grisalho, de mãos dadas.\nEmbaixo, a lápis: “Para Iara. L.”", 6.0)
+	if not campo.mostrar({"tipo": "desenho", "titulo": "Para Iara. L.", "tex": "desenho_casa", "verso": "Uma menina e uma mulher de cabelo grisalho, de mãos dadas.\nEmbaixo, a lápis: “Para Iara. L.”"}):
+		campo.legenda.emit("Uma menina e uma mulher de cabelo grisalho, de mãos dadas.\nEmbaixo, a lápis: “Para Iara. L.”", 6.0)
 	if Missoes.passo["iara"] >= 4 or em_cena or has_meta("larga"):
 		return
 	set_meta("larga", true)

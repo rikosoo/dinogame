@@ -42,6 +42,7 @@ var _som: AudioStreamPlayer
 var _primeira := {}
 
 func _ready() -> void:
+	Mochila.emprestado = false
 	_som = Kit.fonte(self)
 	_som.max_polyphony = 2
 	var mm := MultiMesh.new()
@@ -271,8 +272,14 @@ func _physics_process(dt: float) -> void:
 		_calar()
 		Mochila.trocar_fita(1)
 		_tocar("clique", -10)
+	_voltar_gravador()
 	for i in 4:
 		if Input.is_action_just_pressed("item%d" % (i + 1)):
+			if Mochila.ORDEM[i] == "gravador" and not Mochila.tem("gravador"):
+				if not Mochila.emprestado and Mochila.dono_do_gravador():
+					_recolher_gravador()
+				else:
+					dica.emit("Você ainda não tem um gravador.")
 			Mochila.escolher(Mochila.ORDEM[i])
 			mirando = false
 	var roda := not (binoculo and Retratos.tem_camera())
@@ -306,7 +313,12 @@ func _usar(dt: float) -> void:
 		"gravador":
 			_usar_gravador(dt)
 		"curativo":
-			if Input.is_action_pressed("usar") and davi.ferimentos > 0 and davi.mov.velocidade() < 0.3:
+			if davi.ferimentos == 0:
+				if Input.is_action_just_pressed("usar"):
+					_tocar("clique", -14)
+					dica.emit("Você está inteiro. Guarde o curativo.")
+				progresso = 0
+			elif Input.is_action_pressed("usar") and davi.ferimentos > 0 and davi.mov.velocidade() < 0.3:
 				if progresso == 0:
 					_tocar("curativo", -8)
 				progresso += dt / TEMPO_CURATIVO
@@ -373,6 +385,32 @@ func _captar() -> void:
 	chamado = ""
 	Mochila.captar = false             # ja fica pronto para tocar o que captou
 	Mochila.mudou.emit()
+
+## O gravador nunca se perde: longe dele, ou numa cena nova, volta para a mochila. A tecla 3 chama antes.
+const LONGE := 30.0
+
+func _no_chao() -> Gravador:
+	for g: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+		if g is Gravador and not g.pego and not g.is_queued_for_deletion():
+			return g
+	return null
+
+func _voltar_gravador() -> void:
+	if Mochila.tem("gravador") or Mochila.emprestado or not Mochila.dono_do_gravador() or davi.get_parent() is Treino:
+		return
+	var g := _no_chao()
+	if g == null or g.global_position.distance_to(davi.global_position) > LONGE:
+		_recolher_gravador()
+
+func _recolher_gravador() -> void:
+	var g := _no_chao()
+	if g:
+		g.pegar()
+		g.queue_free()
+		dica.emit("O gravador voltou para a mochila.")
+	else:
+		Mochila.por("gravador")
+	_tocar("item", -12)
 
 func _exit_tree() -> void:
 	if not _fala.is_inside_tree():

@@ -8,6 +8,7 @@ signal legenda(texto: String, segundos: float)
 signal cinema(ligado: bool)
 signal terminou
 signal viajar                    # entrar em um lugar que e outra cena
+signal ver(o: Dictionary)         # abrir uma foto, um registro ou um desenho na tela
 
 var predadores: Array[Predador] = []   # a depuracao desenha os sentidos deles
 var davi: Davi
@@ -192,6 +193,17 @@ func _volume_nevoa(tam: Vector3, centro: Vector3, densidade: float, alto: float,
 	add_child(fog)
 	return fm
 
+## Abre algo para ver de perto. Falso se nao ha tela: quem chama mostra como legenda.
+func mostrar(o: Dictionary) -> bool:
+	if ver.get_connections().is_empty():
+		return false
+	ver.emit(o)
+	return true
+
+## Um registro de uma ou mais folhas. Cada folha e um texto, ou [texto, segundos].
+func ler(titulo: String, folhas: Array) -> bool:
+	return mostrar({"tipo": "texto", "titulo": titulo, "folhas": folhas.map(func(f: Variant) -> String: return f[0] if f is Array else f)})
+
 func _esperar(s: float) -> void:
 	await get_tree().create_timer(s, false, true).timeout
 
@@ -244,7 +256,7 @@ func _noite() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = _amb
 	add_child(we)
-	_volume_nevoa(Vector3(530, 26, 230), Vector3(0, 9, 0), 0.058, 3.6, -0.5, Color(0.50, 0.80, 0.80))
+	_volume_nevoa(Vector3(530, 26, 230), Vector3(0, 9, 0), 0.090, 3.6, -0.5, Color(0.50, 0.80, 0.80))
 
 func _chao() -> ShaderMaterial:
 	var m := ShaderMaterial.new()

@@ -19,6 +19,7 @@ var _placas := Control.new()
 var _dor := TextureRect.new()
 var _cones := ImmediateMesh.new()
 var pagina := Pagina.new()
+var exame := Exame.new()
 var mapa := Mapa.new()
 var escolha := Escolha.new()
 var _feito := 0.0            # segundos em que o passo cumprido fica na tela
@@ -106,6 +107,7 @@ func _ready() -> void:
 	_texto(_titulo, 58, 0.36)
 	_texto(_sub, 21, 0.50)
 	_texto(_aviso, 20, 0.16)
+	add_child(exame)
 	add_child(mapa)                 # por cima dos avisos
 	add_child(escolha)
 	_debug.position = Vector2(18, 14)
@@ -165,6 +167,7 @@ func _retraduzir() -> void:
 			l.text = Idioma.t(l.get_meta("frase"))
 	pagina.queue_redraw()
 	mapa.queue_redraw()
+	exame.queue_redraw()
 
 func som(nome: String) -> void:
 	_voz.stream = Kit.som(nome)
@@ -591,6 +594,55 @@ func _desenhar_tarefa() -> void:
 	if t.pular > 0:
 		_quadro.draw_rect(Rect2(p + Vector2(0, 6), Vector2(440 * t.pular, 3)), osso)
 
+var _carga := 0.0                # o que o anel mostra, um pouco atras do valor real
+var _estouro := 9.0              # segundos desde que encheu
+var _anel_em := 0
+
+## O anel de quem segura uma tecla: trilho cinza e azul que enche, com a ponta acesa. Cheio, estoura num clarao.
+func _anel_de_carga(c: Vector2, k: float, letra: String) -> void:
+	var agora := Time.get_ticks_msec()
+	var dt := clampf((agora - _anel_em) / 1000.0, 0.0, 0.1)
+	_anel_em = agora
+	_estouro += dt
+	if k <= 0.0:
+		if _carga > 0.86:
+			_estouro = 0.0
+		_carga = 0.0
+	else:
+		_carga = k if k < _carga else lerpf(_carga, k, minf(1.0, dt * 18.0))
+	var f := ThemeDB.fallback_font
+	if _estouro < 0.45:
+		var e := _estouro / 0.45
+		_itens.draw_arc(c, 30 + 26 * sqrt(e), 0, TAU, 56, Color(0.45, 0.80, 1.0, 0.85 * (1.0 - e)), 5.0 * (1.0 - e) + 1.0, true)
+		_itens.draw_circle(c, 30, Color(0.35, 0.72, 1.0, 0.28 * (1.0 - e)))
+	if _carga <= 0.0:
+		return
+	var t := agora / 1000.0
+	var bate := 0.5 + 0.5 * sin(t * 7.0)
+	_itens.draw_circle(c, 36, Color(0.03, 0.05, 0.08, 0.62))
+	_itens.draw_arc(c, 30, 0, TAU, 56, Color(0.46, 0.48, 0.51, 0.75), 7.0, true)
+	_itens.draw_arc(c, 34.5, 0, TAU, 56, Color(0.72, 0.74, 0.77, 0.55), 1.2, true)
+	_itens.draw_arc(c, 25.5, 0, TAU, 56, Color(0.72, 0.74, 0.77, 0.35), 1.0, true)
+	var de := -PI / 2
+	var ate := de + TAU * _carga
+	_itens.draw_arc(c, 30, de, ate, 56, Color(0.20, 0.58, 1.0, 0.22 + 0.12 * bate), 14.0, true)      # o brilho em volta
+	var n := maxi(2, int(40 * _carga))
+	for i in n:                                      # do azul fundo ao claro
+		var a := lerpf(de, ate, float(i) / n)
+		_itens.draw_arc(c, 30, a, lerpf(de, ate, float(i + 1) / n) + 0.02, 4, Color(0.10, 0.36, 0.86).lerp(Color(0.46, 0.84, 1.0), float(i) / n), 6.0, true)
+	var ponta := c + Vector2.from_angle(ate) * 30
+	_itens.draw_circle(ponta, 7.5 + 1.5 * bate, Color(0.45, 0.82, 1.0, 0.35))
+	_itens.draw_circle(ponta, 4.2, Color(0.90, 0.97, 1.0))
+	for i in 3:                                      # faiscas que ficam para tras
+		var a := ate - 0.22 * (i + 1) - 0.08 * sin(t * 9.0 + i)
+		if a > de:
+			_itens.draw_circle(c + Vector2.from_angle(a) * (37.0 + 3.0 * sin(t * 6.0 + i * 2.0)), 1.6 - 0.4 * i, Color(0.60, 0.88, 1.0, 0.8 - 0.2 * i))
+	if letra != "":
+		_itens.draw_string(f, c + Vector2(-20, 7), letra, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.92, 0.96, 1.0))
+	else:                                            # curativo: uma cruz
+		_itens.draw_rect(Rect2(c + Vector2(-2.5, -9), Vector2(5, 18)), Color(0.92, 0.96, 1.0))
+		_itens.draw_rect(Rect2(c + Vector2(-9, -2.5), Vector2(18, 5)), Color(0.92, 0.96, 1.0))
+
 ## Mochila no canto, bateria, o que da para pegar e o curativo em andamento.
 func _desenhar_itens() -> void:
 	if not is_instance_valid(cena) or not cena.davi or not cena.davi.ferramentas or cena.davi.morto or not cena.davi.controle:
@@ -600,16 +652,18 @@ func _desenhar_itens() -> void:
 	var tela := _itens.size
 	var osso := Color(0.88, 0.86, 0.78)
 	var linha := tela.y * (0.64 if _ajuda.modulate.a > 0.05 else 0.74)      # nao cobre a ajuda da abertura
+	var carga := 0.0
 	if fe.ponto:
 		_escreve(Vector2(tela.x / 2 - 200, linha), "[E] " + tr(fe.ponto.texto), 18, osso)
 		if fe.ponto.progresso > 0:
-			_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.ponto.progresso, 32, osso, 4, true)
+			carga = fe.ponto.progresso
 	if fe.alvo:
 		_escreve(Vector2(tela.x / 2 - 200, linha), tr("[E] Pegar: %s") % tr(Mochila.NOMES[fe.alvo.tipo]), 18, osso)
 	if fe.chamado != "":
 		_escreve(Vector2(tela.x / 2 - 200, tela.y * 0.78), tr("[G] Gravar: %s") % tr(Mochila.FITAS[fe.chamado]), 16, Color(1, 0.6, 0.5))
 	if fe.progresso > 0:
-		_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.progresso, 32, osso, 4, true)
+		carga = fe.progresso
+	_anel_de_carga(tela / 2, carga, "" if fe.progresso > 0 else "E")
 	if fe.binoculo:
 		_desenhar_camera(fe, tela, osso)
 		if fe.observado != "" and fe.sem_recado():

@@ -101,6 +101,7 @@ func _ready() -> void:
 	Kit.fonte(self, "gotas_loop", -12).play()
 	Missoes.achar(missao)
 	Missoes.seguida = missao
+	Caos.criar(self).submerso()
 	repor()
 
 func _ambiente() -> void:

@@ -109,7 +109,8 @@ func _trilha_de_fitas() -> void:
 	cracha.usado.connect(func() -> void:
 		Missoes.achar(MISSAO)
 		campo.davi._tocar(Kit.som("item"), -10, 1.1)
-		campo.legenda.emit("“Helena Prado. Comportamento animal.” As fitas amarelas vão para oeste.", 5.5)
+		if not campo.ler("Crachá", ["“Helena Prado. Comportamento animal.” As fitas amarelas vão para oeste."]):
+			campo.legenda.emit("“Helena Prado. Comportamento animal.” As fitas amarelas vão para oeste.", 5.5)
 		acertar()
 		campo.guardar())
 	for k: float in [0.36, 0.72]:

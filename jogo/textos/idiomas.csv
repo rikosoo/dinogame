@@ -2567,3 +2567,236 @@ Minhas pernas não sobem mais. Preciso de alguém que suba por mim.","[live] —
 My legs won't climb anymore. I need someone to climb for me.","[en direct] — Tu es sorti. Je m'appelle Íris. Je suis dans une tente au pied du vieux belvédère.
 Mes jambes ne montent plus. J'ai besoin de quelqu'un qui monte pour moi.","[en vivo] — Saliste. Me llamo Íris. Estoy en una tienda al pie del viejo mirador.
 Mis piernas ya no suben. Necesito a alguien que suba por mí."
+Seguindo,Seguindo,Following,Suivie,Siguiendo
+Seguir,Seguir,Follow,Suivre,Seguir
+Ocultar,Ocultar,Hide,Masquer,Ocultar
+Mostrar,Mostrar,Show,Afficher,Mostrar
+{W} / {S} escolhe a tarefa    E oculta ou mostra    F só esta ou todas    M fecha    (ou clique nos botões),{W} / {S} escolhe a tarefa    E oculta ou mostra    F só esta ou todas    M fecha    (ou clique nos botões),{W} / {S} choose task    E hide or show    F only this or all    M close    (or click the buttons),{W} / {S} choisir la tâche    E masquer ou afficher    F celle-ci ou toutes    M fermer    (ou cliquez sur les boutons),{W} / {S} elige la tarea    E oculta o muestra    F solo esta o todas    M cierra    (o haz clic en los botones)
+"Floresta, trilha do meio","Floresta, trilha do meio","Forest, middle trail","Forêt, sentier du milieu","Bosque, sendero del medio"
+Encruzilhada do sul,Encruzilhada do sul,South crossroads,Carrefour du sud,Encrucijada del sur
+Curva da estrada velha,Curva da estrada velha,Old road bend,Virage de la vieille route,Curva del camino viejo
+"Estrada velha, ao norte","Estrada velha, ao norte","Old road, north","Vieille route, au nord","Camino viejo, al norte"
+"Encontro das estradas, ao norte","Encontro das estradas, ao norte","Where the roads meet, north","Rencontre des routes, au nord","Cruce de caminos, al norte"
+Trilha do lago,Trilha do lago,Lake trail,Sentier du lac,Sendero del lago
+"Estrada do leste, ao sul","Estrada do leste, ao sul","East road, south","Route de l'est, au sud","Camino del este, al sur"
+Beira da charneca,Beira da charneca,Edge of the moor,Bord de la lande,Borde del páramo
+Ponta da estrada do leste,Ponta da estrada do leste,End of the east road,Bout de la route de l'est,Punta del camino del este
+"Estrada do leste, ao norte","Estrada do leste, ao norte","East road, north","Route de l'est, au nord","Camino del este, al norte"
+"Estrada Reta, começo","Estrada Reta, começo","Straight Road, start","Route Droite, début","Carretera Recta, inicio"
+Acampamento da família,Acampamento da família,Family campsite,Campement de la famille,Campamento de la familia
+Barreira da estrada,Barreira da estrada,Road barricade,Barrage de la route,Barricada de la carretera
+Porta da casa aberta,Porta da casa aberta,Open house door,Porte de la maison ouverte,Puerta de la casa abierta
+Esquina do correio,Esquina do correio,Post office corner,Coin de la poste,Esquina del correo
+Porta do hospital,Porta do hospital,Hospital door,Porte de l'hôpital,Puerta del hospital
+Porta da escola,Porta da escola,School door,Porte de l'école,Puerta de la escuela
+Banco da praça,Banco da praça,Square bench,Banc de la place,Banco de la plaza
+Barricada do ônibus,Barricada do ônibus,Bus barricade,Barricade du bus,Barricada del autobús
+Porta dos fundos da farmácia,Porta dos fundos da farmácia,Pharmacy back door,Porte arrière de la pharmacie,Puerta trasera de la farmacia
+Esquina do cinema,Esquina do cinema,Cinema corner,Coin du cinéma,Esquina del cine
+Travessa oeste,Travessa oeste,West alley,Ruelle ouest,Callejón oeste
+Travessa leste,Travessa leste,East alley,Ruelle est,Callejón este
+Porta do hotel,Porta do hotel,Hotel door,Porte de l'hôtel,Puerta del hotel
+Escada da central,Escada da central,Exchange stairs,Escalier du central,Escalera de la central
+Lampião azul aceso,Lampião azul aceso,Blue lantern lit,Lanterne bleue allumée,Farol azul encendido
+Dá para voltar aqui pelo mapa.,Dá para voltar aqui pelo mapa.,You can return here from the map.,On peut revenir ici par la carte.,Puedes volver aquí desde el mapa.
+Você ainda não tem um gravador.,Você ainda não tem um gravador.,You don't have a recorder yet.,Tu n'as pas encore de magnétophone.,Aún no tienes una grabadora.
+O gravador voltou para a mochila.,O gravador voltou para a mochila.,The recorder is back in your backpack.,Le magnétophone est de retour dans le sac.,La grabadora volvió a la mochila.
+Você está inteiro. Guarde o curativo.,Você está inteiro. Guarde o curativo.,You're unhurt. Save the bandage.,Tu n'es pas blessé. Garde le bandage.,Estás ileso. Guarda la venda.
+Parar,Parar,Stop,Arrêter,Parar
+Ligar,Ligar,Connect,Connecter,Conectar
+Ouvir,Ouvir,Listen,Écouter,Escuchar
+Ouvir de novo,Ouvir de novo,Listen again,Réécouter,Escuchar de nuevo
+Ligações ouvidas: %d de 5.,Ligações ouvidas: %d de 5.,Calls heard: %d of 5.,Appels écoutés : %d sur 5.,Llamadas oídas: %d de 5.
+Linhas ligadas: %d de 5.,Linhas ligadas: %d de 5.,Lines connected: %d of 5.,Lignes connectées : %d sur 5.,Líneas conectadas: %d de 5.
+%s já está ligada. Falta a que veio depois dela.,%s já está ligada. Falta a que veio depois dela.,%s is already connected. Find the one that came after it.,%s est déjà connectée. Il manque celle d'après.,%s ya está conectada. Falta la que vino después.
+Ainda não é essa. O losango dourado mostra a próxima.,Ainda não é essa. O losango dourado mostra a próxima.,Not that one yet. The golden diamond shows the next.,Pas encore celle-là. Le losange doré montre la suivante.,Todavía no es esa. El rombo dorado muestra la siguiente.
+"Ordem errada: a sineta tocou, e ele ouviu. Comece de novo pela linha do losango.","Ordem errada: a sineta tocou, e ele ouviu. Comece de novo pela linha do losango.","Wrong order: the bell rang, and it heard. Start again from the line at the diamond.","Mauvais ordre : la sonnette a retenti, et il l'a entendue. Recommence par la ligne au losange.","Orden equivocado: sonó el timbre, y él lo oyó. Empieza de nuevo por la línea del rombo."
+E guardar,E guardar,E put away,E ranger,E guardar
+roda do mouse: zoom,roda do mouse: zoom,mouse wheel: zoom,molette : zoom,rueda del ratón: zoom
+{A} / {D} vira a página,{A} / {D} vira a página,{A} / {D} turn the page,{A} / {D} tourner la page,{A} / {D} pasa la página
+F ver a frente,F ver a frente,F see the front,F voir le devant,F ver el frente
+F ver atrás,F ver atrás,F see the back,F voir le dos,F ver el reverso
+Segure para revirar o lixo,Segure para revirar o lixo,Hold to search the trash,Maintenir pour fouiller la poubelle,Mantén para revolver la basura
+Segure para revistar,Segure para revistar,Hold to search,Maintenir pour fouiller,Mantén para registrar
+Segure para revistar a mala,Segure para revistar a mala,Hold to search the suitcase,Maintenir pour fouiller la valise,Mantén para registrar la maleta
+Segure para revistar a poltrona,Segure para revistar a poltrona,Hold to search the seat,Maintenir pour fouiller le fauteuil,Mantén para registrar la butaca
+Segure para procurar na prateleira,Segure para procurar na prateleira,Hold to search the shelf,Maintenir pour fouiller l'étagère,Mantén para buscar en el estante
+Segure para procurar no balcão,Segure para procurar no balcão,Hold to search the counter,Maintenir pour fouiller le comptoir,Mantén para buscar en el mostrador
+Segure para abrir o caixa,Segure para abrir o caixa,Hold to open the register,Maintenir pour ouvrir la caisse,Mantén para abrir la caja
+Segure para procurar na bilheteria,Segure para procurar na bilheteria,Hold to search the box office,Maintenir pour fouiller le guichet,Mantén para buscar en la taquilla
+Segure para procurar na barraca,Segure para procurar na barraca,Hold to search the tent,Maintenir pour fouiller la tente,Mantén para buscar en la tienda
+Segure para ligar o projetor,Segure para ligar o projetor,Hold to start the projector,Maintenir pour allumer le projecteur,Mantén para encender el proyector
+Você achou: %s,Você achou: %s,You found: %s,Tu as trouvé : %s,Encontraste: %s
+ELE ESCUTA,ELE ESCUTA,IT LISTENS,IL ÉCOUTE,ÉL ESCUCHA
+NÃO CORRAM,NÃO CORRAM,DON'T RUN,NE COUREZ PAS,NO CORRAN
+CADÊ TODO MUNDO?,CADÊ TODO MUNDO?,WHERE IS EVERYONE?,OÙ SONT-ILS TOUS ?,¿DÓNDE ESTÁN TODOS?
+ESPEREM POR NÓS,ESPEREM POR NÓS,WAIT FOR US,ATTENDEZ-NOUS,ESPÉRENNOS
+ELE VÊ PELA JANELA,ELE VÊ PELA JANELA,IT SEES THROUGH WINDOWS,IL VOIT PAR LA FENÊTRE,ÉL VE POR LA VENTANA
+FIQUEM ABAIXADOS,FIQUEM ABAIXADOS,STAY LOW,RESTEZ BAISSÉS,QUÉDENSE AGACHADOS
+ACABOU,ACABOU,ALL GONE,PLUS RIEN,SE ACABÓ
+LONGE DO VIDRO,LONGE DO VIDRO,AWAY FROM THE GLASS,LOIN DE LA VITRE,LEJOS DEL VIDRIO
+NINGUÉM SAIU,NINGUÉM SAIU,NO ONE GOT OUT,PERSONNE N'EST SORTI,NADIE SALIÓ
+ELES SEGUEM O SOM,ELES SEGUEM O SOM,THEY FOLLOW SOUND,ILS SUIVENT LE SON,ELLOS SIGUEN EL SONIDO
+NÃO LEVANTE,NÃO LEVANTE,DON'T STAND UP,NE TE LÈVE PAS,NO TE LEVANTES
+VOLTEM,VOLTEM,TURN BACK,DEMI-TOUR,VUELVAN
+"Um crachá da escola. Na mão fechada, um apito.","Um crachá da escola. Na mão fechada, um apito.","A school badge. In the closed fist, a whistle.","Un badge de l'école. Dans le poing fermé, un sifflet.","Una credencial de la escuela. En el puño cerrado, un silbato."
+“Hospital cheio. Mandaram esperar aqui fora.”,“Hospital cheio. Mandaram esperar aqui fora.”,“Hospital full. They told us to wait out here.”,« Hôpital plein. On nous a dit d'attendre dehors. »,“Hospital lleno. Nos mandaron esperar aquí afuera.”
+“A central disse que o caminhão já vem. Isso foi na terça.”,“A central disse que o caminhão já vem. Isso foi na terça.”,“The exchange said the truck is coming. That was Tuesday.”,« Le central a dit que le camion arrive. C'était mardi. »,“La central dijo que el camión ya viene. Eso fue el martes.”
+Só moedas e pedras. Alguém trocou o dinheiro por munição.,Só moedas e pedras. Alguém trocou o dinheiro por munição.,Only coins and stones. Someone traded money for ammunition.,Rien que des pièces et des pierres. Quelqu'un a échangé l'argent contre des munitions.,Solo monedas y piedras. Alguien cambió el dinero por munición.
+"Uma lista: “água, vela, pilha, NADA QUE FAÇA BARULHO”.","Uma lista: “água, vela, pilha, NADA QUE FAÇA BARULHO”.","A list: “water, candle, battery, NOTHING THAT MAKES NOISE”.","Une liste : « eau, bougie, pile, RIEN QUI FASSE DU BRUIT ».","Una lista: “agua, vela, pila, NADA QUE HAGA RUIDO”."
+“Quarto 12. Ouço ele respirar do outro lado da parede.”,“Quarto 12. Ouço ele respirar do outro lado da parede.”,“Room 12. I hear it breathing on the other side of the wall.”,« Chambre 12. Je l'entends respirer de l'autre côté du mur. »,“Habitación 12. Lo oigo respirar al otro lado de la pared.”
+"[filme] — Bem-vindos ao Vale dos Gigantes, onde nada pode dar errado.
+Este projetor é barulhento. Lá fora, alguém também escuta.","[filme] — Bem-vindos ao Vale dos Gigantes, onde nada pode dar errado.
+Este projetor é barulhento. Lá fora, alguém também escuta.","[film] — Welcome to the Valley of Giants, where nothing can go wrong.
+This projector is loud. Outside, something else is listening.","[film] — Bienvenue dans la Vallée des Géants, où rien ne peut mal tourner.
+Ce projecteur est bruyant. Dehors, quelqu'un écoute aussi.","[película] — Bienvenidos al Valle de los Gigantes, donde nada puede salir mal.
+Este proyector es ruidoso. Afuera, alguien también escucha."
+"“Acabou a gasolina. Fui a pé buscar. Não saia do carro, Marta.”","“Acabou a gasolina. Fui a pé buscar. Não saia do carro, Marta.”","“Out of gas. I went on foot to get some. Don't leave the car, Marta.”","« Panne d'essence. Je vais en chercher à pied. Ne sors pas de la voiture, Marta. »","“Se acabó la gasolina. Fui a pie a buscar. No salgas del auto, Marta.”"
+“Dia 6. As crianças ouviram um piano. Aqui não tem piano nenhum.”,“Dia 6. As crianças ouviram um piano. Aqui não tem piano nenhum.”,“Day 6. The children heard a piano. There is no piano here.”,« Jour 6. Les enfants ont entendu un piano. Il n'y a pas de piano ici. »,“Día 6. Los niños oyeron un piano. Aquí no hay ningún piano.”
+Um rádio sem pilha. Na prancheta: “Ninguém passa. Ninguém volta.”,Um rádio sem pilha. Na prancheta: “Ninguém passa. Ninguém volta.”,A radio with no battery. On the clipboard: “No one passes. No one returns.”,Une radio sans pile. Sur le bloc : « Personne ne passe. Personne ne revient. »,Una radio sin pila. En la tablilla: “Nadie pasa. Nadie vuelve.”
+Um Dilofossauro ronda a travessa. Ele tem medo da lanterna.,Um Dilofossauro ronda a travessa. Ele tem medo da lanterna.,A Dilophosaurus prowls the alley. It fears your flashlight.,Un Dilophosaure rôde dans la ruelle. Il craint la lampe.,Un Dilofosaurio ronda el callejón. Le teme a la linterna.
+"O Dilofossauro da travessa tem medo de luz.
+Aponte a lanterna para ele ou jogue uma pedra longe.","O Dilofossauro da travessa tem medo de luz.
+Aponte a lanterna para ele ou jogue uma pedra longe.","The alley Dilophosaurus fears light.
+Point the flashlight at it or throw a stone far away.","Le Dilophosaure de la ruelle craint la lumière.
+Pointe la lampe sur lui ou jette une pierre au loin.","El Dilofosaurio del callejón le teme a la luz.
+Apúntale con la linterna o lanza una piedra lejos."
+Ver o desenho,Ver o desenho,Look at the drawing,Regarder le dessin,Ver el dibujo
+Ver o desenho na parede,Ver o desenho na parede,Look at the wall drawing,Regarder le dessin au mur,Ver el dibujo en la pared
+Ver a fotografia,Ver a fotografia,Look at the photograph,Regarder la photographie,Ver la fotografía
+Ler o registro,Ler o registro,Read the record,Lire le document,Leer el registro
+Turma do 2º ano,Turma do 2º ano,2nd grade class,Classe de CE1,Clase de 2.º grado
+“A gente foi no ônibus. Ele correu atrás até a ponte.”,“A gente foi no ônibus. Ele correu atrás até a ponte.”,“We went on the bus. It ran after us all the way to the bridge.”,« On est partis en bus. Il a couru derrière jusqu'au pont. »,“Nos fuimos en el autobús. Él corrió detrás hasta el puente.”
+Ele olha,Ele olha,It watches,Il regarde,Él mira
+“Toda noite ele vem ver se eu dormi. Eu finjo que sim.”,“Toda noite ele vem ver se eu dormi. Eu finjo que sim.”,“Every night it comes to see if I'm asleep. I pretend I am.”,« Chaque nuit il vient voir si je dors. Je fais semblant. »,“Cada noche viene a ver si me dormí. Yo finjo que sí.”
+Minha família,Minha família,My family,Ma famille,Mi familia
+“O papai foi pegar o carro. A mamãe disse para eu não desenhar mais ele.”,“O papai foi pegar o carro. A mamãe disse para eu não desenhar mais ele.”,“Daddy went to get the car. Mommy told me not to draw him anymore.”,« Papa est allé chercher la voiture. Maman m'a dit de ne plus le dessiner. »,“Papá fue a buscar el auto. Mamá me dijo que ya no lo dibuje.”
+Psiu,Psiu,Shh,Chut,Chist
+"“Regra da professora: quando ele levanta a cabeça, ninguém respira.”","“Regra da professora: quando ele levanta a cabeça, ninguém respira.”","“Teacher's rule: when it lifts its head, nobody breathes.”","« Règle de la maîtresse : quand il lève la tête, personne ne respire. »","“Regla de la maestra: cuando él levanta la cabeza, nadie respira.”"
+A moça do rádio,A moça do rádio,The radio lady,La dame de la radio,La chica de la radio
+"“Ela sabe o meu nome. A voz é da vovó, mas a vovó morreu.”","“Ela sabe o meu nome. A voz é da vovó, mas a vovó morreu.”","“She knows my name. It's grandma's voice, but grandma died.”","« Elle connaît mon nom. C'est la voix de mamie, mais mamie est morte. »","“Ella sabe mi nombre. La voz es de la abuela, pero la abuela murió.”"
+Onde ele passa,Onde ele passa,Where it walks,Où il passe,Por dónde pasa
+“Azul é a minha casa. O X é onde ele dorme. Não vai no X.”,“Azul é a minha casa. O X é onde ele dorme. Não vai no X.”,“Blue is my house. The X is where it sleeps. Don't go to the X.”,"« Bleu, c'est ma maison. Le X, c'est où il dort. Ne va pas au X. »",“Azul es mi casa. La X es donde duerme. No vayas a la X.”
+"Na parede, a carvão","Na parede, a carvão","On the wall, in charcoal","Sur le mur, au charbon","En la pared, a carbón"
+"Na parede, com as mãos","Na parede, com as mãos","On the wall, by hand","Sur le mur, avec les mains","En la pared, con las manos"
+"Rua principal, domingo","Rua principal, domingo","Main street, Sunday","Rue principale, dimanche","Calle principal, domingo"
+"“Eu e o Beto, o último domingo com sol.
+Só na revelação a gente viu quem estava no fim da rua.”","“Eu e o Beto, o último domingo com sol.
+Só na revelação a gente viu quem estava no fim da rua.”","“Beto and me, the last sunny Sunday.
+Only when it was developed did we see who was at the end of the street.”","« Beto et moi, le dernier dimanche de soleil.
+C'est au développement qu'on a vu qui était au bout de la rue. »","“Beto y yo, el último domingo con sol.
+Solo al revelarla vimos quién estaba al final de la calle.”"
+Escola do Vale,Escola do Vale,Valley School,École de la Vallée,Escuela del Valle
+“Turma de 1998. Vinte e dois alunos. Todos no ônibus.”,“Turma de 1998. Vinte e dois alunos. Todos no ônibus.”,“Class of 1998. Twenty-two students. All on the bus.”,« Classe de 1998. Vingt-deux élèves. Tous dans le bus. »,“Clase de 1998. Veintidós alumnos. Todos en el autobús.”
+Plantão do hospital,Plantão do hospital,Hospital night shift,Garde de l'hôpital,Guardia del hospital
+"“23h. Chegaram onze. Mordida, mordida, queda, mordida. Acabou o soro.”","“23h. Chegaram onze. Mordida, mordida, queda, mordida. Acabou o soro.”","“11 pm. Eleven came in. Bite, bite, fall, bite. We're out of saline.”","« 23 h. Onze arrivées. Morsure, morsure, chute, morsure. Plus de sérum. »","“23 h. Llegaron once. Mordida, mordida, caída, mordida. Se acabó el suero.”"
+"“01h. Apagamos tudo. Um paciente ri no escuro. Ele diz que a filha está chamando da rua. A filha dele está aqui, dormindo.”","“01h. Apagamos tudo. Um paciente ri no escuro. Ele diz que a filha está chamando da rua. A filha dele está aqui, dormindo.”","“1 am. We turned everything off. A patient laughs in the dark. He says his daughter is calling from the street. His daughter is here, asleep.”","« 1 h. On a tout éteint. Un patient rit dans le noir. Il dit que sa fille l'appelle de la rue. Sa fille est ici, endormie. »","“1 h. Apagamos todo. Un paciente se ríe en la oscuridad. Dice que su hija llama desde la calle. Su hija está aquí, dormida.”"
+“03h. Ele abriu a porta para a voz. Não era a filha.”,“03h. Ele abriu a porta para a voz. Não era a filha.”,“3 am. He opened the door to the voice. It wasn't his daughter.”,« 3 h. Il a ouvert la porte à la voix. Ce n'était pas sa fille. »,“3 h. Le abrió la puerta a la voz. No era su hija.”
+Caderno de quem ficou,Caderno de quem ficou,Notebook of one who stayed,Carnet de celui qui est resté,Cuaderno de quien se quedó
+"“Dia 3. Ele passa às seis e às onze. No meio, dá tempo de buscar água.”","“Dia 3. Ele passa às seis e às onze. No meio, dá tempo de buscar água.”",“Day 3. It passes at six and at eleven. In between there's time to get water.”,"« Jour 3. Il passe à six heures et à onze heures. Entre les deux, on a le temps d'aller à l'eau. »","“Día 3. Pasa a las seis y a las once. En medio, da tiempo de buscar agua.”"
+"“Dia 9. Os pequenos vêm primeiro. Se eles somem, corra.”","“Dia 9. Os pequenos vêm primeiro. Se eles somem, corra.”","“Day 9. The small ones come first. If they vanish, run.”","« Jour 9. Les petits viennent d'abord. S'ils disparaissent, cours. »","“Día 9. Los pequeños vienen primero. Si desaparecen, corre.”"
+"“Dia 15. Hoje ele não passou. Está parado na esquina, me esperando sair.”","“Dia 15. Hoje ele não passou. Está parado na esquina, me esperando sair.”","“Day 15. It didn't pass today. It's standing on the corner, waiting for me to come out.”","« Jour 15. Il n'est pas passé aujourd'hui. Il est au coin, il attend que je sorte. »","“Día 15. Hoy no pasó. Está parado en la esquina, esperando que yo salga.”"
+Caderno do mercado,Caderno do mercado,Market notebook,Carnet du marché,Cuaderno del mercado
+“Vendi tudo até as pilhas. Quem ficou dorme no corredor do meio.”,“Vendi tudo até as pilhas. Quem ficou dorme no corredor do meio.”,"“Sold everything, even the batteries. Those who stayed sleep in the middle aisle.”","« J'ai tout vendu, même les piles. Ceux qui restent dorment dans l'allée du milieu. »","“Vendí todo, hasta las pilas. Quien se quedó duerme en el pasillo del medio.”"
+“Regra: ninguém em pé perto do vidro. A Marlene levantou para ver a chuva.”,“Regra: ninguém em pé perto do vidro. A Marlene levantou para ver a chuva.”,“Rule: no one stands near the glass. Marlene got up to see the rain.”,« Règle : personne debout près de la vitre. Marlene s'est levée pour voir la pluie. »,“Regla: nadie de pie cerca del vidrio. Marlene se levantó a ver la lluvia.”
+“Ele enfia a cabeça e fica quieto. Cheira. Espera. Aprendeu que a gente respira.”,“Ele enfia a cabeça e fica quieto. Cheira. Espera. Aprendeu que a gente respira.”,“It pushes its head in and stays still. Sniffs. Waits. It learned that we breathe.”,« Il passe la tête et ne bouge plus. Il renifle. Il attend. Il a appris qu'on respire. »,“Mete la cabeza y se queda quieto. Huele. Espera. Aprendió que respiramos.”
+Noite de estreia,Noite de estreia,Opening night,Soir de première,Noche de estreno
+"“Lotado! Até o pessoal da Gênesis veio.”
+No verso, outra letra: “O som chamou eles. Ninguém desligou o filme.”","“Lotado! Até o pessoal da Gênesis veio.”
+No verso, outra letra: “O som chamou eles. Ninguém desligou o filme.”","“Sold out! Even the Genesis people came.”
+In another hand: “The sound called them. No one turned the film off.”","« Complet ! Même les gens de Genesis sont venus. »
+D'une autre main : « Le son les a appelés. Personne n'a éteint le film. »","“¡Lleno! Hasta vino la gente de Génesis.”
+Con otra letra: “El sonido los llamó. Nadie apagó la película.”"
+Quarto 12,Quarto 12,Room 12,Chambre 12,Habitación 12
+“Pedi silêncio na recepção. O moço apontou para a janela e abaixou.”,“Pedi silêncio na recepção. O moço apontou para a janela e abaixou.”,“I asked the front desk for quiet. The young man pointed at the window and ducked.”,« J'ai demandé le silence à la réception. Le jeune homme a montré la fenêtre et s'est baissé. »,“Pedí silencio en recepción. El muchacho señaló la ventana y se agachó.”
+"“Ele não é burro. Bateu na porta três vezes, igual gente.”","“Ele não é burro. Bateu na porta três vezes, igual gente.”","“It isn't stupid. It knocked on the door three times, like a person.”","« Il n'est pas bête. Il a frappé trois fois à la porte, comme quelqu'un. »","“No es tonto. Tocó la puerta tres veces, igual que una persona.”"
+A família Prates,A família Prates,The Prates family,La famille Prates,La familia Prates
+"“A casa nova! Emprego na Gênesis, escola perto, ar puro.”","“A casa nova! Emprego na Gênesis, escola perto, ar puro.”","“The new house! A job at Genesis, school nearby, clean air.”","« La nouvelle maison ! Un emploi chez Genesis, l'école tout près, l'air pur. »","“¡La casa nueva! Empleo en Génesis, escuela cerca, aire puro.”"
+Diário da estrada,Diário da estrada,Road diary,Journal de la route,Diario de la carretera
+“Dia 1. O carro morreu. O Bento foi a pé buscar gasolina.”,“Dia 1. O carro morreu. O Bento foi a pé buscar gasolina.”,“Day 1. The car died. Bento went on foot for gas.”,« Jour 1. La voiture est morte. Bento est parti à pied chercher de l'essence. »,“Día 1. El auto murió. Bento fue a pie a buscar gasolina.”
+“Dia 4. De noite alguém bate na lona. Bate e espera. Bate e espera.”,“Dia 4. De noite alguém bate na lona. Bate e espera. Bate e espera.”,“Day 4. At night someone taps on the canvas. Taps and waits. Taps and waits.”,« Jour 4. La nuit quelqu'un tape sur la toile. Tape et attend. Tape et attend. »,“Día 4. De noche alguien golpea la lona. Golpea y espera. Golpea y espera.”
+Equipe do Setor 4,Equipe do Setor 4,Sector 4 team,Équipe du secteur 4,Equipo del Sector 4
+"“Primeiro animal sedado. Ninguém se machucou.”
+Embaixo, outra letra: “Ainda.”","“Primeiro animal sedado. Ninguém se machucou.”
+Embaixo, outra letra: “Ainda.”","“First animal sedated. No one got hurt.”
+Below, in another hand: “Yet.”","« Premier animal endormi. Personne n'a été blessé. »
+Dessous, d'une autre main : « Pas encore. »","“Primer animal sedado. Nadie salió herido.”
+Abajo, con otra letra: “Todavía.”"
+"Rua dos Funcionários, 12","Rua dos Funcionários, 12",12 Staff Street,"12, rue des Employés","Calle de los Empleados, 12"
+"“Bia no colo, a casa ainda cheirando a tinta.
+A cerca fica pronta mês que vem, prometeram.”","“Bia no colo, a casa ainda cheirando a tinta.
+A cerca fica pronta mês que vem, prometeram.”","“Bia beside us, the house still smelling of paint.
+The fence will be ready next month, they promised.”","« Bia avec nous, la maison sent encore la peinture.
+La clôture sera prête le mois prochain, promis. »","“Bia con nosotros, la casa aún huele a pintura.
+La cerca estará lista el mes que viene, prometieron.”"
+Ata dos moradores,Ata dos moradores,Residents' minutes,Compte rendu des habitants,Acta de los vecinos
+“Item 1: a cerca do lado norte caiu de novo. A Gênesis diz que foi vento.”,“Item 1: a cerca do lado norte caiu de novo. A Gênesis diz que foi vento.”,“Item 1: the north fence fell again. Genesis says it was wind.”,« Point 1 : la clôture nord est encore tombée. Genesis dit que c'est le vent. »,“Punto 1: la cerca norte se cayó otra vez. Génesis dice que fue el viento.”
+“Item 2: sumiram dois cachorros e a vaca do Nilo.”,“Item 2: sumiram dois cachorros e a vaca do Nilo.”,“Item 2: two dogs and Nilo's cow are missing.”,« Point 2 : deux chiens et la vache de Nilo ont disparu. »,“Punto 2: desaparecieron dos perros y la vaca de Nilo.”
+"“Item 3: a voz no rádio, à noite, não é de nenhum de nós. Item 4: não respondam.”","“Item 3: a voz no rádio, à noite, não é de nenhum de nós. Item 4: não respondam.”",“Item 3: the voice on the radio at night isn't any of us. Item 4: don't answer.”,"« Point 3 : la voix à la radio, la nuit, n'est celle d'aucun de nous. Point 4 : ne répondez pas. »","“Punto 3: la voz en la radio, de noche, no es de ninguno de nosotros. Punto 4: no respondan.”"
+Registro da noite,Registro da noite,Night log,Registre de la nuit,Registro de la noche
+Crachá,Crachá,Badge,Badge,Credencial
+Encomenda,Encomenda,The order,La commande,El encargo
+Caderno do chaveiro,Caderno do chaveiro,Locksmith's notebook,Carnet du serrurier,Cuaderno del cerrajero
+Última página de Osmar,Última página de Osmar,Osmar's last page,Dernière page d'Osmar,Última página de Osmar
+Bilhete no balcão,Bilhete no balcão,Note on the counter,Mot sur le comptoir,Nota en el mostrador
+Carta de Joaquim,Carta de Joaquim,Joaquim's letter,Lettre de Joaquim,Carta de Joaquim
+Tábua no portão,Tábua no portão,Board at the gate,Planche au portail,Tabla en el portón
+Etiqueta do saco,Etiqueta do saco,Sack label,Étiquette du sac,Etiqueta del saco
+Cartaz,Cartaz,Poster,Affiche,Cartel
+Tábua do barqueiro,Tábua do barqueiro,Ferryman's board,Planche du passeur,Tabla del barquero
+Cartão de aniversário,Cartão de aniversário,Birthday card,Carte d'anniversaire,Tarjeta de cumpleaños
+Diário de escuta,Diário de escuta,Listening diary,Journal d'écoute,Diario de escucha
+Livro do hotel,Livro do hotel,Hotel ledger,Registre de l'hôtel,Libro del hotel
+Para Iara. L.,Para Iara. L.,For Iara. L.,Pour Iara. L.,Para Iara. L.
+"Clara, 9 anos","Clara, 9 anos","Clara, age 9","Clara, 9 ans","Clara, 9 años"
+Carta na mesa,Carta na mesa,Letter on the table,Lettre sur la table,Carta en la mesa
+Caderno da mãe,Caderno da mãe,Mother's notebook,Carnet de la mère,Cuaderno de la madre
+Bilhete no boneco,Bilhete no boneco,Note in the doll,Mot dans la poupée,Nota en el muñeco
+Diário de classe,Diário de classe,Class diary,Cahier de classe,Diario de clase
+Caderno das minas,Caderno das minas,Mine notebook,Carnet des mines,Cuaderno de las minas
+Diário do posto,Diário do posto,Station diary,Journal du poste,Diario del puesto
+Livro de bordo,Livro de bordo,Logbook,Livre de bord,Libro de a bordo
+Fotografia antiga,Fotografia antiga,Old photograph,Vieille photographie,Fotografía antigua
+Agora não.,Agora não.,Not now.,Pas maintenant.,Ahora no.
+Desenho de Iara,Desenho de Iara,Iara's drawing,Dessin d'Iara,Dibujo de Iara
+"%s, por Otto","%s, por Otto","%s, by Otto","%s, par Otto","%s, por Otto"
+“Dois meses para uma foto. Ele sabia que eu estava ali desde o primeiro dia.”,“Dois meses para uma foto. Ele sabia que eu estava ali desde o primeiro dia.”,“Two months for one photo. It knew I was there from day one.”,« Deux mois pour une photo. Il savait que j'étais là depuis le premier jour. »,“Dos meses para una foto. Sabía que yo estaba ahí desde el primer día.”
+“Esperei a água ficar lisa. Ela nunca fica.”,“Esperei a água ficar lisa. Ela nunca fica.”,“I waited for the water to go still. It never does.”,« J'ai attendu que l'eau soit lisse. Elle ne l'est jamais. »,“Esperé que el agua quedara lisa. Nunca queda.”
+"“De longe, uma girafa. De perto, um juiz.”","“De longe, uma girafa. De perto, um juiz.”","“From afar, a giraffe. Up close, a judge.”","« De loin, une girafe. De près, un juge. »","“De lejos, una jirafa. De cerca, un juez.”"
+“Tirei esta correndo. Por isso está torta. Por isso eu estou vivo.”,“Tirei esta correndo. Por isso está torta. Por isso eu estou vivo.”,“Took this one running. That's why it's crooked. That's why I'm alive.”,« Prise en courant. C'est pour ça qu'elle est penchée. C'est pour ça que je suis vivant. »,“Esta la tomé corriendo. Por eso está torcida. Por eso estoy vivo.”
+"“O flash espantou. Guarde essa informação, quem achar isto.”","“O flash espantou. Guarde essa informação, quem achar isto.”","“The flash scared it off. Remember that, whoever finds this.”","« Le flash l'a fait fuir. Retiens-le, toi qui trouves ceci. »","“El flash lo espantó. Recuérdalo, quien encuentre esto.”"
+"“O chão tremeu e eu, pela primeira vez aqui, não tive medo.”","“O chão tremeu e eu, pela primeira vez aqui, não tive medo.”","“The ground shook and, for the first time here, I wasn't afraid.”","« Le sol a tremblé et, pour la première fois ici, je n'ai pas eu peur. »","“El suelo tembló y, por primera vez aquí, no tuve miedo.”"
+"“Ela me deixou chegar a vinte passos. No décimo nono, bufou.”","“Ela me deixou chegar a vinte passos. No décimo nono, bufou.”","“She let me get within twenty paces. At nineteen, she snorted.”","« Elle m'a laissé approcher à vingt pas. À dix-neuf, elle a soufflé. »","“Me dejó llegar a veinte pasos. A los diecinueve, bufó.”"
+"“Cantam no fim da tarde. Depois do canto, um a menos.”","“Cantam no fim da tarde. Depois do canto, um a menos.”","“They sing at dusk. After the song, one fewer.”","« Ils chantent au crépuscule. Après le chant, un de moins. »","“Cantan al atardecer. Después del canto, uno menos.”"
+"“Dorme em pé. Eu também, agora.”","“Dorme em pé. Eu também, agora.”","“It sleeps standing. So do I, now.”","« Il dort debout. Moi aussi, maintenant. »","“Duerme de pie. Yo también, ahora.”"
+“Parece uma pedra até você sentar nela.”,“Parece uma pedra até você sentar nela.”,“It looks like a rock until you sit on it.”,"« On dirait un rocher, jusqu'à ce qu'on s'assoie dessus. »",“Parece una piedra hasta que te sientas en ella.”
+“Bateram cabeça a tarde inteira por causa de uma moita.”,“Bateram cabeça a tarde inteira por causa de uma moita.”,“They butted heads all afternoon over a bush.”,« Ils se sont cogné la tête tout l'après-midi pour un buisson. »,“Se dieron cabezazos toda la tarde por un arbusto.”
+“O único que veio até mim. Queria o sanduíche.”,“O único que veio até mim. Queria o sanduíche.”,“The only one that came to me. It wanted the sandwich.”,« Le seul qui soit venu à moi. Il voulait le sandwich. »,“El único que vino a mí. Quería el sándwich.”
+Livro dos bombeiros,Livro dos bombeiros,Firefighters' log,Registre des pompiers,Libro de los bomberos
+“Ocorrência 41: tocamos a sirene para juntar o povo na praça.”,“Ocorrência 41: tocamos a sirene para juntar o povo na praça.”,“Incident 41: we sounded the siren to gather people in the square.”,« Intervention 41 : sirène déclenchée pour réunir les gens sur la place. »,“Incidente 41: tocamos la sirena para reunir a la gente en la plaza.”
+“Ocorrência 42: ele chegou antes do povo.”,“Ocorrência 42: ele chegou antes do povo.”,“Incident 42: it got there before the people did.”,« Intervention 42 : il est arrivé avant les gens. »,“Incidente 42: él llegó antes que la gente.”
+“Ocorrência 43: agora tocamos para ele não ouvir a gente sair. Alguém fica para segurar a alavanca. Sou eu.”,“Ocorrência 43: agora tocamos para ele não ouvir a gente sair. Alguém fica para segurar a alavanca. Sou eu.”,“Incident 43: now we sound it so it won't hear us leave. Someone stays to hold the lever. That's me.”,« Intervention 43 : on la déclenche pour qu'il ne nous entende pas partir. Quelqu'un reste tenir le levier. C'est moi. »,“Incidente 43: ahora la tocamos para que no nos oiga salir. Alguien se queda sosteniendo la palanca. Soy yo.”
+Caderno da bomba,Caderno da bomba,Pump notebook,Carnet de la pompe,Cuaderno de la bomba
+"“Se a bomba parar, a água sobe e ele chega até a estrada.”","“Se a bomba parar, a água sobe e ele chega até a estrada.”","“If the pump stops, the water rises and it reaches the road.”","« Si la pompe s'arrête, l'eau monte et il atteint la route. »","“Si la bomba se detiene, el agua sube y él llega hasta la carretera.”"
+"“Contei as ondas: ele só vira quando a água se mexe. Parado, eu sou uma pedra.”","“Contei as ondas: ele só vira quando a água se mexe. Parado, eu sou uma pedra.”","“I counted the ripples: it only turns when the water moves. Standing still, I'm a rock.”","« J'ai compté les vagues : il ne se tourne que si l'eau bouge. Immobile, je suis une pierre. »","“Conté las ondas: solo gira cuando el agua se mueve. Quieto, soy una piedra.”"
+“O Dário parou para coçar o pé.”,“O Dário parou para coçar o pé.”,“Dário stopped to scratch his foot.”,« Dário s'est arrêté pour se gratter le pied. »,“Dário se detuvo a rascarse el pie.”
+Ficha do tanque,Ficha do tanque,Tank record,Fiche du bassin,Ficha del tanque
+“Dia 1. O filhote cabe na banheira. Os alunos deram o nome de Anzol.”,“Dia 1. O filhote cabe na banheira. Os alunos deram o nome de Anzol.”,“Day 1. The hatchling fits in a bathtub. The students named it Hook.”,« Jour 1. Le petit tient dans une baignoire. Les élèves l'ont appelé Hameçon. »,“Día 1. La cría cabe en la bañera. Los alumnos le pusieron Anzuelo.”
+“Dia 200. Anzol responde à voz da doutora Lia. Só à dela.”,“Dia 200. Anzol responde à voz da doutora Lia. Só à dela.”,“Day 200. Hook answers to Dr. Lia's voice. Only hers.”,« Jour 200. Hameçon répond à la voix de la docteure Lia. Seulement la sienne. »,“Día 200. Anzuelo responde a la voz de la doctora Lia. Solo a la suya.”
+“Dia 611. Ele quebrou o vidro pelo lado de dentro. Não foi força. Ele esperou a troca de turno.”,“Dia 611. Ele quebrou o vidro pelo lado de dentro. Não foi força. Ele esperou a troca de turno.”,“Day 611. It broke the glass from the inside. It wasn't strength. It waited for the shift change.”,« Jour 611. Il a brisé la vitre de l'intérieur. Ce n'était pas la force. Il a attendu la relève. »,“Día 611. Rompió el vidrio desde adentro. No fue fuerza. Esperó el cambio de turno.”
+As regras da aldeia,As regras da aldeia,The village rules,Les règles du village,Las reglas de la aldea
+"“1. Depois do sino, ninguém fala.”
+
+“2. Criança dorme no meio da casa, longe da parede.”","“1. Depois do sino, ninguém fala.”
+
+“2. Criança dorme no meio da casa, longe da parede.”","“1. After the bell, no one speaks.”
+
+“2. Children sleep in the middle of the house, away from the wall.”","« 1. Après la cloche, personne ne parle. »
+
+« 2. Les enfants dorment au milieu de la maison, loin du mur. »","“1. Después de la campana, nadie habla.”
+
+“2. Los niños duermen en medio de la casa, lejos de la pared.”"
+"“3. Se alguém chamar do mato, conte quem está em casa. Se estão todos, não responda.”","“3. Se alguém chamar do mato, conte quem está em casa. Se estão todos, não responda.”","“3. If someone calls from the woods, count who's home. If everyone is, don't answer.”","« 3. Si quelqu'un appelle du bois, compte ceux qui sont là. S'ils y sont tous, ne réponds pas. »","“3. Si alguien llama desde el monte, cuenta quién está en casa. Si están todos, no respondas.”"
+“4. Quem ouvir a Lia no rádio acorda o Tomé. Não importa a hora.”,“4. Quem ouvir a Lia no rádio acorda o Tomé. Não importa a hora.”,“4. Whoever hears Lia on the radio wakes Tomé. No matter the hour.”,« 4. Qui entend Lia à la radio réveille Tomé. Peu importe l'heure. »,“4. Quien oiga a Lia en la radio despierta a Tomé. No importa la hora.”
+"O lago, antes","O lago, antes","The lake, before","Le lac, avant","El lago, antes"
+“Pescaria de domingo. Ninguém olhou para o fundo.”,“Pescaria de domingo. Ninguém olhou para o fundo.”,“Sunday fishing. No one looked down into the deep.”,« Pêche du dimanche. Personne n'a regardé le fond. »,“Pesca de domingo. Nadie miró hacia el fondo.”

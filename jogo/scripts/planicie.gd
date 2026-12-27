@@ -22,6 +22,7 @@ var corrente: Ponto
 var trancado: Ponto                             # a corrente, para quem chega sem o alicate
 var volta: Ponto
 var manadas: Array[Pasto] = []
+var caos: Caos
 var tonto := 0.0
 var batidas := 0
 var provocado := false                          # so caca depois da buzina ou do barulho na porta
@@ -67,6 +68,8 @@ func _ready() -> void:
 	_cidade()
 	_mato()
 	_criar_davi(seguro, 0)
+	caos = Caos.criar(self)
+	caos.estrada()
 	Rugidos.criar(self, davi, ["urro", "rugido", "trombone"], 35, 80)
 	Restos.corpo(self, _em(Vector2(10.5, 9.0)), 0.8, "Bento", true, false)
 	Restos.rastro(self, [Vector2(8.6, 14.5), Vector2(10.5, 9.0)], altura, 0.9, 0.9)
@@ -133,10 +136,10 @@ func _tarde() -> void:
 	_amb.fog_enabled = true
 	_amb.fog_sky_affect = 0.0
 	_amb.fog_light_color = Color(0.66, 0.50, 0.36)
-	_amb.fog_density = 0.0036
+	_amb.fog_density = 0.0085
 	_amb.volumetric_fog_enabled = true
 	_amb.volumetric_fog_albedo = Color(0.95, 0.80, 0.62)
-	_amb.volumetric_fog_density = 0.003
+	_amb.volumetric_fog_density = 0.009
 	_amb.volumetric_fog_length = 160
 	_amb.volumetric_fog_sky_affect = 0.0
 	_amb.glow_enabled = true
@@ -147,7 +150,7 @@ func _tarde() -> void:
 	we.environment = _amb
 	add_child(we)
 	_montanhas([[620.0, 90.0, 20.0], [950.0, 190.0, 45.0]], Color(0.70, 0.52, 0.38), Color(0.40, 0.32, 0.30), 37)
-	_nevoa = _volume_nevoa(Vector3(240, 22, 420), Vector3(0, 8, -27), 0.022, 3.0, -0.5, Color(1.0, 0.84, 0.64))
+	_nevoa = _volume_nevoa(Vector3(240, 22, 420), Vector3(0, 8, -27), 0.075, 3.2, -0.5, Color(1.0, 0.84, 0.64))
 
 func _estrada() -> void:
 	var asfalto := StandardMaterial3D.new()

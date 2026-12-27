@@ -322,7 +322,8 @@ func _mover(dt: float) -> void:
 func _ler_placa() -> void:
 	Missoes.achar(MISSAO)
 	campo.davi._tocar(Kit.som("pagina"), -10, 0.9)
-	campo.legenda.emit("“De graça. Puxe devagar. Se a vela virar para você, pare.”", 5.5)
+	if not campo.ler("Tábua do barqueiro", ["“De graça. Puxe devagar. Se a vela virar para você, pare.”"]):
+		campo.legenda.emit("“De graça. Puxe devagar. Se a vela virar para você, pare.”", 5.5)
 	campo.abrigar(SEGURO, true)
 	acertar()
 
@@ -351,6 +352,8 @@ func _pegou_caixa() -> void:
 	var esta := _cena
 	campo.legenda.emit("Um caderno seco. Davi amarra a corda do sino na balsa.", 5.0)
 	await campo._esperar(5.3)
+	if campo.ler("Livro de bordo", LIVRO):
+		return
 	for f: Array in LIVRO:
 		if esta != _cena or not is_inside_tree():
 			return

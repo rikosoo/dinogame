@@ -136,6 +136,7 @@ func _comecar() -> void:
 	_casas()
 	_fogueiras()
 	_gente()
+	Caos.aldeia(l, self, _em)
 	vigilia.a = self
 	vigilia.l = l
 	add_child(vigilia)
@@ -581,8 +582,8 @@ func _noite_em(k: float) -> void:
 	_amanhecer(1.0 - k)
 	_amb.ambient_light_color = _amb.ambient_light_color.lerp(Color(0.22, 0.32, 0.46), k)
 	_amb.ambient_light_energy = lerpf(0.95, 0.62, k)
-	_amb.fog_density = lerpf(0.0015, 0.0045, k)
-	_amb.volumetric_fog_density = lerpf(0.0016, 0.006, k)
+	_amb.fog_density = lerpf(0.0035, 0.0075, k)
+	_amb.volumetric_fog_density = lerpf(0.004, 0.010, k)
 	_nevoa.set_shader_parameter("densidade", lerpf(0.030, 0.045, k))
 	_lua.light_energy = 0.55 * k
 	_lua.visible = k > 0.02

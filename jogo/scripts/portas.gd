@@ -230,7 +230,8 @@ func _bilhete(g: Node3D, p: Vector3, t: String, fala: String) -> Ponto:
 	l._bloco(n, Vector3(0, -0.05, 0), Vector3(0.24, 0.012, 0.17), l._cor(Color(0.72, 0.68, 0.55), 0.12, 0.9), false, Vector3(0, 0.3, 0))
 	n.usado.connect(func() -> void:
 		c.davi._tocar(Kit.som("pagina"), -6, 1.0)
-		c.legenda.emit(fala, 7.0))
+		if not c.ler("Bilhete no balcão", [fala]):
+			c.legenda.emit(fala, 7.0))
 	bilhetes.append(n)
 	return n
 
@@ -366,7 +367,8 @@ func _leu() -> void:
 	if not Missoes.avancar(MISSAO, 0):
 		return
 	c.davi._tocar(Kit.som("pagina"), -6, 1.0)
-	c.legenda.emit("“Chamados. 1: padaria, gente presa. 2: relojoaria, gente presa. 3: a minha, por último.\nPorta de aço sem luz não sobe. Só derrubando.” — Osmar", 8.0)
+	if not c.ler("Caderno do chaveiro", ["“Chamados. 1: padaria, gente presa. 2: relojoaria, gente presa. 3: a minha, por último.\nPorta de aço sem luz não sobe. Só derrubando.” — Osmar"]):
+		c.legenda.emit("“Chamados. 1: padaria, gente presa. 2: relojoaria, gente presa. 3: a minha, por último.\nPorta de aço sem luz não sobe. Só derrubando.” — Osmar", 8.0)
 	c.abrigar(BANCAS[2][0] + Vector2(-0.4, 0))
 	acertar()
 	_conferir()
@@ -380,7 +382,8 @@ func _terminar() -> void:
 	if passo() != 4:
 		return
 	c.davi._tocar(Kit.som("pagina"), -6, 0.9)
-	c.legenda.emit("“Eu tinha a chave de todas. Ouvi os dois me chamarem no rádio, até pararem.\nEle estava na rua. Eu não fui.”", 8.5)
+	if not c.ler("Última página de Osmar", ["“Eu tinha a chave de todas. Ouvi os dois me chamarem no rádio, até pararem.\nEle estava na rua. Eu não fui.”"]):
+		c.legenda.emit("“Eu tinha a chave de todas. Ouvi os dois me chamarem no rádio, até pararem.\nEle estava na rua. Eu não fui.”", 8.5)
 	Missoes.avancar(MISSAO, 4)
 	Caderno.observar("trex", 0.2)
 	acertar()

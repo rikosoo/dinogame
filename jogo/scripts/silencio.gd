@@ -632,6 +632,7 @@ func _deixar_voz() -> void:
 		return
 	_gravador.visible = true
 	if Mochila.tem("gravador"):
+		Mochila.emprestado = true
 		Mochila.por("gravador", -1)
 	_som_em = PEDRA
 	_pulso = 0.0

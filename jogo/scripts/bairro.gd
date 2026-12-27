@@ -59,10 +59,10 @@ func _entardecer(noite := 0.0) -> void:
 	_amb.fog_enabled = true
 	_amb.fog_sky_affect = 0.0
 	_amb.fog_light_color = Color(0.25, 0.25, 0.27).lerp(Color(0.075, 0.10, 0.125), noite)
-	_amb.fog_density = 0.010
+	_amb.fog_density = 0.017
 	_amb.volumetric_fog_enabled = true
 	_amb.volumetric_fog_albedo = Color(0.82, 0.81, 0.82)
-	_amb.volumetric_fog_density = 0.012
+	_amb.volumetric_fog_density = 0.022
 	_amb.volumetric_fog_emission = Color(0.030, 0.029, 0.031)
 	_amb.volumetric_fog_length = 120
 	_amb.volumetric_fog_sky_affect = 0.0
@@ -77,7 +77,7 @@ func _entardecer(noite := 0.0) -> void:
 	we.environment = _amb
 	add_child(we)
 	_montanhas([[520.0, 70.0, 14.0], [860.0, 150.0, 34.0]], Color(0.26, 0.26, 0.31).lerp(Color(0.08, 0.10, 0.13), noite), Color(0.10, 0.11, 0.14).lerp(Color(0.04, 0.05, 0.07), noite), 43)
-	_volume_nevoa(Vector3(200, 18, 380), Vector3(0, 6, -80), 0.11, 3.2, -0.5, Color(0.82, 0.80, 0.80))
+	_volume_nevoa(Vector3(200, 18, 380), Vector3(0, 6, -80), 0.22, 3.6, -0.5, Color(0.82, 0.80, 0.80))
 
 func _predio(r: Rect2, alto: float, tom: Color) -> MeshInstance3D:
 	if not _tijolo:

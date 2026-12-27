@@ -449,6 +449,8 @@ func _ler() -> void:
 	c.abrigar(SEGURO)
 	acertar()
 	var esta := c._cena
+	if c.ler("Diário do posto", FOLHAS):
+		return
 	for f: Array in FOLHAS:
 		c.davi._tocar(Kit.som("pagina"), -14, 1.0)
 		c.legenda.emit(f[0], f[1])

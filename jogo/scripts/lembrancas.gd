@@ -239,7 +239,8 @@ func _pista(i: int, p: Vector3, t: String, fala: String) -> Ponto:
 		if not Missoes.pegar("lemb_%d" % i):
 			return
 		campo.davi._tocar(Kit.som("pagina"), -8, 0.95)
-		campo.legenda.emit(fala, 7.5)
+		if not campo.mostrar({"tipo": "foto", "titulo": "Clara, 9 anos", "tex": "velha_familia", "verso": fala} if i == 0 else {"tipo": "texto", "titulo": ["", "Carta na mesa", "Caderno da mãe", "Bilhete no boneco"][i], "folhas": [fala]}):
+			campo.legenda.emit(fala, 7.5)
 		if achadas() >= PISTAS:
 			Missoes.avancar(MISSAO, 2)
 		acertar()
@@ -551,7 +552,8 @@ func _pegou() -> void:
 
 func _leu() -> void:
 	campo.davi._tocar(Kit.som("pagina"), -5, 0.9)
-	campo.legenda.emit("“Você foi. Então ainda existe gente que cumpre o que diz.\nEu só precisava saber se ela me viu voltar. Agora eu sei.\nA cabana é sua. Deixe a luz acesa. — Joaquim”", 10.0)
+	if not campo.ler("Carta de Joaquim", ["“Você foi. Então ainda existe gente que cumpre o que diz.\nEu só precisava saber se ela me viu voltar. Agora eu sei.\nA cabana é sua. Deixe a luz acesa. — Joaquim”"]):
+		campo.legenda.emit("“Você foi. Então ainda existe gente que cumpre o que diz.\nEu só precisava saber se ela me viu voltar. Agora eu sei.\nA cabana é sua. Deixe a luz acesa. — Joaquim”", 10.0)
 	if Missoes.avancar(MISSAO, 5):
 		acertar()
 		campo.abrigar(CABANA + Vector2(-0.6, 1.2))

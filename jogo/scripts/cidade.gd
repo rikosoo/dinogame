@@ -37,6 +37,7 @@ var _fica := 0.0
 var _bate := 0.0
 var _coracao: AudioStreamPlayer
 var _ao_longe: Vulto
+var caos: Caos
 var portas := Portas.new()                      # a secundaria Chave de Oito Toneladas
 
 func piso(p: Vector3) -> Array:
@@ -72,6 +73,8 @@ func _ready() -> void:
 	_mato()
 	portas.montar(self)
 	_criar_davi(seguro, 0)
+	caos = Caos.criar(self)
+	caos.cidade()
 	Rugidos.criar(self, davi, ["urro", "bramido"], 50, 110)
 	for i in 9:
 		var v := _novo("compsognathus", _em(_canto(i)), _rng.randf_range(0.92, 1.12))

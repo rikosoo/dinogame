@@ -253,15 +253,16 @@ func _foto(pai: Node3D, p: Vector3, giro := Vector3.ZERO) -> Ponto:
 	fotos.append(n)
 	return n
 
-func _pegou_foto(t: String) -> void:
+func _pegou_foto(t: String, tex := "velha_trilha") -> void:
 	campo.davi._tocar(Kit.som("pagina"), -4, 1)
-	campo.legenda.emit(t, 6.0)
+	if not campo.mostrar({"tipo": "foto", "titulo": "Fotografia antiga", "tex": tex, "verso": t}):
+		campo.legenda.emit(t, 6.0)
 	_atualizar()
 
 func _foto_do_lugar(pai: Node3D, p: Vector3, i: int, t: String, giro := Vector3.ZERO) -> void:
 	_foto(pai, p, giro).usado.connect(func() -> void:
 		if Missoes.avancar("foto", i):
-			_pegou_foto(t))
+			_pegou_foto(t, ["velha_ossada", "velha_lago", "velha_lia"][i]))
 
 # ---------- a vila ----------
 
@@ -278,6 +279,10 @@ func _vila() -> void:
 		_carro(q[0], q[1])
 	_modelo(_grupo(Vector2(-160, 40.5)), "Barril", Vector3.ZERO)
 	_festa()
+	# o que as outras casas ainda contam
+	var h := Vector3(-160.0, campo.altura(-160, 40.5), 40.5)
+	Caos.foto(self, campo, h + Vector3(0, 1.0, 0.2), Vector3(-PI / 2, 0.4, 0), "velha_familia", "Rua dos Funcionários, 12", "“Bia no colo, a casa ainda cheirando a tinta.\nA cerca fica pronta mês que vem, prometeram.”")
+	Caos.registro(self, campo, Vector3(-171, campo.altura(-171, 54.9) + 0.05, 54.9), "Ata dos moradores", ["“Item 1: a cerca do lado norte caiu de novo. A Gênesis diz que foi vento.”", "“Item 2: sumiram dois cachorros e a vaca do Nilo.”", "“Item 3: a voz no rádio, à noite, não é de nenhum de nós. Item 4: não respondam.”"])
 
 func _carro(p: Vector2, giro: float) -> Node3D:
 	var g := _grupo(p, giro)
@@ -354,7 +359,8 @@ func _festa() -> void:
 	_bloco(g, Vector3(-1.75, 0.815, -0.62), Vector3(0.2, 0.004, 0.14), _cor(Color(0.85, 0.8, 0.66), 0.1), false, Vector3(0, 0.4, 0))
 	cartao = _ponto(g, Vector3(-1.75, 0.95, -0.5), "Ler o cartão", 0.0, 2.0)
 	cartao.usado.connect(func() -> void:
-		campo.legenda.emit("“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”\nNinguém chegou a cortar o bolo.", 7.0)
+		if not campo.ler("Cartão de aniversário", ["“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”\nNinguém chegou a cortar o bolo."]):
+			campo.legenda.emit("“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”\nNinguém chegou a cortar o bolo.", 7.0)
 		campo.davi._tocar(Kit.som("pagina"), -6, 1)
 		if Missoes.avancar("aniversario", 1):
 			_t_toque = 5.0
@@ -498,7 +504,8 @@ func _estacao() -> void:
 	_luz(g, Vector3(1.4, 1.7, -1.7), Color(0.9, 0.85, 0.6), 0.6, 2.4)
 	diario = _ponto(g, Vector3(1.3, 1.1, -1.9), "Ler o diário de escuta", 0.0, 1.9)
 	diario.usado.connect(func() -> void:
-		campo.legenda.emit("“Dia 9. A voz pede socorro na mesma hora, com as mesmas palavras.\nDia 12. Não é gravação. Hoje ela me chamou com a minha própria voz.”", 9.0)
+		if not campo.ler("Diário de escuta", ["“Dia 9. A voz pede socorro na mesma hora, com as mesmas palavras.\nDia 12. Não é gravação. Hoje ela me chamou com a minha própria voz.”"]):
+			campo.legenda.emit("“Dia 9. A voz pede socorro na mesma hora, com as mesmas palavras.\nDia 12. Não é gravação. Hoje ela me chamou com a minha própria voz.”", 9.0)
 		campo.davi._tocar(Kit.som("pagina"), -6, 1)
 		if Missoes.avancar("vozes", 1):
 			_atualizar())

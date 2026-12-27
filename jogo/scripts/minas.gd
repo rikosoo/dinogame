@@ -292,7 +292,8 @@ func levando() -> Array:
 func _leu() -> void:
 	Missoes.achar(MISSAO)
 	campo.davi._tocar(Kit.som("pagina"), -10, 0.9)
-	campo.legenda.emit("“A Gênesis minou para segurar os bichos. Segurou gente também.”", 5.5)
+	if not campo.ler("Tábua no portão", ["“A Gênesis minou para segurar os bichos. Segurou gente também.”"]):
+		campo.legenda.emit("“A Gênesis minou para segurar os bichos. Segurou gente também.”", 5.5)
 	acertar()
 	campo.abrigar(SEGURO, true)
 
@@ -334,6 +335,8 @@ func _ler_caderno() -> void:
 	campo.guardar()
 	_cena += 1
 	var esta := _cena
+	if campo.ler("Caderno das minas", CADERNO):
+		return
 	for f: Array in CADERNO:
 		campo.davi._tocar(Kit.som("pagina"), -14, 1.0)
 		campo.legenda.emit(f[0], f[1])

@@ -211,7 +211,8 @@ func _leu() -> void:
 	if not Missoes.avancar(MISSAO, 0):
 		return
 	campo.davi._tocar(Kit.som("pagina"), -6, 1.0)
-	campo.legenda.emit("“Seis sacos por viagem. Se algum ficar na copa, sacudam a árvore. — Zélia, do avião.”", 6.0)
+	if not campo.ler("Etiqueta do saco", ["“Seis sacos por viagem. Se algum ficar na copa, sacudam a árvore. — Zélia, do avião.”"]):
+		campo.legenda.emit("“Seis sacos por viagem. Se algum ficar na copa, sacudam a árvore. — Zélia, do avião.”", 6.0)
 	Mochila.por("pedra", 4)
 	acertar()
 	campo.abrigar(RASGADO + Vector2(0.6, 2.2))

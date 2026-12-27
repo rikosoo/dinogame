@@ -142,7 +142,8 @@ func _acampamento() -> void:
 	var pasto := l._ponto(g, j.transform * Vector3(-0.8, 0.2, 0.8), "Ler a encomenda", 0.0, 1.5)
 	pasto.usado.connect(func() -> void:
 		campo.davi._tocar(Kit.som("pagina"), -5, 1)
-		campo.legenda.emit("“Um ovo, vivo e quente. Pagamento no portão norte. Assinado: Gênesis.”\nA data é deste mês.", 7.0))
+		if not campo.ler("Encomenda", ["“Um ovo, vivo e quente. Pagamento no portão norte. Assinado: Gênesis.”\nA data é deste mês."]):
+			campo.legenda.emit("“Um ovo, vivo e quente. Pagamento no portão norte. Assinado: Gênesis.”\nA data é deste mês.", 7.0))
 
 func _bafo() -> GradientTexture2D:
 	var t := GradientTexture2D.new()

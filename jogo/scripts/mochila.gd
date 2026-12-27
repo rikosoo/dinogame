@@ -17,7 +17,18 @@ var fita := "":                  # a que toca agora; toda fita usada entra na co
 var captar := false             # o gravador na mao: captar um som do mato, ou reproduzir um que ja tem
 var bateria := 1.0
 var atual := "pedra"
+var emprestado := false        # a historia ficou com o gravador; nesta cena ele nao volta sozinho
 var _salvo := {}
+
+## O gravador, uma vez dele, e dele para sempre. Quem ja saiu do comeco da trilha tambem tem: os jogos
+## salvos de antes podiam te-lo perdido no chao.
+func dono_do_gravador() -> bool:
+	return Missoes.itens.has("gravador") or Missoes.passo.get("cerca", -1) >= 0 or Missoes.passo.get("principal", -1) >= 2
+
+func _com_gravador(i: Dictionary) -> Dictionary:
+	if dono_do_gravador():
+		i["gravador"] = 1
+	return i
 
 func _ready() -> void:
 	zerar()
@@ -39,6 +50,8 @@ func cabe(q: String) -> bool:
 
 func por(q: String, n := 1) -> void:
 	itens[q] = clampi(itens[q] + n, 0, MAXIMO[q])
+	if q == "gravador" and n > 0 and get_tree().get_nodes_in_group("treino").is_empty():
+		Missoes.itens["gravador"] = true
 	if n > 0 and not tem(atual):
 		atual = q
 	mudou.emit()
@@ -65,7 +78,7 @@ func trocar_fita(passo: int) -> void:
 	mudou.emit()
 
 func guardar() -> void:
-	_salvo = {"itens": itens.duplicate(), "fita": fita, "bateria": bateria}
+	_salvo = {"itens": _com_gravador(itens.duplicate()), "fita": fita, "bateria": bateria}
 
 func copia() -> Dictionary:
 	return _salvo.duplicate(true)
@@ -75,7 +88,7 @@ func carregar(m: Dictionary) -> void:
 	restaurar()
 
 func restaurar() -> void:
-	itens = _salvo.itens.duplicate()
+	itens = _com_gravador(_salvo.itens.duplicate())
 	fita = _salvo.fita
 	bateria = maxf(_salvo.bateria, 0.4)
 	mudou.emit()

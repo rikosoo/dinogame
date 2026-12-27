@@ -10,6 +10,21 @@ const METAS := {1: 3, 2: 8, 3: 13}               # passo: quantos animais difere
 const LENTES: Array[float] = [12.0, 17.0, 24.0, 34.0, 46.0]      # graus; a primeira e o binoculo de sempre
 const TAMANHO := Vector2i(704, 484)
 const FALTAVA := "deinonychus"                   # o que Otto nunca conseguiu
+## O que ele escreveu atras de cada retrato.
+const OTTO := {
+	"trex": "“Dois meses para uma foto. Ele sabia que eu estava ali desde o primeiro dia.”",
+	"spinosaurus": "“Esperei a água ficar lisa. Ela nunca fica.”",
+	"quetzalcoatlus": "“De longe, uma girafa. De perto, um juiz.”",
+	"carnotaurus": "“Tirei esta correndo. Por isso está torta. Por isso eu estou vivo.”",
+	"dilophosaurus": "“O flash espantou. Guarde essa informação, quem achar isto.”",
+	"brachiosaurus": "“O chão tremeu e eu, pela primeira vez aqui, não tive medo.”",
+	"triceratops": "“Ela me deixou chegar a vinte passos. No décimo nono, bufou.”",
+	"parasaurolophus": "“Cantam no fim da tarde. Depois do canto, um a menos.”",
+	"stegosaurus": "“Dorme em pé. Eu também, agora.”",
+	"ankylosaurus": "“Parece uma pedra até você sentar nela.”",
+	"pachycephalosaurus": "“Bateram cabeça a tarde inteira por causa de uma moita.”",
+	"compsognathus": "“O único que veio até mim. Queria o sanduíche.”",
+}
 ## Onde procurar cada um na floresta; os outros vivem do outro lado dela.
 const ONDE := {
 	"triceratops": [Mundo.CAMPINA, "Procure na campina ao lado do esconderijo de Otto."],
@@ -248,6 +263,11 @@ func _varal() -> void:
 			var q := QuadMesh.new()
 			q.size = Vector2(0.39, 0.268)
 			l._malha(n, q, Vector3(0, 0.006, 0.004), m)
+			var v := l._ponto(g, Vector3(x, 1.2, 0.3), "Ver a fotografia", 0.0, 1.7)
+			v.cede = true
+			v.usado.connect(func() -> void:
+				if not campo.mostrar({"tipo": "foto", "titulo": tr("%s, por Otto") % tr(Caderno.PAGINAS[e][0]), "tex": "otto_" + e, "verso": OTTO[e]}):
+					campo.legenda.emit(OTTO[e], 5.0))
 	l._luz(g, Vector3(0, 1.7, 1.1), Color(1.0, 0.80, 0.50), 1.1, 4.5)
 	l._bloco(g, Vector3(1.75, 2.02, 0.10), Vector3(0.12, 0.16, 0.12), l._cor(Color(1.0, 0.66, 0.30), 1.6), false)
 

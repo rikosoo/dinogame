@@ -57,7 +57,7 @@ save("insetos_loop",loop(g+bp(nz(20),3000,7000)*.05,1),.35,False)
 x=t(24); save("vento_loop",loop(bp(nz(24),90,420)*(1.2+np.sin(2*np.pi*x/12)+.5*np.sin(2*np.pi*x/4.8))+bp(nz(24),1500,4500)*.10*(1+np.sin(2*np.pi*x/8)),2),.6,False)
 d=1.5; x=t(d); save("pisada",rev(tone(52*np.exp(-4*x)+20)*env(d,.006,4)*1.5+lp(nz(d),220)*env(d,.004,7)*2.5+bp(nz(d),300,1800)*env(d,.03,9)*.25,1.4,.25),.95)
 d=4.2; x=t(d); f=np.interp(x,[0,.35,1.6,3,4.2],[48,88,74,58,34])*(1+.05*lp(nz(d),25)*14)
-r=np.tanh(3.5*(tone(f)+.8*tone(f*2.02)+.6*tone(f*3.1)+bp(nz(d),120,900)*2.2*(1+.6*np.sin(2*np.pi*21*x)))); save("rugido",rev((r+bp(nz(d),700,2600)*.5)*np.interp(x,[0,.3,2.6,4.2],[0,1,.75,0]),2.6,.6),.95)
+r=np.tanh(3.5*(tone(f)+.8*tone(f*2.02)+.6*tone(f*3.1)+bp(nz(d),120,900)*2.2*(1+.6*np.sin(2*np.pi*21*x))));
 d=1.1; x=t(d); f=np.interp(x,[0,.18,.5,1.1],[1500,2350,2050,900])*(1+.03*np.sin(2*np.pi*38*x)); save("assobio",rev((tone(f)+.35*tone(f*2.01)+bp(nz(d),1800,3200)*.25)*np.interp(x,[0,.05,.6,1.1],[0,1,.6,0]),2,.6),.7)
 d=.7; x=t(d); save("rosnado",rev(bp(np.maximum(0,np.sin(2*np.pi*np.cumsum(np.interp(x,[0,d],[42,26]))/R))**8*nz(d),180,1500)*np.sin(np.pi*x/d),.8,.25),.7)
 d=6; x=t(d); f=np.interp(x,[0,1,3,4.8,6],[62,96,118,92,58]); save("canto_gigante",rev((tone(f)+.5*tone(f*2)+.28*tone(f*3)+.12*tone(f*5.02))*np.sin(np.pi*x/d)**1.3,3.5,.8),.8)
@@ -442,7 +442,7 @@ def rugido(d=4.4,tom=1.0):
     ronco=(bp(nz(d),110,700)*1.5+bp(nz(d),700,2400)*.45)*pulso*np.interp(x,[0,.05,.5,1.8,3.0,d],[0,.9,.75,1.1,.85,0])*2.4
     grave=(np.sin(2*np.pi*np.cumsum(np.interp(x,[0,.5,2,d],[44,66,52,30])*tom)/R)*(.65+.35*np.sin(2*np.pi*17*x))+lp(nz(d),95)*3)*np.interp(x,[0,.15,1.0,2.4,d],[0,.8,.9,1,0])*.9
     return rev(np.tanh(1.5*(grito*2.1+bp(grito,1200,3400)*1.6+ronco+grave*.5)),3.0,.42)
-save("rugido",rugido(),.97)
+# o rugido do T. rex agora e uma gravacao: sons/rugido.wav, rugido_curto.wav e rugido_inteiro.wav nao saem daqui
 save("rugido_novo",rugido(2.4,1.7),.85)
 d=1.5; x=t(d); f=np.interp(x,[0,.2,.9,d],[520,760,610,400])*(1+.04*np.sin(2*np.pi*23*x)); save("pingo_pia",rev((tone(f)+.5*tone(f*2.02)+bp(nz(d),500,1600)*.35)*np.interp(x,[0,.08,.8,d],[0,1,.6,0]),1.2,.3),.6)
 d=1.6; a=sum(np.where(t(d)>=q,np.exp(-np.maximum(0,t(d)-q)*26),0)*g for q,g in((.02,1),(.42,.8),(.82,1))); x=t(d); save("chapa",rev((bp(nz(d),220,1500)+.6*np.sin(2*np.pi*187*x)+.4*np.sin(2*np.pi*411*x)+.3*np.sin(2*np.pi*733*x))*a,1.0,.25),.75)

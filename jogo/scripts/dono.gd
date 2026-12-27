@@ -17,6 +17,7 @@ var _vai := []                  # janela para onde vai espiar, sem ter visto nin
 var _inclina := 0.0
 var _mirando := false            # de frente para uma janela: ali pode chegar perto
 var _tempo_vai := 0.0
+var _rapidez_vai := 4.5
 
 func seguro(p: Vector3) -> bool:
 	return abrigado.is_valid() and abrigado.call(p)
@@ -57,8 +58,9 @@ func na_janela() -> bool:
 	return not _janela.is_empty()
 
 ## Vai ate a janela e enfia a cabeca, mesmo sem ter visto ninguem. So machuca quem estiver exposto.
-func espiar(j: Array, tempo := 9.0) -> void:
+func espiar(j: Array, tempo := 9.0, rapido := 4.5) -> void:
 	if not j.is_empty() and not na_janela():
+		_rapidez_vai = rapido
 		_vai = j
 		_tempo_vai = tempo
 
@@ -70,8 +72,8 @@ func _posicionar(j: Array, dt: float, rapido: float) -> bool:
 		return false
 	parar()
 	_mirando = true
-	global_position = global_position.move_toward(Vector3(q.x, global_position.y, q.z), dt * 1.5)
-	olhar_para(j[0] + j[1] * 4.0, dt * 1.8)
+	global_position = global_position.move_toward(Vector3(q.x, global_position.y, q.z), dt * 2.6)
+	olhar_para(j[0] + j[1] * 4.0, dt * 2.8)
 	return frente().dot(j[1]) > 0.985 and distancia(q) < 0.12
 
 func bote(j: Array) -> void:
@@ -85,6 +87,8 @@ func bote(j: Array) -> void:
 	anim.speed_scale = 1.0
 	anim.play("Golpe", 0.08)
 	falar("rugido", 8)
+	voz.stream = Kit.som("rugido_curto")
+	voz.play()
 	davi.cam.tremor = maxf(davi.cam.tremor, clampf(1.4 - distancia(davi.global_position) / 14.0, 0.0, 1.0))
 
 func _no_vao(dt: float) -> void:
@@ -117,7 +121,7 @@ func _cacar(dt: float) -> void:
 	if j.is_empty() or davi.morto or t > dados.folego or seguro(davi.global_position):
 		super(dt)
 		return
-	if not ocupado and _posicionar(j, dt, dados.ataque * Nivel.rapidez()):
+	if not ocupado and _posicionar(j, dt, dados.ataque * maxf(1.0, Nivel.rapidez())):
 		bote(j)
 
 func _physics_process(dt: float) -> void:
@@ -139,7 +143,7 @@ func _physics_process(dt: float) -> void:
 		_tempo_vai -= dt
 		if cacando() or _tempo_vai < 0:
 			_vai = []
-		elif not ocupado and _posicionar(_vai, dt, 4.5):
+		elif not ocupado and _posicionar(_vai, dt, _rapidez_vai):
 			bote(_vai)
 			return
 	if estado == CURIOSO and distraido > 0 and destino != Vector3.INF:      # algo toca: vai depressa
