@@ -43,6 +43,7 @@ var fauna := Fauna.new()
 var cabecas := Cabecas.new()
 var retratos := Retratos.new()                   # a secundaria O Album de Otto
 var lembrancas := Lembrancas.new()               # a secundaria A Ultima Promessa
+var sinais := Sinais.new()
 var sacos := Sacos.new()                         # a secundaria Cabeca Dura
 var licoes := Licoes.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
@@ -312,6 +313,7 @@ func _ready() -> void:
 	sacos.montar(self)
 	retratos.montar(self)
 	lembrancas.montar(self)
+	sinais.montar(self)
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
@@ -466,7 +468,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or Lembrancas.corre(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q) or Gigante.limpo(q) or Sinais.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -762,6 +764,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.balsa.repor()
 	lugares.minas.repor()
 	lugares.teatro.repor()
+	lugares.gigante.repor()
 	cabecas.repor()
 	sacos.repor()
 	retratos.repor()
@@ -783,10 +786,10 @@ func voltar_do_mirante(e: Dictionary) -> void:
 	_repor_mundo(e)
 	if e.posto:
 		posto.ligar()
-	var q := Mundo.MIRANTE + Vector2(0, 7.5)
-	davi.reviver(Vector3(q.x, altura(q.x, q.y) + 0.05, q.y), PI)
+	var onde: Array = e.get("onde", [Mundo.MIRANTE.x, Mundo.MIRANTE.y + 7.5, PI])
+	davi.reviver(Vector3(onde[0], altura(onde[0], onde[1]) + 0.05, onde[1]), onde[2])
 	guardar()
-	legenda.emit("Anoitece de novo na floresta.", 4.0)
+	legenda.emit(e.get("diz", "Anoitece de novo na floresta."), 4.0)
 
 ## Todo ponto seguro tambem grava a partida.
 func guardar() -> void:
@@ -1126,6 +1129,7 @@ func renascer() -> void:
 	lugares.balsa.repor()
 	lugares.minas.repor()
 	lugares.teatro.repor()
+	lugares.gigante.repor()
 	cabecas.repor()
 	sacos.repor()
 	retratos.repor()
@@ -1187,6 +1191,7 @@ func _physics_process(dt: float) -> void:
 	sacos.vigiar(dt, p)
 	retratos.vigiar(p)
 	lembrancas.vigiar(dt, p)
+	sinais.vigiar(dt, p)
 	licoes.vigiar(dt, p)
 	if _caindo:
 		return

@@ -58,6 +58,9 @@ func _ready() -> void:
 	if a[1].begins_with("ves_"):
 		await _vespera(a)
 		return
+	if a[1].begins_with("luz_"):
+		await _luzes(a)
+		return
 	if a[1].begins_with("cerca_") or a[1].begins_with("plan_") or a[1].begins_with("cidade_") or a[1].begins_with("centro_") or a[1].begins_with("central_") or a[1].begins_with("sirene_") or a[1].begins_with("pantano_") or a[1].begins_with("sub_") or a[1].begins_with("den_") or a[1].begins_with("nuv_") or a[1].begins_with("ant_") or a[1].begins_with("abr_") or a[1].begins_with("com_") or a[1].begins_with("voz_") or a[1].begins_with("sil_") or a[1].begins_with("epi_"):
 		await _passagem(a)
 		return
@@ -331,6 +334,42 @@ func _foto(n: String) -> void:
 					_ui.pagina.i = -1 if n == "ret_resumo" else Caderno.ORDEM.find("triceratops" if n == "ret_pagina" else "trex")
 					_ui.pagina.visible = true
 					_ui.pagina.queue_redraw()
+		"gig_presa", "gig_posto", "gig_filhote", "gig_olha", "gig_vai", "gig_deposito":
+			var v := campo.lugares.gigante
+			campo.fauna.ligados = false
+			Missoes.passo["gigante"] = 1 if n in ["gig_presa", "gig_posto", "gig_filhote"] else 4
+			Missoes.seguida = "gigante"
+			campo._tregua = 999
+			var f := v.mae.frente()
+			var q: Array = {"gig_presa": [Vector2(-7.5, 5.5), Vector2.ZERO, -0.08], "gig_posto": [Vector2(-6.6, 0.4), Vector2(-8.6, -3.6), -0.12], "gig_filhote": [Vector2(-5.2, 4.4), Vector2(-3.4, 3.4), -0.22],
+				"gig_olha": [Vector2(f.x, f.z) * 6.4, Vector2.ZERO, 0.06], "gig_vai": [Vector2(-8, 2), Vector2(20, 1), 0.02]}.get(n, [Vector2.ZERO, Vector2.ZERO, 0.0])
+			var o: Vector2 = Mundo.GIGANTE + q[0]
+			var para: Vector2 = Mundo.GIGANTE + q[1]
+			if n == "gig_deposito":
+				var g := v._portas[0].get_parent() as Node3D
+				var w := g.to_global(Vector3(1.2, 0, 5.2))
+				o = Vector2(w.x, w.z)
+				para = Gigante.DEPOSITOS[0]
+				Missoes.pegar("alicate_torre")
+			_por(o.x, o.y, atan2(o.x - para.x, o.y - para.y), q[2] - (0.08 if n == "gig_deposito" else 0.0), true)
+			campo.davi._facho.visible = n != "gig_vai"
+			v._arrumar()
+			if n == "gig_filhote":
+				v.filhote.colocar(campo.licoes._em(Mundo.GIGANTE + Vector2(-3.6, 3.4)), campo.davi.global_position)
+				v.filhote.set_physics_process(false)
+			elif n in ["gig_olha", "gig_vai"]:
+				for i in 3:
+					v._painel[i].rotation.x = 1.46
+				v.mae.ocupado = false
+				v.mae.anim.speed_scale = 1.0
+				v.mae.anim.play("Parado" if n == "gig_olha" else "Andar")
+				if n == "gig_vai":
+					v.mae.colocar(campo.licoes._em(Mundo.GIGANTE + Vector2(9, 1)), campo.licoes._em(Mundo.GIGANTE + Vector2(30, -6)))
+					v.filhote.colocar(campo.licoes._em(Mundo.GIGANTE + Vector2(7.5, 4.6)), campo.licoes._em(Mundo.GIGANTE + Vector2(30, 0)))
+					v.filhote.anim.play("Andar")
+					campo._amb.fog_density *= 2.4
+				v.mae.set_physics_process(false)
+				v.filhote.set_physics_process(false)
 		"i_alicate":
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false
@@ -1645,4 +1684,50 @@ func _dinos(a: PackedStringArray) -> void:
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 		for v: Vulto in novos:
 			v.queue_free()
+	get_tree().quit()
+
+func _luzes(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Luzes.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	for b in c.bichos:
+		b.set_physics_process(false)
+	for n in a[1].split(","):
+		Missoes.passo["luzes"] = {"luz_transmissor": 3, "luz_escuro": 4}.get(n, 1)
+		c.acesas = [] as Array[int]
+		if n in ["luz_dorme", "luz_olho", "luz_centro"]:
+			c.acesas.append(Luzes.DORMITORIO)
+		elif n == "luz_lab":
+			c.acesas.append(Luzes.LABORATORIO)
+		c.apagou = n == "luz_escuro"
+		c.acertar()
+		var q: Array = {"luz_entrada": [0.6, 6.4, 0.05, 0.02], "luz_centro": [2.6, -1.6, 0.75, -0.08], "luz_dorme": [-6.2, -2.0, 1.0, -0.14], "luz_olho": [-9.4, -4.4, 0.03, -0.06], "luz_transmissor": [2.4, -13.0, 0.42, -0.06], "luz_escuro": [0.2, -13.0, PI, -0.06], "luz_lab": [6.4, -13.4, -1.1, -0.12]}[n]
+		d.global_position = c._em(Vector2(q[0], q[1]), 0.03)
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.rotation.y = q[2]
+		d._facho.visible = n in ["luz_escuro", "luz_lab", "luz_olho"]
+		if n == "luz_olho":
+			c.bichos[0].colocar(c._em(Vector2(-10.1, -11.6)), d.global_position)
+		elif n == "luz_escuro":
+			c.bichos[0].colocar(c._em(Vector2(-0.4, -9.0)), d.global_position)
+			c.bichos[1].colocar(c._em(Vector2(1.6, -5.5)), d.global_position)
+			c.bichos[0].anim.play("Correr")
+		for i in 14:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
 	get_tree().quit()

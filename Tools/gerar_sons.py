@@ -468,3 +468,25 @@ save("porta_aco",rev(np.tanh(a*1.2),2.4,.4),.95)
 rng=np.random.default_rng(40)
 for n,f in dict(luz="Entra. A luz é para quem estiver perdido.",filha="Eu tinha uma filha. Clara. Ela guardava tudo numa caixa azul.",casa="Ficou na nossa casa, a leste daqui. Minhas pernas não chegam mais lá.",bicho="O bicho nunca saiu de lá. Ele escuta pelas janelas.",promete="Você traz? É a última coisa que eu peço.",espero="Eu espero. Esperar eu sei.").items():
     a=fala(f,26,98,"pt-br+m3"); x=np.arange(len(a))/R; e=lp(np.abs(a),12); save("joa_"+n,rev(lp(a*(1+.22*np.sin(2*np.pi*5.2*x))+bp(rng.standard_normal(len(a)),500,3000)*e*.5,4200),.6,.08),.78)      # muito velho, a voz treme
+# ---- gigante ----
+rng=np.random.default_rng(41)
+# 62 s: um piano sozinho e cordas que entram por baixo, para a despedida na nevoa
+d=62; M=np.zeros(int(d*R))
+def nota_g(q,n,dur,f,a):
+    k=int(q*R); y=t(dur); h=440*2**((n-69)/12); w=(sum(np.sin(2*np.pi*h*(j+1)*(1+.0004*j*j)*y)*np.exp(-y*(.9+.55*j))/(j+1)**1.5 for j in range(6))*np.minimum(1,y/.006) if f else (np.sin(2*np.pi*h*y+.35*np.sin(2*np.pi*4.6*y))+.4*np.sin(4*np.pi*h*y)+.18*np.sin(6*np.pi*h*y))*np.sin(np.pi*np.clip(y/dur,0,1))**1.2)*a; m=min(len(w),len(M)-k); M[k:k+m]+=w[:m]
+ac=[(50,57,65),(46,53,62),(53,60,69),(48,55,64)]; mel=[69,None,72,74,72,None,69,67,65,None,69,72,76,None,74,72]
+for c in range(7):
+    q=2+c*8; b=ac[c%4]
+    for j,n in enumerate(b): nota_g(q+j*.5,n,7,1,.20)
+    if c>0:
+        for j,n in enumerate(b): nota_g(q-.5,n-12 if j==0 else n,9,0,.05+.018*min(c,4))
+    for j in range(4):
+        n=mel[(c*4+j)%16]
+        if n and c<6: nota_g(q+2+j*1.5,n+(12 if c in(3,4) and j==3 else 0),5,1,.26)
+M=rev(M,4.0,.55)[:len(M)]; M[-6*R:]*=np.linspace(1,0,6*R); save("musica_gigante",M,.72)
+# ---- luzes ----
+rng=np.random.default_rng(42)
+save("luz_pedido",radio(fala("Se alguém estiver ouvindo. Por favor. Não apague as luzes. Eles estão aqui.",50,104,"pt-br+f2")),.75)
+for n,f in dict(g1="Dia três. Somos onze aqui embaixo. Eles não entram onde tem luz. O primeiro número é um.",g2="Dia dezenove. O gerador só aguenta duas salas. Hoje sorteamos quem dorme no escuro. O segundo número é sete.",g3="Dia quarenta. Sobrei eu. Vou deixar a mensagem tocando. Ninguém deve desligar. O último número é zero.").items(): save("luz_"+n,radio(fala(f,50,122 if n!="g3" else 100,"pt-br+f2")),.75)
+for n,f in dict(parou="Parou. Seis anos escutando essa fita, e hoje ela parou. Quem está aí?",saia="Você apagou as luzes. Saia daí. Agora.",nome="Você saiu. Meu nome é Íris. Estou numa barraca ao pé do mirante velho. Minhas pernas não sobem mais. Preciso de alguém que suba por mim.").items():
+    a=fala(f,38,112,"pt-br+f4"); a=np.pad(a,(int(.25*R),int(.3*R))); save("iris_"+n,np.tanh(bp(a/np.abs(a).max(),260,3600)*2.2)+bp(nz(len(a)/R+.01)[:len(a)],900,5000)*.05,.75)      # ao vivo: mais limpa que a fita

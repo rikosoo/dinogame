@@ -134,8 +134,11 @@ const LISTA := {
 		"fim": "Pingo ainda busca a pedra. Só não traz mais de volta.",
 		"passos": ["Alguém bate numa chapa no pátio de carga, a leste da Estrada Reta. Encha a mochila de pedras na entrada e veja quem é.", "Jogue uma pedra para longe de você. Ele vai atrás dela e, por cinco segundos, não ataca.", "Leve o bicho de pedra em pedra até o contêiner vermelho, no fundo do pátio.", "Jogue uma pedra dentro do contêiner e fique do lado de fora.", "Fale com Dalva, ao lado do contêiner.", "Decida: passe o pino na porta ou abra a porta dos fundos."]},
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
-		"fim": "Ele está livre e foi para o norte, na direção do vale.",
-		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
+		"fim": "Ela está livre e levou o filhote para o norte, na direção do vale. O alicate ficou com você.",
+		"passos": ["Um animal enorme geme na mata. Chegue perto, agachado e devagar.", "No posto junto da torre caída, desligue a cerca e ache uma ferramenta. Depois solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus: distraia o bando ou encare um por um.", "Solte o último cabo."]},
+	"luzes": {"nome": "Não Apague as Luzes", "pista": Vector2.INF,
+		"fim": "O pedido era uma fita de vinte anos. Quem respondeu está viva. O rádio agora reconhece os outros sinais.",
+		"passos": ["Abra o alçapão atrás da estação de escuta e desça.", "Ouça as três gravações dos pesquisadores. Eles não entram na luz, mas o gerador só acende duas salas por vez.", "Digite o código numa das portas do transmissor.", "Desligue a transmissão.", "Suba a escada, no escuro. Toque a voz numa sala vazia para mandar os dois para lá e saia pelo outro lado."]},
 	"lembrancas": {"nome": "A Última Promessa", "pista": Lembrancas.CABANA,
 		"fim": "A caixa está na mesa e a luz continua acesa. A cabana é sua.",
 		"passos": ["Fale com o homem da cabana.", "Vá até o casarão, a leste. Um T. rex dá voltas na casa: espere ele virar a esquina e entre.", "Procure as pistas nos quatro cômodos. Ande devagar. Se ele parar numa janela, agache-se.", "A caixa está embaixo da cama de Clara, no quarto dos desenhos.", "Saia da propriedade com a caixa. Ele não passa da cerca.", "Leve a caixa a Joaquim, na cabana."]},
@@ -431,6 +434,7 @@ func alvo(id: String) -> Vector2:
 		"sacos": return Sacos.RASGADO if p == 0 else Sacos.ONDE[sacos.back()] if p == 3 and not sacos.is_empty() else Sacos.perto
 		"retratos": return Retratos.alvo(p)
 		"lembrancas": return onde_lembra
+		"luzes": return Luzes.ALCAPAO
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

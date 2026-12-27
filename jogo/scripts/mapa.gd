@@ -50,7 +50,7 @@ func _ready() -> void:
 
 func aqui(c: Node3D, n: int, nao := "") -> void:
 	cena = c
-	numero = 0 if n in [2, 3, 4, 6, 20] else n
+	numero = 0 if n in [2, 3, 4, 6, 20, 24] else n
 	folha = numero
 	recado = nao
 	pode = nao == ""
@@ -267,6 +267,12 @@ func _marcas() -> void:
 	if Missoes.lugares.has("gigante"):
 		var q := _em(Mundo.GIGANTE + Vector2(0, -7))
 		draw_line(q + Vector2(-14, 2), q + Vector2(14, -2), c, 3, true)
+	if Missoes.feita("gigante"):                      # os depositos que o alicate abre: cadeado fechado ou aberto
+		for i in Gigante.DEPOSITOS.size():
+			var q := _em(Gigante.DEPOSITOS[i])
+			var aberto := Missoes.tem("dep_%d" % i)
+			draw_rect(Rect2(q - Vector2(5, 2), Vector2(10, 8)), c, not aberto, -1.0 if not aberto else 1.4)
+			draw_arc(q + Vector2(0 if not aberto else 5, -2), 4, PI, TAU, 10, c, 1.8, true)
 	if Missoes.lugares.has("acampamento"):
 		var q := _em(Mundo.ACAMPAMENTO)
 		draw_polyline(PackedVector2Array([q + Vector2(-7, 4), q + Vector2(0, -7), q + Vector2(7, 4), q + Vector2(-7, 4)]), c, 1.8, true)
@@ -331,6 +337,11 @@ func _marcas() -> void:
 			draw_circle(q, 11, Color(0.80, 0.74, 0.60, 0.92))
 			draw_arc(q, 11, 0, TAU, 28, Color(TINTA, 0.75), 1.4, true)
 			draw_string(ThemeDB.fallback_font, q + Vector2(-10, 6), "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 17, TINTA)
+			if Sinais.melhorado():                         # o radio diz de quem e o sinal
+				for k in 2:
+					draw_arc(q, 15 + 4 * k, -0.9, 0.9, 10, Color(SANGUE, 0.8), 1.6, true)
+					draw_arc(q, 15 + 4 * k, PI - 0.9, PI + 0.9, 10, Color(SANGUE, 0.8), 1.6, true)
+				_escrito(q + Vector2(0, 26), tr(Missoes.LISTA[id].nome), 12, TINTA)
 	for id: String in Missoes.ativas():
 		var a := Missoes.alvo(id)
 		if a == Vector2.INF:

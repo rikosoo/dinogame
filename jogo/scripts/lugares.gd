@@ -30,6 +30,7 @@ var rui := Rui.new()
 var balsa := Balsa.new()
 var minas := Minas.new()
 var teatro := Teatro.new()
+var gigante := Gigante.new()
 var paredes: Array[Rect2] = []  # onde nao nasce planta
 var _toque: AudioStreamPlayer3D
 var _radio: AudioStreamPlayer3D
@@ -37,9 +38,7 @@ var _tubos: Array[MeshInstance3D] = []
 var _luz_radio: OmniLight3D
 var _t_toque := 0.0
 var _t_radio := 3.0
-var _t_gemido := 2.0
 var _t_pasto := 3.0
-var _respira := 0.0
 
 # ---------- pecas ----------
 
@@ -407,57 +406,14 @@ func _clareira() -> void:
 	t.name = "torre_caida"
 	for x in range(-12, 15, 4):
 		campo._obstaculo(Mundo.GIGANTE.x + x, Mundo.GIGANTE.y - 6.5 - x * 0.12, 1.6)
-	if Missoes.feita("gigante"):
-		_sangue(g)
-		return
-	ferido = campo._novo("brachiosaurus", Vector3(Mundo.GIGANTE.x, 0, Mundo.GIGANTE.y), 0.72)
-	ferido.rotation.y = PI + 0.5
-	ferido.ocupado = true
-	ferido.anim.play("Baixar")
-	ferido.anim.seek(ferido.anim.get_animation("Baixar").length * 0.5, true)
-	ferido.anim.speed_scale = 0.0
-	ferido.reset_physics_interpolation()
 	_sangue(g)
-	var aco := Sala.velho("escuro")
-	for i in 3:
-		var a: float = [0.5, 2.2, 3.9][i]
-		var fora := Vector3(sin(a) * 5.6, 0, cos(a) * 5.0)
-		var perna := Vector3(sin(a) * 1.0, 1.1, cos(a) * 1.3)
-		_bloco(g, fora + Vector3(0, 0.45, 0), Vector3(0.55, 1.1, 0.55), Sala.velho("amarelo"))
-		var n := _ponto(g, fora + Vector3(0, 1.05, 0), "Segure para soltar o cabo", 3.5, 2.1)
-		_roda(n, Vector3.ZERO, 0.22, 0.2, aco).rotation.x = PI / 2
-		var cabo := _roda(n, (perna - fora - Vector3(0, 1.05, 0)) / 2.0, 0.035, (perna - fora - Vector3(0, 1.05, 0)).length(), aco)
-		cabo.basis = Basis(Quaternion(Vector3.UP, (perna - fora - Vector3(0, 1.05, 0)).normalized()))
-		cabo.name = "cabo"
-		n.girou.connect(func() -> void:
-			campo.davi._tocar(Kit.som("manivela"), -2, 0.6)
-			Ruido.emitir(campo.davi.global_position, 12))
-		n.usado.connect(_soltar.bind(n))
-		cabos.append(n)
-	for i in clampi(Missoes.passo["gigante"] - 1, 0, 3):
-		_cortado(cabos[i])
-	# a caixa de ferramentas de quem subiu na torre
-	var cx := _grupo(Mundo.GIGANTE + Vector2(-8.6, -3.6), 0.5)
-	var verm := _cor(Color(0.42, 0.08, 0.05), 0.0, 0.5)
-	_bloco(cx, Vector3(0, 0.12, 0), Vector3(0.62, 0.24, 0.30), verm)
-	_bloco(cx, Vector3(0, 0.33, -0.22), Vector3(0.62, 0.05, 0.30), verm, false, Vector3(1.2, 0, 0))
-	_luz(cx, Vector3(0, 0.9, 0.4), Color(1, 0.72, 0.42), 0.8, 3.4)
-	alicate = _achado(cx, Vector3(0, 0.3, 0), "alicate_torre", "Pegar o alicate", "Um alicate de cortar cabo. O dono não voltou para buscar.", _com_alicate, 2.6)
-	for s: float in [-1.0, 1.0]:
-		_bloco(alicate, Vector3(s * 0.05, 0.0, 0.10), Vector3(0.03, 0.03, 0.34), _cor(Color(0.65, 0.42, 0.06)), false, Vector3(0, s * 0.16, 0))
-	_bloco(alicate, Vector3(0, 0.0, -0.12), Vector3(0.08, 0.03, 0.12), Kit.material("metal"), false)
-	_com_alicate()
+	gigante.l = self
+	add_child(gigante)
+	gigante.montar()
+	ferido = gigante.mae
 
 func tem_alicate() -> bool:
 	return Missoes.tem("alicate_torre") or Missoes.passo["gigante"] >= 2      # partidas antigas ja soltavam a mao
-
-func _com_alicate() -> void:
-	var tem := tem_alicate()
-	alicate.ativo = not tem
-	alicate.visible = not tem
-	for n in cabos:
-		n.texto = "Segure para soltar o cabo" if tem else "Olhar o cabo"
-		n.segurar = 3.5 if tem else 0.0
 
 func _sangue(g: Node3D) -> void:
 	for q: Array in [[Vector3(1.6, 0, 1.4), 4.5], [Vector3(-1.4, 0, -1.6), 3.4], [Vector3(3.6, 0, 3.8), 1.8]]:
@@ -468,29 +424,6 @@ func _sangue(g: Node3D) -> void:
 		d.rotation.y = q[1] * 2.0
 		d.modulate = Color(0.75, 0.55, 0.5)
 		g.add_child(d)
-
-func _cortado(n: Ponto) -> void:
-	n.ativo = false
-	n.get_node("cabo").visible = false
-
-func _soltar(n: Ponto) -> void:
-	if not tem_alicate():
-		campo.legenda.emit("O aço está esticado demais para soltar com a mão. Falta uma ferramenta.", 4.5)
-		return
-	_cortado(n)
-	campo.davi._tocar(Kit.som("estalo"), 0, 0.7)
-	ferido.falar("canto_gigante", 6)
-	Missoes.avancar("gigante", Missoes.passo["gigante"])
-	campo.guardar()
-	if Missoes.feita("gigante"):
-		await campo._esperar(1.5)
-		ferido.anim.speed_scale = 0.6          # ergue a cabeca antes de ir
-		await campo._esperar(ferido.anim.get_animation("Baixar").length)
-		ferido.ocupado = false
-		ferido.ir(Vector3(Mundo.GIGANTE.x + 34, 0, -34), 1.5)
-		campo.legenda.emit("Ele está de pé. Os cabos deixaram uma cicatriz na perna.", 5.0)
-	else:
-		campo.cacada_do_sangue()
 
 # ---------- mirante velho, estacao e ossada ----------
 
@@ -714,8 +647,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 		if _dentro(p, Mundo.ESTACAO, Vector2(3.5, 2.7)) and Missoes.avancar("vozes", 0):
 			_atualizar()
 			campo.legenda.emit("Não há ninguém aqui. Só o rádio.", 4.0)
-	if ferido and ferido.visible:
-		_ferido(dt, q.distance_to(Vector2(ferido.global_position.x, ferido.global_position.z)))
+	gigante.vigiar(dt, p)
 	if Missoes.passo["iara"] >= 3 and q.distance_to(Mundo.REFUGIO) < 10 and Missoes.visitar("refugio"):
 		campo.lugar.emit(Mundo.LUGARES["refugio"][0])
 	crias.vigiar(dt, p)
@@ -735,23 +667,3 @@ func vigiar(dt: float, p: Vector3) -> void:
 		var b: Vulto = pasto.pick_random()
 		if not b.ocupado and b.destino == Vector3.INF:      # nao para no meio do caminho
 			b.agir("Baixar")
-
-func _ferido(dt: float, d: float) -> void:
-	if Missoes.feita("gigante"):
-		if not ferido.ocupado and (d > 90 or ferido.destino == Vector3.INF and d > 40):
-			ferido.visible = false
-			ferido.process_mode = Node.PROCESS_MODE_DISABLED
-		return
-	_respira += dt
-	ferido.anim.seek(ferido.anim.get_animation("Baixar").length * (0.5 + 0.03 * sin(_respira * 1.3)), true)
-	if d > 80:
-		return
-	_t_gemido -= dt
-	if _t_gemido < 0:
-		_t_gemido = 15.0
-		ferido.falar("canto_gigante", 5)
-		Missoes.achar("gigante")
-	if d < 13 and Missoes.avancar("gigante", 0):
-		campo.legenda.emit("Os cabos da torre caída prendem as pernas dele.", 5.0)
-	for c in cabos:
-		c.ativo = Missoes.passo["gigante"] >= 1 and c.get_node("cabo").visible

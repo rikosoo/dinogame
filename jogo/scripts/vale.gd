@@ -467,10 +467,14 @@ func _animais() -> void:
 		b.set_meta("espera", _rng.randf_range(0, 5))
 		manada.append(b)
 	if Missoes.feita("gigante"):             # ele conseguiu chegar
-		marcado = _novo("brachiosaurus", Vector3(rio(58) + 16, 0, 56), 0.72)
+		marcado = _novo("triceratops", Vector3(rio(58) + 16, 0, 56), Gigante.ESCALA)
 		marcado.set_meta("lado", 16.0)
 		marcado.set_meta("espera", 1.0)
 		manada.append(marcado)
+		var cria := _novo("triceratops", Vector3(rio(58) + 20, 0, 58), 0.44)
+		cria.set_meta("lado", 20.0)
+		cria.set_meta("espera", 2.0)
+		manada.append(cria)
 	mae = _novo("brachiosaurus", Vector3(rio(-26) + 48, 0, -30), 1.0)
 	filhote = _novo("brachiosaurus", Vector3(rio(-26) + 41, 0, -23), 0.36)
 	var irmao := _novo("brachiosaurus", Vector3(rio(-62) - 1, 0, -54), 0.42)
@@ -535,7 +539,7 @@ func _physics_process(dt: float) -> void:
 	var p := davi.global_position
 	if marcado and not eventos.has("marcado") and marcado.distancia(p) < 24:
 		eventos["marcado"] = true
-		legenda.emit("A cicatriz na perna. É o gigante da floresta.", 5.0)
+		legenda.emit("As marcas do cabo na perna. É a mãe da clareira, e o filhote veio junto.", 5.0)
 	if not eventos.has("mirante") and p.z < 97 and absf(p.x - MIRANTE.x) < 9:
 		eventos["mirante"] = true
 		Missoes.avancar("amanhecer", 0)
