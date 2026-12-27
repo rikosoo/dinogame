@@ -42,6 +42,7 @@ var lugares := Lugares.new()
 var fauna := Fauna.new()
 var cabecas := Cabecas.new()
 var retratos := Retratos.new()                   # a secundaria O Album de Otto
+var lembrancas := Lembrancas.new()               # a secundaria A Ultima Promessa
 var sacos := Sacos.new()                         # a secundaria Cabeca Dura
 var licoes := Licoes.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
@@ -310,6 +311,7 @@ func _ready() -> void:
 	cabecas.montar(self)
 	sacos.montar(self)
 	retratos.montar(self)
+	lembrancas.montar(self)
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
@@ -461,10 +463,10 @@ func _estaca(x: float, z: float, i := 0) -> void:
 ## Clareiras das secundarias: ali a planta some, mas continua no sorteio.
 ## O mesmo, para o que barra a corrida: o capim fica.
 static func corre(q: Vector2) -> bool:
-	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
+	return aberto(q) or Lembrancas.corre(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -695,6 +697,7 @@ func levando() -> Array:
 	t.append_array(lugares.teatro.levando())
 	t.append_array(sacos.levando())
 	t.append_array(retratos.levando())
+	t.append_array(lembrancas.levando())
 	return t
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
@@ -762,6 +765,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	cabecas.repor()
 	sacos.repor()
 	retratos.repor()
+	lembrancas.repor()
 	licoes.repor()
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
@@ -797,7 +801,7 @@ func abrigar(p: Vector2, estaca := false) -> void:
 	guardar()
 
 func em_perigo() -> bool:
-	return bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.minas.atacando() or lugares.teatro.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
+	return bando.ativo or lembrancas.atacando() or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.minas.atacando() or lugares.teatro.atacando() or lugares.chifres.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE]
 
 ## Perto da trilha principal valem as cenas dela; longe, as dos outros lugares.
 func na_trilha(p: Vector3, folga := 26.0) -> bool:
@@ -1125,6 +1129,7 @@ func renascer() -> void:
 	cabecas.repor()
 	sacos.repor()
 	retratos.repor()
+	lembrancas.repor()
 	licoes.repor()
 	_rex.recolher()
 	_caindo = false
@@ -1162,7 +1167,7 @@ func _process(dt: float) -> void:
 	_calado = maxf(0.0, _calado - dt)
 	_lago_mat.set_shader_parameter("agora", Time.get_ticks_msec() / 1000.0)
 	_insetos.volume_db = move_toward(_insetos.volume_db, -60.0 if _calado > 0 else -17.0, dt * (60.0 if _calado > 0 else 9.0))
-	var perigo := (bando.ativo or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.minas.atacando() or lugares.teatro.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
+	var perigo := (bando.ativo or lembrancas.atacando() or licoes.atacando() or cabecas.atacando() or lugares.cinco.atacando() or lugares.rui.atacando() or lugares.minas.atacando() or lugares.teatro.atacando() or fauna.em_perigo() or lugares.torres.guarda.cacando() or lugares.chifres.atacando() or _rex.ativo and _rex.estado in [Predador.ALERTA, Predador.ATAQUE] or _espino.ativo and _espino.estado in [Predador.ALERTA, Predador.ATAQUE]) and not davi.morto
 	_tensao.volume_db = move_toward(_tensao.volume_db, -13.0 if perigo else -60.0, dt * (45.0 if perigo else 12.0))
 	if perigo and not _tensao.playing:
 		_tensao.play()
@@ -1181,6 +1186,7 @@ func _physics_process(dt: float) -> void:
 	cabecas.vigiar(dt, p)
 	sacos.vigiar(dt, p)
 	retratos.vigiar(p)
+	lembrancas.vigiar(dt, p)
 	licoes.vigiar(dt, p)
 	if _caindo:
 		return

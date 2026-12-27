@@ -25,7 +25,7 @@ const CHARNECA := Rect2(90, -46, 78, 96)      # campo aberto a leste: territorio
 const TORRES: Array[Vector2] = [Vector2(-226, 39), Vector2(220, -52), Vector2(208, 63)]     # oeste, leste, sul
 const ELIAS := Vector2(118, 72)              # o homem da floresta, ao sul da charneca
 ## Terreno aplainado: [centro, raio]
-const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0], [ACAMPAMENTO, 6.0], [NINHO, 4.0], [BEBEDOURO, 8.0], [REFUGIO, 5.0]]
+const PLANOS := [[VILA, 27.0], [GIGANTE, 13.0], [ESTACAO, 9.0], [OSSADA, 13.0], [MIRANTE, 4.0], [ACAMPAMENTO, 6.0], [NINHO, 4.0], [BEBEDOURO, 8.0], [REFUGIO, 5.0], [Lembrancas.CABANA, 7.0], [Lembrancas.CASA, 15.0]]
 ## As duas voltas saem perto do comeco e devolvem a trilha antes da torre.
 const OESTE := [Vector2(-7, 80), Vector2(-34, 85), Vector2(-66, 78), Vector2(-104, 66), Vector2(-136, 49), Vector2(-168, 46), Vector2(-190, 34), Vector2(-196, 6), Vector2(-184, -22), Vector2(-160, -36), Vector2(-128, -52), Vector2(-92, -69), Vector2(-50, -66), Vector2(-1, -61)]
 const LESTE := [Vector2(-7, 80), Vector2(38, 80), Vector2(76, 68), Vector2(104, 44), Vector2(128, 20), Vector2(154, 6), Vector2(176, 6), Vector2(200, 1), Vector2(207, -22), Vector2(184, -46), Vector2(150, -53), Vector2(112, -66), Vector2(66, -62), Vector2(-1, -61)]
@@ -36,6 +36,7 @@ const LUGARES := {
 	"torre_o": ["Torre Oeste", TORRES[0]], "torre_l": ["Torre Leste", TORRES[1]], "torre_s": ["Torre Sul", TORRES[2]],
 	"homem": ["Toca da Velha", ELIAS],
 	"helena": ["Esconderijo de Helena", Cinco.ESCONDERIJO],
+	"cabana": ["Cabana de Joaquim", Lembrancas.CABANA],
 	"rui": ["Mata das Vozes", Vector2(179, -70)],
 }
 

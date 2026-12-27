@@ -136,6 +136,9 @@ const LISTA := {
 	"gigante": {"nome": "O Gigante Ferido", "pista": Mundo.GIGANTE,
 		"fim": "Ele está livre e foi para o norte, na direção do vale.",
 		"passos": ["Um animal enorme geme na mata. Chegue perto.", "Ache uma ferramenta junto da torre caída e solte o primeiro cabo.", "Solte o segundo cabo. O sangue atraiu os Deinonychus.", "Solte o último cabo."]},
+	"lembrancas": {"nome": "A Última Promessa", "pista": Lembrancas.CABANA,
+		"fim": "A caixa está na mesa e a luz continua acesa. A cabana é sua.",
+		"passos": ["Fale com o homem da cabana.", "Vá até o casarão, a leste. Um T. rex dá voltas na casa: espere ele virar a esquina e entre.", "Procure as pistas nos quatro cômodos. Ande devagar. Se ele parar numa janela, agache-se.", "A caixa está embaixo da cama de Clara, no quarto dos desenhos.", "Saia da propriedade com a caixa. Ele não passa da cerca.", "Leve a caixa a Joaquim, na cabana."]},
 	"portas": {"nome": "Chave de Oito Toneladas", "pista": Vector2.INF,
 		"fim": "Três portas abertas, vinte e dois anos atrasadas.",
 		"passos": ["Veja a banca do chaveiro, na avenida da Cidade Abandonada.", "Abra a padaria, na travessa a oeste. Jogue uma pedra no carro da frente: o alarme chama o T. rex. Espere dentro da banca de lata.", "Veja o que há na padaria. Depois abra a relojoaria, a leste. O alarme desse carro dura pouco: tenha outra pedra na mão.", "Veja a relojoaria. Falta o chaveiro, na avenida. Ali não há carro: deixe um sinalizador ou o gravador tocando na frente da porta.", "Leia a última página de Osmar, dentro da loja."]},
@@ -192,6 +195,7 @@ var teatro := ""                 # Teatro de Sombras: "levou" ou "deixou"
 var vento := ""                  # Contra o Vento: "soltou" ou "amarrou"
 var sacos := []                  # Cabeca Dura: as arvores que ja largaram o saco, na ordem
 var fotos := {}                  # O Album de Otto: {especie: [arquivo, estrelas]}
+var onde_lembra := Lembrancas.CABANA
 var portas := []                 # Chave de Oito Toneladas: as lojas que o T. rex abriu
 var pingo := ""                  # Busca, Pingo: "preso" ou "solto"
 var minas := ""                  # O Ultimo Passo: "limpou" ou "deixou"
@@ -234,6 +238,7 @@ func zerar() -> void:
 	pingo = ""
 	sacos = []
 	portas = []
+	onde_lembra = Lembrancas.CABANA
 	fotos = {}
 	cacadores_no_mapa = []
 	itens = {}
@@ -425,6 +430,7 @@ func alvo(id: String) -> Vector2:
 		"teatro": return [Teatro.MAQUINA, Teatro.MAQUINA, Teatro.MAQUINA, Vector2.INF if Teatro.espera_ver else Teatro.ATRAS, Teatro.MAQUINA][p]
 		"sacos": return Sacos.RASGADO if p == 0 else Sacos.ONDE[sacos.back()] if p == 3 and not sacos.is_empty() else Sacos.perto
 		"retratos": return Retratos.alvo(p)
+		"lembrancas": return onde_lembra
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

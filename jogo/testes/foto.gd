@@ -239,6 +239,32 @@ func _foto(n: String) -> void:
 				v.anim.seek(v.anim.get_animation(v.anim.current_animation).length * 0.45, true)
 				v.anim.pause()
 			campo.cabecas.set_meta("foto", true)
+		"pro_cabana", "pro_joaquim", "pro_carta", "pro_casa", "pro_corredor", "pro_sala", "pro_cozinha", "pro_pais", "pro_clara", "pro_janela", "pro_cama":
+			var v := campo.lembrancas
+			Missoes.passo["lembrancas"] = {"pro_cabana": 0, "pro_joaquim": 0, "pro_carta": 6, "pro_cama": 6, "pro_clara": 3, "pro_casa": 1}.get(n, 2)
+			Missoes.seguida = "lembrancas"
+			v.repor()
+			campo.fauna.ligados = false
+			var q: Array = {"pro_cabana": [-1.5, 11.0, 0.05, 0.02], "pro_joaquim": [-0.6, 1.4, 0.65, -0.16], "pro_carta": [-0.7, 0.7, 0.25, -0.42], "pro_cama": [0.6, 1.3, -0.65, -0.2],
+				"pro_casa": [6.0, 30.0, 0.2, 0.05], "pro_corredor": [0.0, 5.0, 0.0, -0.1], "pro_sala": [-1.9, 4.6, 0.75, -0.1], "pro_cozinha": [1.9, 4.6, -0.85, -0.14], "pro_pais": [-1.9, -4.4, 2.1, -0.1], "pro_clara": [4.2, -1.0, 0.45, -0.18], "pro_janela": [-2.2, 1.0, 2.75, 0.16]}[n]
+			var g := v._c if n in ["pro_cabana", "pro_joaquim", "pro_carta", "pro_cama"] else v._g
+			var o := g.to_global(Vector3(q[0], 0, q[1]))
+			_por(o.x, o.z, q[2] + Lembrancas.GIRO, q[3], true)
+			campo.davi.global_position.y = maxf(campo.davi.global_position.y, o.y + (0.06 if g == v._c else 0.05))
+			campo.davi.cam.yaw = q[2] + Lembrancas.GIRO
+			campo.davi._facho.visible = not n in ["pro_cabana", "pro_casa"]
+			if n in ["pro_casa", "pro_janela"]:
+				v.dono.acordar(campo.licoes._em(Lembrancas.CASA))
+				v.dono.set_physics_process(false)
+				if n == "pro_casa":
+					v.dono.colocar(campo.licoes._em(Lembrancas.CASA + Vector2(-12.5, 11)), campo.licoes._em(Lembrancas.CASA + Vector2(-20, -4)))
+				else:
+					var j: Array = v._janela(0)
+					v.dono.colocar(j[0] - j[1] * Dono.PERTO, j[0])
+					v.dono.anim.play("Golpe")
+					v.dono.anim.seek(0.62, true)
+					v.dono.anim.pause()
+					v.dono._inclinar(1.0, 1.0)
 		"sac_rasgado", "sac_arvore", "sac_vem", "sac_cai", "sac_resto":
 			var k := campo.cabecas
 			var s := campo.sacos

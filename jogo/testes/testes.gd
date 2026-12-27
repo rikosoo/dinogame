@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -8089,6 +8089,192 @@ func portas() -> void:
 	ok("entra na loja do chaveiro", await _ate_ponto(c, Vector2(-12, -49.6), false, 15) and v.na_loja(2, d.global_position), "%s" % d.global_position)
 	ok("lê a última página", await _segurar(c, v.fim) and Missoes.feita(m), "%s" % (v.fim.global_position - d.global_position))
 	ok("nada sobra no mapa", c.alvo(m) == Vector2.INF and c.levando().all(func(q: String) -> bool: return not q.begins_with("Portas")))
+	c.queue_free()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+
+## Uma volta inteira do T. rex, que nunca atravessa a parede.
+func _volta_do_casarao(v: Lembrancas) -> void:
+	var visto := [0.0, 0.0, INF]
+	var antes := v.dono.global_position
+	for i in 700:
+		await _seg(0.1)
+		var q := v.dono.global_position
+		visto[0] += q.distance_to(antes)
+		antes = q
+		visto[1] = maxf(visto[1], Vector2(q.x, q.z).distance_to(Lembrancas.CASA))
+		var loc := v._g.to_local(q)
+		visto[2] = minf(visto[2], maxf(absf(loc.x) - Lembrancas.LX, absf(loc.z) - Lembrancas.LZ))
+	ok("ele anda em volta, fora da casa e dentro da cerca", visto[0] > 70 and visto[1] < Lembrancas.TERRENO + 1 and visto[2] > 1.2, str(visto))
+
+## A Ultima Promessa: cabana, casarao com o T. rex em volta, caixa, carta. "paz", "morte" e "guarda" sao outras corridas.
+func lembrancas() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(0 if como == "paz" else 2, false)
+	var m := Lembrancas.MISSAO
+	var c := Campo.new()
+	add_child(c)
+	c.fauna.ligados = false
+	var d := c.davi
+	var v := c.lembrancas
+	await _seg(0.5)
+	c._tregua = 0
+	var por := func(q: Vector2) -> void:
+		d.reviver(c.licoes._em(q, 0.15), 0)
+		c._tregua = 0
+		await _seg(0.4)
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	var anda := func(pontos: Array, agachado := true) -> bool:         # no espaco da casa
+		var foi := true
+		if agachado:
+			Input.action_press("agachar")
+		for q: Vector2 in pontos:
+			var g := v._g.to_global(Vector3(q.x, 0, q.y))
+			foi = false
+			Input.action_press("frente")
+			for i in 1200:
+				var r := Vector2(g.x - d.global_position.x, g.z - d.global_position.z)
+				foi = r.length() < 0.35
+				if foi or d.morto:
+					break
+				d.cam.yaw = atan2(-r.x, -r.y)
+				await get_tree().physics_frame
+			Input.action_release("frente")
+		Input.action_release("agachar")
+		return foi
+	if como == "guarda":
+		Missoes.passo[m] = 2
+		Missoes.pegar("lemb_1")
+		v.repor()
+		ok("falta uma pista a menos", v.achadas() == 1 and not v.pistas[1].ativo and v.pistas[0].ativo)
+		var g := Missoes.dados()
+		Missoes.zerar()
+		v.repor()
+		ok("jogo novo: Joaquim em casa", v.achadas() == 0 and v.joaquim.visible and not v.cama.ativo)
+		Missoes.aplicar(g)
+		v.repor()
+		ok("a partida guarda as pistas", v.achadas() == 1 and Missoes.passo[m] == 2)
+		await por.call(Lembrancas.CABANA + Vector2(-1, 1))
+		await _seg(1)
+		ok("a cabana ainda não é abrigo", c.abrigo.distance_to(Lugares.ABRIGOS["cabana"]) > 1 and not Missoes.lugares.has("cabana"), "%s" % c.abrigo)
+		Missoes.passo[m] = 6
+		v.repor()
+		await _seg(1)
+		ok("terminada, a cabana é abrigo e ponto de viagem", c.abrigo.distance_to(Lugares.ABRIGOS["cabana"]) < 0.1 and Missoes.lugares.has("cabana"))
+		ok("Joaquim não está mais", not v.joaquim.visible and v._na_mesa.visible and not v.conversa.ativo)
+		d.ferimentos = 1
+		var salvou := [0]
+		c.salvar.connect(func() -> void: salvou[0] += 1)
+		await _ate_ponto(c, Vector2(v._c.to_global(Vector3(1.8, 0, -0.6)).x, v._c.to_global(Vector3(1.8, 0, -0.6)).z), false, 8)
+		ok("a cama cura e salva", await _segurar(c, v.cama) and salvou[0] == 1 and d.ferimentos == 0, "%s" % d.global_position)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	await por.call(Lembrancas.CABANA + Vector2(-14, 1))
+	await _seg(0.5)
+	ok("a luz da cabana aparece de longe", Missoes.passo[m] == 0 and Missoes.alvo(m).distance_to(Lembrancas.CABANA) < 3, str(Missoes.passo[m]))
+	var dentro_c := func(x: float, z: float) -> Vector2:
+		var g := v._c.to_global(Vector3(x, 0, z))
+		return Vector2(g.x, g.z)
+	await _ate_ponto(c, dentro_c.call(1.2, 5.5), false, 20)
+	await _ate_ponto(c, dentro_c.call(1.2, 2.0), false, 12)
+	ok("entra na cabana a pé", await _ate_ponto(c, dentro_c.call(-2.6, 0.5), false, 12) and v._na_cabana(d.global_position), "%s" % v._c.to_local(d.global_position))
+	await _usar_ponto(c, v.conversa)
+	ok("ele pede a caixa", await esperar.call(func() -> bool: return Missoes.passo[m] == 1, 45))
+	await _usar_ponto(c, v.conversa)
+	await _seg(0.2)
+	ok("e repete que espera", v.em_cena)
+	# o casarao
+	await por.call(Lembrancas.CASA + Vector2(-34, 0))
+	ok("um T. rex dá voltas na casa", await esperar.call(func() -> bool: return v.dono.ativo, 5))
+	c.fauna.vigiar(0.1, d.global_position)
+	if como == "morte":
+		await por.call(Lembrancas.CASA + Vector2(-15, -10))
+		ok("no quintal ele alcança", await esperar.call(func() -> bool: return d.morto, 60), "%s %s" % [v.dono.global_position, v.dono.estado])
+		c.renascer()
+		await _seg(1)
+		ok("renasce fora da cerca", Vector2(d.global_position.x, d.global_position.z).distance_to(Lembrancas.CASA) > Lembrancas.TERRENO + 2 and Missoes.passo[m] == 1, "%s" % d.global_position)
+		c.queue_free()
+		Missoes.zerar()
+		Nivel.usar(2, false)
+		return
+	if como == "volta":
+		await _volta_do_casarao(v)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	# entra quando ele esta do outro lado (a leste, z cresce para longe da porta)
+	await _ate_ponto(c, Lembrancas.CASA + Vector2(-27, 0), false, 10)
+	await esperar.call(func() -> bool: return v.dono.global_position.x < Lembrancas.CASA.x, 60)
+	await esperar.call(func() -> bool: return v.dono.global_position.x > Lembrancas.CASA.x + 9, 90)
+	var inicio := d.global_position
+	ok("entra pela porta da frente", await anda.call([Vector2(0, 8), Vector2(0, 4)], false) and v.dentro(d.global_position), "%s de %s" % [v._g.to_local(d.global_position), inicio])
+	await _seg(0.3)
+	ok("lá dentro começa a busca", Missoes.passo[m] == 2 and v.levando().size() == 1 and c.abrigo.distance_to(Lembrancas.CASA) < 3)
+	ok("no corredor está abrigado", v.abrigado(d.global_position) and not v.dono.cacando())
+	await anda.call([Vector2(0, 2.8), Vector2(-2.6, 2.6)])
+	ok("a fotografia", await _segurar(c, v.pistas[0]) and v.achadas() == 1, "%s" % v._g.to_local(d.global_position))
+	if como != "paz":
+		var lugar := v._g.to_global(Vector3(-4.0, 0, 3.0))
+		Ruido.emitir(d.global_position, 14.0)
+		ok("barulho chama ele à janela", not v.dono._vai.is_empty())
+		var jan: bool = await esperar.call(func() -> bool: return v.dono.na_janela(), 40)
+		ok("ele enfia a cabeça", jan, "%s" % v.dono.global_position)
+		Input.action_press("agachar")
+		await _seg(3)
+		ok("agachado, nada acontece", d.ferimentos == 0 and not d.morto)
+		Input.action_release("agachar")
+		await esperar.call(func() -> bool: return not v.dono.na_janela() and v.dono._vai.is_empty(), 25)
+		lugar.y = d.global_position.y
+		d.global_position = lugar
+		v.dono.espiar(v._janela(0), 20)
+		ok("em pé na janela, morde", await esperar.call(func() -> bool: return d.ferimentos > 0 or d.morto, 30), "%s" % v._g.to_local(d.global_position))
+		if d.morto:
+			c.renascer()
+			c._tregua = 0
+			await _seg(1)
+		ok("e a busca continua", Missoes.passo[m] == 2 and v.achadas() == 1)
+		d.ferimentos = 0
+		d.global_position = v._g.to_global(Vector3(-2.6, 0.2, 2.6))
+		await _seg(0.3)
+	await anda.call([Vector2(0, 2.8), Vector2(2.6, 3.4)])
+	ok("a carta da mesa", await _segurar(c, v.pistas[1]) and v.achadas() == 2, "%s" % v._g.to_local(d.global_position))
+	await anda.call([Vector2(0, 2.8), Vector2(0, -2.8), Vector2(-3, -3.2), Vector2(-4.6, -3.6)])
+	ok("o caderno da mãe", await _segurar(c, v.pistas[2]) and v.achadas() == 3, "%s" % v._g.to_local(d.global_position))
+	await anda.call([Vector2(-3, -3.2), Vector2(0, -2.8), Vector2(2.4, -2.8), Vector2(3.6, -2.3)])
+	ok("os brinquedos", await _segurar(c, v.pistas[3]) and v.achadas() == 4 and Missoes.passo[m] == 3, "%s" % v._g.to_local(d.global_position))
+	await anda.call([Vector2(2.5, -3.2)])
+	ok("puxa a caixa", await _segurar(c, v.caixa) and Missoes.passo[m] == 4 and not v.caixa.visible, "%s" % v._g.to_local(d.global_position))
+	ok("andando agachado, ninguém se machuca", d.ferimentos == 0 and not d.morto, str(d.ferimentos))
+	if como != "paz":
+		Input.action_press("agachar")
+		await _seg(3.0)
+		ok("ele vem para a janela do quarto", not v.dono._vai.is_empty() or v.dono.na_janela(), "%s" % v.dono.global_position)
+	await anda.call([Vector2(2.3, -2.8), Vector2(0, -2.8), Vector2(0, 2.0)])
+	if como != "paz":
+		await esperar.call(func() -> bool: return v.dono.global_position.x > Lembrancas.CASA.x + 7 and not v.dono.na_janela(), 60)
+	ok("sai correndo pela frente", await anda.call([Vector2(0, 5.0), Vector2(0, 9)], false))
+	await _ate_ponto(c, Lembrancas.CASA + Vector2(-32, 0), true, 20)
+	await _seg(0.5)
+	ok("chega fora da cerca com a caixa", not d.morto and Missoes.passo[m] == 5 and v.levando().size() == 1, "%s %s" % [d.global_position, Missoes.passo[m]])
+	await esperar.call(func() -> bool: return not v.dono.ativo, 30)
+	ok("o T. rex fica para trás", not v.dono.ativo or v.dono.global_position.distance_to(c.licoes._em(Lembrancas.CASA)) < Lembrancas.TERRENO + 2)
+	await por.call(dentro_c.call(1.2, 6))
+	ok("a cabana está vazia", not v.joaquim.visible and v.carta.ativo)
+	await _ate_ponto(c, dentro_c.call(1.2, 2.0), false, 12)
+	await _ate_ponto(c, dentro_c.call(-1.6, 0.2), false, 12)
+	ok("lê a carta e termina", await _segurar(c, v.carta) and Missoes.feita(m) and v._na_mesa.visible and v.cama.ativo, "%s" % v._c.to_local(d.global_position))
+	ok("nada sobra no mapa", Missoes.alvo(m) == Vector2.INF)
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()

@@ -89,7 +89,7 @@ func montar(c: Node3D) -> void:
 			b.membros.append(v)
 			_apagar(v)
 		bandos.append(b)
-	var fora := [[Mundo.INICIO, 104.0], [Mundo.REFUGIO, 24.0], [Mundo.LACO, 18.0], [Mundo.torre(), 26.0], [Mundo.CAMPINA, 24.0], [Mundo.POSTO, 14.0], [Mundo.ESTACAO, 15.0], [Mundo.VILA, 26.0], [Eremita.CAMA, 16.0]]
+	var fora := [[Mundo.INICIO, 104.0], [Mundo.REFUGIO, 24.0], [Mundo.LACO, 18.0], [Mundo.torre(), 26.0], [Mundo.CAMPINA, 24.0], [Mundo.POSTO, 14.0], [Mundo.ESTACAO, 15.0], [Mundo.VILA, 26.0], [Eremita.CAMA, 16.0], [Lembrancas.CASA, 32.0]]
 	for a in Lugares.ABRIGOS:
 		fora.append([Lugares.ABRIGOS[a], 13.0])
 	for r: Array in RONDAS:
@@ -218,7 +218,7 @@ func _avisar(e: String) -> void:
 
 func vigiar(dt: float, p: Vector3) -> void:
 	var onde := Vector2(p.x, p.z)
-	var calma: bool = not ligados or campo.licoes.em != "" or campo.lugares.cinco.em_cena() or campo.lugares.rui.em_cena() or campo.lugares.balsa.em_cena() or campo.lugares.minas.em_cena() or campo.lugares.teatro.em_cena() or campo.sacos.em_cena() or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
+	var calma: bool = not ligados or campo.licoes.em != "" or campo.lembrancas.dono.ativo or campo.lugares.cinco.em_cena() or campo.lugares.rui.em_cena() or campo.lugares.balsa.em_cena() or campo.lugares.minas.em_cena() or campo.lugares.teatro.em_cena() or campo.sacos.em_cena() or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
 	_respiro = 35.0 if campo.bando.ativo else maxf(0.0, _respiro - dt)
 	calma = calma or _respiro > 0
 	# na primeira missao a trilha ja tem o T. rex, o bando e o lago: o Carnotauro nao caca quem anda por ela

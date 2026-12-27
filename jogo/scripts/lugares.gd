@@ -5,7 +5,7 @@ extends Node3D
 
 const ABRIGOS := {"vila": Vector2(-146, 48), "gigante": Vector2(-184, -22), "mirante": Vector2(-95, -69.5), "estacao": Vector2(178, 6), "ossada": Vector2(158, -51),
 	"acampamento": Vector2(-108, 27), "ninho": Vector2(-193.5, 0), "bebedouro": Vector2(84, -72), "campina": Vector2(-84, 72.3),
-	"torre_o": Vector2(-220.5, 45), "torre_l": Vector2(212, -37), "torre_s": Vector2(214, 53), "homem": Vector2(112.5, 66), "helena": Cinco.ESCONDERIJO + Vector2(3.6, 1.6), "rui": Vector2(172, -49.5)}
+	"torre_o": Vector2(-220.5, 45), "torre_l": Vector2(212, -37), "torre_s": Vector2(214, 53), "homem": Vector2(112.5, 66), "helena": Cinco.ESCONDERIJO + Vector2(3.6, 1.6), "rui": Vector2(172, -49.5), "cabana": Lembrancas.CABANA + Vector2(-0.6, 1.2)}
 const ENTRADA_LESTE := Vector2(76, 68)       # ultimo ponto seguro antes da charneca
 const CORES_FESTA := [Color(0.9, 0.25, 0.2), Color(0.95, 0.75, 0.25), Color(0.25, 0.6, 0.85), Color(0.35, 0.75, 0.4)]
 
@@ -676,6 +676,8 @@ func vigiar(dt: float, p: Vector3) -> void:
 	var q := Vector2(p.x, p.z)
 	var aqui := ""                                 # so o mais perto: dois lugares vizinhos nao disputam o ponto seguro
 	for l: String in ABRIGOS:
+		if l == "cabana" and not Lembrancas.pronta():      # so depois que Joaquim a deixa para ele
+			continue
 		var longe := q.distance_to(Mundo.LUGARES[l][1])
 		if longe < (22.0 if l == "campina" else 26.0) and (aqui == "" or longe < q.distance_to(Mundo.LUGARES[aqui][1])):
 			aqui = l

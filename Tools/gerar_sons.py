@@ -464,3 +464,7 @@ d=3.4; x=t(d); a=np.zeros(len(x))
 for q,g in ((.0,1),(.10,.7),(.34,.8),(.72,1),(.95,.6),(1.3,.45),(1.62,.3)): y=np.maximum(0,x-q); a+=(x>=q)*g*(bp(nz(d),180,2600)*np.exp(-y*9)*1.5+lp(nz(d),120)*np.exp(-y*7)*5+sum(np.sin(2*np.pi*fr*(1+.02*g)*y)*np.exp(-y*k)*m for fr,k,m in ((143,5,.5),(317,6,.35),(689,8,.25),(1270,11,.15))))
 f=np.interp(x,[0,.5,1.2,d],[900,1500,700,400]); a+=bp(np.tanh(4*tone(f*(1+.05*lp(nz(d),30)/.05*.02)))*np.abs(nz(d)),500,5000)*np.interp(x,[0,.05,.5,1.1,d],[0,.6,.5,0,0])
 save("porta_aco",rev(np.tanh(a*1.2),2.4,.4),.95)
+# ---- lembrancas ----
+rng=np.random.default_rng(40)
+for n,f in dict(luz="Entra. A luz é para quem estiver perdido.",filha="Eu tinha uma filha. Clara. Ela guardava tudo numa caixa azul.",casa="Ficou na nossa casa, a leste daqui. Minhas pernas não chegam mais lá.",bicho="O bicho nunca saiu de lá. Ele escuta pelas janelas.",promete="Você traz? É a última coisa que eu peço.",espero="Eu espero. Esperar eu sei.").items():
+    a=fala(f,26,98,"pt-br+m3"); x=np.arange(len(a))/R; e=lp(np.abs(a),12); save("joa_"+n,rev(lp(a*(1+.22*np.sin(2*np.pi*5.2*x))+bp(rng.standard_normal(len(a)),500,3000)*e*.5,4200),.6,.08),.78)      # muito velho, a voz treme
