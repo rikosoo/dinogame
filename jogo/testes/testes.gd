@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7836,3 +7836,120 @@ func sacos() -> void:
 	c.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## O Album de Otto: acha a camera, fotografa os treze de verdade, com o binoculo e o clique, e guarda na partida.
+func retratos() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Caderno.zerar()
+	var arq: String = Missoes.arquivo
+	var gravava: bool = Missoes.gravar
+	Missoes.arquivo = "user://teste_retratos_%d.sav" % OS.get_process_id()
+	Missoes.gravar = true
+	Retratos.pasta = "user://teste_fotos_%d/" % OS.get_process_id()
+	var m := Retratos.MISSAO
+	ok("estrelas", Retratos.nota(0.5, 1, false) == 1 and Retratos.nota(1, 0.4, false) == 2 and Retratos.nota(1, 1, true) == 2 and Retratos.nota(1, 1, false) == 3)
+	ok("cada animal tem onde procurar", Caderno.ORDEM.all(func(e: String) -> bool: return Retratos.ONDE.has(e)) and Retratos.ONDE.size() == 13)
+	var c := Campo.new()
+	add_child(c)
+	c.fauna.ligados = false
+	var d := c.davi
+	var r := c.retratos
+	var fe := d.ferramentas
+	await _seg(0.5)
+	c._tregua = 9999
+	var mira := func(v: Vulto) -> void:
+		var p := v.global_position + Vector3.UP * v.centro() - d.cam.global_position
+		d.cam.yaw = atan2(-p.x, -p.z)
+		d.cam.pitch = atan2(p.y, Vector2(p.x, p.z).length())
+	var clica := func(v: Vulto) -> void:                       # levanta o binoculo, mira e clica
+		Input.action_press("binoculo")
+		for i in 260:
+			if v:
+				mira.call(v)
+				if Retratos.tem_camera() and i % 40 == 39 and i < 220 and fe.enquadrado(v).x < 0.95:      # um dente da roda por vez
+					Input.action_press("item_mais")
+				elif i % 40 == 5:
+					Input.action_release("item_mais")
+			await get_tree().physics_frame
+		Input.action_press("usar")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release("usar")
+		await _seg(1.4)
+		Input.action_release("binoculo")
+		await _seg(0.5)
+	var macho := c.lugares.chifres.macho
+	await clica.call(macho)
+	ok("sem a câmera não há foto", Missoes.fotos.is_empty() and not Retratos.tem_camera())
+	d.reviver(c.licoes._em(Vector2(-97, 71.5), 0.1), 0)
+	await _seg(1)
+	ok("da estrada se vê o varal", Missoes.passo[m] == 0 and Missoes.alvo(m) == Retratos.LUGAR and r.levando().is_empty(), str(Missoes.passo[m]))
+	await _ate_ponto(c, Retratos.LUGAR + Vector2(3.4, 1.6), false, 10)
+	await _ate_ponto(c, Retratos.LUGAR + Vector2(2.2, -0.9), false, 5)
+	ok("pega a câmera", await _segurar(c, r.pegar) and Missoes.passo[m] == 1 and not r._maquina.visible and r.levando().size() == 1, str(d.global_position))
+	ok("não fica preso no esconderijo", await _ate_ponto(c, Retratos.LUGAR + Vector2(5.5, 1.5), false, 6) or not d.morto)
+	var item: String = Mochila.atual
+	for vez in 4:                                            # uma arvore pode estar na frente: anda um pouco e tenta de novo
+		d.reviver(c.licoes._em(Retratos.LUGAR + [Vector2(3.2, -1.0), Vector2(4.4, 1.5), Vector2(3.4, -3.0), Vector2(5.5, 0.0)][vez], 0.1), 0)
+		await clica.call(macho)
+		if Retratos.estrelas("triceratops") >= 2:
+			break
+	ok("o Triceratops do lado do esconderijo sai na foto", Missoes.fotos.has("triceratops") and Retratos.foto("triceratops") != null, str(Missoes.fotos))
+	ok("a roda não troca o item, e a foto sai inteira", Retratos.estrelas("triceratops") >= 2 and Mochila.atual == item, "%d estrelas" % Retratos.estrelas("triceratops"))
+	ok("a foto conta como observação", Caderno.nivel("triceratops") >= 1)
+	if not Missoes.fotos.has("triceratops"):
+		return
+	d.cam.pitch = 1.2
+	Input.action_press("binoculo")
+	await _seg(0.8)
+	fe.fotografar()
+	await _seg(0.5)
+	ok("foto do céu não conta", Missoes.fotos.size() == 1 and fe.observado == "")
+	Input.action_release("binoculo")
+	var antes: Array = Missoes.fotos.triceratops.duplicate()
+	Missoes.fotos.triceratops[1] = 3
+	ok("a pior não apaga a melhor", not Retratos.guardar("triceratops", Image.create(8, 8, false, Image.FORMAT_RGB8), 2) and Missoes.fotos.triceratops[0] == antes[0])
+	ok("no mapa, o próximo que falta", Missoes.alvo(m) == Mansos.CENTRO, str(Missoes.alvo(m)))
+	# os outros doze, um a um, na campina
+	var n := 1
+	for e: String in Caderno.ORDEM:
+		if e == "triceratops":
+			continue
+		d.reviver(c.licoes._em(Vector2(-92, 69.8), 0.1), 0)
+		var grande: bool = e in ["brachiosaurus", "trex", "spinosaurus", "quetzalcoatlus"]
+		var p := Vector2(-92, 69.8) + (Vector2(18, 5.7) if grande else Vector2(11, 2.2))
+		var v := c._novo(e, c.licoes._em(p), 1.0)
+		v.colocar(c.licoes._em(p), c.licoes._em(p + Vector2(3, 9)))
+		v.reset_physics_interpolation()
+		await _seg(0.2)
+		v.set_physics_process(false)
+		await clica.call(v)
+		n += 1
+		ok("foto: %s" % e, Missoes.fotos.has(e) and Retratos.estrelas(e) >= 2, "%d estrelas, viu %s, inteiro %.1f, lente %.0f" % [Retratos.estrelas(e), fe._visto, fe.inteiro, d.cam.lente])
+		v.queue_free()
+		await _seg(0.1)
+		if n in [3, 8, 13]:
+			ok("com %d a tarefa anda" % n, Missoes.passo[m] == {3: 2, 8: 3, 13: 4}[n], str(Missoes.passo[m]))
+	ok("álbum completo", Missoes.feita(m) and r.levando().is_empty() and Trofeus.conta("fotos") == [13, 13])
+	var guardado := Missoes.dados()
+	if not Missoes.fotos.has("trex"):
+		return
+	var nome: String = Missoes.fotos.trex[0]
+	ok("o arquivo está no disco", FileAccess.file_exists(Retratos.pasta + nome))
+	Missoes.zerar()
+	ok("jogo novo começa sem fotos", Missoes.fotos.is_empty() and not Retratos.tem_camera())
+	Retratos._prontas.clear()
+	Missoes.aplicar(guardado)
+	ok("a partida guardada traz as fotos", Missoes.fotos.size() == 13 and Retratos.foto("trex") != null)
+	Missoes.fotos.trex[0] = "sumiu.jpg"
+	ok("arquivo apagado não quebra nada", Retratos.foto("trex") == null and Retratos.estrelas("trex") > 0)
+	for f in DirAccess.get_files_at(Retratos.pasta):
+		DirAccess.remove_absolute(Retratos.pasta + f)
+	DirAccess.remove_absolute(Retratos.pasta)
+	DirAccess.remove_absolute(Missoes.arquivo)
+	c.queue_free()
+	Missoes.arquivo = arq
+	Missoes.gravar = gravava
+	Missoes.zerar()

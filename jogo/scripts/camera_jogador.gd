@@ -14,6 +14,8 @@ var primeira := true       # V troca
 var atento := 0.0          # 0 a 1: a cena pede que ele repare em algo ao longe
 var _atento := 0.0
 var zoom := false          # binoculo: olha pela 1a pessoa e aproxima
+var lente := 12.0          # abertura do binoculo; com a camera de Otto, a roda do mouse muda
+var _lente := 12.0
 var yaw := 0.0
 var pitch := 0.0
 var sensibilidade := 0.0022
@@ -42,7 +44,7 @@ func _ready() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var s := sensibilidade * (0.22 if zoom else 1.0)
+		var s := sensibilidade * (0.22 * lente / 12.0 if zoom else 1.0)
 		yaw -= e.relative.x * s
 		pitch = clampf(pitch - e.relative.y * s, -1.35, 1.3)
 	if e.is_action_pressed("camera"):
@@ -80,7 +82,8 @@ func _process(dt: float) -> void:
 	global_transform = Transform3D(b * Basis.from_euler(_tombo) * Basis.from_euler(Vector3(sin(_t * 41.0) * 0.012, sin(_t * 33.0) * 0.007, sin(_t * 27.0) * 0.010) * s), pos + Vector3.UP * sin(_t * 47.0) * 0.012 * s)
 	_perto = move_toward(_perto, 1.0 if zoom and _troca < 0.05 else 0.0, dt * 5.0)
 	_atento = move_toward(_atento, atento, dt * 2.5)
-	fov = lerpf(lerpf(lerpf(72.0, 60.0, t), 26.0, smoothstep(0.0, 1.0, _atento)), 12.0, _perto) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0 * (1.0 - _perto)
+	_lente = lerpf(_lente, lente, 1.0 - exp(-12.0 * dt))
+	fov = lerpf(lerpf(lerpf(72.0, 60.0, t), 26.0, smoothstep(0.0, 1.0, _atento)), _lente, _perto) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0 * (1.0 - _perto)
 	var v := distancia_real > (SUMIR if _visivel else SUMIR + 0.1)
 	if v != _visivel:
 		_visivel = v

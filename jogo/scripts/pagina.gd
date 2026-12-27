@@ -39,7 +39,14 @@ func _draw() -> void:
 	var nome: String = Caderno.PAGINAS[e][0] if n > 0 else "?"
 	draw_string(f, Vector2(-510, -236), nome, HORIZONTAL_ALIGNMENT_LEFT, 480, 32, TINTA)
 	if n > 0:
-		draw_texture_rect(_esbocos[e], Rect2(-486, -214, 422, 290), false)
+		var foto := Retratos.foto(e)
+		if foto:
+			draw_rect(Rect2(-494, -222, 438, 306), Color(0.90, 0.87, 0.79))
+			draw_texture_rect(foto, Rect2(-486, -214, 422, 290), false)
+			for k in 3:
+				Retratos.estrela(self, Vector2(-128 + k * 24, 58), 10, Color(0.97, 0.75, 0.30) if k < Retratos.estrelas(e) else Color(0, 0, 0, 0.45))
+		else:
+			draw_texture_rect(_esbocos[e], Rect2(-486, -214, 422, 290), false)
 		var fi: Array = Caderno.FICHA[e]
 		for k in 3:
 			draw_string(f, Vector2(-510, 98 + k * 25), tr(["Come", "Tamanho", "Peso"][k]), HORIZONTAL_ALIGNMENT_LEFT, 100, 16, Color(TINTA, 0.6))
@@ -70,7 +77,8 @@ func _draw() -> void:
 			draw_rect(Rect2(r.position, Vector2(4, 58)), Color(c, 0.8))
 			draw_string(f, r.position + Vector2(14, 16), tr(["PONTO FRACO", "NO GRAVADOR"][k]), HORIZONTAL_ALIGNMENT_LEFT, 460, 12, c)
 			draw_multiline_string(f, r.position + Vector2(14, 34), tr([Caderno.FRACO, Caderno.SOM][k][e]), HORIZONTAL_ALIGNMENT_LEFT, 468, 16, 2, TINTA)
-	draw_string(f, Vector2(44, 268), tr("Observe de longe com o binóculo para completar a página."), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
+	var falta := Retratos.tem_camera() and not Missoes.fotos.has(e)
+	draw_string(f, Vector2(44, 268), tr("Sem foto.") + "  " + tr(Retratos.ONDE[e][1]) if falta else tr("Observe de longe com o binóculo para completar a página."), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(0.45, 0.10, 0.07) if falta else Color(TINTA, 0.6))
 	draw_string(f, Vector2(-510, 268), Idioma.t("%d de %d      {A} / {D} vira a página      Tab fecha") % [i + 1, Caderno.ORDEM.size()], HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 	draw_set_transform(Vector2.ZERO)
 
@@ -80,7 +88,7 @@ func _resumo(f: Font) -> void:
 	draw_string(f, Vector2(-510, -236), tr("Progresso"), HORIZONTAL_ALIGNMENT_LEFT, 300, 32, TINTA)
 	draw_string(f, Vector2(-510, -236), "%d%%" % Missoes.porcento(), HORIZONTAL_ALIGNMENT_RIGHT, 470, 36, sangue)
 	var y := -186.0
-	for q: Array in [["historia", "História principal"], ["todas", "Todas as missões"], ["lados", "Secundárias"], ["dinos", "Animais no caderno"], ["sons", "Vozes gravadas"], ["lugares", "Lugares descobertos"], ["finais", "Finais vistos"]]:
+	for q: Array in [["historia", "História principal"], ["todas", "Todas as missões"], ["lados", "Secundárias"], ["dinos", "Animais no caderno"], ["fotos", "Retratos"], ["sons", "Vozes gravadas"], ["lugares", "Lugares descobertos"], ["finais", "Finais vistos"]]:
 		var c := Trofeus.conta(q[0])
 		var parte := Trofeus.parte(q[0])
 		draw_string(f, Vector2(-510, y), tr(q[1]), HORIZONTAL_ALIGNMENT_LEFT, 290, 18, TINTA)
@@ -88,7 +96,7 @@ func _resumo(f: Font) -> void:
 		draw_string(f, Vector2(-120, y), "%d%%" % int(parte * 100 + 0.001), HORIZONTAL_ALIGNMENT_RIGHT, 80, 18, sangue)
 		draw_rect(Rect2(-510, y + 9, 470, 8), Color(TINTA, 0.18))
 		draw_rect(Rect2(-510, y + 9, 470 * parte, 8), Color(0.20, 0.36, 0.16) if parte >= 0.999 else sangue)
-		y += 59
+		y += 52
 	draw_string(f, Vector2(44, -236), tr("Troféus"), HORIZONTAL_ALIGNMENT_LEFT, 300, 32, TINTA)
 	y = -188.0
 	for id: String in Trofeus.LISTA:

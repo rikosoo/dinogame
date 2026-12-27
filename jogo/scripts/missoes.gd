@@ -121,6 +121,9 @@ const LISTA := {
 	"teatro": {"nome": "Teatro de Sombras", "pista": Teatro.MAQUINA,
 		"fim": "Oito crianças saíram da mata. Cecília ficou girando a manivela.",
 		"passos": ["Ache as quatro figuras de papel que as crianças esconderam em volta do lençol.", "Ponha as figuras na máquina, na ordem do cartaz.", "Este Dilofossauro perdeu o medo de lanterna. Segure a manivela e vire a sombra grande para ele, três vezes.", "Há uma sombra no lençol que não é de papel. Veja quem está atrás dele.", "Decida, na máquina: leve a figura grande ou deixe a sombra ali."]},
+	"retratos": {"nome": "O Álbum de Otto", "pista": Retratos.LUGAR,
+		"fim": "Treze retratos. O álbum que Otto não terminou está no seu caderno.",
+		"passos": ["Veja o esconderijo de lona ao lado da campina.", "Fotografe 3 animais diferentes: segure o botão direito e clique com o esquerdo. Há Triceratops logo ali.", "Fotografe 8 animais diferentes. No caderno, a página de cada um diz onde procurar.", "Complete os 13 retratos. O que falta está no caderno."]},
 	"sacos": {"nome": "Cabeça Dura", "pista": Sacos.RASGADO,
 		"fim": "Zélia voltou onze quintas-feiras seguidas. Ninguém acendeu fogo.",
 		"passos": ["Há um saco com paraquedas caído perto da estrada. Leia a etiqueta.", "Fique na frente de uma árvore com paraquedas e jogue uma pedra num Paquicefalossauro. Quando ele correr, saia de lado: a cabeçada derruba o saco.", "Derrube os outros sacos do mesmo jeito. São cinco árvores, e cada uma só tem um.", "Leia a etiqueta do último saco."]},
@@ -185,6 +188,7 @@ var balsa := ""                  # O Balseiro: "amarrou" a corda no sino ou "sol
 var teatro := ""                 # Teatro de Sombras: "levou" ou "deixou"
 var vento := ""                  # Contra o Vento: "soltou" ou "amarrou"
 var sacos := []                  # Cabeca Dura: as arvores que ja largaram o saco, na ordem
+var fotos := {}                  # O Album de Otto: {especie: [arquivo, estrelas]}
 var pingo := ""                  # Busca, Pingo: "preso" ou "solto"
 var minas := ""                  # O Ultimo Passo: "limpou" ou "deixou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
@@ -225,6 +229,7 @@ func zerar() -> void:
 	vento = ""
 	pingo = ""
 	sacos = []
+	fotos = {}
 	cacadores_no_mapa = []
 	itens = {}
 	parada = {}
@@ -274,6 +279,7 @@ func aplicar(v: Dictionary) -> void:
 	vento = v.get("vento", "")
 	pingo = v.get("pingo", "")
 	sacos = v.get("sacos", []).duplicate()
+	fotos = v.get("fotos", {}).duplicate(true)
 	itens = v.get("itens", {}).duplicate()
 	parada = v.get("parada", {}).duplicate()
 	floresta = v.get("floresta", {}).duplicate(true)
@@ -286,7 +292,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "pingo": pingo, "sacos": sacos.duplicate(), "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "pingo": pingo, "sacos": sacos.duplicate(), "fotos": fotos.duplicate(true), "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -412,6 +418,7 @@ func alvo(id: String) -> Vector2:
 		"minas": return [Minas.ENTRADA, Minas.CENTRO, Minas.INACIO, Minas.PEDRA, Minas.INACIO, Minas.CENTRO, Minas.ENTRADA][p]
 		"teatro": return [Teatro.MAQUINA, Teatro.MAQUINA, Teatro.MAQUINA, Vector2.INF if Teatro.espera_ver else Teatro.ATRAS, Teatro.MAQUINA][p]
 		"sacos": return Sacos.RASGADO if p == 0 else Sacos.ONDE[sacos.back()] if p == 3 and not sacos.is_empty() else Sacos.perto
+		"retratos": return Retratos.alvo(p)
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO
 		"travessia": return Mundo.MIRANTE

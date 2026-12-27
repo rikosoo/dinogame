@@ -41,6 +41,7 @@ var _troncos: Array[Vector2] = []
 var lugares := Lugares.new()
 var fauna := Fauna.new()
 var cabecas := Cabecas.new()
+var retratos := Retratos.new()                   # a secundaria O Album de Otto
 var sacos := Sacos.new()                         # a secundaria Cabeca Dura
 var licoes := Licoes.new()
 var marcado := false             # o abrigo foi escolhido numa estaca
@@ -308,6 +309,7 @@ func _ready() -> void:
 	add_child(cabecas)
 	cabecas.montar(self)
 	sacos.montar(self)
+	retratos.montar(self)
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
@@ -462,7 +464,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q)
+	return Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}
@@ -692,6 +694,7 @@ func levando() -> Array:
 	t.append_array(lugares.minas.levando())
 	t.append_array(lugares.teatro.levando())
 	t.append_array(sacos.levando())
+	t.append_array(retratos.levando())
 	return t
 
 ## O posto no meio do campo: e preciso atravessar o territorio do T. rex para chegar nele.
@@ -758,6 +761,7 @@ func _repor_mundo(e: Dictionary) -> void:
 	lugares.teatro.repor()
 	cabecas.repor()
 	sacos.repor()
+	retratos.repor()
 	licoes.repor()
 
 ## Continua uma partida guardada, no ultimo ponto seguro.
@@ -1120,6 +1124,7 @@ func renascer() -> void:
 	lugares.teatro.repor()
 	cabecas.repor()
 	sacos.repor()
+	retratos.repor()
 	licoes.repor()
 	_rex.recolher()
 	_caindo = false
@@ -1175,6 +1180,7 @@ func _physics_process(dt: float) -> void:
 	_brotar(dt, p)
 	cabecas.vigiar(dt, p)
 	sacos.vigiar(dt, p)
+	retratos.vigiar(p)
 	licoes.vigiar(dt, p)
 	if _caindo:
 		return

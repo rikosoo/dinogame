@@ -24,6 +24,7 @@ static func conta(id: String) -> Array:
 		"lados": return _feitas(_missoes(false))
 		"todas": return _feitas(_missoes(null))
 		"dinos": return [Caderno.ORDEM.filter(func(e: String) -> bool: return Caderno.nivel(e) == 3).size(), Caderno.ORDEM.size()]
+		"fotos": return [Missoes.fotos.size(), Caderno.ORDEM.size()]
 		"sons": return [Mochila.fitas().size(), Mochila.FITAS.size()]
 		"lugares": return [Mundo.LUGARES.keys().filter(func(l: String) -> bool: return conhece(l)).size(), Mundo.LUGARES.size()]
 		"finais": return [Missoes.finais.size(), Missoes.FINAIS.size()]

@@ -449,3 +449,10 @@ d=1.6; a=sum(np.where(t(d)>=q,np.exp(-np.maximum(0,t(d)-q)*26),0)*g for q,g in((
 d=2.2; x=t(d); b=np.where(x>=.45,np.exp(-np.maximum(0,x-.45)*5),0); save("conteiner_fecha",rev(bp(np.sin(2*np.pi*np.cumsum(180+260*x)/R)*np.abs(nz(d)),200,3000)*np.interp(x,[0,.1,.42,.46,d],[0,.4,.8,0,0])+b*(lp(nz(d),260)*2+sum(np.sin(2*np.pi*q*x)*g for q,g in((61,1.4),(118,1),(243,.6),(517,.3))))+np.where(x>=.95,np.exp(-np.maximum(0,x-.95)*30),0)*bp(nz(d),900,4000),1.6,.35),.95)
 def dalva(s,v=135): a=fala(s,62,v,"pt-br+f4"); return rev(np.tanh(bp(a/np.abs(a).max(),320,3000)*2.4),.7,.22)
 for k,f in enumerate(["Não corre! Joga uma pedra!","Isso! De pedra em pedra! Leva ele pro contêiner!","Agora lá dentro! Joga lá dentro!"]): save(f"dalva_{k+1}",dalva(f),.8)
+# ---- album ----
+# o obturador da camera de Otto: o espelho sobe, a cortina corre, e o filme avanca
+rng=np.random.default_rng(38)
+d=.75; x=t(d); a=np.zeros(len(x))
+for q,g,k in ((.01,1,70),(.075,.8,85)): y=np.maximum(0,x-q); a+=(x>=q)*(bp(nz(d),900,6500)*1.3+.5*np.sin(2*np.pi*1450*y)+.4*np.sin(2*np.pi*410*y))*np.exp(-y*k)*g
+for k in range(11): y=np.maximum(0,x-.25-k*.031); a+=(x>=.25+k*.031)*bp(nz(d),1800,6000)*np.exp(-y*190)*.28
+save("obturador",rev(a,.3,.08),.8)

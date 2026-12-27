@@ -18,6 +18,10 @@ var alvo: Pegavel               # o que da para pegar agora
 var chamado := ""               # ultima voz ouvida, que ainda da para gravar
 var observado := ""
 var inteiro := 0.0              # quanto do corpo dele cabe na imagem, 0..1
+var grande := 0.0               # e quanto da imagem ele ocupa
+var retrato := {}               # a ultima foto, para a interface: {especie, estrelas, textura, t}
+var _qual: Vulto
+var _foto_t := -9.0
 var _visto := ""
 var _visto_em := 0
 var _chamado_t := 0.0
@@ -237,6 +241,19 @@ func _physics_process(dt: float) -> void:
 		return
 	binoculo = Input.is_action_pressed("binoculo")
 	davi.cam.zoom = binoculo
+	_foto_t -= dt
+	if retrato:
+		retrato.t -= dt
+		if retrato.t < 0:
+			retrato = {}
+	if binoculo and Retratos.tem_camera() and Input.is_action_just_pressed("usar"):
+		fotografar()
+	if not binoculo or not Retratos.tem_camera():
+		if davi.cam._perto <= 0:
+			davi.cam.lente = Retratos.LENTES[0]
+	elif Input.is_action_just_pressed("item_mais") or Input.is_action_just_pressed("item_menos"):      # a roda abre e fecha o zoom
+		var k := Retratos.LENTES.find(davi.cam.lente) + (1 if Input.is_action_just_pressed("item_mais") else -1)
+		davi.cam.lente = Retratos.LENTES[clampi(k, 0, Retratos.LENTES.size() - 1)]
 	_procurar()
 	if ponto:
 		if Input.is_action_pressed("pegar"):
@@ -258,10 +275,11 @@ func _physics_process(dt: float) -> void:
 		if Input.is_action_just_pressed("item%d" % (i + 1)):
 			Mochila.escolher(Mochila.ORDEM[i])
 			mirando = false
-	if Input.is_action_just_pressed("item_mais"):
+	var roda := not (binoculo and Retratos.tem_camera())
+	if roda and Input.is_action_just_pressed("item_mais"):
 		Mochila.girar(1)
 		mirando = false
-	if Input.is_action_just_pressed("item_menos"):
+	if roda and Input.is_action_just_pressed("item_menos"):
 		Mochila.girar(-1)
 		mirando = false
 	_usar(dt)
@@ -410,6 +428,41 @@ func _pegar() -> void:
 		"curativo": _explicar("curativo", "Ferido, fique parado e segure o botão esquerdo.")
 	alvo = null
 
+## O que se disse da ultima foto ja saiu da tela.
+func sem_recado() -> bool:
+	return _foto_t < -3.8 or not Retratos.tem_camera()
+
+## Um clique com o binoculo no rosto. O barulho e pequeno, mas quem esta do lado escuta.
+func fotografar() -> void:
+	if _foto_t > 0 or davi.cam._perto < 0.6:
+		return
+	_foto_t = 1.2
+	_tocar("obturador", -6)
+	Ruido.emitir(davi.global_position, 7.0)
+	_observar(0.0)
+	if observado == "":
+		dica.emit(tr("Nenhum animal na foto. Ponha ele no meio da imagem."))
+		return
+	var e := observado
+	var v := _qual
+	var costas := v.frente().dot((davi.cam.global_position - v.global_position).normalized()) < -0.35
+	var n := Retratos.nota(inteiro, grande, costas)
+	var cortado := inteiro < 0.9
+	var img: Image = await Retratos.revelar(davi.cam, v)
+	if img == null or not is_inside_tree():
+		return
+	var nova: bool = not Missoes.fotos.has(e)
+	if not Retratos.guardar(e, img, n):
+		dica.emit(tr("A foto que você já tem de %s é melhor. Ficou com ela.") % Caderno.PAGINAS[e][0])
+		return
+	retrato = {"especie": e, "estrelas": n, "textura": Retratos.foto(e), "t": 4.5}
+	if nova:
+		Caderno.observar(e, maxf(0.15 * n, Caderno.NIVEIS[0] - Caderno.visto[e]))
+	if Missoes.passo[Retratos.MISSAO] < 4 and Retratos.conferir():
+		_tocar("elite", -8)
+		return
+	dica.emit(tr("Foto perfeita.") if n == 3 else tr("Cortou um pedaço. Gire a roda do mouse para abrir a imagem.") if cortado else tr("Ele está de costas. De frente ou de lado vale mais uma estrela.") if costas else tr("Corpo inteiro, mas pequeno. Aproxime com a roda do mouse."))
+
 ## O animal a vista, ou o que estava ha pouco.
 func visto_agora() -> String:
 	_observar(0.0)
@@ -475,6 +528,7 @@ func _na_frente(de: Vector3, ate: Vector3) -> Dictionary:
 func _observar(dt: float) -> void:
 	observado = ""
 	inteiro = 0.0
+	grande = 0.0
 	var qual: Vulto = null
 	var c := davi.cam
 	var melhor := 0.985 if binoculo else 0.90
@@ -488,16 +542,18 @@ func _observar(dt: float) -> void:
 		if d.length() > longe or k < melhor:
 			continue
 		var h := _na_frente(c.global_position, p)
-		if h and h.position.distance_to(p) > 2.5 * v.scale.x + 0.5:
+		if h and not v.is_ancestor_of(h.collider) and h.position.distance_to(p) > 2.5 * v.scale.x + 0.5:
 			continue
 		melhor = k
 		observado = v.especie
 		qual = v
+	_qual = qual
 	if observado != "":
 		_visto = observado
 		_visto_em = Time.get_ticks_msec()
 		var e := enquadrado(qual)
 		inteiro = e.x
+		grande = e.y
 		# o corpo inteiro e grande na imagem enche em 3 s; so um pedaco, em 10
 		var k := e.x * e.x * lerpf(0.35, 1.0, e.y)
 		Caderno.observar(observado, dt * (lerpf(1.0 / 10.0, 1.0 / 3.0, k) if binoculo else lerpf(1.0 / 28.0, 1.0 / 8.0, k)))

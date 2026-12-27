@@ -268,6 +268,43 @@ func _foto(n: String) -> void:
 					k._no_tronco()
 					s._bateu(1)
 				await get_tree().create_timer(0.35 if n == "sac_vem" else 0.6).timeout
+		"ret_varal", "ret_lona", "ret_clique", "ret_pagina", "ret_falta", "ret_resumo":
+			campo.fauna.ligados = false
+			var o := Retratos.LUGAR
+			Missoes.passo["retratos"] = 0 if n in ["ret_varal", "ret_lona"] else 1
+			Missoes.seguida = "retratos"
+			campo.retratos.repor()
+			var k := campo.lugares.chifres.macho
+			if n == "ret_varal":
+				_por(o.x + 1.4, o.y + 7.4, 0.15, -0.02, true)
+			elif n == "ret_lona":
+				_por(o.x + 4.6, o.y + 0.6, 1.35, -0.14, true)
+			else:
+				k.set_physics_process(false)
+				k.colocar(k.global_position, Vector3(o.x + 3.2, 0, o.y - 1.0))
+				k.rotation.y += 0.85
+				k.reset_physics_interpolation()
+				_por(o.x + 3.2, o.y - 1.0, 0, 0, true)
+				var d := campo.davi
+				var olha := k.global_position + Vector3.UP * k.centro() - d.global_position - Vector3.UP * 1.64
+				d.cam.yaw = atan2(-olha.x, -olha.z)
+				d.cam.pitch = atan2(olha.y, Vector2(olha.x, olha.z).length())
+				Input.action_press("binoculo")
+				d.cam.lente = 34.0
+				d.ferramentas.set_physics_process(false)
+				d.ferramentas.binoculo = true
+				d.cam.zoom = true
+				d.cam._perto = 1.0
+				d.cam._lente = 34.0
+				for i in 4:
+					await get_tree().process_frame
+				await d.ferramentas.fotografar()
+				print("estrelas ", Missoes.fotos, " ", d.ferramentas.inteiro, " ", d.ferramentas.grande)
+				if n in ["ret_pagina", "ret_falta", "ret_resumo"]:
+					_ui._legenda.visible = false
+					_ui.pagina.i = -1 if n == "ret_resumo" else Caderno.ORDEM.find("triceratops" if n == "ret_pagina" else "trex")
+					_ui.pagina.visible = true
+					_ui.pagina.queue_redraw()
 		"i_alicate":
 			Missoes.passo["gigante"] = 1
 			campo.fauna.ligados = false

@@ -341,6 +341,27 @@ func _desenhar_aneis() -> void:
 func _dica(t: String) -> void:
 	legendar(t, 5.0)
 
+## Com a camera de Otto: o convite para clicar, as estrelas que este bicho ja tem e a foto que acabou de sair.
+func _desenhar_camera(fe: Ferramentas, tela: Vector2, osso: Color) -> void:
+	if not Retratos.tem_camera():
+		return
+	var ouro := Color(0.95, 0.72, 0.36)
+	_escreve(Vector2(tela.x / 2 - 400, 34), tr("Botão esquerdo: fotografar      Roda do mouse: zoom") + "      " + tr("%d de %d") % [Retratos.quantos(), Caderno.ORDEM.size()], 16, osso, 800.0)
+	if fe.observado != "":
+		for i in 3:
+			Retratos.estrela(_itens, Vector2(tela.x / 2 - 24 + i * 24, 56), 9, ouro if i < Retratos.estrelas(fe.observado) else Color(osso, 0.28))
+	if fe.retrato:
+		var t: float = fe.retrato.t
+		var k := clampf(t * 2.0, 0, 1)
+		_itens.draw_set_transform(Vector2(tela.x * 0.135, tela.y * 0.40 + 26 * smoothstep(0.35, 0.0, 4.5 - t)), -0.05)
+		_itens.draw_rect(Rect2(-124, -92, 248, 206), Color(0.86, 0.83, 0.74, k))
+		if fe.retrato.textura:
+			_itens.draw_texture_rect(fe.retrato.textura, Rect2(-114, -82, 228, 157), false, Color(1, 1, 1, k))
+		_itens.draw_string(ThemeDB.fallback_font, Vector2(-112, 101), Caderno.PAGINAS[fe.retrato.especie][0], HORIZONTAL_ALIGNMENT_LEFT, 160, 14, Color(0.17, 0.13, 0.10, k))
+		for i in 3:
+			Retratos.estrela(_itens, Vector2(64 + i * 20, 95), 8, Color(0.70, 0.42, 0.06, k) if i < fe.retrato.estrelas else Color(0.17, 0.13, 0.10, 0.2 * k))
+		_itens.draw_set_transform(Vector2.ZERO)
+
 func _escreve(p: Vector2, t: String, tam: int, c: Color, larg := 400.0) -> void:
 	var f := ThemeDB.fallback_font
 	_itens.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_CENTER, larg, tam, 5, Color(0, 0, 0, c.a * 0.8))
@@ -590,7 +611,8 @@ func _desenhar_itens() -> void:
 	if fe.progresso > 0:
 		_itens.draw_arc(tela / 2, 22, -PI / 2, -PI / 2 + TAU * fe.progresso, 32, osso, 4, true)
 	if fe.binoculo:
-		if fe.observado != "":
+		_desenhar_camera(fe, tela, osso)
+		if fe.observado != "" and fe.sem_recado():
 			var e := fe.observado
 			var y := tela.y * 0.90
 			_escreve(Vector2(tela.x / 2 - 200, y), "%s   %d%%" % [Caderno.PAGINAS[e][0] if Caderno.nivel(e) > 0 else tr("Observando..."), Caderno.visto[e] * 100], 17, osso)
