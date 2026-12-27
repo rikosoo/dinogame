@@ -124,6 +124,14 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **Enquanto Ela Come** (secundária): perto do portão da aldeia, depois de cuidar de Caio, uma corda desce à Garganta. Um T. rex faminto fecha a única passagem, com Rosa e Abílio presos do outro lado, e só sai dali por comida. Escolha a isca: o Velho, um Parassaurolofo cego que segue o sino de madeira (clique toca, ele anda até onde você tocou, e precisa ser acalmado na entrada), ou o Dilofossauro, que persegue quem leva carne (clique solta). Deixe a isca na pedra manchada, abaixe-se atrás das rochas e passe enquanto ela mastiga: quando o som para, ela levanta a cabeça e vê quem se mexe. A primeira vez é um aviso. Na volta, os dois seguem Davi e param sozinhos. A escolha muda a conversa final e o que fica ao lado da corda. Testes: `isca`, `isca velho`, `isca ruim` e `isca jogo`.
 
+**O Lado Dela** (secundária): no começo da Estrada Reta, a leste, depois de passar pela estrada. Ligue o painel 1 e as luzes mostram a T. rex do seu lado da cerca. Vá de capim em capim até o painel 2, corra para o abrigo, toque a sineta e feche o portão quando ela entrar. Prêmio: um atalho da estrada para a cidade.
+
+**Eles Ouvem o Motor** (secundária): um rádio no norte da cidade, depois da mesa da Gênesis. Ache três fusíveis, ligue o gerador, corra para a cabana e segure as trancas enquanto ouve a fita de Heitor. Saia andando enquanto o motor distrai os Deinonychus. Prêmio: o mapa marca as tarefas da floresta que faltavam.
+
+**O Ninho Vazio** (secundária): placa CHOCADEIRA perto do portão da aldeia, depois de cuidar de Caio. O ovo esfria nos braços e o vapor das fendas o aquece. Chegue agachado ao ninho quando o Tricerátopo estiver comendo e fique parado depois. Prêmio: o troféu Crista Branca e um filhote na aldeia.
+
+Testes das três: `mata cercado`, `mata motor`, `mata especie`, `mata ruim1` a `ruim3`, `mata jogo1` a `jogo3`. Fotos: `mat_...`.
+
 **A Última Migração** (secundária): Íris está numa barraca perto do Mirante Velho e conta os animais há onze anos. Pegue a câmera, desça ao vale e ache três postos, fotografe três espécies e identifique três pegadas, em qualquer ordem (as anotações do primeiro posto ensinam a ler o chão). Passe agachado pelo capim alto do Carnotauro e suba antes do pôr do sol. Lá em cima não há tarefa, relógio nem perigo: a névoa abre, 38 animais atravessam o vale e, parado, a tela fica limpa. Fique o quanto quiser; dá para voltar depois. O caderno de Íris marca no mapa onde cada animal costuma estar. Testes: `migracao`, `migracao barraca` e `migracao jogo`.
 
 **Coisas para olhar de perto**: fotografias, fichas, cartas, desenhos no papel e na parede abrem numa tela com zoom (roda do mouse). Há registros em todos os mapas, móveis para revistar na cidade e postes azuis de ponto seguro. **O gravador nunca se perde**, nem no primeiro ataque. Teste: `achados`.

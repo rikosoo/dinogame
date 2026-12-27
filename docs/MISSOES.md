@@ -118,7 +118,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).
 
-## Próximas secundárias (pedidas)
-1. **A cerca rompida**: dois painéis para religar a cerca; ao ligar o primeiro, Davi descobre que está do mesmo lado do T. rex. Libera um atalho seguro.
-2. **O sinal perdido**: três fusíveis numa estação de rádio; o gerador atrai os velocirraptores. Precisa de um ângulo novo, porque já há fusíveis e torres no jogo.
-3. **O último ovo**: levar um ovo do laboratório até a área de reprodução, guardada por um Tricerátopo. Precisa ser diferente de O Ovo Perdido.
+## As três da mata (feitas)
+- **O Lado Dela**: a cerca rompida. O primeiro painel acende as luzes e mostra que ela estava do lado de Davi. O painel não a prende: é a sineta da comida que a chama para dentro. Libera o atalho para a cidade.
+- **Eles Ouvem o Motor**: o sinal perdido. O gerador que matou a equipe de Heitor vira a rota de fuga: enquanto ele ronca, os Deinonychus não ouvem mais nada. O mapa dele marca as tarefas da floresta que faltavam.
+- **O Ninho Vazio**: o último ovo. Diferente de O Ovo Perdido, aqui o inimigo é o frio: o ovo só vive perto do vapor. O Tricerátopo guardava um ninho vazio, de uma espécie que não é a dele.

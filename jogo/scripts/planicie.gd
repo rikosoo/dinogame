@@ -108,6 +108,7 @@ func _ready() -> void:
 	vento.montar(self)
 	patio.montar(self)
 	Carga.montar(self)
+	Cercado.montar(self)
 	repor()
 
 ## Fim de tarde seco: sol baixo a oeste e poeira no ar.
@@ -390,6 +391,8 @@ func alvo(id: String) -> Vector2:
 		return patio.alvo()
 	if id == Carga.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
 		return Carga.ONDE + Vector2(-2.6, -2.4)
+	if id == Cercado.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
+		return Cercado.ONDE
 	if id != missao:
 		return Vector2.INF
 	match Missoes.passo[id]:

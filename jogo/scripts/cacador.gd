@@ -219,7 +219,7 @@ func _rondar(dt: float) -> void:
 		ir(a, dados.ronda)
 		return
 	if rota[i].size() > 2:                    # chegou na carcaca: come
-		agir("Baixar", "mastiga", 2)
+		agir(_gesto(["Baixar"]), "mastiga", 2)
 		_parada = 1.0
 		if randf() < 0.6:
 			return

@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta), 28 garganta (secundaria, sai da aldeia)
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta), 28 garganta (secundaria, sai da aldeia), 29 patio da cerca, 30 estacao do morro, 31 vale das fendas (secundarias)
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5, 7, 8, 5]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -201,13 +201,13 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca, Cercado, Motor, Ultima][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	if Bonde.ONDE.has(qual_cena) and not _demo:
 		cena.bonde = Bonde.criar(cena, cena.lugares if cena is Campo else cena.l, qual_cena)
 		cena.bonde.pediu.connect(_embarcar)
-	if qual_cena in [5, 8, 9, 12] and Missoes.feita("estrada") and not (Missoes.achada("vento") and Missoes.achada("pingo") and Missoes.achada("carga") and Missoes.achada("isca")):      # quem ja passou da estrada tambem fica sabendo
+	if qual_cena in [5, 8, 9, 12] and Missoes.feita("estrada") and not (Missoes.achada("vento") and Missoes.achada("pingo") and Missoes.achada("carga") and Missoes.achada("isca") and Missoes.achada("cercado") and Missoes.achada("motor") and Missoes.achada("especie")):      # quem ja passou da estrada tambem fica sabendo
 		var esta := cena
 		get_tree().create_timer(14.0, false).timeout.connect(func() -> void:
 			if is_instance_valid(esta) and cena == esta:
@@ -218,7 +218,13 @@ func abrir() -> void:
 				elif not Missoes.achada("carga"):
 					Carga.chamar(esta)
 				elif not Missoes.achada("isca") and Missoes.feita("caio"):
-					Isca.chamar(esta))
+					Isca.chamar(esta)
+				elif not Missoes.achada("cercado"):
+					Cercado.chamar(esta)
+				elif not Missoes.achada("especie") and Missoes.feita("caio"):
+					Ultima.chamar(esta)
+				elif not Missoes.achada("motor") and Missoes.feita("mesa"):
+					Motor.chamar(esta))
 	if not _demo:
 		Paradas.criar(cena, cena.lugares if cena is Campo else cena.get("l"), qual_cena)
 	_acender()
@@ -242,7 +248,7 @@ func abrir() -> void:
 			cena.continuar(Missoes.partida)
 		else:
 			cena.guardar()
-	elif cena is Passagem and not cena is Luzes and not cena is Chamada and not cena is Carga and not cena is Isca:
+	elif cena is Passagem and not cena is Luzes and not cena is Chamada and not cena is Carga and not cena is Isca and not cena is Mata:
 		if Missoes.partida.get("cena", -1) == qual_cena:
 			cena.continuar(Missoes.partida)
 		else:
@@ -290,6 +296,9 @@ func abrir() -> void:
 		26: ui.abrir("", "Vinte e Três Nomes", "Eles vão até o sino. Ande enquanto ele toca.", false)
 		27: ui.abrir("", "Carga Viva", "O filhote chora quando o caminhão sacode. A mãe segue o choro.", false)
 		28: ui.abrir("", "Enquanto Ela Come", "Ela só olha para a comida. Quando a mastigação parar, não se mexa.", false)
+		29: ui.abrir("", "O Lado Dela", "A cerca só protege quem está do lado certo.", false)
+		30: ui.abrir("", "Eles Ouvem o Motor", "Agachado, eles não escutam você. O motor, a mata inteira escuta.", false)
+		31: ui.abrir("", "O Ninho Vazio", "O ovo esfria nos seus braços. O vapor das fendas o mantém vivo.", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -380,6 +389,23 @@ func _fim() -> void:
 		await ui.escurecer(1.5)
 		Mochila.guardar()
 		qual_cena = 27
+		abrir()
+	elif cena.eventos.has("vai"):             # para uma secundaria da mata, ou pelo atalho que uma delas abriu
+		await ui.escurecer(1.5)
+		Mochila.guardar()
+		var para: int = cena.eventos.vai
+		if para < 29:
+			Missoes.guardar_partida({})
+		qual_cena = para
+		abrir()
+	elif cena is Mata:
+		await ui.escurecer(1.5)
+		var de: Array = {29: [7, Cercado.ONDE + Vector2(-2.0, 2.4)], 30: [8, Motor.ONDE + Vector2(-1.8, 1.6)], 31: [5, Ultima.ONDE + Vector2(0.6, 2.4)]}[qual_cena]
+		var la: Dictionary = Missoes.partida if Missoes.partida.get("cena", -1) == de[0] else {"cena": de[0]}
+		la["seguro"] = de[1]
+		la["mochila"] = Mochila.copia()
+		Missoes.guardar_partida(la)
+		qual_cena = de[0]
 		abrir()
 	elif cena.eventos.has("garganta"):
 		await ui.escurecer(1.5)
@@ -645,7 +671,7 @@ func _mapa(abrir_: bool) -> void:
 
 ## Por que nao da para viajar agora; vazio se da.
 func _nao_viaja() -> String:
-	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is Luzes or cena is Migracao or cena is Chamada or cena is Carga or cena is Isca or cena is AreaTeste or not Viagem.chegou(0):
+	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is Luzes or cena is Migracao or cena is Chamada or cena is Carga or cena is Isca or cena is Mata or cena is AreaTeste or not Viagem.chegou(0):
 		return "Daqui ainda não dá para viajar."
 	if cena.davi.morto or not cena.davi.controle or _viajando:
 		return "Agora não dá para viajar."

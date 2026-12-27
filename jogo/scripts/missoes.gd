@@ -133,6 +133,15 @@ const LISTA := {
 	"carga": {"nome": "Carga Viva", "pista": Vector2.INF,
 		"fim": "Ela nunca correu atrás de você. Correu atrás do que era dela.",
 		"passos": ["Há um caminhão parado no começo da Estrada Reta. Alguma coisa chora dentro dele.", "Ligue o motor.", "Leve o caminhão pela estrada velha. O filhote chora quando você bate ou passa em buraco, e a mãe segue o choro.", "O motor morreu na ponte. Fique quieto, espere ela empurrar e pegue no tranco.", "Leve o filhote até a clareira e pare o caminhão.", "Abra o baú.", "Apague os faróis e fique quieto. Ela quer ver quem está no banco.", "Leia o caderno que caiu do porta-luvas."]},
+	"cercado": {"nome": "O Lado Dela", "pista": Vector2.INF,
+		"fim": "Ela está do lado de dentro. À noite, encosta a cabeça na grade.",
+		"passos": ["A cerca de contenção da Estrada Reta caiu. Siga a cerca, a leste, no começo da estrada.", "Veja o portão arrancado.", "Religue o painel 1, a oeste.", "Religue o painel 2, a leste. Vá de caixa em caixa.", "Chegue ao abrigo, no meio do pátio.", "Toque a sineta da comida e espere ela entrar no cercado. Depois feche o portão.", "Saia pela placa. O atalho para a cidade está aberto."]},
+	"motor": {"nome": "Eles Ouvem o Motor", "pista": Vector2.INF,
+		"fim": "Heitor marcou onde ainda havia gente. O motor roncou até secar.",
+		"passos": ["Um rádio, no norte da cidade, repete a voz de um homem. Siga o sinal.", "Siga a luz vermelha da torre até a cabana.", "Ache os três fusíveis. A equipe caiu perto das trilhas.", "Ponha os fusíveis no painel, ao lado da cabana.", "Ligue o gerador e corra para a cabana.", "Ouça a gravação e segure as trancas das janelas.", "Pegue o mapa e saia andando, enquanto o motor os distrai."]},
+	"especie": {"nome": "O Ninho Vazio", "pista": Vector2.INF,
+		"fim": "Uma crista branca corre na beira da aldeia. O Tricerátopo nunca vai longe.",
+		"passos": ["Há uma luz acesa na chocadeira velha, perto do portão da aldeia.", "Leia a ficha ao lado do último ovo.", "Pegue o ovo.", "Leve o ovo de fenda em fenda até o ninho. Ele esfria longe do vapor.", "Afaste-se do ninho devagar.", "Fique parado. Ele quer cheirar o ovo.", "Siga a trilha atrás do ninho, de volta à aldeia."]},
 	"isca": {"nome": "Enquanto Ela Come", "pista": Vector2.INF,
 		"fim": "Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.",
 		"passos": ["Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.", "Siga a trilha para o norte e veja o que fecha a passagem.", "Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.", "Saia de perto da pedra e se abaixe atrás das rochas, a oeste.", "Passe enquanto ela come. Quando a mastigação parar, não se mexa.", "Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.", "Suba pela corda."]},
@@ -432,7 +441,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

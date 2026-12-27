@@ -73,6 +73,7 @@ func _ready() -> void:
 	_o_correio()
 	_a_praca()
 	_na_rua()
+	Motor.montar(self)
 	_mato()
 	_porta_da_escola()
 	portas.montar(self)
@@ -434,6 +435,8 @@ func _porta_aberta(sim: bool) -> void:
 func alvo(id: String) -> Vector2:
 	if id == Portas.MISSAO:
 		return portas.alvo()
+	if id == Motor.MISSAO and Missoes.achada(id) and not Missoes.feita(id) and Missoes.feita("mesa"):
+		return Motor.ONDE
 	if id == Chamada.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
 		return Chamada.PORTA
 	if id != missao or Missoes.passo[id] < 1 or Missoes.feita(id):

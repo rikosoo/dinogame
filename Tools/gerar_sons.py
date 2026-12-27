@@ -573,3 +573,10 @@ d=.9; x=t(d); a=sum(np.where(x>=q,np.exp(-np.maximum(0,x-q)*18),0)*g for q,g in(
 for n,(f,p,s,v) in dict(baixo=("Fala baixo. Ela não sai dali faz três dias.",60,118,"pt-br+f4"),fome=("Três dias sem comer. Ela, e nós.",22,104,"pt-br+m4"),para=("Parou. Ninguém se mexe.",60,120,"pt-br+f4"),segura=("Segura a tosse, Abílio.",60,126,"pt-br+f4"),
     sino=("Eu pus esse sino nele no dia em que ele ficou cego.",22,102,"pt-br+m4"),confiou=("Ele veio porque confiou em você.",60,112,"pt-br+f4"),irmao=("Foi esse bicho que levou o meu irmão.",60,114,"pt-br+f4"),ouve=("Escuta. O sino. O Velho ainda está lá.",22,104,"pt-br+m4")).items():
     save("isca_"+n,rev(lp(fala(f,p,s,v),5000),.8,.12),.78)
+
+# ---- motor ----
+rng=np.random.default_rng(47)
+# a ultima gravacao de Heitor, numa fita gasta
+for n,f in enumerate(("Aqui é Heitor Salles. Estação do Morro, noite doze. Sou o último.","A Gênesis perguntou se eles atacam por fome. Não. Eles atacam o barulho.","Eu liguei o motor para pedir socorro. Matei três pessoas com isso.","Marquei no mapa todos os lugares onde ainda tem gente. Está atrás do rádio.","Se você ligou isto, eles já estão aí. Deixe o motor roncar e saia andando.")):
+    a=fala(f,30,118,"pt-br+m5"); a=bp(a/np.abs(a).max(),280,2900)
+    save(f"mot_{n+1}",rev(np.tanh(a*2.2)+bp(nz(len(a)/R),500,3500)[:len(a)]*.05,.5,.12),.78)

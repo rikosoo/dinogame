@@ -61,6 +61,9 @@ func _ready() -> void:
 	if a[1].begins_with("ves_"):
 		await _vespera(a)
 		return
+	if a[1].begins_with("mat_"):
+		await _mata(a)
+		return
 	if a[1].begins_with("isc_"):
 		await _isca(a)
 		return
@@ -1713,6 +1716,73 @@ func _dinos(a: PackedStringArray) -> void:
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 		for v: Vulto in novos:
 			v.queue_free()
+	get_tree().quit()
+
+## As tres secundarias da mata. Uma cena por vez: "mat_c_...", "mat_m_...", "mat_e_..." e as entradas "mat_x_...".
+func _mata(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	if a[1].begins_with("mat_x_"):
+		for id: String in ["caio", "estrada", "mesa"]:
+			Missoes.passo[id] = Missoes.total(id)
+		if a[1] == "mat_x_filhote":
+			Missoes.passo["especie"] = Missoes.total("especie")
+		var v: Regiao = Planicie.new() if a[1] == "mat_x_cerca" else Cidade.new() if a[1] == "mat_x_radio" else Aldeia.new()
+		add_child(v)
+		var e: Vector2 = {"mat_x_cerca": Cercado.ONDE, "mat_x_radio": Motor.ONDE, "mat_x_chocadeira": Ultima.ONDE, "mat_x_filhote": Ultima.ONDE}[a[1]]
+		var o := e + (Vector2(-4.5, 3.5) if a[1] == "mat_x_radio" else Vector2(-0.5, 6.5))
+		v.davi.reviver(v._em(o, 0.05), atan2(-(e.x - o.x), -(e.y - o.y)))
+		for i in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + a[1] + ".png")
+		get_tree().quit()
+		return
+	var c: Mata = Cercado.new() if a[1].begins_with("mat_c") else Motor.new() if a[1].begins_with("mat_m") else Ultima.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, onde, olha para, levanta o olhar]
+		var q: Array = {"mat_c_rombo": [1, Vector2(1, 15), Cercado.ROMBO, 0.08], "mat_c_rex": [3, Vector2(-23, 3.4), Vector2(-9, 5), 0.10], "mat_c_abrigo": [5, Cercado.ABRIGO + Vector2(-0.4, 0.9), Vector2(0, 0), -0.03], "mat_c_grade": [6, Vector2(2.5, 7.5), Vector2(1, -5), 0.12],
+			"mat_m_torre": [1, Vector2(4, -8), Motor.CABANA, 0.10], "mat_m_corpo": [2, Motor.FUSIVEIS[0] + Vector2(2.4, 2.4), Motor.FUSIVEIS[0], -0.22], "mat_m_janela": [5, Motor.CABANA + Vector2(0.4, 0.2), Motor.CABANA + Vector2(3, 0), 0.0], "mat_m_motor": [4, Motor.GERADOR + Vector2(3, 8), Motor.GERADOR, 0.0],
+			"mat_e_ovo": [2, Ultima.LAB + Vector2(0.7, 1.7), Ultima.LAB + Vector2(0, -1.2), -0.12], "mat_e_fenda": [3, Vector2(-7, 42), Ultima.FENDAS[0], 0.0], "mat_e_ninho": [3, Vector2(5, -33), Ultima.NINHO, 0.02], "mat_e_nasce": [6, Ultima.NINHO + Vector2(-1.2, 4.6), Ultima.NINHO + Vector2(0.6, 0.5), -0.10]}[n]
+		Missoes.passo[c.missao] = q[0]
+		c.repor()
+		c.davi.reviver(c._em(q[1], 0.05), 0)
+		c.davi.cam.yaw = atan2(-(q[2].x - q[1].x), -(q[2].y - q[1].y))
+		c.davi.cam.pitch = q[3]
+		if n == "mat_c_rex":
+			for l: Array in c._luzes[-1.0]:
+				l[0].light_energy = 2.4
+			c.bicho.visible = true
+			c.bicho.colocar(c._em(Vector2(-10.5, 5.2)), c._em(q[1]))
+			c.bicho.agir("Rugir")
+		elif n == "mat_c_grade":
+			c._sobe = 0.0
+			c._portao.position.y = c.altura(0, 0)
+			c.bicho.visible = true
+			c.bicho.colocar(c._em(Vector2(0.5, -5)), c._em(q[1]))
+		elif n in ["mat_m_janela", "mat_m_motor"]:
+			for k in c.bichos.size():
+				var b: Vulto = c.bichos[k]
+				b.visible = true
+				var o: Vector2 = Motor.CABANA + Vector2(4.6 + k * 0.4, k * 1.6 - 1.6) if n == "mat_m_janela" else Motor.GERADOR + Vector2.from_angle(k * 1.6 + 0.4) * 3.4
+				b.colocar(c._em(o), c._em(Motor.CABANA if n == "mat_m_janela" else Motor.GERADOR))
+				b.agir("Alerta" if k % 2 else "Golpe")
+		elif n == "mat_e_ninho":
+			c.tri.colocar(c._em(Vector2(4, -46)), c._em(q[1]))
+			c.tri.agir("Alerta")
+		for i in 24:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
 	get_tree().quit()
 
 func _isca(a: PackedStringArray) -> void:
