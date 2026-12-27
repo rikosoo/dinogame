@@ -48,6 +48,13 @@ func _ready() -> void:
 	im.set_anchors_preset(Control.PRESET_FULL_RECT)
 	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(im)
+	var ajusta := func(_k: String) -> void:
+		ism.set_shader_parameter("brilho", Opcoes.v.brilho)
+		ism.set_shader_parameter("contraste", Opcoes.v.contraste)
+		ism.set_shader_parameter("forca", Opcoes.v.filme)
+		_legenda.add_theme_font_size_override("font_size", [19, 24, 32][Opcoes.v.letra])
+	Opcoes.mudou.connect(ajusta)
+	ajusta.call_deferred("")
 	_folego.color = Color(0.85, 0.83, 0.75, 0.7)
 	add_child(_folego)
 	var g := Gradient.new()

@@ -13,6 +13,11 @@ var explica := ""
 var pausa := false              # o menu da pausa: as teclas de atalho continuam valendo
 var nota := ""                  # um aviso curto, embaixo
 var campo := LineEdit.new()
+var ajusta := Callable()        # (linha, passo): a linha muda de valor sem fechar a lista
+var arrasta := Callable()       # (linha, 0 a 1): o mouse na barra
+var volta := Callable()         # para onde o Esc leva; vazio: fecha
+var fina := false               # sempre linhas baixas, mesmo na tela inicial
+var amostra := false            # os quadros para acertar o brilho
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -33,6 +38,11 @@ func fechar() -> void:
 	pausa = false
 	nota = ""
 	explica = ""
+	ajusta = Callable()
+	arrasta = Callable()
+	volta = Callable()
+	fina = false
+	amostra = false
 	campo.visible = false
 	campo.release_focus()
 
@@ -75,12 +85,19 @@ func andar(n: int) -> void:
 	queue_redraw()
 
 func confirmar() -> void:
+	if ajusta.is_valid() and opcoes[i].size() > 2:
+		ajusta.call(i, 1)
+		return
 	visible = false
 	_feito.call(i)
 
 ## Muitas opcoes: uma linha para cada, com o detalhe a direita.
 func _baixa() -> bool:
-	return opcoes.size() > 7 and not capa
+	return fina or opcoes.size() > 7 and not capa
+
+## Onde fica a barra de uma linha que se arrasta.
+func _barra(r: Rect2) -> Rect2:
+	return Rect2(r.position + Vector2(370, r.size.y / 2 - 4), Vector2(200, 8))
 
 func _caixa(k: int) -> Rect2:
 	if _baixa():
@@ -90,12 +107,25 @@ func _caixa(k: int) -> Rect2:
 	var alto := 84.0
 	var y := size.y / 2 - opcoes.size() * alto / 2 + 30
 	if capa:                       # a esquerda, com a imagem livre a direita
-		return Rect2(70, y + k * (alto - 8) + 40, minf(760, size.x - 140) if fecha else 600.0, alto - 18)
+		var linha := minf(alto - 8, (size.y - 176) / opcoes.size())      # com oito linhas ainda cabe na tela
+		return Rect2(70, maxf(y + 40, 118) + k * linha if linha < alto - 8 else y + k * linha + 40, minf(760, size.x - 140) if fecha else 600.0, linha - 10)
 	return Rect2(size.x / 2 - 380, y + k * alto, 760, alto - 10)
 
-func rato(p: Vector2, clicou: bool) -> void:
+func rato(p: Vector2, clicou: bool, segura := false) -> void:
 	for k in opcoes.size():
 		if _caixa(k).has_point(p):
+			if arrasta.is_valid() and opcoes[k].size() > 2 and opcoes[k][2] >= 0.0:
+				var b := _barra(_caixa(k))
+				if (clicou or segura and i == k) and p.x > b.position.x - 24:
+					i = k
+					arrasta.call(k, clampf((p.x - b.position.x) / b.size.x, 0.0, 1.0))
+					return
+				if clicou:                      # no nome da barra: so escolhe a linha
+					i = k
+					queue_redraw()
+					return
+			if segura and not clicou:
+				return
 			if i != k:
 				i = k
 				queue_redraw()
@@ -105,7 +135,10 @@ func rato(p: Vector2, clicou: bool) -> void:
 
 func _draw() -> void:
 	var f := ThemeDB.fallback_font
-	if capa:
+	var capa_ := null if fina else capa
+	if fina:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.03, 0.03, 1.0 if capa else 0.9))
+	elif capa:
 		var esc := maxf(size.x / capa.get_width(), size.y / capa.get_height())
 		var t := capa.get_size() * esc
 		draw_texture_rect(capa, Rect2(size - t, t), false)
@@ -129,7 +162,7 @@ func _draw() -> void:
 		topo = -200.0
 	if nota != "":
 		draw_string(f, Vector2(0, size.y - 18), nota, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Color(0.95, 0.72, 0.36))
-	if capa:
+	if capa_:
 		draw_string(f, Vector2(70, topo - 34), titulo, HORIZONTAL_ALIGNMENT_LEFT, size.x, 54 if not fecha else 32, Color(0.92, 0.90, 0.82))
 	else:
 		draw_string(f, Vector2(0, topo - 34), titulo, HORIZONTAL_ALIGNMENT_CENTER, size.x, 32, Color(0.92, 0.90, 0.82))
@@ -137,11 +170,33 @@ func _draw() -> void:
 		var r := _caixa(k)
 		draw_rect(r, Color(0.55, 0.14, 0.09, 0.55) if k == i else Color(0.10, 0.12, 0.12, 0.8))
 		draw_rect(r, Color(0.95, 0.72, 0.36, 0.9 if k == i else 0.2), false, 1.5)
+		if opcoes[k].size() > 2:
+			draw_string(f, r.position + Vector2(18, 29), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, 340, 19, Color(0.95, 0.93, 0.86))
+			var ouro := Color(0.95, 0.80, 0.52, 0.95 if k == i else 0.7)
+			if opcoes[k][2] >= 0.0:
+				var b := _barra(r)
+				draw_rect(b, Color(0.95, 0.93, 0.86, 0.16))
+				draw_rect(Rect2(b.position, Vector2(b.size.x * opcoes[k][2], b.size.y)), ouro)
+				draw_circle(b.position + Vector2(b.size.x * opcoes[k][2], b.size.y / 2), 8, ouro)
+				draw_string(f, r.position + Vector2(570, 28), opcoes[k][1], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 588, 16, ouro)
+			else:
+				draw_string(f, r.position + Vector2(360, 28), "<" if k == i else "", HORIZONTAL_ALIGNMENT_LEFT, 20, 17, ouro)
+				draw_string(f, r.position + Vector2(376, 28), opcoes[k][1], HORIZONTAL_ALIGNMENT_CENTER, 256, 16, ouro)
+				draw_string(f, r.position + Vector2(r.size.x - 26, 28), ">" if k == i else "", HORIZONTAL_ALIGNMENT_LEFT, 20, 17, ouro)
+			continue
 		if _baixa():
 			draw_string(f, r.position + Vector2(18, 29), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, 330, 20, Color(0.95, 0.93, 0.86))
 			draw_string(f, r.position + Vector2(350, 28), opcoes[k][1], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 368, 16, Color(0.95, 0.80, 0.52, 0.85))
 			continue
-		draw_string(f, r.position + Vector2(20, 31), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 22, Color(0.95, 0.93, 0.86))
-		draw_string(f, r.position + Vector2(20, 57), opcoes[k][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 15, Color(0.95, 0.93, 0.86, 0.7))
-	if explica == "":
-		draw_string(f, Vector2(70 if capa else 0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    Enter confirma    Esc volta") if fecha else Idioma.t("{W} / {S} escolhe    Enter confirma"), HORIZONTAL_ALIGNMENT_LEFT if capa else HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))
+		draw_string(f, r.position + Vector2(20, r.size.y * 0.47), opcoes[k][0], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 22, Color(0.95, 0.93, 0.86))
+		draw_string(f, r.position + Vector2(20, r.size.y * 0.86), opcoes[k][1], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 40, 15, Color(0.95, 0.93, 0.86, 0.7))
+	if amostra:                                          # tres tons quase pretos: o primeiro deve sumir
+		for k in 3:
+			var c := pow([0.012, 0.05, 0.12][k], 1.0 / Opcoes.v.brilho)
+			c = clampf((c - 0.35) * Opcoes.v.contraste + 0.35, 0.0, 1.0)
+			draw_rect(Rect2(size.x / 2 + 346 + k * 62, size.y / 2 - 60, 58, 58), Color(c, c, c))
+		draw_multiline_string(f, Vector2(size.x / 2 + 346, size.y / 2 + 20), tr("O primeiro quadro deve quase sumir no preto, e o segundo só aparecer."), HORIZONTAL_ALIGNMENT_LEFT, 190, 14, -1, Color(0.92, 0.90, 0.82, 0.7))
+	if ajusta.is_valid():
+		draw_string(f, Vector2(0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    {A} / {D} muda    Esc volta"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))
+	elif explica == "":
+		draw_string(f, Vector2(70 if capa_ else 0, _caixa(opcoes.size()).position.y + 24), Idioma.t("{W} / {S} escolhe    Enter confirma    Esc volta") if fecha else Idioma.t("{W} / {S} escolhe    Enter confirma"), HORIZONTAL_ALIGNMENT_LEFT if capa else HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color(0.92, 0.90, 0.82, 0.6))

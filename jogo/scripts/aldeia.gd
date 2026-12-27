@@ -141,6 +141,7 @@ func _comecar() -> void:
 	vigilia.l = l
 	add_child(vigilia)
 	vigilia.montar()
+	Isca.montar(self)
 	_insetos = Kit.fonte(self, "insetos_loop", -60)
 	_insetos.play()
 	_aves.volume_db = -17
@@ -540,6 +541,8 @@ func alvo(id: String) -> Vector2:
 		return vigilia.alvo()
 	if id == "antes" and Missoes.passo[id] >= 0 and not Missoes.feita(id):
 		return pt if Missoes.passo[id] == 12 else PLACA + Vector2(2.4, 0.4)
+	if id == "isca":
+		return Isca.CORDA if Missoes.achada(id) and not Missoes.feita(id) and Missoes.feita("caio") else Vector2.INF
 	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio"]:
 		return PLACA
 	return Vector2.INF

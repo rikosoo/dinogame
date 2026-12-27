@@ -83,6 +83,7 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 - **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 19.
 - **Os Cinco de Helena** mostra o Deinonychus sem medo dele, e que a Gênesis queria chamar os animais por um som, como na missão 13.
 - **Carga Viva** mostra como a Gênesis pegava as mães: com o filhote de isca. Ela persegue o caminhão, e nunca Davi. Prepara a escolha final entre prender e soltar.
+- **Enquanto Ela Come** põe Davi no lugar da Gênesis: agora é ele quem usa um animal de isca. Quem poupa o Velho o reencontra na aldeia; quem o usa encontra só o sino.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
 
 ## As seis regiões
@@ -116,3 +117,8 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).
+
+## Próximas secundárias (pedidas)
+1. **A cerca rompida**: dois painéis para religar a cerca; ao ligar o primeiro, Davi descobre que está do mesmo lado do T. rex. Libera um atalho seguro.
+2. **O sinal perdido**: três fusíveis numa estação de rádio; o gerador atrai os velocirraptores. Precisa de um ângulo novo, porque já há fusíveis e torres no jogo.
+3. **O último ovo**: levar um ovo do laboratório até a área de reprodução, guardada por um Tricerátopo. Precisa ser diferente de O Ovo Perdido.

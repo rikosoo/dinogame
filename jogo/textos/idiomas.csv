@@ -3061,3 +3061,134 @@ Pregado na porta,Pregado na porta,Nailed to the door,Cloué sur la porte,Clavado
 Um filhote de T. rex. A mãe deve estar por perto.,Um filhote de T. rex. A mãe deve estar por perto.,A T. rex calf. Its mother must be close.,Un petit T. rex. Sa mère ne doit pas être loin.,Una cría de T. rex. Su madre debe de estar cerca.
 Segure para entrar no caminhão,Segure para entrar no caminhão,Hold to get in the truck,Maintenir pour monter dans le camion,Mantén para subir al camión
 "[rádio] — Aqui é da aldeia. Tem um caminhão parado no começo da Estrada Reta, e alguma coisa chora dentro dele.","[rádio] — Aqui é da aldeia. Tem um caminhão parado no começo da Estrada Reta, e alguma coisa chora dentro dele.","[radio] — This is the village. There's a truck parked at the start of the Straight Road, and something is crying inside it.","[radio] — Ici le village. Un camion est garé au début de la Route droite, et quelque chose pleure à l'intérieur.","[radio] — Aquí la aldea. Hay un camión parado al inicio de la Carretera recta, y algo llora dentro."
+Configurações,Configurações,Settings,Paramètres,Configuración
+"Tela, monitor, brilho, som, mouse e legendas.","Tela, monitor, brilho, som, mouse e legendas.","Display, monitor, brightness, sound, mouse and subtitles.","Affichage, écran, luminosité, son, souris et sous-titres.","Pantalla, monitor, brillo, sonido, ratón y subtítulos."
+"tela, som, mouse","tela, som, mouse","display, sound, mouse","affichage, son, souris","pantalla, sonido, ratón"
+Imagem,Imagem,Video,Image,Imagen
+Som,Som,Sound,Son,Sonido
+Controles e legendas,Controles e legendas,Controls and subtitles,Commandes et sous-titres,Controles y subtítulos
+"monitor, janela, brilho","monitor, janela, brilho","monitor, window, brightness","écran, fenêtre, luminosité","monitor, ventana, brillo"
+volumes,volumes,volume levels,niveaux sonores,volúmenes
+"mouse, tremor, letras","mouse, tremor, letras","mouse, shake, text size","souris, secousses, texte","ratón, temblor, texto"
+Restaurar o padrão,Restaurar o padrão,Restore defaults,Rétablir par défaut,Restaurar valores
+Tudo voltou ao padrão.,Tudo voltou ao padrão.,Everything is back to default.,Tout est revenu par défaut.,Todo volvió a los valores iniciales.
+Modo de tela,Modo de tela,Display mode,Mode d'affichage,Modo de pantalla
+Monitor,Monitor,Monitor,Écran,Monitor
+Tamanho da janela,Tamanho da janela,Window size,Taille de la fenêtre,Tamaño de la ventana
+Brilho,Brilho,Brightness,Luminosité,Brillo
+Contraste,Contraste,Contrast,Contraste,Contraste
+Campo de visão,Campo de visão,Field of view,Champ de vision,Campo de visión
+Efeito de filme,Efeito de filme,Film effect,Effet pellicule,Efecto de película
+Sincronia vertical,Sincronia vertical,V-Sync,Synchro verticale,Sincronía vertical
+Limite de quadros,Limite de quadros,Frame rate limit,Limite d'images par seconde,Límite de fotogramas
+Mostrar quadros por segundo,Mostrar quadros por segundo,Show frame rate,Afficher les images par seconde,Mostrar fotogramas por segundo
+Volume geral,Volume geral,Master volume,Volume général,Volumen general
+Animais e efeitos,Animais e efeitos,Animals and effects,Animaux et effets,Animales y efectos
+Vozes,Vozes,Voices,Voix,Voces
+Ambiente e música,Ambiente e música,Ambience and music,Ambiance et musique,Ambiente y música
+Som com o jogo em segundo plano,Som com o jogo em segundo plano,Sound while in background,Son en arrière-plan,Sonido en segundo plano
+Sensibilidade do mouse,Sensibilidade do mouse,Mouse sensitivity,Sensibilité de la souris,Sensibilidad del ratón
+Inverter o olhar vertical,Inverter o olhar vertical,Invert vertical look,Inverser l'axe vertical,Invertir eje vertical
+Tremor da câmera,Tremor da câmera,Camera shake,Secousses de caméra,Temblor de cámara
+Tamanho das legendas,Tamanho das legendas,Subtitle size,Taille des sous-titres,Tamaño de los subtítulos
+Tela inteira,Tela inteira,Fullscreen,Plein écran,Pantalla completa
+Janela,Janela,Windowed,Fenêtré,Ventana
+Tela inteira exclusiva,Tela inteira exclusiva,Exclusive fullscreen,Plein écran exclusif,Pantalla completa exclusiva
+só no modo janela,só no modo janela,windowed mode only,en mode fenêtré seulement,solo en modo ventana
+pequeno,pequeno,small,petite,pequeño
+normal,normal,normal,normale,normal
+grande,grande,large,grande,grande
+sem limite,sem limite,no limit,sans limite,sin límite
+ligado,ligado,on,activé,activado
+desligado,desligado,off,désactivé,desactivado
+"O primeiro quadro deve quase sumir no preto, e o segundo só aparecer.","O primeiro quadro deve quase sumir no preto, e o segundo só aparecer.","The first square should almost vanish into black, and the second should barely show.","Le premier carré doit presque disparaître dans le noir, et le deuxième à peine se voir.","El primer cuadro debe casi desaparecer en el negro, y el segundo apenas verse."
+{W} / {S} escolhe    {A} / {D} muda    Esc volta,{W} / {S} escolhe    {A} / {D} muda    Esc volta,{W} / {S} select    {A} / {D} change    Esc back,{W} / {S} choisir    {A} / {D} modifier    Échap retour,{W} / {S} elegir    {A} / {D} cambiar    Esc volver
+Enquanto Ela Come,Enquanto Ela Come,While She Eats,Pendant qu'elle mange,Mientras come
+"Ela só olha para a comida. Quando a mastigação parar, não se mexa.","Ela só olha para a comida. Quando a mastigação parar, não se mexa.","She only looks at the food. When the chewing stops, don't move.","Elle ne regarde que la nourriture. Quand elle cesse de mâcher, ne bougez plus.","Ella solo mira la comida. Cuando deje de masticar, no te muevas."
+A Garganta,A Garganta,The Gorge,La Gorge,La Garganta
+GARGANTA,GARGANTA,THE GORGE,LA GORGE,GARGANTA
+Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.,Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.,Rosa and Abílio came back. Something stayed on the stone in their place.,Rosa et Abílio sont revenus. Quelqu'un est resté sur la pierre à leur place.,Rosa y Abílio volvieron. Alguien se quedó en la piedra en su lugar.
+"Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.","Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.",Rosa and Abílio went down into the Gorge and never came back. Climb down the rope near the village gate.,"Rosa et Abílio sont descendus dans la Gorge et ne sont pas revenus. Descendez par la corde, près de la porte du village.","Rosa y Abílio bajaron a la Garganta y no volvieron. Baja por la cuerda, cerca del portón de la aldea."
+Siga a trilha para o norte e veja o que fecha a passagem.,Siga a trilha para o norte e veja o que fecha a passagem.,Follow the trail north and see what is blocking the way.,Suivez le sentier vers le nord et voyez ce qui bloque le passage.,Sigue el sendero al norte y mira qué cierra el paso.
+"Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.","Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.","Bring an animal to the stained stone: ring the bell so the Old One follows you, or cut meat in the Dilophosaurus den and let it chase you.","Menez un animal à la pierre tachée : sonnez la cloche pour que l'Ancien vous suive, ou coupez de la viande dans la tanière du Dilophosaurus et laissez-le vous poursuivre.","Lleva un animal a la piedra manchada: toca la campana para que el Viejo te siga, o corta carne en la guarida del Dilophosaurus y deja que te persiga."
+"Saia de perto da pedra e se abaixe atrás das rochas, a oeste.","Saia de perto da pedra e se abaixe atrás das rochas, a oeste.",Get away from the stone and crouch behind the rocks to the west.,"Éloignez-vous de la pierre et accroupissez-vous derrière les rochers, à l'ouest.","Aléjate de la piedra y agáchate tras las rocas, al oeste."
+"Passe enquanto ela come. Quando a mastigação parar, não se mexa.","Passe enquanto ela come. Quando a mastigação parar, não se mexa.","Get past while she eats. When the chewing stops, don't move.","Passez pendant qu'elle mange. Quand elle cesse de mâcher, ne bougez plus.","Pasa mientras come. Cuando deje de masticar, no te muevas."
+Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.,Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.,Bring Rosa and Abílio back. They stop when she raises her head.,Ramenez Rosa et Abílio. Ils s'arrêtent quand elle lève la tête.,Trae a Rosa y Abílio de vuelta. Se detienen cuando ella levanta la cabeza.
+Suba pela corda.,Suba pela corda.,Climb the rope.,Remontez par la corde.,Sube por la cuerda.
+"Ela ouve quem corre e vê quem se mexe.
+Quando a mastigação parar, fique parado.","Ela ouve quem corre e vê quem se mexe.
+Quando a mastigação parar, fique parado.","She hears running and sees movement.
+When the chewing stops, stand still.","Elle entend qui court et voit qui bouge.
+Quand elle cesse de mâcher, restez immobile.","Oye a quien corre y ve a quien se mueve.
+Cuando deje de masticar, quédate quieto."
+"Ele segue a carne na sua mão.
+Corra quando ele correr, ou solte a carne para ele parar.","Ele segue a carne na sua mão.
+Corra quando ele correr, ou solte a carne para ele parar.","It follows the meat in your hand.
+Run when it runs, or drop the meat to stop it.","Il suit la viande dans votre main.
+Courez quand il court, ou lâchez la viande pour l'arrêter.","Sigue la carne en tu mano.
+Corre cuando corra, o suelta la carne para detenerlo."
+"“Este é o Velho. Ficou cego no inverno. Não morde, não corre e não tem medo de gente.”","“Este é o Velho. Ficou cego no inverno. Não morde, não corre e não tem medo de gente.”","“This is the Old One. He went blind in winter. He doesn't bite, doesn't run and isn't afraid of people.”","« Voici l'Ancien. Il est devenu aveugle cet hiver. Il ne mord pas, ne court pas et n'a pas peur des gens. »","“Este es el Viejo. Quedó ciego en invierno. No muerde, no corre y no le teme a la gente.”"
+"“Ele segue o sino. Toque, ande, espere, toque de novo. Ele confia em quem toca.”
+— Abílio","“Ele segue o sino. Toque, ande, espere, toque de novo. Ele confia em quem toca.”
+— Abílio","“He follows the bell. Ring, walk, wait, ring again. He trusts whoever rings it.”
+— Abílio","« Il suit la cloche. Sonnez, marchez, attendez, sonnez encore. Il fait confiance à qui la sonne. »
+— Abílio","“Sigue la campana. Toca, camina, espera, toca otra vez. Confía en quien la toca.”
+— Abílio"
+Segure para subir pela corda,Segure para subir pela corda,Hold to climb the rope,Maintenez pour grimper à la corde,Mantén para subir por la cuerda
+Pegar o sino do Velho,Pegar o sino do Velho,Take the Old One's bell,Prendre la cloche de l'Ancien,Tomar la campana del Viejo
+Segure para cortar um pedaço de carne,Segure para cortar um pedaço de carne,Hold to cut a piece of meat,Maintenez pour couper la viande,Mantén para cortar un trozo de carne
+Segure para pendurar o sino na pedra,Segure para pendurar o sino na pedra,Hold to hang the bell by the stone,Maintenez pour accrocher la cloche,Mantén para colgar la campana
+Segure para acalmar o Velho,Segure para acalmar o Velho,Hold to calm the Old One,Maintenez pour calmer l'Ancien,Mantén para calmar al Viejo
+Sino do Velho: o clique toca,Sino do Velho: o clique toca,The Old One's bell: click to ring,Cloche de l'Ancien : clic pour sonner,Campana del Viejo: clic para tocar
+Carne: o clique solta,Carne: o clique solta,Meat: click to drop,Viande : clic pour lâcher,Carne: clic para soltar
+Velho,Velho,The Old One,L'Ancien,El Viejo
+Toca,Toca,Den,Tanière,Guarida
+Pedra,Pedra,Stone,Pierre,Piedra
+Bonde tombado,Bonde tombado,Overturned car,Wagon renversé,Vagón volcado
+Pregado no telheiro,Pregado no telheiro,Nailed to the shelter,Cloué à l'abri,Clavado en el cobertizo
+O Velho é cego. Ele segue o sino.,O Velho é cego. Ele segue o sino.,The Old One is blind. He follows the bell.,L'Ancien est aveugle. Il suit la cloche.,El Viejo es ciego. Sigue la campana.
+Clique para tocar o sino. O Velho anda até onde você tocou.,Clique para tocar o sino. O Velho anda até onde você tocou.,Click to ring the bell. The Old One walks to where you rang it.,Cliquez pour sonner la cloche. L'Ancien marche jusqu'à l'endroit où vous l'avez sonnée.,Haz clic para tocar la campana. El Viejo camina hasta donde la tocaste.
+"Ele sentiu a carne. Leve até a pedra manchada, sem deixar ele encostar.","Ele sentiu a carne. Leve até a pedra manchada, sem deixar ele encostar.",It smelled the meat. Take it to the stained stone without letting it reach you.,Il a senti la viande. Portez-la à la pierre tachée sans le laisser vous toucher.,Olió la carne. Llévala a la piedra manchada sin dejar que te alcance.
+Ele está longe demais para ouvir.,Ele está longe demais para ouvir.,He is too far away to hear.,Il est trop loin pour entendre.,Está demasiado lejos para oír.
+Ele encosta a cabeça no seu ombro. Confia em você.,Ele encosta a cabeça no seu ombro. Confia em você.,He rests his head on your shoulder. He trusts you.,Il pose la tête sur votre épaule. Il vous fait confiance.,Apoya la cabeza en tu hombro. Confía en ti.
+O sino balança com o vento. Ele vem. Saia daí.,O sino balança com o vento. Ele vem. Saia daí.,The bell sways in the wind. He is coming. Get out of there.,La cloche se balance au vent. Il arrive. Partez de là.,La campana se mece con el viento. Ya viene. Sal de ahí.
+Ela sentiu o cheiro. Saia da frente e se abaixe atrás das pedras.,Ela sentiu o cheiro. Saia da frente e se abaixe atrás das pedras.,She caught the scent. Get out of her way and crouch behind the rocks.,Elle a senti l'odeur. Écartez-vous et accroupissez-vous derrière les rochers.,Captó el olor. Apártate y agáchate tras las rocas.
+O sino caiu com ele. Agora ela só olha para a comida.,O sino caiu com ele. Agora ela só olha para a comida.,The bell fell with him. Now she only looks at the food.,La cloche est tombée avec lui. Maintenant elle ne regarde que la nourriture.,La campana cayó con él. Ahora ella solo mira la comida.
+Foi rápido. Agora ela só olha para a comida.,Foi rápido. Agora ela só olha para a comida.,It was quick. Now she only looks at the food.,Ce fut rapide. Maintenant elle ne regarde que la nourriture.,Fue rápido. Ahora ella solo mira la comida.
+"Um T. rex. Magro, com fome, no meio da única passagem.","Um T. rex. Magro, com fome, no meio da única passagem.","A T. rex. Thin, starving, in the middle of the only way through.","Un T. rex. Maigre, affamé, au milieu du seul passage.","Un T. rex. Flaco, hambriento, en medio del único paso."
+"Um animal na pedra tira ela do caminho. O Velho está a oeste, o Dilofossauro a leste.","Um animal na pedra tira ela do caminho. O Velho está a oeste, o Dilofossauro a leste.","An animal on the stone will draw her out of the way. The Old One is to the west, the Dilophosaurus to the east.","Un animal sur la pierre l'écartera du passage. L'Ancien est à l'ouest, le Dilophosaurus à l'est.","Un animal en la piedra la sacará del camino. El Viejo está al oeste, el Dilophosaurus al este."
+Ele sentiu o cheiro dela e parou. Chegue perto e acalme o Velho.,Ele sentiu o cheiro dela e parou. Chegue perto e acalme o Velho.,He smelled her and stopped. Get close and calm the Old One.,Il l'a sentie et s'est arrêté. Approchez-vous et calmez l'Ancien.,La olió y se detuvo. Acércate y calma al Viejo.
+Ele comeu tudo. Corte outro pedaço na toca dele.,Ele comeu tudo. Corte outro pedaço na toca dele.,It ate everything. Cut another piece in its den.,Il a tout mangé. Coupez un autre morceau dans sa tanière.,Se lo comió todo. Corta otro trozo en su guarida.
+Ele ficou para trás. Volte um pouco com a carne.,Ele ficou para trás. Volte um pouco com a carne.,It fell behind. Go back a little with the meat.,Il est resté en arrière. Revenez un peu avec la viande.,Se quedó atrás. Vuelve un poco con la carne.
+Volte. Ela não vai deixar ninguém passar.,Volte. Ela não vai deixar ninguém passar.,Go back. She won't let anyone through.,Reculez. Elle ne laissera passer personne.,Vuelve. No dejará pasar a nadie.
+"Quem fica ao lado da isca vira isca.
+Saia de perto da pedra.","Quem fica ao lado da isca vira isca.
+Saia de perto da pedra.","Stand next to the bait and you are the bait.
+Get away from the stone.","Qui reste près de l'appât devient l'appât.
+Éloignez-vous de la pierre.","Quien se queda junto al cebo se vuelve cebo.
+Aléjate de la piedra."
+"A Garganta é dela.
+Só com comida na pedra ela sai do caminho.","A Garganta é dela.
+Só com comida na pedra ela sai do caminho.","The Gorge is hers.
+Only food on the stone gets her out of the way.","La Gorge est à elle.
+Seule de la nourriture sur la pierre l'écarte du passage.","La Garganta es suya.
+Solo con comida en la piedra deja el paso."
+"Passe enquanto ela mastiga. Se a mastigação parar, pare também.","Passe enquanto ela mastiga. Se a mastigação parar, pare também.","Move while she chews. If the chewing stops, you stop too.","Avancez pendant qu'elle mâche. Si elle cesse, arrêtez-vous aussi.","Pasa mientras mastica. Si deja de masticar, detente también."
+"Ela viu alguma coisa se mexer. Na próxima, ela vem.","Ela viu alguma coisa se mexer. Na próxima, ela vem.","She saw something move. Next time, she comes.","Elle a vu quelque chose bouger. La prochaine fois, elle vient.","Vio moverse algo. La próxima vez, viene."
+ROSA — Parou. Ninguém se mexe.,ROSA — Parou. Ninguém se mexe.,ROSA — She stopped. Nobody move.,ROSA — Elle s'est arrêtée. Personne ne bouge.,ROSA — Paró. Que nadie se mueva.
+ROSA — Fala baixo. Ela não sai dali faz três dias.,ROSA — Fala baixo. Ela não sai dali faz três dias.,ROSA — Keep your voice down. She hasn't left that spot in three days.,ROSA — Parle bas. Elle n'a pas bougé de là depuis trois jours.,ROSA — Habla bajo. Lleva tres días sin salir de ahí.
+"ABÍLIO — Três dias sem comer. Ela, e nós.","ABÍLIO — Três dias sem comer. Ela, e nós.","ABÍLIO — Three days without food. Her, and us.","ABÍLIO — Trois jours sans manger. Elle, et nous.","ABÍLIO — Tres días sin comer. Ella, y nosotros."
+Eles vão atrás de você e param quando ela levanta a cabeça.,Eles vão atrás de você e param quando ela levanta a cabeça.,They follow you and stop when she raises her head.,Ils vous suivent et s'arrêtent quand elle lève la tête.,Te siguen y se detienen cuando ella levanta la cabeza.
+ABÍLIO tosse. A mastigação para.,ABÍLIO tosse. A mastigação para.,ABÍLIO coughs. The chewing stops.,ABÍLIO tousse. Elle cesse de mâcher.,ABÍLIO tose. Deja de masticar.
+Espere por Rosa e Abílio.,Espere por Rosa e Abílio.,Wait for Rosa and Abílio.,Attendez Rosa et Abílio.,Espera a Rosa y Abílio.
+ABÍLIO — Eu pus esse sino nele no dia em que ele ficou cego.,ABÍLIO — Eu pus esse sino nele no dia em que ele ficou cego.,ABÍLIO — I put that bell on him the day he went blind.,ABÍLIO — Je lui ai mis cette cloche le jour où il est devenu aveugle.,ABÍLIO — Le puse esa campana el día que quedó ciego.
+ROSA — Ele veio porque confiou em você.,ROSA — Ele veio porque confiou em você.,ROSA — He came because he trusted you.,ROSA — Il est venu parce qu'il t'a fait confiance.,ROSA — Vino porque confió en ti.
+ROSA — Foi esse bicho que levou o meu irmão.,ROSA — Foi esse bicho que levou o meu irmão.,ROSA — That thing is what took my brother.,ROSA — C'est cette bête qui a pris mon frère.,ROSA — Fue ese bicho el que se llevó a mi hermano.
+ABÍLIO — Escuta. O sino. O Velho ainda está lá.,ABÍLIO — Escuta. O sino. O Velho ainda está lá.,ABÍLIO — Listen. The bell. The Old One is still out there.,ABÍLIO — Écoute. La cloche. L'Ancien est encore là.,ABÍLIO — Escucha. La campana. El Viejo sigue ahí.
+Segure para descer à Garganta,Segure para descer à Garganta,Hold to climb down into the Gorge,Maintenez pour descendre dans la Gorge,Mantén para bajar a la Garganta
+Tocar o sino,Tocar o sino,Ring the bell,Sonner la cloche,Tocar la campana
+Ninguém vem.,Ninguém vem.,Nobody comes.,Personne ne vient.,Nadie viene.
+Segure para fazer carinho no Velho,Segure para fazer carinho no Velho,Hold to pet the Old One,Maintenez pour caresser l'Ancien,Mantén para acariciar al Viejo
+O Velho não vê você. Mas sabe quem é.,O Velho não vê você. Mas sabe quem é.,The Old One can't see you. But he knows who you are.,L'Ancien ne vous voit pas. Mais il sait qui vous êtes.,El Viejo no te ve. Pero sabe quién eres.
+[rádio] — Aqui é da aldeia. Rosa e Abílio desceram à Garganta e não voltaram. Tem uma corda perto do portão.,[rádio] — Aqui é da aldeia. Rosa e Abílio desceram à Garganta e não voltaram. Tem uma corda perto do portão.,[radio] — This is the village. Rosa and Abílio went down into the Gorge and never came back. There's a rope near the gate.,[radio] — Ici le village. Rosa et Abílio sont descendus dans la Gorge et ne sont pas revenus. Il y a une corde près de la porte.,[radio] — Aquí la aldea. Rosa y Abílio bajaron a la Garganta y no volvieron. Hay una cuerda cerca del portón.
+Falar com a mulher,Falar com a mulher,Talk to the woman,Parler à la femme,Hablar con la mujer

@@ -133,6 +133,9 @@ const LISTA := {
 	"carga": {"nome": "Carga Viva", "pista": Vector2.INF,
 		"fim": "Ela nunca correu atrás de você. Correu atrás do que era dela.",
 		"passos": ["Há um caminhão parado no começo da Estrada Reta. Alguma coisa chora dentro dele.", "Ligue o motor.", "Leve o caminhão pela estrada velha. O filhote chora quando você bate ou passa em buraco, e a mãe segue o choro.", "O motor morreu na ponte. Fique quieto, espere ela empurrar e pegue no tranco.", "Leve o filhote até a clareira e pare o caminhão.", "Abra o baú.", "Apague os faróis e fique quieto. Ela quer ver quem está no banco.", "Leia o caderno que caiu do porta-luvas."]},
+	"isca": {"nome": "Enquanto Ela Come", "pista": Vector2.INF,
+		"fim": "Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.",
+		"passos": ["Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.", "Siga a trilha para o norte e veja o que fecha a passagem.", "Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.", "Saia de perto da pedra e se abaixe atrás das rochas, a oeste.", "Passe enquanto ela come. Quando a mastigação parar, não se mexa.", "Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.", "Suba pela corda."]},
 	"pingo": {"nome": "Busca, Pingo", "pista": Vector2.INF,
 		"fim": "Pingo ainda busca a pedra. Só não traz mais de volta.",
 		"passos": ["Alguém bate numa chapa no pátio de carga, a leste da Estrada Reta. Encha a mochila de pedras na entrada e veja quem é.", "Jogue uma pedra para longe de você. Ele vai atrás dela e, por cinco segundos, não ataca.", "Leve o bicho de pedra em pedra até o contêiner vermelho, no fundo do pátio.", "Jogue uma pedra dentro do contêiner e fique do lado de fora.", "Fale com Dalva, ao lado do contêiner.", "Decida: passe o pino na porta ou abra a porta dos fundos."]},
@@ -209,6 +212,7 @@ var sacos := []                  # Cabeca Dura: as arvores que ja largaram o sac
 var fotos := {}                  # O Album de Otto: {especie: [arquivo, estrelas]}
 var onde_lembra := Lembrancas.CABANA
 var portas := []                 # Chave de Oito Toneladas: as lojas que o T. rex abriu
+var isca := ""                   # Enquanto Ela Come: quem ficou na pedra, "velho" ou "dilo"
 var pingo := ""                  # Busca, Pingo: "preso" ou "solto"
 var minas := ""                  # Nao Tire o Pe: "limpou" ou "deixou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
@@ -248,6 +252,7 @@ func zerar() -> void:
 	teatro = ""
 	vento = ""
 	pingo = ""
+	isca = ""
 	sacos = []
 	portas = []
 	onde_lembra = Lembrancas.CABANA
@@ -300,6 +305,7 @@ func aplicar(v: Dictionary) -> void:
 	teatro = v.get("teatro", "")
 	vento = v.get("vento", "")
 	pingo = v.get("pingo", "")
+	isca = v.get("isca", "")
 	sacos = v.get("sacos", []).duplicate()
 	portas = v.get("portas", []).duplicate()
 	fotos = v.get("fotos", {}).duplicate(true)
@@ -315,7 +321,7 @@ func salvar() -> void:
 		f.store_var(dados())
 
 func dados() -> Dictionary:
-	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "pingo": pingo, "sacos": sacos.duplicate(), "portas": portas.duplicate(), "fotos": fotos.duplicate(true), "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
+	return {"passo": passo.duplicate(), "seguida": seguida, "lugares": lugares.duplicate(), "partida": partida.duplicate(true), "tempo": tempo, "mortes": mortes, "elite": elite, "nome": nome, "sons": sons.duplicate(), "trofeus": trofeus.duplicate(), "ocultas": ocultas.duplicate(), "final": final, "finais": finais.duplicate(), "torres": torres, "rede": rede, "rastreador": rastreador, "carta": carta, "fita": fita, "matraca": matraca, "rui": rui, "balsa": balsa, "minas": minas, "teatro": teatro, "vento": vento, "pingo": pingo, "isca": isca, "sacos": sacos.duplicate(), "portas": portas.duplicate(), "fotos": fotos.duplicate(true), "itens": itens.duplicate(), "parada": parada.duplicate(), "floresta": floresta.duplicate(true), "v": 3}
 
 func guardar_partida(p: Dictionary) -> void:
 	partida = p
@@ -426,7 +432,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "carga", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

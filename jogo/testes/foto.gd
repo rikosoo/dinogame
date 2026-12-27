@@ -61,6 +61,12 @@ func _ready() -> void:
 	if a[1].begins_with("ves_"):
 		await _vespera(a)
 		return
+	if a[1].begins_with("isc_"):
+		await _isca(a)
+		return
+	if a[1].begins_with("opc_"):
+		await _opcoes(a)
+		return
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
@@ -1707,6 +1713,88 @@ func _dinos(a: PackedStringArray) -> void:
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 		for v: Vulto in novos:
 			v.queue_free()
+	get_tree().quit()
+
+func _isca(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	if a[1].begins_with("isc_aldeia"):
+		Missoes.passo["caio"] = Missoes.total("caio")
+		if a[1] == "isc_aldeia_velho":
+			Missoes.passo["isca"] = Missoes.total("isca")
+			Missoes.isca = "dilo"
+		var v := Aldeia.new()
+		add_child(v)
+		v.davi.reviver(v._em(Isca.CORDA + Vector2(-1.5, 5.5), 0.05), -0.3)
+		for i in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + a[1] + ".png")
+		get_tree().quit()
+		return
+	var c := Isca.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, isca, onde, olha para, levanta o olhar]
+		var q: Array = {"isc_corda": [1, "", Vector2(4, 56), Isca.INICIO + Vector2(0, 6), 0.08], "isc_velho": [2, "", Vector2(-15, 35), Isca.VELHO_Q, 0.02], "isc_dilo": [2, "", Vector2(16, 30), Isca.DILO_Q, -0.02], "isc_segue": [2, "", Vector2(1, 13), Vector2(-1.5, 19), 0.03],
+			"isc_rex": [1, "", Vector2(0, 8), Isca.PEDRA, 0.03], "isc_come": [4, "velho", Vector2(-10.5, -20), Isca.PEDRA + Vector2(2, 0), 0.0], "isc_corpo": [4, "dilo", Vector2(-1, -18.5), Isca.PEDRA + Vector2(1, 0), -0.08], "isc_olha": [4, "dilo", Vector2(-11.5, -30), Isca.PEDRA + Vector2(4, 0), 0.10], "isc_gente": [4, "dilo", Isca.BOLSAO + Vector2(-0.6, 4.4), Isca.BOLSAO + Vector2(2.2, -3), -0.04], "isc_volta": [5, "dilo", Vector2(-8, -37), Isca.BOLSAO, 0.0]}[n]
+		Missoes.passo["isca"] = q[0]
+		Missoes.isca = q[1]
+		c.repor()
+		c.davi.reviver(c._em(q[2], 0.05), atan2(-(q[3].x - q[2].x), -(q[3].y - q[2].y)))
+		c.davi.cam.yaw = atan2(-(q[3].x - q[2].x), -(q[3].y - q[2].y))
+		c.davi.cam.pitch = q[4]
+		if n == "isc_segue":
+			c.velho.colocar(c._em(Vector2(-2, 19)), c._em(q[2]))
+			c._soltar("sino")
+		elif n == "isc_dilo":
+			c.dilo.colocar(c._em(Vector2(20, 23)), c._em(q[2]))
+			c._soltar("carne")
+			c.dilo.agir("Alerta")
+		elif n == "isc_rex":
+			c.mae.colocar(c._em(Vector2(-2, -20)), c._em(q[2]))
+			c.mae.agir("Rugir")
+		elif n in ["isc_come", "isc_corpo"]:
+			c.mae.rotation.x = -0.52
+		elif n == "isc_olha":
+			c.mae.rotation.y = atan2(-(q[2].x - c.mae.global_position.x), -(q[2].y - c.mae.global_position.z))
+		elif n == "isc_volta":
+			c.rosa.colocar(c._em(Vector2(-7, -42)), c._em(q[2]))
+			c.abilio.colocar(c._em(Vector2(-5.6, -44)), c._em(q[2]))
+		for i in 24:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
+	get_tree().quit()
+
+func _opcoes(a: PackedStringArray) -> void:
+	Opcoes.gravar = false
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	if a[1].begins_with("opc_inicio"):
+		Treino.marcar(true)
+		Missoes.passo["principal"] = 2
+	add_child(j)
+	Missoes.gravar = false
+	Caderno.gravar = false
+	for n in a[1].split(","):
+		if n == "opc_imagem":
+			j._ajustes(0, 4)
+		elif n == "opc_som":
+			j._ajustes(1, 1)
+		elif n == "opc_paginas":
+			j._configuracoes()
+		for i in 12:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
 	get_tree().quit()
 
 func _carga(a: PackedStringArray) -> void:

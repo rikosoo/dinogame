@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1016,7 +1016,7 @@ func idiomas() -> void:
 				var x := q.get_string(1).c_unescape()
 				if x.length() > 2 and (x.length() > 14 or " " in x):
 					usadas[x] = 1
-	for cola: String in ["[rádio] — ", " m: “", " x%d", ": ", ". ", ", ", "%d / %d", "  %d/3"]:      # pedacos que so juntam frases
+	for cola: String in ["%d fps", "    %d x %d", "%d x %d", "[rádio] — ", " m: “", " x%d", ": ", ". ", ", ", "%d / %d", "  %d/3"]:      # pedacos que so juntam frases
 		usadas.erase(cola)
 	var faltam := usadas.keys().filter(func(x: String) -> bool: return x.replace("%s", "").replace("%d", "").replace("%", "").strip_edges() != "" and not tab.has(x) and not x.begins_with("Português    English"))
 	ok("nenhuma frase fora da planilha", faltam.is_empty(), "%d usadas, faltam %s" % [usadas.size(), faltam])
@@ -7197,9 +7197,10 @@ func relato() -> void:
 			j.ui.escolha.confirmar()
 			ok("e ela volta ao menu", j.ui.escolha.pausa and j.ui.escolha.explica == "")
 			j.ui.escolha.i = 5
-			var antes: int = j.qual
 			j.ui.escolha.confirmar()
-			ok("a qualidade muda sem sair do menu", j.qual != antes and j.ui.escolha.pausa)
+			ok("as configurações abrem pela pausa", j.ui.escolha.opcoes.size() == 5 and get_tree().paused)
+			j.ui.escolha.volta.call()
+			ok("e voltam para ela", j.ui.escolha.pausa and j.ui.escolha.i == 5)
 			j.ui.escolha.i = 0
 			j.ui.escolha.confirmar()
 			await _seg(0.2)
@@ -8585,6 +8586,239 @@ func _chamada_jogo(esperar: Callable) -> void:
 	j.queue_free()
 	Missoes.zerar()
 
+## Enquanto Ela Come. "" leva o Dilofossauro; "velho" leva o Velho; "ruim" faz tudo errado; "jogo" a ida e a volta pela aldeia.
+func isca() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Isca.MISSAO
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	if como == "jogo":
+		for id: String in ["cerca", "principal", "iara", "amanhecer", "caio"]:
+			Missoes.passo[id] = Missoes.total(id)
+		var j: Node = load("res://cenas/jogo.tscn").instantiate()
+		j.direto = true
+		j.qual_cena = 5
+		add_child(j)
+		Missoes.gravar = false
+		await _seg(2)
+		Mochila.itens["pedra"] = 4
+		var acha := func(texto: String) -> Ponto:
+			for n: Ponto in get_tree().get_nodes_in_group("pontos"):
+				if n.texto == texto and n.is_inside_tree() and not n.is_queued_for_deletion():
+					return n
+			return null
+		var desce: Ponto = acha.call("Segure para descer à Garganta")
+		ok("a corda está na aldeia", desce != null)
+		j.cena.davi.reviver(desce.global_position + Vector3(0, 0.1, 1.6), 0)
+		await _seg(0.3)
+		ok("desce", await _segurar(j.cena, desce))
+		ok("chega à Garganta", await esperar.call(func() -> bool: return j.cena is Isca, 20))
+		await _seg(1)
+		ok("começa o passo 1", Missoes.passo[m] == 1)
+		j._mapa(true)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		ok("o mapa abre", j.ui.mapa.visible)
+		j._mapa(false)
+		j.cena.davi.reviver(j.cena.corda.global_position + Vector3(0, -1.0, -1.4), PI)
+		await _seg(0.3)
+		ok("dá para desistir pela corda", await _segurar(j.cena, j.cena.corda))
+		ok("volta à aldeia", await esperar.call(func() -> bool: return j.cena is Aldeia, 20))
+		await _seg(1)
+		var p: Vector3 = j.cena.davi.global_position
+		ok("ao lado da corda, com a mochila", Vector2(p.x, p.z).distance_to(Isca.CORDA) < 5 and Mochila.itens["pedra"] == 4, "%s %s" % [p, Mochila.itens])
+		ok("a tarefa continua marcada", j.cena.alvo(m) == Isca.CORDA and not Missoes.feita(m))
+		for q: Array in [["velho", "Tocar o sino"], ["dilo", "Segure para fazer carinho no Velho"]]:
+			Missoes.passo[m] = Missoes.total(m)
+			Missoes.isca = q[0]
+			j.qual_cena = 5
+			j.abrir()
+			await _seg(1.5)
+			var r: Ponto = acha.call(q[1])
+			ok("o que ficou: " + q[0], r != null and acha.call("Segure para descer à Garganta") == null)
+			if r:
+				r.usado.emit()
+				await _seg(0.5)
+		Missoes.aplicar(Missoes.dados())
+		ok("a escolha fica guardada", Missoes.isca == "dilo")
+		j.queue_free()
+		Missoes.zerar()
+		return
+	var c := Isca.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	ok("começa em chão firme", Missoes.passo[m] == 1 and d.global_position.y < 2.0 and c._fora(d.global_position.x, d.global_position.z) < -1.0, "%s %.1f" % [d.global_position, c._fora(d.global_position.x, d.global_position.z)])
+	for q: Vector2 in [Isca.PEDRA, Isca.FENDA, Isca.SAIDA_REX, Isca.BOLSAO, Isca.VELHO_Q, Isca.SINO, Isca.DILO_Q, Isca.CARNE]:
+		ok("lugar livre %s" % q, c._fora(q.x, q.y) < -1.5, str(c._fora(q.x, q.y)))
+	# anda ate perto do ponto; "atento" para quando ela para de mastigar
+	var andar := func(q: Vector2, corre: bool, atento: bool, s: float, perto := 1.4) -> bool:
+		for i in int(s * 60):
+			var e := q - Vector2(d.global_position.x, d.global_position.z)
+			if e.length() < perto or d.morto:
+				break
+			if atento and c.modo == Isca.OLHA:
+				_soltar()
+			else:
+				d.cam.yaw = atan2(-e.x, -e.y)
+				Input.action_press("frente")
+				if corre:
+					Input.action_press("correr")
+				else:
+					Input.action_release("correr")
+			await get_tree().physics_frame
+		_soltar()
+		Input.action_release("correr")
+		return Vector2(d.global_position.x, d.global_position.z).distance_to(q) < perto + 0.3 and not d.morto
+	var clica := func() -> void:
+		Input.action_press("usar")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release("usar")
+		await get_tree().physics_frame
+	ok("vai até a entrada", await andar.call(Vector2(0, 9), true, false, 40))
+	ok("vê o T. rex", Missoes.passo[m] == 2)
+	if como == "ruim":
+		await andar.call(Vector2(-4.6, -30), true, false, 25)
+		ok("dá para chegar ao salão", d.global_position.z < -24)
+		await andar.call(Vector2(-6, -46), true, false, 12)
+		ok("ela não deixa passar", await esperar.call(func() -> bool: return d.morto, 12), "%s %s" % [c.modo, c.mae.global_position])
+		await _seg(2)
+		c.renascer()
+		await _seg(0.5)
+		ok("volta ao começo, sem perigo", Missoes.passo[m] == 2 and not d.morto and c.modo == Isca.RONDA and c.mae.distancia(d.global_position) > 60)
+		# carne na mao, parado: ele morde; largada, ele a come e volta
+		d.reviver(c._em(Isca.CARNE + Vector2(-2, 1), 0.05), 0)
+		await _segurar(c, c.cortar)
+		ok("a carne ocupa a mão", c.na_mao == "carne" and d.ferramentas.ocupadas and c.levando().size() == 1)
+		var v0: int = d.ferimentos
+		ok("ele morde quem fica parado", await esperar.call(func() -> bool: return d.ferimentos > v0, 12))
+		d.ferimentos = 0
+		await clica.call()
+		ok("solta a carne", c.na_mao == "" and not d.ferramentas.ocupadas)
+		ok("ele come a carne", await esperar.call(func() -> bool: return c._carne == Vector2.INF, 20))
+		ok("longe da pedra não conta", Missoes.passo[m] == 2 and c.cortar.ativo)
+		# os olhos dela
+		Missoes.isca = "dilo"
+		Missoes.passo[m] = 3
+		c.repor()
+		ok("com a isca na pedra não se repete", Missoes.passo[m] == 4 and c.modo == Isca.COME and c.morto == c.dilo)
+		d.reviver(c._em(Vector2(-13, -30), 0.05), 0)
+		c._olhar()
+		await _seg(4.2 * Nivel.sente() + 1.0)
+		ok("parado ela não vê", c.avisos == 0 and c.modo == Isca.COME, "%s %s" % [c.avisos, c.modo])
+		c._olhar()
+		await _seg(1.2)
+		await andar.call(Vector2(-13, -20), false, false, 1.0)
+		ok("mexer dá um aviso", c.avisos == 1 and not d.morto)
+		await esperar.call(func() -> bool: return c.modo == Isca.COME, 8)
+		c._olhar()
+		await _seg(1.2)
+		await andar.call(Vector2(-13, -30), false, false, 1.0)
+		ok("na segunda ela vem", c.modo == Isca.CACA)
+		ok("e pega", await esperar.call(func() -> bool: return d.morto, 14))
+		await _seg(2)
+		c.renascer()
+		await _seg(0.5)
+		ok("renasce longe, com ela comendo", c.modo == Isca.COME and c.mae.distancia(d.global_position) > 24, str(c.mae.distancia(d.global_position)))
+		Nivel.usar(0, false)
+		c.avisos = 3
+		d.reviver(c._em(Vector2(-13, -30), 0.05), 0)
+		c._olhar()
+		await _seg(1.2)
+		await andar.call(Vector2(-13, -20), false, false, 1.0)
+		ok("no modo de paz ela só avisa", c.modo != Isca.CACA)
+		c.queue_free()
+		Missoes.zerar()
+		Nivel.usar(2, false)
+		return
+	if como == "velho":
+		d.reviver(c._em(Isca.SINO + Vector2(1.5, 2.0), 0.05), 0)
+		c.pegar_sino.usado.emit()
+		await _seg(0.3)
+		if get_tree().paused:
+			get_tree().paused = false
+		ok("o sino na mão", c.na_mao == "sino")
+		var rota := [Vector2(-10, 33), Vector2(-3, 18), Vector2(0, 5), Vector2(0, -3)]
+		for q: Vector2 in rota:
+			await andar.call(q, false, false, 30)
+			await clica.call()
+			await esperar.call(func() -> bool: return c._toque == Vector2.INF or c.acalmar.ativo, 30)
+		ok("ele para com medo na entrada", c.acalmar.ativo and c.velho.global_position.z < 5, str(c.velho.global_position))
+		ok("acalma", await _segurar(c, c.acalmar) and c._calmo)
+		await andar.call(Vector2(-2.5, -13), false, false, 20)
+		await clica.call()
+		await esperar.call(func() -> bool: return c._toque == Vector2.INF, 30)
+		ok("ele segue depois de calmo", c.velho.global_position.z < -9, str(c.velho.global_position))
+		await andar.call(Isca.PEDRA + Vector2(0.7, 3.8), false, false, 20, 0.6)
+		ok("pendura o sino", await _segurar(c, c.pendurar))
+	else:
+		var tempo := Time.get_ticks_msec()
+		ok("vai à toca", await andar.call(Isca.CARNE + Vector2(-2.2, 1.0), true, false, 60, 1.0))
+		ok("corta a carne", await _segurar(c, c.cortar) and c.na_mao == "carne")
+		var v0: int = d.ferimentos
+		for q: Vector2 in [Vector2(8, 13), Vector2(1, 5), Vector2(-1.5, -10), Vector2(-2, -23)]:
+			for i in 60 * 40:
+				var e := q - Vector2(d.global_position.x, d.global_position.z)
+				if e.length() < 1.5 or d.morto:
+					break
+				var perto: float = c.dilo.distancia(d.global_position)
+				d.cam.yaw = atan2(-e.x, -e.y)
+				if perto > 20:
+					_soltar()
+				else:
+					Input.action_press("frente")
+				if perto < 9:
+					Input.action_press("correr")
+				else:
+					Input.action_release("correr")
+				await get_tree().physics_frame
+			_soltar()
+			Input.action_release("correr")
+		print("  mordidas ", d.ferimentos - v0, " bicho ", c.dilo.global_position, " davi ", d.global_position)
+		ok("chega à pedra com a carne", not d.morto and c.na_mao == "carne")
+		await clica.call()
+	d.ferimentos = 0
+	var quem := "velho" if como == "velho" else "dilo"
+	await andar.call(Vector2(-10, -14), false, false, 12)
+	ok("a isca chega", await esperar.call(func() -> bool: return Missoes.passo[m] == 3, 40), "%s %s" % [c.velho.global_position, c.dilo.global_position])
+	await andar.call(Isca.FENDA + Vector2(-0.5, 0), false, false, 12)
+	d.mov.agachado = true
+	ok("ela mata a isca", await esperar.call(func() -> bool: return Missoes.passo[m] == 4, 30), "%s %s" % [c.mae.global_position, c._tm])
+	ok("Davi está inteiro", not d.morto and Missoes.isca == quem and c.modo == Isca.COME)
+	await _seg(0.5)
+	ok("o corpo está na pedra", c.morto.anim.assigned_animation == "Morto" and c.morto.rotation.z > 1.0 and c.mae.distancia(c.morto.global_position) < 6)
+	d.mov.agachado = false
+	var ida := [Vector2(-14, -30), Vector2(-9, -41), Vector2(-6, -52), Vector2(Isca.eixo(-66), -66), Vector2(Isca.eixo(-82), -82), Isca.BOLSAO + Vector2(0, 2)]
+	for q: Vector2 in ida:
+		if not await andar.call(q, false, true, 60):
+			ok("passa por %s" % q, false, "%s modo %s" % [d.global_position, c.modo])
+	await andar.call(Isca.BOLSAO + Vector2(0.4, 0.4), false, true, 20, 0.6)
+	ok("fala com Rosa", await _segurar(c, c.falar_rosa) and Missoes.passo[m] == 5)
+	await _seg(2)
+	ida.reverse()
+	for q: Vector2 in ida.slice(1) + [Vector2(-9, -14), Vector2(0, 0), Vector2(0, 14), Vector2(3, 30)]:
+		if not await andar.call(q, false, true, 60):
+			ok("volta por %s" % q, false, "%s modo %s" % [d.global_position, c.modo])
+	ok("Abílio tossiu e ninguém foi visto", c._tossiu and c.avisos == 0, str(c.avisos))
+	ok("os dois vêm atrás", c.rosa.distancia(d.global_position) < 8 and c.abilio.distancia(d.global_position) < 10, "%s %s" % [c.rosa.global_position, c.abilio.global_position])
+	await andar.call(Vector2(3, 40), false, false, 20)
+	ok("saíram", await esperar.call(func() -> bool: return Missoes.passo[m] == 6, 10))
+	await andar.call(Isca.INICIO + Vector2(0, 5.2), false, false, 40, 0.6)
+	await _seg(9)
+	ok("sobe", await _segurar(c, c.corda) and Missoes.feita(m), str(d.global_position))
+	c.queue_free()
+	Missoes.zerar()
+
 ## Carga Viva. "" dirige do comeco ao fim com cuidado; "ruim" bate em tudo; "jogo" a ida e a volta pela Estrada Reta.
 func carga() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -8744,6 +8978,108 @@ func carga() -> void:
 	ok("e volta", await _segurar(c, c.voltar) and fim[0])
 	c.queue_free()
 	Missoes.zerar()
+
+## As configuracoes: o padrao, cada pagina, o mouse na barra, os canais de som e o arquivo.
+func opcoes() -> void:
+	Opcoes.gravar = false
+	Opcoes.restaurar()
+	ok("o padrão é o jogo de antes", Opcoes.v.tela == 0 and Opcoes.v.monitor == -1 and Opcoes.v.campo == 72.0 and Opcoes.v.qualidade == 1 and Engine.max_fps == 0 and is_equal_approx(AudioServer.get_bus_volume_db(0), 0.0))
+	for q: Array in [["vento_loop", "Ambiente"], ["musica_vale", "Ambiente"], ["rugido", "Efeitos"], ["passo1", "Efeitos"], ["iara_nome", "Vozes"], ["telefone_loop", "Ambiente"], ["voz17_1", "Vozes"], ["elite", "Efeitos"], ["elevador", "Efeitos"]]:
+		ok("canal de " + q[0], Opcoes.canal(q[0]) == q[1], Opcoes.canal(q[0]))
+	var som := Kit.fonte(self, "rugido")
+	var som3 := Kit.fonte3d(self)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok("o rugido vai para o canal certo", som.bus == "Efeitos", som.bus)
+	som3.stream = Kit.som("iara_nome")
+	som.stream = Kit.som("vento_loop")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok("trocar o som troca o canal", som.bus == "Ambiente" and som3.bus == "Vozes", "%s %s" % [som.bus, som3.bus])
+	som3.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok("quem saiu é esquecido", not Opcoes._fontes.keys().any(func(n: Variant) -> bool: return not is_instance_valid(n)))
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.direto = true
+	j.qual_cena = 7
+	add_child(j)
+	Missoes.gravar = false
+	await _seg(1.5)
+	j._pausar(true)
+	j._configuracoes()
+	var e: Escolha = j.ui.escolha
+	for p in 3:
+		e.i = p
+		e.confirmar()
+		ok("abre a página %d" % p, e.ajusta.is_valid() and e.opcoes.size() == Opcoes.PAGINAS.values()[p].size() + 1)
+		for k in e.opcoes.size() - 1:
+			var id: String = Opcoes.PAGINAS.values()[p][k][1]
+			var antes: Variant = Opcoes.v[id]
+			e.i = k
+			e.ajusta.call(k, -1 if Opcoes.FAIXA.has(id) else 1)
+			ok("muda " + id, Opcoes.v[id] != antes or id == "monitor" and Opcoes.monitores() == 1, str(Opcoes.v[id]))
+			ok("sem sair da lista: " + id, e.visible and e.opcoes[k][1] == Opcoes.texto(id))
+		e.volta.call()
+	ok("a qualidade chega à cena", not j.cena._amb.ssao_enabled or Opcoes.v.qualidade == 2)
+	ok("o volume chega ao canal", AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Vozes")) < -0.1)
+	ok("o campo de visão chega à câmera", Opcoes.v.campo == 71.0)
+	e.i = 1
+	e.confirmar()
+	var b := e._barra(e._caixa(0))
+	e.rato(b.position + Vector2(b.size.x * 0.3, 2), true)
+	ok("o mouse na barra põe o valor", is_equal_approx(Opcoes.v.geral, 0.3), str(Opcoes.v.geral))
+	e.rato(b.position + Vector2(b.size.x * 0.6, 2), false, true)
+	ok("e arrasta", is_equal_approx(Opcoes.v.geral, 0.6), str(Opcoes.v.geral))
+	e.rato(b.position + Vector2(-30, 2), true)
+	e.rato(b.position + Vector2(-400, 2), false, true)
+	Opcoes.por("geral", 0.0)
+	ok("no zero fica mudo", AudioServer.is_bus_mute(0))
+	e.i = e.opcoes.size() - 1
+	e.confirmar()
+	ok("voltar vai para as páginas", e.opcoes.size() == 5 and not e.ajusta.is_valid())
+	e.i = 3
+	e.confirmar()
+	ok("restaurar volta tudo", Opcoes.v == Opcoes.PADRAO and not AudioServer.is_bus_mute(0) and e.nota != "")
+	e.volta.call()
+	ok("e depois a pausa", e.pausa)
+	j._pausar(false)
+	ok("e o jogo", not get_tree().paused and not e.visible)
+	# o arquivo: guarda so o que mudou, e nao toca no idioma
+	Opcoes.gravar = true
+	var c := ConfigFile.new()
+	c.load(Opcoes.ARQUIVO)
+	var lingua: Variant = c.get_value("jogo", "idioma", "")
+	Opcoes.por("brilho", 1.2)
+	c = ConfigFile.new()
+	c.load(Opcoes.ARQUIVO)
+	ok("guarda no arquivo", c.get_value("opcoes", "brilho", 0.0) == 1.2 and c.get_section_keys("opcoes").size() == 1 and c.get_value("jogo", "idioma", "") == lingua)
+	c.set_value("opcoes", "tela", "quebrado")
+	c.set_value("opcoes", "campo", 999)
+	c.set_value("opcoes", "monitor", 7)
+	c.save(Opcoes.ARQUIVO)
+	Opcoes.ler()
+	ok("arquivo estragado não derruba", Opcoes.v.tela == 0 and Opcoes.v.campo == 95.0 and Opcoes._monitor() == 0)
+	Opcoes.restaurar()
+	c = ConfigFile.new()
+	c.load(Opcoes.ARQUIVO)
+	ok("o padrão não deixa nada no arquivo", not c.has_section("opcoes"))
+	# a tela inicial tambem
+	j.queue_free()
+	await _seg(0.5)
+	j = load("res://cenas/jogo.tscn").instantiate()
+	add_child(j)
+	Missoes.gravar = false
+	await _seg(0.5)
+	e = j.ui.escolha
+	ok("há configurações na tela inicial", e.opcoes.any(func(o: Array) -> bool: return o[0] == tr("Configurações")))
+	ok("a tela inicial cabe", e._caixa(e.opcoes.size() - 1).end.y < e.size.y)
+	j._fechar_lista()
+	j._configuracoes()
+	e.volta.call()
+	ok("e volta para ela", e.visible and e.titulo == "THE SILENT AGE")
+	get_tree().paused = false
+	j.queue_free()
 
 func luzes() -> void:
 	var a := OS.get_cmdline_user_args()

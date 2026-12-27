@@ -3,12 +3,14 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta)
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta), 28 garganta (secundaria, sai da aldeia)
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
-var qual := 1
+var qual := 1:
+	get: return Opcoes.v.qualidade
+	set(n): Opcoes.v.qualidade = n
 var viagem := {}                # estado da floresta enquanto ele esta dentro do posto
 var _voltando := false
 var _conta := 0.0
@@ -25,6 +27,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	add_child(ui)
 	Missoes.gravar = true
+	Opcoes.mudou.connect(func(k: String) -> void:
+		if k in ["", "qualidade"] and is_instance_valid(cena):
+			_qualidade())
 	if qual_cena < 0 and not direto:
 		_inicio()
 		return
@@ -75,6 +80,8 @@ func _mostrar_inicio(em: int) -> void:
 	l.append([tr("Idioma: %s") % Idioma.NOMES[Idioma.atual], "Português    English    Français    Español"])
 	faz.append(func() -> void:
 		_idiomas())
+	l.append([tr("Configurações"), tr("Tela, monitor, brilho, som, mouse e legendas.")])
+	faz.append(_configuracoes)
 	l.append([tr("Sair do jogo"), ""])
 	faz.append(_encerrar)
 	_listar("THE SILENT AGE", l, em, func(n: int) -> void: faz[n].call(), false)
@@ -194,13 +201,13 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	if Bonde.ONDE.has(qual_cena) and not _demo:
 		cena.bonde = Bonde.criar(cena, cena.lugares if cena is Campo else cena.l, qual_cena)
 		cena.bonde.pediu.connect(_embarcar)
-	if qual_cena in [5, 8, 9, 12] and Missoes.feita("estrada") and not (Missoes.achada("vento") and Missoes.achada("pingo") and Missoes.achada("carga")):      # quem ja passou da estrada tambem fica sabendo
+	if qual_cena in [5, 8, 9, 12] and Missoes.feita("estrada") and not (Missoes.achada("vento") and Missoes.achada("pingo") and Missoes.achada("carga") and Missoes.achada("isca")):      # quem ja passou da estrada tambem fica sabendo
 		var esta := cena
 		get_tree().create_timer(14.0, false).timeout.connect(func() -> void:
 			if is_instance_valid(esta) and cena == esta:
@@ -209,7 +216,9 @@ func abrir() -> void:
 				elif not Missoes.achada("pingo"):
 					Patio.chamar(esta)
 				elif not Missoes.achada("carga"):
-					Carga.chamar(esta))
+					Carga.chamar(esta)
+				elif not Missoes.achada("isca") and Missoes.feita("caio"):
+					Isca.chamar(esta))
 	if not _demo:
 		Paradas.criar(cena, cena.lugares if cena is Campo else cena.get("l"), qual_cena)
 	_acender()
@@ -233,7 +242,7 @@ func abrir() -> void:
 			cena.continuar(Missoes.partida)
 		else:
 			cena.guardar()
-	elif cena is Passagem and not cena is Luzes and not cena is Chamada and not cena is Carga:
+	elif cena is Passagem and not cena is Luzes and not cena is Chamada and not cena is Carga and not cena is Isca:
 		if Missoes.partida.get("cena", -1) == qual_cena:
 			cena.continuar(Missoes.partida)
 		else:
@@ -280,6 +289,7 @@ func abrir() -> void:
 		25: ui.abrir("", "A Última Migração", "", false)
 		26: ui.abrir("", "Vinte e Três Nomes", "Eles vão até o sino. Ande enquanto ele toca.", false)
 		27: ui.abrir("", "Carga Viva", "O filhote chora quando o caminhão sacode. A mãe segue o choro.", false)
+		28: ui.abrir("", "Enquanto Ela Come", "Ela só olha para a comida. Quando a mastigação parar, não se mexa.", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -370,6 +380,19 @@ func _fim() -> void:
 		await ui.escurecer(1.5)
 		Mochila.guardar()
 		qual_cena = 27
+		abrir()
+	elif cena.eventos.has("garganta"):
+		await ui.escurecer(1.5)
+		Mochila.guardar()
+		qual_cena = 28
+		abrir()
+	elif qual_cena == 28:
+		await ui.escurecer(1.5)
+		var volta: Dictionary = Missoes.partida if Missoes.partida.get("cena", -1) == 5 else {"cena": 5}
+		volta["seguro"] = Isca.CORDA + Vector2(-0.6, 2.6)
+		volta["mochila"] = Mochila.copia()
+		Missoes.guardar_partida(volta)
+		qual_cena = 5
 		abrir()
 	elif qual_cena == 27:
 		await ui.escurecer(1.5)
@@ -622,7 +645,7 @@ func _mapa(abrir_: bool) -> void:
 
 ## Por que nao da para viajar agora; vazio se da.
 func _nao_viaja() -> String:
-	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is Luzes or cena is Migracao or cena is Chamada or cena is Carga or cena is AreaTeste or not Viagem.chegou(0):
+	if _demo or cena is Treino or cena is Cerca or cena is Sala or cena is Travessia or cena is Luzes or cena is Migracao or cena is Chamada or cena is Carga or cena is Isca or cena is AreaTeste or not Viagem.chegou(0):
 		return "Daqui ainda não dá para viajar."
 	if cena.davi.morto or not cena.davi.controle or _viajando:
 		return "Agora não dá para viajar."
@@ -751,15 +774,13 @@ func _menu_pausa(em := 0) -> void:
 		[tr("Abrir jogo salvo"), "B"],
 		[tr("Dificuldade"), tr(Nivel.NOMES[Nivel.atual])],
 		[tr("Idioma"), Idioma.NOMES[Idioma.atual]],
-		[tr("Qualidade da imagem"), tr(["baixa", "média", "alta"][qual])],
+		[tr("Configurações"), tr("tela, som, mouse")],
 		[tr("Controles"), ""],
 		[tr("Voltar ao último ponto seguro"), "R"],
 		[tr("Refazer o treino"), "N"],
 		[tr("Tela inicial"), "I"],
 		[tr("Sair do jogo"), ""]]
-	var faz := [_pausar.bind(false), _salvar_na_pausa, _jogos, _dificuldade, _idiomas, func() -> void:
-		_mudar_qualidade()
-		_menu_pausa(5), _ver_controles, _recomecar, _refazer_treino, _inicio, _encerrar]
+	var faz := [_pausar.bind(false), _salvar_na_pausa, _jogos, _dificuldade, _idiomas, _configuracoes, _ver_controles, _recomecar, _refazer_treino, _inicio, _encerrar]
 	ui.escolha.abrir(tr("PAUSADO"), l, em, func(n: int) -> void: faz[n].call())
 	ui.escolha.pausa = true
 
@@ -768,8 +789,58 @@ func _ver_controles() -> void:
 	ui.escolha.explica = Idioma.t(Interface.CONTROLES) + "\n\n" + Idioma.t("Na pausa: K salvar    B jogos salvos    J dificuldade    L idioma    F3 qualidade\nR último ponto seguro    N refaz o treino    I tela inicial    {Q} sair\nF1 depuração    F2 troca de cena    Delete apaga o progresso")
 
 func _mudar_qualidade() -> void:
-	qual = (qual + 1) % 3
-	_qualidade()
+	Opcoes.passo("qualidade", 1)
+
+## As paginas das configuracoes. Abrem por cima da pausa ou da tela inicial e voltam para la.
+func _configuracoes(em := 0) -> void:
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var l := []
+	for p: String in Opcoes.PAGINAS:
+		l.append([tr(p), {"Imagem": tr("monitor, janela, brilho"), "Som": tr("volumes"), "Controles e legendas": tr("mouse, tremor, letras")}[p]])
+	l += [[tr("Restaurar o padrão"), ""], [tr("Voltar"), ""]]
+	ui.escolha.abrir(tr("Configurações"), l, em, func(n: int) -> void:
+		if n < Opcoes.PAGINAS.size():
+			_ajustes(n)
+		elif n == Opcoes.PAGINAS.size():
+			Opcoes.restaurar()
+			_configuracoes(n)
+			ui.escolha.nota = tr("Tudo voltou ao padrão.")
+		else:
+			_sair_das_configuracoes())
+	ui.escolha.fina = true
+	ui.escolha.volta = _sair_das_configuracoes
+
+func _sair_das_configuracoes() -> void:
+	ui.escolha.fechar()
+	if cena:
+		_menu_pausa(5)
+		return
+	get_tree().paused = false
+	_mostrar_inicio(0)
+
+func _ajustes(pagina: int, em := 0) -> void:
+	var nome: String = Opcoes.PAGINAS.keys()[pagina]
+	var q: Array = Opcoes.PAGINAS[nome]
+	var linhas := func() -> Array:
+		return q.map(func(o: Array) -> Array: return [tr(o[0]), Opcoes.texto(o[1]), Opcoes.fracao(o[1])]) + [[tr("Voltar"), ""]]
+	ui.escolha.abrir(tr(nome), linhas.call(), em, func(_n: int) -> void: _configuracoes(pagina))
+	var e := ui.escolha
+	e.fina = true
+	e.amostra = pagina == 0
+	e.volta = _configuracoes.bind(pagina)
+	var refaz := func() -> void:
+		e.opcoes = linhas.call()
+		e.queue_redraw()
+	e.ajusta = func(k: int, d: int) -> void:
+		Opcoes.passo(q[k][1], d)
+		refaz.call()
+		if q[k][1] in ["geral", "efeitos"]:                # da para ouvir o quanto ficou
+			ui.som("pedra_bate")
+	e.arrasta = func(k: int, f: float) -> void:
+		var fx: Array = Opcoes.FAIXA[q[k][1]]
+		Opcoes.por(q[k][1], lerpf(fx[0], fx[1], f))
+		refaz.call()
 
 func _recomecar() -> void:
 	if qual_cena == 0:                  # recomeca a caminhada; tarefas e caderno ficam
@@ -789,7 +860,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		if ui.escolha.digitando and not e.is_action_pressed("pausa"):
 			return
 		if e is InputEventMouse:
-			ui.escolha.rato(e.position, e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)
+			ui.escolha.rato(e.position, e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT, e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT != 0)
+		elif ui.escolha.ajusta.is_valid() and (e.is_action_pressed("esquerda", true) or e.is_action_pressed("direita", true)):
+			if ui.escolha.opcoes[ui.escolha.i].size() > 2:
+				ui.escolha.ajusta.call(ui.escolha.i, 1 if e.is_action_pressed("direita", true) else -1)
+		elif ui.escolha.volta.is_valid() and e.is_action_pressed("pausa"):
+			ui.escolha.volta.call()
 		elif e.is_action_pressed("frente") or e.is_action_pressed("tras"):
 			ui.escolha.andar(1 if e.is_action_pressed("tras") else -1)
 		elif e.is_action_pressed("confirmar") or e.is_action_pressed("saltar"):

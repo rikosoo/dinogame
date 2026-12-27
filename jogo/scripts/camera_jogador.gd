@@ -44,9 +44,9 @@ func _ready() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var s := sensibilidade * (0.22 * lente / 12.0 if zoom else 1.0)
+		var s: float = sensibilidade * Opcoes.v.mouse * (0.22 * lente / 12.0 if zoom else 1.0)
 		yaw -= e.relative.x * s
-		pitch = clampf(pitch - e.relative.y * s, -1.35, 1.3)
+		pitch = clampf(pitch - e.relative.y * s * (-1.0 if Opcoes.v.inverter else 1.0), -1.35, 1.3)
 	if e.is_action_pressed("camera"):
 		primeira = not primeira
 
@@ -78,12 +78,12 @@ func _process(dt: float) -> void:
 	var pos := o + tras * _braco
 	distancia_real = pos.distance_to(p)
 	tremor = maxf(0.0, tremor - dt * 1.6)
-	var s := tremor * tremor
+	var s: float = tremor * tremor * Opcoes.v.tremor
 	global_transform = Transform3D(b * Basis.from_euler(_tombo) * Basis.from_euler(Vector3(sin(_t * 41.0) * 0.012, sin(_t * 33.0) * 0.007, sin(_t * 27.0) * 0.010) * s), pos + Vector3.UP * sin(_t * 47.0) * 0.012 * s)
 	_perto = move_toward(_perto, 1.0 if zoom and _troca < 0.05 else 0.0, dt * 5.0)
 	_atento = move_toward(_atento, atento, dt * 2.5)
 	_lente = lerpf(_lente, lente, 1.0 - exp(-12.0 * dt))
-	fov = lerpf(lerpf(lerpf(72.0, 60.0, t), 26.0, smoothstep(0.0, 1.0, _atento)), _lente, _perto) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0 * (1.0 - _perto)
+	fov = lerpf(lerpf(lerpf(Opcoes.v.campo, Opcoes.v.campo - 12.0, t), 26.0, smoothstep(0.0, 1.0, _atento)), _lente, _perto) + clampf((dono.mov.velocidade() - 3.0) / 2.0, 0, 1) * 4.0 * (1.0 - _perto)
 	var v := distancia_real > (SUMIR if _visivel else SUMIR + 0.1)
 	if v != _visivel:
 		_visivel = v

@@ -555,3 +555,21 @@ d=1.6; x=t(d); f=np.interp(x,[0,1.6],[13,2]); ph=2*np.pi*np.cumsum(f)/R; save("m
 for n,(d,a,b_,c) in enumerate(((1.5,330,470,250),(1.1,390,520,310),(2.0,300,430,190))):
     x=t(d); f=np.interp(x,[0,d*.25,d*.6,d],[a,b_,(a+b_)/2,c])*(1+.05*np.sin(2*np.pi*27*x)+.02*np.sin(2*np.pi*6*x))
     save(f"choro_rex{n+1}",rev(np.tanh(1.6*(tone(f)+.6*tone(f*2)+.35*tone(f*3)+bp(nz(d),400,1900)*.5))*np.interp(x,[0,.07,d*.7,d],[0,1,.7,0]),1.0,.25),.65)
+
+# ---- isca ----
+rng=np.random.default_rng(46)
+# o sino de madeira no pescoco do Velho: duas batidas ocas
+d=1.0; x=t(d); a=np.zeros(len(x))
+for q,g,f in ((.01,1,612),(.20,.7,585),(.33,.35,612)):
+    y=np.maximum(0,x-q); a+=np.where(x>=q,1,0)*g*(np.sin(2*np.pi*f*y)*np.exp(-y*22)+.6*np.sin(2*np.pi*f*2.42*y)*np.exp(-y*34)+bp(nz(d),700,2600)*np.exp(-y*90)*.8)
+save("sino_pau",rev(a,.9,.22),.8)
+# osso que quebra e carne que rasga
+d=1.3; x=t(d); a=bp(nz(d),180,1500)*np.interp(x,[0,.05,.5,d],[0,.5,.25,0])*(.6+.4*np.sin(2*np.pi*9*x))
+for q,g in ((.06,1),(.17,.6),(.41,.9),(.46,.5),(.80,.5)): a+=np.where(x>=q,np.exp(-np.maximum(0,x-q)*70),0)*g*(bp(nz(d),400,5200)*1.6+np.sin(2*np.pi*210*x))
+save("osso_quebra",rev(np.tanh(a*1.5),.8,.2),.85)
+# o Velho: um trombone fundo e cansado
+d=2.6; x=t(d); f=np.interp(x,[0,.3,1.4,d],[92,118,108,74])*(1+.02*np.sin(2*np.pi*5*x)); save("velho_canto",rev((tone(f)+.7*tone(f*2)+.45*tone(f*3)+.2*tone(f*5)+bp(nz(d),200,900)*.3)*np.interp(x,[0,.25,1.6,d],[0,1,.7,0]),1.8,.35),.75)
+d=.9; x=t(d); a=sum(np.where(x>=q,np.exp(-np.maximum(0,x-q)*18),0)*g for q,g in((.02,1),(.30,.8),(.52,.55))); save("tosse",rev(bp(nz(d),260,2600)*a+.4*tone(x*0+150)*a,.7,.15),.75)
+for n,(f,p,s,v) in dict(baixo=("Fala baixo. Ela não sai dali faz três dias.",60,118,"pt-br+f4"),fome=("Três dias sem comer. Ela, e nós.",22,104,"pt-br+m4"),para=("Parou. Ninguém se mexe.",60,120,"pt-br+f4"),segura=("Segura a tosse, Abílio.",60,126,"pt-br+f4"),
+    sino=("Eu pus esse sino nele no dia em que ele ficou cego.",22,102,"pt-br+m4"),confiou=("Ele veio porque confiou em você.",60,112,"pt-br+f4"),irmao=("Foi esse bicho que levou o meu irmão.",60,114,"pt-br+f4"),ouve=("Escuta. O sino. O Velho ainda está lá.",22,104,"pt-br+m4")).items():
+    save("isca_"+n,rev(lp(fala(f,p,s,v),5000),.8,.12),.78)
