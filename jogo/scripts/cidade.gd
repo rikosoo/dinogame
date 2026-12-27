@@ -38,7 +38,7 @@ var _bate := 0.0
 var _coracao: AudioStreamPlayer
 var _ao_longe: Vulto
 var caos: Caos
-var escola: Ponto                                # a porta da escola, para A Ultima Chamada
+var escola: Ponto                                # a porta da escola, para Vinte e Tres Nomes
 var _sino: AudioStreamPlayer3D
 var _t_sino := 6.0
 var portas := Portas.new()                      # a secundaria Chave de Oito Toneladas

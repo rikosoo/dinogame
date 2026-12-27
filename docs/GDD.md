@@ -56,7 +56,7 @@ As 20 missões principais estão em [MISSOES.md](MISSOES.md).
 A escolha é uma ação no jogo, não um menu. As missões secundárias mudam quem está presente e o que Davi sabe.
 - **Silêncio:** cortar a energia. A Imitadora fica presa e a comunidade perde a enfermaria.
 - **Porta aberta:** revelar tudo ao mundo. A verdade sai, e com ela quem quer a tecnologia.
-- **Coexistência** (exige a secundária "Frequência 17"): levar a Imitadora para uma caverna isolada, guiando-a com a voz gravada de Lia.
+- **Coexistência** (exige a secundária "Três Torres Mudas"): levar a Imitadora para uma caverna isolada, guiando-a com a voz gravada de Lia.
 
 **O destino de Lia:** ela viveu mais catorze anos na região. Davi encontra o abrigo e o túmulo dela, cuidado por Iara, a criança que Lia criou.
 
@@ -142,18 +142,18 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 
 | Missão | História | O que revela ou muda |
 |---|---|---|
-| O Último Aniversário (feita) | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
-| Vozes na Frequência (feita) | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |
+| Ninguém Cortou o Bolo (feita) | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
+| Não Responda (feita) | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |
 | O Gigante Ferido (feita) | Brachiosaurus preso em uma estrutura; o sangue atrai predadores | Ele reaparece no Vale, com a cicatriz |
 | O Ovo Perdido (feita) | Caçadores roubaram um ovo por encomenda. Devolver ao ninho | A encomenda é assinada pela Gênesis, com data deste mês |
 | Água para o Filhote (feita) | Guiar um filhote com comida até um bebedouro seguro | A manada responde ao longe |
 | A Promessa (feita) | Levar os pertences de Anselmo à filha, Nilda, que não quer recebê-los: ela ouviu a voz dele no portão e não respondeu | O relógio e a lamparina juntos provam que ele morreu de dia, e que a voz era a Imitadora. O apito dele espanta o Quetzalcoatlus no capítulo 5 |
-| Frequência 17 (feita) | Religar três torres: uma sem fusível, uma com gerador barulhento, uma com o cabo solto no alto | As gravações da Lia verdadeira dizem "não vem". Abrir ou fechar a rede muda a floresta e o final Porta Aberta. Necessária para o final Coexistência |
-| A Última Fotografia (feita) | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
+| Três Torres Mudas (feita) | Religar três torres: uma sem fusível, uma com gerador barulhento, uma com o cabo solto no alto | As gravações da Lia verdadeira dizem "não vem". Abrir ou fechar a rede muda a floresta e o final Porta Aberta. Necessária para o final Coexistência |
+| O Rosto na Foto (feita) | Achar os lugares das fotos de um pesquisador | A última foto mostra Lia mais velha |
 | O Homem da Floresta (feita) | Um eremita que vive ao lado de um T. rex há anos | Ensina a lama; ele era guarda da Gênesis, e não abriu o portão para uma moça que tinha um irmão esperando. Quebrar o rastreador protege os dois; guardá-lo mostra o T. rex da charneca no mapa, mas a Gênesis vem buscá-los |
 | Cinco lições: Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente (feitas) | Desenhos de criança em árvores, no começo da história. Um chocalho chama o animal, e o jogador pratica como escapar dele | Alguém ensinou uma criança a viver ali: os desenhos são de Iara, aos nove anos. O texto de ajuda daquele animal não aparece mais |
 | Teatro de Sombras (feita) | Quatro figuras de papel, uma máquina de manivela, e a sombra de um T. rex jogada na névoa contra um Dilofossauro que perdeu o medo de lanterna | Cecília tirou oito crianças da mata enquanto os bichos olhavam a sombra. No diário, o nono nome, o dela, não tem a palavra "saiu". A figura vai para a lanterna ou fica guardando o lugar |
-| O Último Passo (feita) | Um campo minado: achar as minas pelo apito, não tirar o pé depois do clique, e usar as bandeiras contra o Carnotauro | A Gênesis minou para segurar os bichos e segurou gente. Inácio limpou vinte e seis minas e morreu esperando uma pedra que estava a quatro metros. Estourar todas devolve o campo à manada; deixar as bandeiras o torna uma defesa |
+| Não Tire o Pé (feita) | Um campo minado: achar as minas pelo apito, não tirar o pé depois do clique, e usar as bandeiras contra o Carnotauro | A Gênesis minou para segurar os bichos e segurou gente. Inácio limpou vinte e seis minas e morreu esperando uma pedra que estava a quatro metros. Estourar todas devolve o campo à manada; deixar as bandeiras o torna uma defesa |
 | O Balseiro (feita) | Atravessar o lago numa balsa puxada à mão, aos poucos, com o Espinossauro embaixo. No meio, a boia do sino | Damião fez vinte e três pessoas passarem tocando o sino, e ninguém ficou para tocar para ele. Deixar a corda no sino acalma a trilha; soltar deixa o sino em silêncio |
 | Quem Responde (feita) | Três vozes pedem socorro; duas são caixas de isca, uma é gente. Perguntar o nome, usar a caixa contra o Dilofossauro, levar o ferido até a estrada | Os colegas de Rui ouviram, e acharam que era a caixa. De vigia, ele marca os caçadores no mapa; em casa, a voz dele no rádio passa a repetir |
 | Os Cinco de Helena (feita) | Uma pesquisadora viveu com cinco Deinonychus. Carne na pedra, matraca, e ficar parado enquanto eles cheiram as mãos de Davi | Ela morreu de febre, e eles ainda trocam as folhas em cima dela. Deixar a matraca mantém os cinco ali; levá-la ajuda contra outros bandos, mas eles vão embora |
@@ -205,7 +205,7 @@ O som é metade do jogo. Áudio 3D com cada espécie reconhecível de ouvido. **
 | 22–28 | O Vale ao amanhecer, Brachiosaurus | Emoção |
 
 - **Espécies:** Compsognathus, Deinonychus, Brachiosaurus.
-- **Secundárias:** *O Último Aniversário* e *Vozes na Frequência*, em versão curta.
+- **Secundárias:** *Ninguém Cortou o Bolo* e *Não Responda*, em versão curta.
 - **Pronta quando:** pessoas de fora terminam sem ajuda, conseguem explicar por que morreram e param para olhar no Vale.
 
 **Fora da demo:** escalada livre, natação, fabricação, clima completo, as outras regiões.

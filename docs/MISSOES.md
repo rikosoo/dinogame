@@ -4,6 +4,12 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 
 **Estado:** feita = dá para jogar hoje · parcial = existe um pedaço · nova = falta criar.
 
+## Como dar nome a uma missão
+
+- O nome sai de algo concreto da história (um objeto, um lugar, uma ordem), com medo ou perda por trás: *Não Tire o Pé*, *A Casa Que Ele Ronda*.
+- Tem que soar natural em português e em inglês. O inglês é escrito de novo, não traduzido palavra por palavra.
+- Não repetir a fórmula de outro nome. "A Última…" já é de *A Última Migração*. O teste `placas` acusa nomes iguais ou com o mesmo começo.
+
 ## Prólogo e capítulo 1: Floresta dos Sussurros
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
@@ -55,24 +61,24 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | 12 | Volante da comporta | Dentro da casa de bombas |
 | 17 | Correia e pilhas | Na cabana de Lia |
 | Teatro de Sombras | Quatro figuras de papel; a grande vai para a lanterna | Escondidas em volta do lençol |
-| O Último Passo | Detector com bandeiras e pedra pesada | Na tábua da entrada e a quatro metros de Inácio |
+| Não Tire o Pé | Detector com bandeiras e pedra pesada | Na tábua da entrada e a quatro metros de Inácio |
 | O Balseiro | Roldana e caderno de Damião | Ao lado do bote virado e na boia do sino |
 | Quem Responde | Rádio do caçador e pé de cabra | Com o morto junto da estrada e na caixa a leste |
 | Os Cinco de Helena | Matraca e carne | No esconderijo e na carcaça ao sul dele |
 | O Gigante Ferido | Alicate de corte | Na caixa de ferramentas, junto da torre caída |
 
 ## Como as secundárias pesam na história
-- **Posto 3** e **Vozes na Frequência** preparam as missões 6, 16 e 18.
-- **O Último Aniversário** antecipa a missão 10. Quem a fez reconhece a voz de Lia na central.
-- **A Última Fotografia** antecipa a missão 17.
+- **Posto 3** e **Não Responda** preparam as missões 6, 16 e 18.
+- **Ninguém Cortou o Bolo** antecipa a missão 10. Quem a fez reconhece a voz de Lia na central.
+- **O Rosto na Foto** antecipa a missão 17.
 - **O Ovo Perdido** prepara as marcas de caminhão da missão 7.
-- **Frequência 17** libera o terceiro final: sem as três torres, o sinal não chega na porta de carga. Com a rede aberta, o final da transmissão pede só um amplificador, mas a Imitadora passa a usar as torres da floresta.
+- **Três Torres Mudas** libera o terceiro final: sem as três torres, o sinal não chega na porta de carga. Com a rede aberta, o final da transmissão pede só um amplificador, mas a Imitadora passa a usar as torres da floresta.
 - **O Homem da Floresta** ensina a lama, que serve contra todos os predadores da floresta, e conta quem não abriu o portão na noite do acidente.
 - **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
 - **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 20.
 - **As cinco lições** (Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente) ficam no caminho da missão 2. Os desenhos são de Iara criança, e ela fala deles na missão 17 se Davi os tiver achado.
 - **Teatro de Sombras** mostra o mesmo medo pelo lado das crianças: uma história contada para que ninguém olhasse para trás.
-- **O Último Passo** mostra que a Gênesis fechou a região para os dois lados, e que a saída foi aberta por gente comum, um metro por vez.
+- **Não Tire o Pé** mostra que a Gênesis fechou a região para os dois lados, e que a saída foi aberta por gente comum, um metro por vez.
 - **O Balseiro** mostra a noite do colapso pelo lado de quem fugiu a pé, e que um som pode salvar gente: o contrário das caixas dos caçadores.
 - **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 19.
 - **Os Cinco de Helena** mostra o Deinonychus sem medo dele, e que a Gênesis queria chamar os animais por um som, como na missão 13.

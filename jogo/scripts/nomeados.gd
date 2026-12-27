@@ -102,7 +102,7 @@ const CHAVES := [
 	"DAVI — Que alguém lá fora escute. Mesmo que ela use também.",
 	"DAVI — Daqui ela não chama mais ninguém de fora.",
 	"[torre] — Davi. Eu estou aqui embaixo. Vem me buscar.",
-	"DAVI — Trancada por rádio. O sinal daqui não chega na porta.\nFaltam as três torres da floresta: tarefa Frequência 17.",
+	"DAVI — Trancada por rádio. O sinal daqui não chega na porta.\nFaltam as três torres da floresta: tarefa Três Torres Mudas.",
 	"DAVI — Catorze anos chamando. As torres guardaram tudo.",
 	"DAVI — Pegadas de T. rex. E de gente, bem ao lado. Ninguém correu.",
 	"DAVI — Marcas de pneu e de corrente. Vieram atrás do sinal que eu guardei.",

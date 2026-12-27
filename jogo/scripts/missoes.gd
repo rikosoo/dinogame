@@ -73,13 +73,13 @@ const LISTA := {
 	"posto": {"nome": "O Posto 3", "pista": Mundo.POSTO,
 		"fim": "A luz do posto voltou. A voz que pedia socorro não era de gente.",
 		"passos": ["Alguém pede socorro no campo. Siga a luz vermelha até a porta do posto.", "Ligue o gerador do posto.", "Saia do posto."]},
-	"aniversario": {"nome": "O Último Aniversário", "pista": Mundo.VILA,
+	"aniversario": {"nome": "Ninguém Cortou o Bolo", "pista": Mundo.VILA,
 		"fim": "Lia avisou as famílias dois dias antes do acidente. Ela sabia.",
 		"passos": ["Há luzes acesas em uma casa da vila. Entre nela.", "Descubra por que a família saiu no meio da festa.", "Atenda o telefone."]},
-	"vozes": {"nome": "Vozes na Frequência", "pista": Mundo.ESTACAO,
+	"vozes": {"nome": "Não Responda", "pista": Mundo.ESTACAO,
 		"fim": "O transmissor está desligado, e a voz continua lá fora.",
 		"passos": ["Uma transmissão pede ajuda. Entre na estação de escuta.", "Procure quem está falando.", "Desligue o transmissor."]},
-	"frequencia": {"nome": "Frequência 17", "pista": Mundo.TORRES[0],
+	"frequencia": {"nome": "Três Torres Mudas", "pista": Mundo.TORRES[0],
 		"fim": "As três torres falam de novo. O que Lia mandou, noite após noite, enfim chegou.",
 		"passos": ["Três torres de rádio estão apagadas: a oeste, a leste e ao sul. Ligue a primeira.", "Uma torre está ligada. Ligue a segunda.", "Falta uma torre.", "Decida, no quadro de qualquer torre: abrir a rede para fora ou fechá-la no vale."]},
 	"homem": {"nome": "O Homem da Floresta", "pista": Eremita.PEGADAS[0],
@@ -115,7 +115,7 @@ const LISTA := {
 	"balsa": {"nome": "O Balseiro", "pista": Balsa.PLACA,
 		"fim": "Vinte e três pessoas atravessaram o lago. Damião ficou tocando o sino.",
 		"passos": ["A balsa está presa: falta a roldana. Procure no bote virado, na margem.", "Ponha a roldana no poste da balsa.", "Puxe o cabo até a boia, no meio do lago. Se a vela vier para você, pare.", "Puxe a caixa que está presa na boia.", "Siga até a outra margem. A corda da balsa toca o sino.", "Veja o que há na outra margem.", "Decida, na balsa: deixe a corda no sino ou solte-a."]},
-	"minas": {"nome": "O Último Passo", "pista": Minas.ENTRADA,
+	"minas": {"nome": "Não Tire o Pé", "pista": Minas.ENTRADA,
 		"fim": "Inácio esperou quatro metros por uma pedra. Davi levou.",
 		"passos": ["Pegue o aparelho e as bandeiras, na tábua da entrada.", "Ache cinco minas. Quanto mais perto, mais depressa o aparelho apita. Se ouvir um clique, não tire o pé.", "Vá até o homem sentado no meio do campo.", "Traga uma pedra. A mais perto está a quatro metros dele.", "Ponha a pedra no lugar de Inácio.", "O Carnotauro vem vindo. Deixe uma bandeira entre você e ele.", "Decida, na entrada: estoure todas as minas ou deixe as bandeiras."]},
 	"teatro": {"nome": "Teatro de Sombras", "pista": Teatro.MAQUINA,
@@ -139,19 +139,19 @@ const LISTA := {
 	"luzes": {"nome": "Não Apague as Luzes", "pista": Vector2.INF,
 		"fim": "O pedido era uma fita de vinte anos. Quem respondeu está viva. O rádio agora reconhece os outros sinais.",
 		"passos": ["Abra o alçapão atrás da estação de escuta e desça.", "Ouça as três gravações dos pesquisadores. Eles não entram na luz, mas o gerador só acende duas salas por vez.", "Digite o código numa das portas do transmissor.", "Desligue a transmissão.", "Suba a escada, no escuro. Toque a voz numa sala vazia para mandar os dois para lá e saia pelo outro lado."]},
-	"chamada": {"nome": "A Última Chamada", "pista": Vector2.INF,
+	"chamada": {"nome": "Vinte e Três Nomes", "pista": Vector2.INF,
 		"fim": "Vinte presentes. Três silêncios. Nenhum nome em branco.",
 		"passos": ["Entre na escola, no fim da rua leste da cidade.", "Ache o diário de classe, na sala 3.", "Um aluno não subiu no ônibus: Nino. Ache os três desenhos dele. Quando o sino toca, os dois correm para ele.", "Pegue a chave da despensa, na câmara fria da cozinha.", "Dê corda no relógio dentro da câmara, esconda-se fora dela e feche a porta com um deles lá dentro.", "Abra a despensa, no fundo da cozinha.", "Leia a carta da professora Marta.", "Leia a chamada no microfone da secretaria, do outro lado do corredor."]},
 	"migracao": {"nome": "A Última Migração", "pista": Iris.BARRACA,
 		"fim": "Onze anos e um dia. A última página do caderno tem a sua letra.",
 		"passos": ["Fale com a mulher da barraca, perto do mirante velho.", "Ache os três postos de observação no vale. Desça pela trilha ao lado da barraca.", "Fotografe três espécies diferentes: segure o botão direito e clique com o esquerdo.", "Identifique as três pegadas ao lado da trilha. As anotações do primeiro posto ensinam.", "Atravesse o território do Carnotauro. Vá agachado, pelo capim alto.", "Suba ao ponto mais alto do vale antes do pôr do sol.", "Fique o quanto quiser. Quando quiser, volte à barraca.", "Conte a Íris o que você viu."]},
-	"lembrancas": {"nome": "A Última Promessa", "pista": Lembrancas.CABANA,
+	"lembrancas": {"nome": "A Casa Que Ele Ronda", "pista": Lembrancas.CABANA,
 		"fim": "A caixa está na mesa e a luz continua acesa. A cabana é sua.",
 		"passos": ["Fale com o homem da cabana.", "Vá até o casarão, a leste. Um T. rex dá voltas na casa: espere ele virar a esquina e entre.", "Procure as pistas nos quatro cômodos. Ande devagar. Se ele parar numa janela, agache-se.", "A caixa está embaixo da cama de Clara, no quarto dos desenhos.", "Saia da propriedade com a caixa. Ele não passa da cerca.", "Leve a caixa a Joaquim, na cabana."]},
 	"portas": {"nome": "Chave de Oito Toneladas", "pista": Vector2.INF,
 		"fim": "Três portas abertas, vinte e dois anos atrasadas.",
 		"passos": ["Veja a banca do chaveiro, na avenida da Cidade Abandonada.", "Abra a padaria, na travessa a oeste. Jogue uma pedra no carro da frente: o alarme chama o T. rex. Espere dentro da banca de lata.", "Veja o que há na padaria. Depois abra a relojoaria, a leste. O alarme desse carro dura pouco: tenha outra pedra na mão.", "Veja a relojoaria. Falta o chaveiro, na avenida. Ali não há carro: deixe um sinalizador ou o gravador tocando na frente da porta.", "Leia a última página de Osmar, dentro da loja."]},
-	"foto": {"nome": "A Última Fotografia", "pista": Vector2(-3, 88),
+	"foto": {"nome": "O Rosto na Foto", "pista": Vector2(-3, 88),
 		"fim": "A última foto mostra Lia mais velha. A data é de seis anos depois do acidente.",
 		"passos": ["Ache o lugar da foto: “O gigante que dorme, a leste, onde a charneca acaba.”", "Ache o lugar da foto: “A margem leste do lago. Não entre na água.”", "Ache o lugar da foto: “O mirante velho, a oeste. Dali se vê o vale.”"]},
 	"ovo": {"nome": "O Ovo Perdido", "pista": Mundo.ACAMPAMENTO,
@@ -193,7 +193,7 @@ var ocultas := {}                # tarefas abertas que ele escondeu no mapa
 var elite := false               # ja viu os parabens pelos 100%
 var final := ""                  # o ultimo controle que ele puxou
 var finais := {}                 # os finais ja vistos
-var torres := 0                  # Frequencia 17: torres ligadas, um bit cada
+var torres := 0                  # Tres Torres Mudas: torres ligadas, um bit cada
 var rede := ""                   # "aberta" para fora do vale ou "fechada" nele
 var rastreador := ""             # O Homem da Floresta: "quebrou", "guardou" ou "levaram"
 var fita := ""                   # Antes do Silencio: "levou" a fita a Tome ou "deixou" na cadeira
@@ -207,7 +207,7 @@ var fotos := {}                  # O Album de Otto: {especie: [arquivo, estrelas
 var onde_lembra := Lembrancas.CABANA
 var portas := []                 # Chave de Oito Toneladas: as lojas que o T. rex abriu
 var pingo := ""                  # Busca, Pingo: "preso" ou "solto"
-var minas := ""                  # O Ultimo Passo: "limpou" ou "deixou"
+var minas := ""                  # Nao Tire o Pe: "limpou" ou "deixou"
 var cacadores_no_mapa := []      # [onde, especie], para quem deixou Rui de vigia
 var itens := {}                  # coisas achadas para uma tarefa: "volante", "alicate_torre"...
 var carta := ""                  # A Promessa: "aberta" se ele leu a carta de Anselmo

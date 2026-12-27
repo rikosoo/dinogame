@@ -81,7 +81,7 @@ Pronto quando: o encontro com os Deinonychus tem três soluções diferentes.
 **6. Posto científico e missões** (uma sala feita: gerador e Imitadora; faltam missões, gravações, salvamento e o resto do posto)
 ```text
 Crie o posto científico abandonado, com os objetos que já existem em jogo/modelos (gerador, portas, mesas, armários). Sistema de missões e gravações de áudio com legenda. Inclua a missão
-principal e versões curtas de "O Último Aniversário" e "Vozes na Frequência". Salvamento nos
+principal e versões curtas de "Ninguém Cortou o Bolo" e "Não Responda". Salvamento nos
 abrigos.
 Pronto quando: dá para fechar o jogo no meio, voltar e terminar.
 ```

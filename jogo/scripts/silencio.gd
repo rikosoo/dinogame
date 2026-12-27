@@ -454,7 +454,7 @@ func _puxar(i: int) -> void:
 		return
 	if i == 2 and not Missoes.feita("frequencia"):
 		davi._tocar(Kit.som("clique"), 0, 0.6)
-		legenda.emit("DAVI — Trancada por rádio. O sinal daqui não chega na porta.\nFaltam as três torres da floresta: tarefa Frequência 17.", 8.0)
+		legenda.emit("DAVI — Trancada por rádio. O sinal daqui não chega na porta.\nFaltam as três torres da floresta: tarefa Três Torres Mudas.", 8.0)
 		return
 	Missoes.final = ORDEM[i]
 	davi._tocar(Kit.som("batida"), -6, 1.3)

@@ -4695,6 +4695,19 @@ func elite() -> void:
 ## Placas nas paredes: todas tem traducao e trocam na hora, com a cena ja montada. `placas 2` faz a outra metade.
 func placas() -> void:
 	var lingua := Idioma.atual
+	for lg: String in ["pt", "en", "fr", "es"]:      # nome de missao nao se repete, nem a formula "A Ultima..."
+		Idioma.usar(lg, false)
+		var ja := {}
+		var rep := []
+		for id: String in Missoes.LISTA:
+			var n := tr(Missoes.LISTA[id].nome).to_lower()
+			var w := n.split(" ")
+			for k: String in [n, "ultima" if w.size() > 1 and w[1].trim_prefix("ú").left(5) in ["ltimo", "ltima", "last", "derni"] else n]:
+				if ja.has(k) and ja[k] != id:
+					rep.append([ja[k], id, n])
+				ja[k] = id
+		ok("nomes de missão sem repetir em " + lg, rep.is_empty(), str(rep))
+	Idioma.usar(lingua, false)
 	Missoes.zerar()
 	var a := OS.get_cmdline_user_args()
 	var iguais := [">", "DAMIÃO", "INÁCIO", "LIA", "HOSPITAL", "CINEMA", "HOTEL", "PINGO", "ZÉLIA"]        # nomes e palavras que nao mudam
@@ -4766,7 +4779,7 @@ func silencio() -> void:
 			ok("com a porta fechada ela não chega ao Núcleo", c.rota(Nucleo.FUNDO, Vector3(0, 0, -31)).size() == 0 or c.rota(Nucleo.FUNDO, Vector3(0, 0, -31))[-1].z > -28)
 			await _ate_ponto(c, Vector2(3, -36.9), false, 9)
 			await _segurar(c, c.alavancas[2])
-			ok("sem a Frequência 17, a saída de carga explica o que falta", Missoes.passo[m] == 0 and "Frequência 17" in falas[-1] and c.alavancas[2].ativo)
+			ok("sem as Três Torres Mudas, a saída de carga explica o que falta", Missoes.passo[m] == 0 and "Três Torres Mudas" in falas[-1] and c.alavancas[2].ativo)
 			c._trancar_nucleo(false)
 			for q: Vector3 in [Silencio.BOCAS[0], Silencio.BOCAS[1], Silencio.BOCAS[2], Silencio.PEDRA + Vector3(0, 0, 2)]:
 				var r := c.rota(Nucleo.FUNDO, q)
@@ -4958,7 +4971,7 @@ func _epilogos() -> void:
 		await c.tree_exited
 	ok("os três finais contam", Missoes.finais.size() == 3)
 
-## Secundaria Frequencia 17. "" a torre do fusivel e a gravacao; "gerador" e "escada" as outras duas; "rede" a escolha e o que ela muda.
+## Secundaria Tres Torres Mudas. "" a torre do fusivel e a gravacao; "gerador" e "escada" as outras duas; "rede" a escolha e o que ela muda.
 func frequencia() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -6030,7 +6043,7 @@ func licoes() -> void:
 	Missoes.zerar()
 	Mochila.zerar()
 
-## O Ultimo Passo. "" acha as minas pelo apito e estoura todas; "erros": pisa, tira o pe, joga pedra, deixa as bandeiras; "paz".
+## Nao Tire o Pe. "" acha as minas pelo apito e estoura todas; "erros": pisa, tira o pe, joga pedra, deixa as bandeiras; "paz".
 func minas() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -8120,7 +8133,7 @@ func _volta_do_casarao(v: Lembrancas) -> void:
 		visto[2] = minf(visto[2], maxf(absf(loc.x) - Lembrancas.LX, absf(loc.z) - Lembrancas.LZ))
 	ok("ele anda em volta, fora da casa e dentro da cerca", visto[0] > 70 and visto[1] < Lembrancas.TERRENO + 1 and visto[2] > 1.2, str(visto))
 
-## A Ultima Promessa: cabana, casarao com o T. rex em volta, caixa, carta. "paz", "morte" e "guarda" sao outras corridas.
+## A Casa Que Ele Ronda: cabana, casarao com o T. rex em volta, caixa, carta. "paz", "morte" e "guarda" sao outras corridas.
 func lembrancas() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -8405,7 +8418,7 @@ func gigante() -> void:
 	Mochila.zerar()
 
 ## Nao Apague as Luzes: salas acesas, gravacoes, codigo, a voz ao vivo e a fuga no escuro. "escuro", "paz" e "mata" sao outras corridas.
-## A Ultima Chamada: "chamada" joga do comeco ao fim, "chamada ronda" confere os dois bichos, "chamada jogo" a ida e a volta.
+## Vinte e Tres Nomes: "chamada" joga do comeco ao fim, "chamada ronda" confere os dois bichos, "chamada jogo" a ida e a volta.
 func chamada() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""

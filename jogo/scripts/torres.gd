@@ -1,6 +1,6 @@
 class_name Torres
 extends Node3D
-## Secundaria Frequencia 17: religar as tres torres de radio, em qualquer ordem. Cada uma falha de um jeito:
+## Secundaria Tres Torres Mudas: religar as tres torres de radio, em qualquer ordem. Cada uma falha de um jeito:
 ## a oeste falta o fusivel, a leste o gerador faz barulho, ao sul o cabo soltou la em cima.
 
 const MISSAO := "frequencia"

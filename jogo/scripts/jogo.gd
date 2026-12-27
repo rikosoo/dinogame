@@ -276,7 +276,7 @@ func abrir() -> void:
 		23: ui.abrir("", "Antes do Silêncio", "Dentro, a luz protege. Na rua, ela chama.", false)
 		24: ui.abrir("", "Não Apague as Luzes", "Eles não entram na luz. O gerador só acende duas salas.", false)
 		25: ui.abrir("", "A Última Migração", "", false)
-		26: ui.abrir("", "A Última Chamada", "Eles vão até o sino. Ande enquanto ele toca.", false)
+		26: ui.abrir("", "Vinte e Três Nomes", "Eles vão até o sino. Ande enquanto ele toca.", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)

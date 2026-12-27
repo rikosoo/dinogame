@@ -1,4 +1,4 @@
-"""Os tres desenhos de Nino, o aluno 23 (secundaria A Ultima Chamada)."""
+"""Os tres desenhos de Nino, o aluno 23 (secundaria Vinte e Tres Nomes)."""
 import os
 A=os.path.dirname(os.path.abspath(__file__)); exec(open(A+"/desenhos_cidade.py").read().split("# o onibus que levou")[0])
 CZ=(120,125,135); BI=(95,75,45)

@@ -1,6 +1,6 @@
 class_name Minas
 extends Node3D
-## Secundaria O Ultimo Passo: um campo que a Genesis minou para segurar os bichos, e gente. Inacio o limpava sozinho.
+## Secundaria Nao Tire o Pe: um campo que a Genesis minou para segurar os bichos, e gente. Inacio o limpava sozinho.
 ## O aparelho apita mais depressa perto de uma mina. Quem pisa ouve um clique, e so sai dali com uma pedra no lugar do pe.
 ## As bandeiras depois servem de defesa: o Carnotauro corre reto e nao sabe ler.
 

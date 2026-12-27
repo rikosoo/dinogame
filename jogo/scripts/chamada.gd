@@ -1,6 +1,6 @@
 class_name Chamada
 extends Bairro
-## Secundaria A Ultima Chamada: a escola da Cidade Abandonada, onde um sino ainda toca sozinho.
+## Secundaria Vinte e Tres Nomes: a escola da Cidade Abandonada, onde um sino ainda toca sozinho.
 ## Dois Deinonychus rondam as salas e correm para o sino toda vez que ele toca. Na cozinha se passa agachado entre as
 ## bancadas, e um deles fica preso na camara fria. No fim, Davi le a chamada no microfone e a turma responde.
 

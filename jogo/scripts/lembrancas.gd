@@ -1,6 +1,6 @@
 class_name Lembrancas
 extends Node3D
-## Secundaria A Ultima Promessa. Joaquim, velho e doente, pede a caixa de lembrancas da filha, que ficou no casarao da familia.
+## Secundaria A Casa Que Ele Ronda. Joaquim, velho e doente, pede a caixa de lembrancas da filha, que ficou no casarao da familia.
 ## Um T. rex circula pela propriedade e escuta pelas janelas. Quando o jogador volta, a cabana esta vazia: so ha uma carta.
 ## Missoes.achados guarda as pistas ("lemb_0" a "lemb_3").
 
