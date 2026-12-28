@@ -40,6 +40,7 @@ const ONDE := {
 	"quetzalcoatlus": [Vector2(-1, -40), "Procure ao norte do lago, na trilha."],
 	"deinonychus": [Vector2.INF, "Ele é que acha você, quase sempre de noite e em bando."],
 	"compsognathus": [Vector2.INF, "Procure na Cidade Abandonada."],
+	"cryolophosaurus": [Vector2.INF, "Procure no lago gelado, depois do planalto das antenas."],
 }
 
 static var pasta := "user://fotos/"

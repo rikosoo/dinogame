@@ -107,6 +107,8 @@ func _ready() -> void:
 		_antena(i)
 	_o_gelo()
 	_respiro()
+	if Missoes.feita(missao):
+		Gelo.montar(self)
 	_criar_davi(seguro, 0)
 	Rugidos.criar(self, davi, ["urro", "rugido"], 50, 100)
 	Restos.corpo(self, _em(Vector2(7.5, 30.0)), 1.1, "Bento", true, false)
@@ -544,6 +546,8 @@ func folha() -> Dictionary:
 	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "marcas": [["Posto", POSTO]]}
 
 func alvo(id: String) -> Vector2:
+	if id == Gelo.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
+		return Gelo.ONDE
 	if id != missao:
 		return Vector2.INF
 	var s: int = Missoes.passo[missao]

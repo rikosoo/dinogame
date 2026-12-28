@@ -6,7 +6,7 @@ signal aprendeu(texto: String)
 
 const ARQUIVO := "user://caderno.json"
 const NIVEIS := [0.25, 0.6, 1.0]
-const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus", "pachycephalosaurus", "compsognathus"]
+const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus", "pachycephalosaurus", "compsognathus", "cryolophosaurus"]
 const PAGINAS := {
 	"deinonychus": ["Deinonychus", "Vivem em trio. Um se mostra enquanto os outros dão a volta.", "Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.", "A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado."],
 	"trex": ["Tyrannosaurus rex", "Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.", "Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.", ""],
@@ -21,6 +21,7 @@ const PAGINAS := {
 	"ankylosaurus": ["Ankylosaurus", "Um tanque baixo, coberto de osso. Come o que alcança do chão.", "A clava na ponta da cauda quebra ossos. Ele avisa uma vez.", "Enxerga mal e ouve mal: dá para passar a poucos passos, se você não parar atrás dele."],
 	"pachycephalosaurus": ["Pachycephalosaurus", "O topo do crânio é osso maciço, da grossura de um punho. Vive em grupos pequenos, na mata.", "Os machos disputam a cabeçadas. O estalo se ouve de longe, e eles não olham para mais nada.", "Abaixa a cabeça antes de investir e só corre em linha reta. Se bater num tronco, fica tonto."],
 	"compsognathus": ["Compsognathus", "Do tamanho de uma galinha, sempre em bando. Mora nas casas vazias da cidade.", "Não morde, mas grita quando alguém corre perto. O grito chama o T. rex.", "Rouba tudo o que brilha e larga na hora por comida. Ande devagar: ele só dá licença."],
+	"cryolophosaurus": ["Cryolophosaurus", "Mora no frio, no alto do planalto. Penugem branca e uma crista vermelha atravessada na testa, como um leque aberto.", "Na nevasca ele quase não enxerga: caça de cabeça baixa, de pegada em pegada, até alcançar quem as deixou.", "Gelo escuro não guarda pegada, e não aguenta o peso dele. Quem atravessa depressa faz com que ele caia na água."],
 }
 
 ## Come, tamanho, peso, perigo (0 a 3). Medidas aproximadas dos animais reais.
@@ -38,6 +39,7 @@ const FICHA := {
 	"ankylosaurus": ["Herbívoro: plantas rasteiras", "7 m de comprimento", "6 toneladas", 1],
 	"pachycephalosaurus": ["Herbívoro: folhas, frutos e sementes", "4,5 m de comprimento", "450 kg", 1],
 	"compsognathus": ["Carnívoro: insetos, lagartos e restos", "1 m de comprimento", "3 kg", 0],
+	"cryolophosaurus": ["Carnívoro: rebanhos na neve", "6,5 m de comprimento", "460 kg", 2],
 }
 
 ## Como escapar de cada um. Aparece ja na primeira observacao: saber fugir nao pode depender de completar a pagina.
@@ -55,6 +57,7 @@ const FRACO := {
 	"ankylosaurus": "Quando a cauda subir, saia de lado. Ele é lento.",
 	"pachycephalosaurus": "Dê espaço. Se ele abaixar a cabeça, saia de lado.",
 	"compsognathus": "Ande devagar perto dele. Ofereça comida.",
+	"cryolophosaurus": "Pise no gelo escuro: a trilha acaba, e ele não aguenta em cima.",
 }
 
 ## O que a voz dele faz quando sai do gravador.
@@ -71,6 +74,7 @@ const SOM := {
 	"quetzalcoatlus": "O bico gravado não assusta ninguém.",
 	"pachycephalosaurus": "Gravado, faz os machos procurarem briga entre eles.",
 	"compsognathus": "O grito gravado atrai o T. rex.",
+	"cryolophosaurus": "Gravado, espanta as manadas.",
 	"triceratops": "Teme o fogo e o rugido do T. rex, mesmo gravado.",
 }
 

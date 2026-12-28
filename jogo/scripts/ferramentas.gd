@@ -533,7 +533,7 @@ func _lanterna(dt: float) -> void:
 	davi._facho.light_energy = 5.0 * smoothstep(0.0, 0.3, b) * pisca
 
 ## Comprimento de cada corpo, em metros, para saber quanto dele aparece.
-const COMPRIDO := {"trex": 11.0, "deinonychus": 2.8, "brachiosaurus": 17.0, "quetzalcoatlus": 4.0, "spinosaurus": 12.0, "triceratops": 7.5, "parasaurolophus": 8.0, "stegosaurus": 8.0, "ankylosaurus": 6.0, "pachycephalosaurus": 3.8, "carnotaurus": 7.0, "dilophosaurus": 5.0, "compsognathus": 0.9}
+const COMPRIDO := {"trex": 11.0, "deinonychus": 2.8, "brachiosaurus": 17.0, "quetzalcoatlus": 4.0, "spinosaurus": 12.0, "triceratops": 7.5, "parasaurolophus": 8.0, "stegosaurus": 8.0, "ankylosaurus": 6.0, "pachycephalosaurus": 3.8, "carnotaurus": 7.0, "dilophosaurus": 5.0, "cryolophosaurus": 6.0, "compsognathus": 0.9}
 
 ## [quanto do corpo esta na imagem, quao grande ele aparece], de 0 a 1.
 func enquadrado(v: Vulto) -> Vector2:

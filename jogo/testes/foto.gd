@@ -76,6 +76,10 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("gel_"):
+		await _gelo(a)
+		get_tree().quit()
+		return
 	if a[1].begins_with("ext_"):
 		await _extincao(a)
 		get_tree().quit()
@@ -2456,3 +2460,67 @@ func _navio(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
+
+func _gelo(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	if a[1].begins_with("gel_x"):
+		for id: String in ["estrada", "nuvens", "antenas"]:
+			Missoes.passo[id] = Missoes.total(id)
+		var v := Antenas.new()
+		add_child(v)
+		var o := Gelo.ONDE + Vector2(3.2, 4.2)
+		v.davi.reviver(v._em(o, 0.05), 0)
+		v.davi.cam.yaw = atan2(3.2, 4.2)
+		v.davi.cam.pitch = -0.08
+		for i in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + a[1] + ".png")
+		return
+	var c := Gelo.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, onde, olha para, levanta o olhar]
+		var q: Array = {"gel_comeco": [1, Vector2(1, 90), Vector2(1, 30), 0.0], "gel_casa": [1, Vector2(-3, 87), Gelo.CASA, 0.0], "gel_lago": [2, Vector2(3, 52), Vector2(0, 0), -0.02], "gel_fundo": [2, Vector2(13, 31), Vector2(14, 26), -0.62], "gel_fundo2": [2, Vector2(-5, -13), Vector2(-6.5, -19), -0.50],
+			"gel_rebanho": [3, Vector2(-15.5, 2.5), Vector2(-8, 11), 0.08], "gel_rebanho2": [3, Vector2(9, 40), Vector2(0, 47), 0.08], "gel_crio": [3, Vector2(2.5, 42), Vector2(-3, 39), 0.02], "gel_cai": [3, Vector2(-1, -14), Vector2(-6, -21), 0.0], "gel_luz6": [4, Vector2(9.0, -29.5), Vector2(11.6, -33), -0.62], "gel_fim": [6, Vector2(4, -70), Vector2(-3, -80), 0.06], "gel_abrigo": [5, Gelo.ABRIGO + Vector2(-0.6, 0.8), Gelo.ABRIGO + Vector2(1, -0.6), 0.0]}[n]
+		Missoes.passo[c.missao] = q[0]
+		c.eventos["acesos"] = 3
+		c.repor()
+		if n in ["gel_rebanho", "gel_rebanho2"]:
+			c.s = 62.0 if n == "gel_rebanho" else 30.0
+			for i in c.bichos.size():
+				var g: Vector2 = c._lugar(i)
+				c.bichos[i].colocar(c._em(g), c._em(g + c._rumo(c.s + Gelo.REBANHO[i][0]) * 5))
+				c.bichos[i].ir(c._em(g + c._rumo(c.s + Gelo.REBANHO[i][0]) * 60), 1.4)
+		c.davi.reviver(c._em(q[1], 0.05), 0)
+		c.davi.cam.yaw = atan2(-(q[2].x - q[1].x), -(q[2].y - q[1].y))
+		c.davi.cam.pitch = q[3]
+		c._neve.global_position = c.davi.global_position + Vector3(-7, 5, -1.5)
+		c.rex.visible = n in ["gel_crio", "gel_cai"]
+		c.rex.set_physics_process(false)
+		if c.rex.visible:
+			c.rex.colocar(c._em(q[2]), c._em(q[1] + (Vector2(4, 9) if n == "gel_crio" else Vector2.ZERO)))
+			c.rex.anim.play("Rugir" if n == "gel_cai" else "Andar")
+			for k in 14:
+				var o: Vector2 = q[2].lerp(q[1], 0.35) + (q[1] - q[2]).normalized() * k * 0.8
+				if n == "gel_crio":
+					c._pisadas(Vector3(q[1].x - 4.0 + k * 0.8, 0, q[1].y - 2.6 - 0.1 * k))
+
+			if n == "gel_cai":
+				c._caiu_em = c.rex.global_position
+				c._buraco(q[2], 2.6)
+				c.rex.global_position.y = -1.75
+				c.rex.rotation.x = 0.28
+		for i in 40:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")

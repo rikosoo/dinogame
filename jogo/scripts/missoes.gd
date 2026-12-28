@@ -157,6 +157,9 @@ const LISTA := {
 	"meio": {"nome": "No Meio Deles", "pista": Vector2.INF,
 		"fim": "Eles ainda param nas pedras toda noite. Agora também pastam ao lado da estrada.",
 		"passos": ["Pegadas enormes saem da Estrada Reta, a oeste, perto do começo. Siga-as.", "Leia a folha na cabana de Olga.", "Entre no meio da manada.", "Ande no meio deles até a água e leia o bilhete na estaca.", "Atravesse o vale sem se afastar da manada.", "Leia o caderno, no meio das pedras.", "Volte pela trilha atrás das pedras."]},
+	"gelo": {"nome": "Debaixo do Gelo", "pista": Vector2.INF,
+		"fim": "O rebanho para sobre a sexta luz todo inverno. Depois segue para o norte.",
+		"passos": ["Há um trenó parado no planalto das antenas, com um lampião aceso. Siga as marcas dele.", "Leia o caderno na cabana de Noemi, à beira do lago.", "Acenda os cinco lampiões sobre o lago. Gelo branco aguenta, mas guarda pegadas. Gelo escuro quebra com quem para em cima.", "O rebanho está atravessando. Faça o Criolofossauro seguir você por cima do gelo escuro.", "Siga o rebanho até a outra margem.", "Leia a última página de Noemi, no abrigo do norte.", "Volte pela placa, atrás do abrigo."]},
 	"isca": {"nome": "Enquanto Ela Come", "pista": Vector2.INF,
 		"fim": "Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.",
 		"passos": ["Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.", "Siga a trilha para o norte e veja o que fecha a passagem.", "Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.", "Saia de perto da pedra e se abaixe atrás das rochas, a oeste.", "Passe enquanto ela come. Quando a mastigação parar, não se mexa.", "Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.", "Suba pela corda."]},
@@ -468,7 +471,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "extincao", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "gelo", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "extincao", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

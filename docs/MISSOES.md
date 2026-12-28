@@ -139,7 +139,7 @@ Combinado: mais 5 principais e 3 secundárias, e o jogo fecha. Nomes provisório
 | Principal | A Água Sobe (*The Water Is Rising*) | Túneis de manutenção numa tempestade: as válvulas mudam por onde se passa | Depois de A Porta de Dentro | Feita |
 | Principal | O Que a Represa Esconde (*What the Dam Hides*) | Usina hidrelétrica: o barulho das turbinas cobre os passos dele e os dos outros | Antes da montanha | Falta |
 | Principal | Protocolo de Extinção (*Extinction Protocol*) | A mata em chamas, o T. rex e o abrigo do operador, que tem de confirmar que ainda há alguém | Depois de O Abrigo de Lia | Feita |
-| Secundária | Missão no gelo | Um dinossauro novo (Criolofossauro) e rebanhos andando na neve. | A decidir | Falta |
+| Secundária | Debaixo do Gelo (*Under the Ice*) | Um lago gelado, um rebanho que segue lampiões e o Criolofossauro, que caça por pegadas na neve | Depois de De Onde Vem a Voz, no planalto das antenas | Feita |
 | Secundária | Outra missão no fogo | Mesmo cenário, outro objetivo e outro perigo | A decidir | Falta |
 | Secundária | O Quarto Acampamento (*The Fourth Camp*) | O diário fala de três acampamentos de um pesquisador. Existe mais um | Livre | Falta |
 | Secundária | O Que Deixou Estas Marcas (*What Left These Marks*) | Pegadas, troncos riscados e gravações de um animal que não está no caderno. Só observar | Livre | Falta |

@@ -1008,14 +1008,14 @@ func idiomas() -> void:
 	for d in [Mochila.NOMES, Mochila.FITAS]:
 		for x: String in d.values():
 			usadas[x] = 1
-	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus", "carnotaurus", "dilophosaurus"]:
+	for x in ["deinonychus", "trex", "quetzalcoatlus", "spinosaurus", "carnotaurus", "dilophosaurus", "cryolophosaurus"]:
 		usadas[load("res://dados/%s.tres" % x).regra] = 1
 	var fala := RegEx.create_from_string("(?:legenda\\.emit|_foto_do_lugar|_pegou_foto|_ponto\\(|_placa|mudou\\.emit|dica\\.emit|avisar|_dizer|_explicar|_voltar_para|Ponto\\.criar|ui\\.abrir|encerrar|[ (\\[]tr\\(|Idioma\\.t|ferir|const FALA :=|nome\\.text =)(.*)")
 	var aspas := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["cheia.gd", "navio.gd", "momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["gelo.gd", "cheia.gd", "navio.gd", "momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7889,7 +7889,7 @@ func retratos() -> void:
 	Retratos.pasta = "user://teste_fotos_%d/" % OS.get_process_id()
 	var m := Retratos.MISSAO
 	ok("estrelas", Retratos.nota(0.5, 1, false) == 1 and Retratos.nota(1, 0.4, false) == 2 and Retratos.nota(1, 1, true) == 2 and Retratos.nota(1, 1, false) == 3)
-	ok("cada animal tem onde procurar", Caderno.ORDEM.all(func(e: String) -> bool: return Retratos.ONDE.has(e)) and Retratos.ONDE.size() == 13)
+	ok("cada animal tem onde procurar", Caderno.ORDEM.all(func(e: String) -> bool: return Retratos.ONDE.has(e)) and Retratos.ONDE.size() == 14)
 	var c := Campo.new()
 	add_child(c)
 	c.fauna.ligados = false
@@ -7951,7 +7951,7 @@ func retratos() -> void:
 	Missoes.fotos.triceratops[1] = 3
 	ok("a pior não apaga a melhor", not Retratos.guardar("triceratops", Image.create(8, 8, false, Image.FORMAT_RGB8), 2) and Missoes.fotos.triceratops[0] == antes[0])
 	ok("no mapa, o próximo que falta", Missoes.alvo(m) == Mansos.CENTRO, str(Missoes.alvo(m)))
-	# os outros doze, um a um, na campina
+	# os outros treze, um a um, na campina
 	var n := 1
 	for e: String in Caderno.ORDEM:
 		if e == "triceratops":
@@ -7971,7 +7971,7 @@ func retratos() -> void:
 		await _seg(0.1)
 		if n in [3, 8, 13]:
 			ok("com %d a tarefa anda" % n, Missoes.passo[m] == {3: 2, 8: 3, 13: 4}[n], str(Missoes.passo[m]))
-	ok("álbum completo", Missoes.feita(m) and r.levando().is_empty() and Trofeus.conta("fotos") == [13, 13])
+	ok("álbum completo", Missoes.feita(m) and r.levando().is_empty() and Trofeus.conta("fotos") == [14, 14])
 	var guardado := Missoes.dados()
 	if not Missoes.fotos.has("trex"):
 		return
@@ -7981,7 +7981,7 @@ func retratos() -> void:
 	ok("jogo novo começa sem fotos", Missoes.fotos.is_empty() and not Retratos.tem_camera())
 	Retratos._prontas.clear()
 	Missoes.aplicar(guardado)
-	ok("a partida guardada traz as fotos", Missoes.fotos.size() == 13 and Retratos.foto("trex") != null)
+	ok("a partida guardada traz as fotos", Missoes.fotos.size() == 14 and Retratos.foto("trex") != null)
 	Missoes.fotos.trex[0] = "sumiu.jpg"
 	ok("arquivo apagado não quebra nada", Retratos.foto("trex") == null and Retratos.estrelas("trex") > 0)
 	for f in DirAccess.get_files_at(Retratos.pasta):
@@ -10792,3 +10792,215 @@ func momentos() -> void:
 			d._facho.visible = false
 		await _seg(1.5)
 		ok("a vela volta e a conversa também", le.conversa.ativo and le._vela.find_children("*", "Light3D", true, false)[0].light_energy > 1.0)
+
+## Debaixo do Gelo: "gelo" joga do comeco ao fim, "gelo regras" confere o gelo, as pegadas e os recomecos.
+func gelo() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	if como == "jogo":
+		await _outro_lugar(16, 37, Gelo.MISSAO, Gelo.ONDE, "Segure para seguir as marcas do trenó", ["estrada", "nuvens", "antenas"])
+		return
+	var m := Gelo.MISSAO
+	var c := Gelo.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	var ve := OS.has_environment("VER")
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			if ve and i % 30 == 0:
+				print("  %.0f | %s rex %s %s seg %d s %.0f f%d" % [i / 10.0, d.global_position, c.rex.global_position, Predador.NOMES[c.rex.estado], c._seguia, c.s, d.ferimentos])
+			await _seg(0.1)
+		return cond.call()
+	var anda := func(pontos: Array, jeito := "") -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			for i in 3000:
+				var r := q - c._q(d.global_position)
+				foi = r.length() < 0.7
+				if foi or d.morto:
+					break
+				if ve and i % 120 == 0:
+					print("  %s rex %s %s seg %d s %.0f f%d" % [d.global_position, c.rex.global_position, Predador.NOMES[c.rex.estado], c._seguia, c.s, d.ferimentos])
+				d.cam.yaw = atan2(-r.x, -r.y)
+				Input.action_press("frente")
+				if jeito == "corre":
+					Input.action_press("correr")
+				elif jeito == "agacha":
+					Input.action_press("agachar")
+				await get_tree().physics_frame
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q, " ferimentos ", d.ferimentos)
+				break
+		_soltar()
+		Input.action_release("correr")
+		Input.action_release("agachar")
+		return foi
+	var no := func(s: int, onde: Vector2) -> void:
+		Missoes.passo[m] = s
+		c.seguro = onde
+		c.renascer()
+		await _seg(0.3)
+	ok("começa longe de tudo", Missoes.passo[m] == 1 and not c.rex.ativo and c._fora(d.global_position.x, d.global_position.z) < -1.0)
+	if como == "regras":
+		ok("a linha dos lampiões é de gelo grosso", range(0, int(c.fim_s())).all(func(k: int) -> bool: return c.grosso(c._curva.sample_baked(k)) > 0.6))
+		ok("as janelas são finas", Gelo.JANELAS.all(func(j: Array) -> bool: return c.grosso(j[0]) < 0.1))
+		for q: Array in [[1, Gelo.INICIO], [2, Gelo.CASA + Vector2(3, 2)], [2, Gelo.FUROS[3] + Vector2(1.2, 0.8)], [3, Gelo.FUROS[2]], [4, Gelo.LINHA[4] + Vector2(1.6, 1.0)], [5, Gelo.FIM + Vector2(0, 8)], [6, Gelo.FIM + Vector2(0, 8)]]:
+			if q[1] == Gelo.FUROS[3] + Vector2(1.2, 0.8):
+				c.eventos["acesos"] = 15
+			await no.call(q[0], q[1])
+			await _seg(1.0)
+			ok("recomeça no passo %d sem dano e com distância" % q[0], not d.morto and d.ferimentos == 0 and (not c.rex.ativo or c.rex.distancia(d.global_position) > 18), "%s %.1f" % [d.global_position, c.rex.distancia(d.global_position)])
+		ok("lampiões acesos não apagam ao recomeçar", c.acesos() == 5)
+		c.eventos.erase("acesos")
+		await no.call(2, Gelo.CASA + Vector2(3, 2))
+		var j: Vector2 = Gelo.JANELAS[0][0]
+		d.reviver(c._em(j + Vector2(-13, 0), 0.05), 0)
+		await _seg(0.2)
+		ok("andando, atravessa o gelo escuro", await anda.call([j + Vector2(12, 0)]) and d.ferimentos == 0, str(d.global_position))
+		d.reviver(c._em(j + Vector2(-13, 0), 0.05), 0)
+		await _seg(0.2)
+		var antes := c.pegadas.size()
+		ok("abaixado também", await anda.call([j + Vector2(12, 0)], "agacha") and d.ferimentos == 0, str(d.global_position))
+		ok("no escuro não ficam pegadas", c.pegadas.size() > antes and c.pegadas.all(func(p: Vector3) -> bool: return Vector2(p.x, p.y).distance_to(j) > 6.0))
+		d.reviver(c._em(j + Vector2(-13, 0), 0.05), 0)
+		await _seg(0.2)
+		await anda.call([j])
+		ok("quem para no escuro cai na água", await esperar.call(func() -> bool: return d.ferimentos > 0, 8) and c._buracos.size() == 1)
+		ok("e volta para o gelo bom", c.grosso(c._q(d.global_position)) > 0.4 or not c.no_gelo(c._q(d.global_position)), str(d.global_position))
+		await _seg(4)
+		ok("sem cair de novo", d.ferimentos <= 1)
+		c.renascer()
+		ok("o buraco some ao recomeçar", c._buracos.is_empty() and c.peso.is_empty())
+		# a trilha que o traz e a que o derruba
+		d.reviver(c._em(j + Vector2(-14, 3), 0.05), 0)
+		c.pegadas.clear()
+		c.rex.comecar([[j.x - 22, j.y + 4]], 0)
+		await _seg(0.2)
+		await anda.call([j + Vector2(-11, 0), j + Vector2(14, 0), j + Vector2(15, -8)], "corre")
+		c.rex.ativar(c._em(j + Vector2(-17, 4)), c._em(j))
+		ok("ele segue as pegadas", await esperar.call(func() -> bool: return c._seguia >= 0 or c.rex.cacando(), 12), Predador.NOMES[c.rex.estado])
+		ok("e cai no gelo escuro", await esperar.call(func() -> bool: return c._caiu >= 0, 25), "%s seg %d" % [c.rex.global_position, c._seguia])
+		ok("mas sai vivo", await esperar.call(func() -> bool: return c._caiu < 0 and c.rex.ativo and absf(c.rex.global_position.y) < 0.4, 10), str(c.rex.global_position))
+		# parado na travessia, o rebanho volta
+		await no.call(3, Gelo.FUROS[2])
+		d.global_position = c._em(Vector2(30, 24), 0.05)
+		d.mov.agachado = true
+		var mortes: int = c.eventos.get("mortes", 0)
+		ok("sem ajuda, ele chega ao filhote e o rebanho volta", await esperar.call(func() -> bool: return c.eventos.get("mortes", 0) > mortes, 110) and c.s < 30, "rex %s filhote %s" % [c.rex.global_position, c.bichos[-1].global_position])
+		ok("e dá para tentar de novo", Missoes.passo[m] == 3 and not d.morto and c.rex.ativo)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	ok("vai à cabana", await anda.call([Vector2(-2, 86), Gelo.CASA + Vector2(1.6, 1.4), Gelo.CASA + Vector2(-0.1, -0.1)]), str(d.global_position))
+	ok("lê o caderno", await _segurar(c, c.caderno) and Missoes.passo[m] == 2)
+	await anda.call([Gelo.CASA + Vector2(3, 2.4), Vector2(3, 62), Vector2(2, 50)])
+	for i in 5:
+		var pt: Vector2 = Gelo.FUROS[i]
+		if c.rex.cacando():                                    # o truque: o gelo escuro entre os dois
+			for k in 3:
+				if c._caiu < 0 and c.rex.cacando():
+					await anda.call([Vector2(15, 5), Vector2(13, 5) + Vector2(-10, 4)] if k % 2 == 0 else [Vector2(24, 6)], "corre")
+			await esperar.call(func() -> bool: return not c.rex.cacando() and c._caiu < 0, 14)
+		ok("chega ao lampião %d" % (i + 1), await anda.call([pt + Vector2(0.9, 0.9)], "corre"), str(d.global_position))
+		ok("acende", await _segurar(c, c.lampioes[i].ponto) and c.acesos() == i + 1)
+		if i == 1:
+			ok("ele aparece longe", c.rex.ativo and c.rex.distancia(d.global_position) > 30, "%.0f" % c.rex.distancia(d.global_position))
+	ok("o rebanho entra no gelo", Missoes.passo[m] == 3 and d.ferimentos < 3 and await esperar.call(func() -> bool: return c.s > 6, 20))
+	# do outro lado da janela do norte, espera ele ver e atravessa
+	var w: Vector2 = Gelo.JANELAS[3][0]
+	var caiu := false
+	for vez in 4:
+		var p0 := c._q(c.rex.global_position)
+		var perto: Array = Gelo.JANELAS.duplicate()
+		perto.sort_custom(func(x: Array, y: Array) -> bool: return p0.distance_to(x[0]) < p0.distance_to(y[0]))
+		w = perto[0][0]
+		var lado := (w - p0).normalized()
+		await anda.call([w + lado.orthogonal() * (perto[0][1] + 3.0), w + lado * (perto[0][1] + 2.5)], "corre")
+		for k in 60:
+			if c._caiu >= 0 or Missoes.passo[m] > 3 or d.morto:
+				break
+			if not c.rex.cacando():
+				Ruido.emitir(d.global_position, 30.0)
+			elif c.rex.distancia(d.global_position) < 7:
+				await anda.call([w - lado * (perto[0][1] + 2.5)], "corre")
+				lado = -lado
+			await _seg(0.4)
+		if c._caiu >= 0 or Missoes.passo[m] > 3:
+			caiu = true
+			break
+	ok("ele cai na água", caiu, "%s %s" % [c.rex.global_position, Predador.NOMES[c.rex.estado]])
+	ok("e vai embora", await esperar.call(func() -> bool: return Missoes.passo[m] == 4, 12) and not d.morto)
+	ok("volta para a linha", await anda.call([Vector2(14, -12), Vector2(4, -34), Vector2(0, -52), Vector2(0, -66)]), str(d.global_position))
+	ok("o rebanho chega inteiro", await esperar.call(func() -> bool: return Missoes.passo[m] == 5, 150), "s %.0f" % c.s)
+	ok("todos na outra margem", await esperar.call(func() -> bool: return c.bichos.all(func(b: Vulto) -> bool: return b.global_position.z < -56), 60), str(c.bichos.map(func(b: Vulto) -> Vector3: return b.global_position)))
+	ok("vai ao abrigo", await anda.call([Vector2(3, -78), Gelo.ABRIGO + Vector2(-0.2, 0.1)]), str(d.global_position))
+	ok("lê a última página", await _segurar(c, c.ultimo_) and Missoes.passo[m] == 6)
+	var saiu := [false]
+	c.terminou.connect(func() -> void: saiu[0] = true)
+	ok("vai à placa", await anda.call([Vector2(4, -79), Gelo.FIM + Vector2(2.4, -7.0)]), str(d.global_position))
+	ok("e volta ao planalto", await _segurar(c, c.fim_) and Missoes.feita(m) and saiu[0])
+	ok("vivo", not d.morto)
+	c.queue_free()
+	Missoes.zerar()
+
+## Entra numa secundaria pelo lugar de onde ela sai, volta pela placa e confere a mochila, o ponto no mapa e a entrada depois de feita.
+func _outro_lugar(de: int, para: int, m: String, onde: Vector2, texto: String, feitas: Array) -> void:
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	for id: String in feitas:
+		Missoes.passo[id] = Missoes.total(id)
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.qual_cena = de
+	add_child(j)
+	j.abrir()
+	await _seg(1.5)
+	var acha := func() -> Ponto:
+		for p: Ponto in get_tree().get_nodes_in_group("pontos"):
+			if p.texto == texto and not p.is_queued_for_deletion():
+				return p
+		return null
+	Mochila.itens["pedra"] = 3
+	var e: Ponto = acha.call()
+	ok("há por onde entrar", e != null)
+	j.cena.davi.reviver(j.cena._em(onde + Vector2(1.4, 0.8), 0.05), 0)
+	await _seg(0.5)
+	ok("dá para usar", await _segurar(j.cena, e) and Missoes.achada(m), str(j.cena.davi.global_position))
+	ok("chega lá", await esperar.call(func() -> bool: return j.qual_cena == para and j.cena is Mata, 20))
+	await _seg(1)
+	ok("com a mochila que trazia", Mochila.itens["pedra"] == 3 and Missoes.passo[m] == 1, str(Mochila.itens))
+	Missoes.pegar("mochila_nino")
+	Mochila.por("pedra", 2)
+	var v: Ponto = j.cena.volta
+	j.cena.davi.controle = true
+	j.cena.davi.reviver(j.cena._em(Vector2(v.global_position.x, v.global_position.z) + Vector2(0.2, 1.3), 0.05), 0)
+	await _seg(0.5)
+	ok("a placa de volta funciona", await _segurar(j.cena, v))
+	ok("volta de onde veio", await esperar.call(func() -> bool: return j.qual_cena == de and not j.cena.eventos.has("vai"), 20))
+	await _seg(1)
+	var p: Vector3 = j.cena.davi.global_position
+	ok("ao lado da entrada", Vector2(p.x, p.z).distance_to(onde) < 5, str(p))
+	ok("com tudo o que pegou lá", Mochila.itens["pedra"] == 5, str(Mochila.itens))
+	ok("e o mapa aponta a entrada", j.cena.alvo(m) == onde)
+	j.queue_free()
+	await _seg(0.3)
+	Missoes.passo[m] = Missoes.total(m)
+	var k: Node = load("res://cenas/jogo.tscn").instantiate()
+	k.qual_cena = de
+	add_child(k)
+	k.abrir()
+	await _seg(1)
+	ok("depois de feita, a entrada se fecha", acha.call() == null)
+	k.queue_free()
+	Missoes.zerar()
