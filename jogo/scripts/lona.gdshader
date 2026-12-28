@@ -15,9 +15,9 @@ void fragment() {
 	float lingua = texture(ruido, vec2(p.x * 0.8, p.y * 0.6 + TIME * 0.55)).r;
 	float brilho = fogo * (0.35 + 1.5 * smoothstep(0.42, 0.70, lingua)) * (0.75 + 0.25 * sin(TIME * 17.0 + a * 9.0));
 	float x = lp.z - mix(-2.6, 2.6, vulto);
-	float corpo = 1.0 - smoothstep(0.75, 1.05, length(vec2(x * 1.15, (lp.y - 0.80) * 2.7)));
+	float corpo = 1.0 - smoothstep(0.75, 1.05, length(vec2(x * 1.7, (lp.y - 0.84) * 4.4)));
 	float rabo = (1.0 - smoothstep(0.03, 0.11, abs(lp.y - 0.88 - x * -0.10))) * step(-1.9, x) * step(x, 0.0);
-	float cabeca = 1.0 - smoothstep(0.16, 0.30, length(vec2(x - 0.95, (lp.y - 1.12))));
+	float cabeca = 1.0 - smoothstep(0.10, 0.17, length(vec2((x - 0.58) * 0.6, lp.y - 0.98)));
 	float perna = (1.0 - smoothstep(0.05, 0.12, abs(x - 0.35 * sin(TIME * 22.0) * (0.8 - lp.y)))) * step(lp.y, 0.80);
 	float sombra = step(0.0, vulto) * step(vulto, 1.0) * max(max(corpo, rabo), max(cabeca, perna));
 	ALBEDO = mix(vec3(0.34, 0.35, 0.37), vec3(0.72, 0.73, 0.76), clara) * (0.55 + dobra) * (1.0 - 0.92 * sombra);

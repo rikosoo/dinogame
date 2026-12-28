@@ -675,6 +675,8 @@ func _process(dt: float) -> void:
 		(f.mat as ShaderMaterial).set_shader_parameter("forca", f.forca)
 		f.luz.light_energy = f.forca * 4.5
 	var p := davi.global_position
+	_ar_[0].visible = sob < 0
+	_ar_[1].visible = sob < 0
 	_ar_[0].global_position = p + Vector3.UP * 3.0
 	_ar_[1].global_position = p + Vector3.UP * 5.0
 	var com := passo() in [2, 3, 4] and not davi.morto

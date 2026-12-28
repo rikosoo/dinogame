@@ -127,7 +127,7 @@ func _tres(g: Node3D, p: Vector3, giro := 0.0) -> void:
 		l._bloco(g, p + Vector3(cos(giro), 0, -sin(giro)) * (k - 1) * 0.11, Vector3(0.026, 0.44 - 0.05 * absi(k - 1), 0.03), l._cor(Color(0.80, 0.72, 0.56), 0.10, 0.9), false, Vector3(0, giro, 0.10))
 
 func _as_marcas() -> void:
-	var lama := l._cor(Color(0.012, 0.014, 0.011), 0.0, 0.25)
+	var lama := l._cor(Color(0.012, 0.014, 0.011), 0.0, 0.75)
 	for k in 4:
 		var c: Vector2 = LUGARES[k]
 		var g := l._grupo(c)
@@ -179,8 +179,18 @@ func _as_pedras() -> void:
 	for k in 4:
 		var q: Vector2 = RODA + QUATRO[k]
 		var alto: float = [1.25, 1.10, 0.95, 0.70][k]
-		var g := l._grupo(q, k * 0.7)
-		l._bloco(g, Vector3(0, alto / 2 - 0.1, 0), Vector3(0.62, alto, 0.44), Kit.material("pedra"))
+		var g := l._grupo(q, 0.22 * (k - 1.5))
+		var laje := CylinderMesh.new()                 # pedra em pe, torta e mais fina em cima
+		laje.radial_segments = 7
+		laje.rings = 1
+		laje.height = alto + 0.2
+		laje.bottom_radius = 0.40
+		laje.top_radius = 0.25
+		var m := l._malha(g, laje, Vector3(0, alto / 2 - 0.1, 0), Kit.material("pedra"))
+		m.scale.z = 0.62
+		m.rotation = Vector3(0, 0.45, [0.03, -0.04, 0.04, -0.03][k])
+		for i in 3:
+			l._modelo(g, "pedra1", Vector3([-0.5, 0.45, 0.1][i], -0.05, [0.1, 0.2, -0.4][i]), Vector3(0, i * 2.1 + k, 0), 0.16 + 0.05 * i)
 		_tres(g, Vector3(0, alto * 0.62, 0.23))
 		_obstaculo(q.x, q.y, 0.5)
 	var c := l._grupo(RODA + Vector2(0.2, 1.2))
