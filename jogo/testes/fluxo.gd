@@ -232,7 +232,11 @@ func _ready() -> void:
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(7)
-	ok("de ônibus se chega ao pântano", j.cena is Pantano and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 12)
+	ok("de ônibus se chega ao navio", j.cena is Navio and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 34)
+	j.cena.eventos["fim"] = true
+	j.cena.terminou.emit()
+	await _seg(7)
+	ok("pelo casco se chega ao pântano", j.cena is Pantano and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 12)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(7)
@@ -333,6 +337,9 @@ func _ready() -> void:
 	await _tecla(KEY_F2)
 	await _seg(3)
 	ok("F2 leva ao centro de visitantes", j.cena is Visitantes)
+	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva ao navio", j.cena is Navio)
 	await _tecla(KEY_F2)
 	await _seg(3)
 	ok("F2 leva ao pântano", j.cena is Pantano)

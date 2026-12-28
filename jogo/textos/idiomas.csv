@@ -3510,3 +3510,75 @@ JOAQUIM — Toda noite ele confere se tem alguém em casa.,JOAQUIM — Toda noit
 "JOAQUIM — Da próxima vez, abaixe-se e espere.","JOAQUIM — Da próxima vez, abaixe-se e espere.","JOAQUIM — Next time, get down and wait.","JOAQUIM — La prochaine fois, baissez-vous et attendez.","JOAQUIM — La próxima vez, agáchate y espera."
 A energia caiu.,A energia caiu.,The power is out.,Le courant est coupé.,Se fue la luz.
 Não há ninguém. Mas o chão está arranhado.,Não há ninguém. Mas o chão está arranhado.,No one is there. But the floor is scratched.,Il n'y a personne. Mais le sol est griffé.,No hay nadie. Pero el suelo está arañado.
+O Navio Não Partiu,O Navio Não Partiu,The Ship Never Left,Le navire n'est jamais parti,El barco nunca zarpó
+Última Maré,Última Maré,Last Tide,Dernière Marée,Última Marea
+ÚLTIMA MARÉ,ÚLTIMA MARÉ,LAST TIDE,DERNIÈRE MARÉE,ÚLTIMA MAREA
+"A carga embarcou. O pessoal, não.","A carga embarcou. O pessoal, não.",The cargo went aboard. The people didn't.,La cargaison a embarqué. Pas les gens.,"La carga embarcó. La gente, no."
+"A capitã encalhou o navio para a carga não sair da ilha. Dos quarenta e um passageiros, nenhum embarcou.","A capitã encalhou o navio para a carga não sair da ilha. Dos quarenta e um passageiros, nenhum embarcou.","The captain ran the ship aground so the cargo would never leave the island. Of the forty-one passengers, none went aboard.","La capitaine a échoué le navire pour que la cargaison ne quitte pas l'île. Des quarante et un passagers, aucun n'a embarqué.","La capitana encalló el barco para que la carga no saliera de la isla. De los cuarenta y un pasajeros, ninguno embarcó."
+Chegue ao cais.,Chegue ao cais.,Get to the pier.,Allez au quai.,Llega al muelle.
+"Leia a lista de embarque, no cais.","Leia a lista de embarque, no cais.","Read the boarding list, on the pier.","Lisez la liste d'embarquement, sur le quai.","Lee la lista de embarque, en el muelle."
+Entre no navio pela rampa e puxe a alavanca do lastro.,Entre no navio pela rampa e puxe a alavanca do lastro.,Board the ship by the ramp and pull the ballast lever.,Montez à bord par la rampe et tirez le levier du ballast.,Sube al barco por la rampa y tira de la palanca del lastre.
+"A carga corre para o lado baixo. Ache a segunda alavanca, no porão 2.","A carga corre para o lado baixo. Ache a segunda alavanca, no porão 2.","The cargo slides to the low side. Find the second lever, in hold 2.","La cargaison glisse du côté bas. Trouvez le deuxième levier, dans la cale 2.","La carga se desliza hacia el lado bajo. Busca la segunda palanca, en la bodega 2."
+Passe ao porão 3 e tombe o navio de novo. A cabine da capitã está atrás da carga.,Passe ao porão 3 e tombe o navio de novo. A cabine da capitã está atrás da carga.,Go through to hold 3 and tip the ship again. The captain's cabin is behind the cargo.,Passez dans la cale 3 et faites pencher le navire encore. La cabine de la capitaine est derrière la cargaison.,Pasa a la bodega 3 e inclina el barco otra vez. El camarote de la capitana está detrás de la carga.
+"Ouça a última mensagem da capitã, na cabine.","Ouça a última mensagem da capitã, na cabine.","Listen to the captain's last message, in the cabin.","Écoutez le dernier message de la capitaine, dans la cabine.","Escucha el último mensaje de la capitana, en el camarote."
+Pegue a chave da proa.,Pegue a chave da proa.,Take the bow key.,Prenez la clé de la proue.,Toma la llave de la proa.
+"Abra a porta da proa, no fundo do porão 3.","Abra a porta da proa, no fundo do porão 3.","Open the bow door, at the far end of hold 3.","Ouvrez la porte de la proue, au fond de la cale 3.","Abre la puerta de la proa, al fondo de la bodega 3."
+O navio balança sozinho. Passe na luz verde e saia pelo rasgo no casco.,O navio balança sozinho. Passe na luz verde e saia pelo rasgo no casco.,The ship is rocking on its own. Go on the green light and leave through the tear in the hull.,Le navire se balance tout seul. Passez au feu vert et sortez par la déchirure de la coque.,El barco se mece solo. Pasa con la luz verde y sal por el desgarro del casco.
+"A luz segura um de cada vez.
+Quebre a visão, ou tombe o navio e feche a porta entre vocês.","A luz segura um de cada vez.
+Quebre a visão, ou tombe o navio e feche a porta entre vocês.","The light holds one at a time.
+Break its sight, or tip the ship and shut the door between you.","La lumière n'en retient qu'un à la fois.
+Cachez-vous, ou penchez le navire pour fermer la porte entre vous.","La luz retiene a uno cada vez.
+Rompe su visión, o inclina el barco y cierra la puerta entre ustedes."
+"Passe na luz verde. Se a porta fechar,
+segure um com a lanterna e espere o navio voltar.","Passe na luz verde. Se a porta fechar,
+segure um com a lanterna e espere o navio voltar.","Go on the green light. If the door shuts,
+hold one with the flashlight and wait for the ship to swing back.","Passez au feu vert. Si la porte se ferme,
+retenez-en un avec la lampe et attendez que le navire revienne.","Pasa con la luz verde. Si la puerta se cierra,
+retén a uno con la linterna y espera a que el barco vuelva."
+"Quando o casco geme, a carga vai correr.
+Saia da frente dela.","Quando o casco geme, a carga vai correr.
+Saia da frente dela.","When the hull groans, the cargo is about to slide.
+Get out of its way.","Quand la coque gémit, la cargaison va glisser.
+Écartez-vous.","Cuando el casco gime, la carga va a deslizarse.
+Apártate de ella."
+Ler a lista de embarque,Ler a lista de embarque,Read the boarding list,Lire la liste d'embarquement,Leer la lista de embarque
+PORÃO %d,PORÃO %d,HOLD %d,CALE %d,BODEGA %d
+Manifesto de carga,Manifesto de carga,Cargo manifest,Manifeste de cargaison,Manifiesto de carga
+"“Porões 2 e 3: dois adultos, Dilophosaurus. Sempre juntos. Não acender luz: eles se separam para cercar.”","“Porões 2 e 3: dois adultos, Dilophosaurus. Sempre juntos. Não acender luz: eles se separam para cercar.”","“Holds 2 and 3: two adults, Dilophosaurus. Always together. No lights: they split up to surround you.”","« Cales 2 et 3 : deux adultes, Dilophosaurus. Toujours ensemble. Pas de lumière : ils se séparent pour encercler. »","“Bodegas 2 y 3: dos adultos, Dilophosaurus. Siempre juntos. No encender luces: se separan para rodear.”"
+"“Porão 4: catorze ovos. Porão 5: uma caixa sem etiqueta. Se ela chamar, não responda.”","“Porão 4: catorze ovos. Porão 5: uma caixa sem etiqueta. Se ela chamar, não responda.”","“Hold 4: fourteen eggs. Hold 5: one crate, no label. If it calls you, don't answer.”","« Cale 4 : quatorze œufs. Cale 5 : une caisse sans étiquette. Si elle appelle, ne répondez pas. »","“Bodega 4: catorce huevos. Bodega 5: una caja sin etiqueta. Si te llama, no respondas.”"
+CAPITÃ,CAPITÃ,CAPTAIN,CAPITAINE,CAPITANA
+Ouvir a última mensagem,Ouvir a última mensagem,Listen to the last message,Écouter le dernier message,Escuchar el último mensaje
+Pegar a chave da proa,Pegar a chave da proa,Take the bow key,Prendre la clé de la proue,Tomar la llave de la proa
+“DAQUI NÃO SAI.”,“DAQUI NÃO SAI.”,“IT STAYS HERE.”,« ÇA RESTE ICI. »,“DE AQUÍ NO SALE.”
+LASTRO,LASTRO,BALLAST,LEST,LASTRE
+Segure para tombar o navio,Segure para tombar o navio,Hold to tip the ship,Maintenir pour pencher le navire,Mantén para inclinar el barco
+A CARGA CORRE PARA O LADO BAIXO,A CARGA CORRE PARA O LADO BAIXO,CARGO SLIDES TO THE LOW SIDE,LA CARGAISON GLISSE DU CÔTÉ BAS,LA CARGA SE VA AL LADO BAJO
+Segure para abrir a proa,Segure para abrir a proa,Hold to open the bow,Maintenir pour ouvrir la proue,Mantén para abrir la proa
+A carga acertou ele. Ele vai pensar duas vezes.,A carga acertou ele. Ele vai pensar duas vezes.,The cargo hit it. It will think twice.,La cargaison l'a heurté. Il y réfléchira à deux fois.,La carga lo golpeó. Lo pensará dos veces.
+"O navio inteiro virou de lado. Uma porta abriu, e algo chiou lá dentro.","O navio inteiro virou de lado. Uma porta abriu, e algo chiou lá dentro.","The whole ship leaned over. A door opened, and something hissed inside.","Tout le navire a penché. Une porte s'est ouverte, et quelque chose a sifflé dedans.","Todo el barco se inclinó. Se abrió una puerta, y algo siseó adentro."
+A porta da direita abriu. São dois.,A porta da direita abriu. São dois.,The door on the right opened. There are two of them.,La porte de droite s'est ouverte. Ils sont deux.,Se abrió la puerta de la derecha. Son dos.
+O contêiner saiu da frente da cabine.,O contêiner saiu da frente da cabine.,The container moved away from the cabin.,Le conteneur a dégagé la cabine.,El contenedor dejó libre el camarote.
+Navio tombado para a direita,Navio tombado para a direita,Ship leaning right,Navire penché à droite,Barco inclinado a la derecha
+Navio tombado para a esquerda,Navio tombado para a esquerda,Ship leaning left,Navire penché à gauche,Barco inclinado a la izquierda
+Chave da proa,Chave da proa,Bow key,Clé de la proue,Llave de la proa
+Lista de embarque,Lista de embarque,Boarding list,Liste d'embarquement,Lista de embarque
+"“Navio Última Maré. Passageiros: quarenta e um.” Os quarenta e um nomes estão riscados, com régua.","“Navio Última Maré. Passageiros: quarenta e um.” Os quarenta e um nomes estão riscados, com régua.","“Ship: Last Tide. Passengers: forty-one.” All forty-one names are crossed out, with a ruler.","« Navire Dernière Marée. Passagers : quarante et un. » Les quarante et un noms sont barrés, à la règle.","“Barco Última Marea. Pasajeros: cuarenta y uno.” Los cuarenta y un nombres están tachados, con regla."
+"Por cima, outra letra: “Vai a carga. O pessoal espera a próxima viagem.”","Por cima, outra letra: “Vai a carga. O pessoal espera a próxima viagem.”","Over them, in another hand: “The cargo goes. The staff waits for the next trip.”","Par-dessus, une autre écriture : « La cargaison part. Le personnel attend le prochain voyage. »","Encima, con otra letra: “Va la carga. El personal espera el próximo viaje.”"
+"“Capitã: Odete.” Ao lado do nome, no lugar da assinatura, alguém escreveu: “Não.”","“Capitã: Odete.” Ao lado do nome, no lugar da assinatura, alguém escreveu: “Não.”","“Captain: Odete.” Next to the name, where she should have signed, someone wrote: “No.”","« Capitaine : Odete. » À côté du nom, à la place de la signature, quelqu'un a écrit : « Non. »","“Capitana: Odete.” Junto al nombre, en lugar de la firma, alguien escribió: “No.”"
+Quarenta e um nomes riscados. Por cima: “Vai a carga.”,Quarenta e um nomes riscados. Por cima: “Vai a carga.”,Forty-one names crossed out. Over them: “The cargo goes.”,Quarante et un noms barrés. Par-dessus : « La cargaison part. »,Cuarenta y un nombres tachados. Encima: “Va la carga.”
+"[fita] — Cais, aqui é a capitã Odete. O porão está cheio. Cadê o meu pessoal?","[fita] — Cais, aqui é a capitã Odete. O porão está cheio. Cadê o meu pessoal?","[tape] — Pier, this is Captain Odete. The hold is full. Where are my people?","[bande] — Quai, ici la capitaine Odete. La cale est pleine. Où sont mes gens ?","[cinta] — Muelle, aquí la capitana Odete. La bodega está llena. ¿Dónde está mi gente?"
+"[fita] — Não tem pessoal, capitã. A carga é a viagem. Saia com a maré.","[fita] — Não tem pessoal, capitã. A carga é a viagem. Saia com a maré.","[tape] — There are no people, Captain. The cargo is the trip. Leave with the tide.","[bande] — Il n'y a pas de gens, capitaine. Le voyage, c'est la cargaison. Partez avec la marée.","[cinta] — No hay gente, capitana. El viaje es la carga. Salga con la marea."
+[fita] — A carga respira. E ela chamou o meu imediato pelo nome.,[fita] — A carga respira. E ela chamou o meu imediato pelo nome.,[tape] — The cargo is breathing. And it called my first mate by his name.,[bande] — La cargaison respire. Et elle a appelé mon second par son nom.,[cinta] — La carga respira. Y llamó a mi primer oficial por su nombre.
+"[fita] — Uma mulher me achou no rádio, na dezessete. Disse: se isso sair da ilha, não para mais.","[fita] — Uma mulher me achou no rádio, na dezessete. Disse: se isso sair da ilha, não para mais.","[tape] — A woman found me on the radio, on seventeen. She said: if this leaves the island, it never stops.","[bande] — Une femme m'a trouvée à la radio, sur la dix-sept. Elle a dit : si ça quitte l'île, ça ne s'arrêtera plus.","[cinta] — Una mujer me encontró en la radio, en la diecisiete. Dijo: si esto sale de la isla, ya no para."
+[fita] — Então eu abri o lastro e encalhei o navio. Daqui não sai.,[fita] — Então eu abri o lastro e encalhei o navio. Daqui não sai.,[tape] — So I opened the ballast and ran the ship aground. It stays here.,[bande] — Alors j'ai ouvert le ballast et j'ai échoué le navire. Ça reste ici.,[cinta] — Entonces abrí el lastre y encallé el barco. De aquí no sale.
+DAVI — Ela ficou a bordo para ninguém ligar isto de novo.,DAVI — Ela ficou a bordo para ninguém ligar isto de novo.,DAVI — She stayed aboard so nobody could ever start this up again.,DAVI — Elle est restée à bord pour que personne ne le remette en marche.,DAVI — Ella se quedó a bordo para que nadie volviera a encender esto.
+O lastro soltou. O navio vai balançar sozinho. Passe na luz verde.,O lastro soltou. O navio vai balançar sozinho. Passe na luz verde.,The ballast broke loose. The ship will rock on its own. Go on the green light.,Le ballast a lâché. Le navire va se balancer tout seul. Passez au feu vert.,El lastre se soltó. El barco va a mecerse solo. Pasa con la luz verde.
+A carga tapou o rasgo. Eles ficaram a bordo. O navio não vai partir.,A carga tapou o rasgo. Eles ficaram a bordo. O navio não vai partir.,The cargo sealed the tear. They stayed aboard. The ship isn't leaving.,La cargaison a bouché la déchirure. Ils sont restés à bord. Le navire ne partira pas.,La carga tapó el desgarro. Ellos quedaron a bordo. El barco no va a zarpar.
+A luz segura este. Cuidado com o outro.,A luz segura este. Cuidado com o outro.,The light is holding this one. Watch out for the other.,La lumière retient celui-ci. Attention à l'autre.,La luz retiene a este. Cuidado con el otro.
+"Ele viu você. Mire a lanterna nele, ou quebre a visão com a carga.","Ele viu você. Mire a lanterna nele, ou quebre a visão com a carga.","It saw you. Aim the flashlight at it, or put cargo between you.","Il vous a vu. Braquez la lampe sur lui, ou cachez-vous derrière la cargaison.","Te vio. Apúntale con la linterna, o pon carga entre ustedes."
+O cais. O navio ainda está aqui.,O cais. O navio ainda está aqui.,The pier. The ship is still here.,Le quai. Le navire est encore là.,El muelle. El barco sigue aquí.
+O convés partiu ao meio. O outro lado só pelo porão.,O convés partiu ao meio. O outro lado só pelo porão.,The deck split in half. The only way across is through the hold.,Le pont s'est brisé en deux. On ne traverse que par la cale.,La cubierta se partió en dos. Al otro lado solo por la bodega.
+CAIS,CAIS,PIER,QUAI,MUELLE
+PROA,PROA,BOW,PROUE,PROA
+Pântano,Pântano,Swamp,Marais,Pantano

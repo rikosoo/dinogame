@@ -1,6 +1,6 @@
 class_name Submerso
 extends Bairro
-## Missao 14, O Laboratorio Submerso. Quatro salas em volta de um tanque, e o Espinossauro dentro dele. A voz de Lia,
+## Missao 15, O Laboratorio Submerso. Quatro salas em volta de um tanque, e o Espinossauro dentro dele. A voz de Lia,
 ## tocada nos alto-falantes, ainda manda nele: chama-se o animal para um canto e atravessa-se pelo outro.
 
 const TANQUE := Rect2(-16, -16, 32, 32)

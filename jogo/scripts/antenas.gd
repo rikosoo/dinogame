@@ -1,6 +1,6 @@
 class_name Antenas
 extends Passagem
-## Missao 17. O planalto das antenas. Cada prato gira ate a voz ficar limpa e da uma linha; as tres se cruzam
+## Missao 18. O planalto das antenas. Cada prato gira ate a voz ficar limpa e da uma linha; as tres se cruzam
 ## em um ponto so. Girar faz barulho, e a voz no alto-falante chama o Carnotauro: serve de isca.
 
 const COMECO := Vector2(0, 46)

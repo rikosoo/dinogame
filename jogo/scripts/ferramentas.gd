@@ -433,13 +433,17 @@ func largar_gravador() -> void:
 func _procurar() -> void:
 	alvo = null
 	ponto = null
-	var menor := 2.0
+	var menor := INF
 	for p: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
 		if p.pego:
 			continue
 		var d := p.global_position - davi.global_position
 		var a := Vector2(d.x, d.z).length() - (1.2 if p is Gravador else 0.0)      # o gravador largado se pega de mais longe
-		if absf(d.y) < 1.8 and a < menor:
+		if absf(d.y) > 1.8 or a >= 2.0:
+			continue
+		if not p is Gravador and not Mochila.cabe(p.tipo):      # o que nao cabe nao tampa o que esta do lado
+			a += 5.0
+		if a < menor:
 			menor = a
 			alvo = p
 

@@ -1,6 +1,6 @@
 class_name Abrigo
 extends Passagem
-## Missao 18. O abrigo de Lia, ao amanhecer. Nada caca aqui: e o respiro antes do fim. Iara guia, a cabana conta,
+## Missao 19. O abrigo de Lia, ao amanhecer. Nada caca aqui: e o respiro antes do fim. Iara guia, a cabana conta,
 ## e o sol sobe um pouco a cada passo da historia.
 
 const COMECO := Vector2(0, 56)

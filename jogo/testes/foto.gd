@@ -76,6 +76,9 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("nav_"):
+		await _navio(a)
+		return
 	if a[1].begins_with("ref_"):
 		await _refeitorio(a)
 		return
@@ -2255,3 +2258,63 @@ func _momento(a: PackedStringArray) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()
+
+func _navio(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Navio.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	for b in c.bichos:
+		b.set_physics_process(false)
+	for n in a[1].split(","):
+		Missoes.passo["navio"] = {"nav_cais": 1, "nav_popa": 1, "nav_lista": 1, "nav_lastro": 2, "nav_porta": 3, "nav_porao": 3, "nav_carga": 4, "nav_dois": 4, "nav_cabine": 5, "nav_odete": 6, "nav_corrida": 7, "nav_rasgo": 7, "nav_fora": 7}.get(n, 1)
+		c.repor()
+		var q: Array = {"nav_cais": [1.0, 31.5, 0.0, 0.16, 1.6], "nav_popa": [-3.0, 24.5, -0.12, 0.24, 1.6], "nav_lista": [2.4, 23.4, -0.5, -0.38, 1.6], "nav_lastro": [2.6, 8.6, -0.95, -0.02, 1.6], "nav_porta": [2.6, 5.0, 0.95, 0.02, 1.6],
+			"nav_porao": [-4.4, -1.2, -0.35, 0.0, 1.6], "nav_carga": [-5.8, -13.0, -0.98, -0.02, 1.6], "nav_dois": [-4.6, -19.6, -2.25 + PI / 2, -0.04, 1.6], "nav_cabine": [-3.9, -27.6, 1.05, -0.12, 1.6], "nav_odete": [-3.9, -26.4, 0.75, -0.20, 1.6],
+			"nav_corrida": [3.4, -44.6, 0.05, 0.0, 1.6], "nav_rasgo": [-2.5, -57.8, -0.42, 0.02, 1.6], "nav_fora": [2.0, -76.0, PI + 0.1, 0.10, 1.6]}[n]
+		d.global_position = c._em(Vector2(q[0], q[1]), 0.03 + q[4] - 1.6)
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.rotation.y = q[2]
+		d.cam.aderna = 0.075 * c.lado if q[1] < 12 and q[1] > -62 else 0.0
+		for i in c._lampadas:
+			i.rotation.z = 0.24 * c.lado
+		c._poca.rotation.z = -0.014 * c.lado
+		c._poca.position.y = 0.05 if n in ["nav_corrida", "nav_rasgo"] else -0.04
+		d._facho.visible = n in ["nav_dois", "nav_porao", "nav_carga"]
+		var por := func(i: int, p: Vector2, olha: Vector2, anim: String) -> void:
+			var b := c.bichos[i]
+			b.visible = true
+			b.colocar(c._em(p), c._em(olha))
+			b.anim.play(anim)
+			b.anim.seek(b.anim.get_animation(anim).length * 0.45, true)
+		for b in c.bichos:
+			b.visible = false
+		if n == "nav_porao":
+			por.call(0, Vector2(1.6, -8.0), Vector2(-3.0, -5.0), "Andar")
+		elif n == "nav_dois":
+			por.call(0, Vector2(0.4, -25.4), Vector2(-4.6, -19.6), "Parado")
+			por.call(1, Vector2(1.0, -19.6), Vector2(-4.6, -19.6), "Correr")
+		elif n == "nav_corrida":
+			c._por_carga(0.45)
+		if n in ["nav_corrida", "nav_rasgo", "nav_fora"]:
+			Missoes.passo["navio"] = 8
+			c._barrar("proa", false)
+			c.acertar()
+			c.fuga = 1.0
+		for i in 14:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))

@@ -1,6 +1,6 @@
 class_name Dentro
 extends Bairro
-## Missao 15, A Porta de Dentro. Atras da parede selada ha um curral, e um Anquilossauro preso nele.
+## Missao 16, A Porta de Dentro. Atras da parede selada ha um curral, e um Anquilossauro preso nele.
 ## So a cauda dele quebra as paredes: bate-se na chapa, ele vira as costas, e sai-se de lado na hora.
 
 const CURRAL := Rect2(-14, -13, 28, 26)

@@ -20,6 +20,7 @@ var yaw := 0.0
 var pitch := 0.0
 var sensibilidade := 0.0022
 var tremor := 0.0         # pisadas de animais grandes
+var aderna := 0.0         # o chao inteiro pende para um lado (o navio)
 var distancia_real := 0.0
 
 var _troca := 0.0
@@ -63,6 +64,8 @@ func _process(dt: float) -> void:
 	_olhos = lerpf(_olhos, 0.28 if dono.morto else (1.02 if dono.mov.agachado else 1.64), 1.0 - exp(-10.0 * dt))
 	_tombo = _tombo.lerp(Vector3(0.1, 0, 1.15) * (1.0 - t) if dono.morto else Vector3.ZERO, 1.0 - exp(-4.5 * dt))
 	var b := Basis.from_euler(Vector3(pitch, yaw, 0))
+	if aderna != 0.0:
+		b = Basis(Vector3.BACK, aderna * minf(1.0, Opcoes.v.tremor)) * b
 	var pes := dono.get_global_transform_interpolated().origin
 	if pes.distance_to(dono.global_position) > 1.5:      # renasceu ou mudou de area: salta junto, sem varrer o caminho
 		pes = dono.global_position

@@ -594,3 +594,29 @@ save("ref_aviso",rev(w_+bp(nz(n_/R+.01)[:n_],600,3500)*.03,1.6,.32),.8)
 for n,(f,p,s,v) in enumerate((("Despacho, aqui é Cássio, ônibus dois. Tanque cheio, quarenta e um lugares. Posso buscar o pessoal?",26,122,"pt-br+m3"),("Negativo, Cássio. Recolha cancelada.",50,112,"pt-br+f5"),("Como, cancelada? Eles estão no refeitório, esperando.",28,124,"pt-br+m3"),
     ("Vão continuar esperando. Passe a corrente na porta e desça para o cais.",50,110,"pt-br+f5"),("Eu passei a corrente. A chave ficou no ônibus. Se alguém sair, que leve ele.",20,98,"pt-br+m3"))):
     a=fala(f,p,s,v); a=bp(a/np.abs(a).max(),300,3000); save(f"ref_{n+1}",rev(np.tanh(a*2.1)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
+
+# ---- navio ----
+rng=np.random.default_rng(49)
+# o casco adernando: ferro grosso torcendo, com harmonicos que escorregam
+d=3.4; x=t(d); f0=46+13*np.sin(2*np.pi*.27*x+.6)+5*np.sin(2*np.pi*1.3*x); ph=2*np.pi*np.cumsum(f0)/R
+a=sum(np.sin(ph*k+k)*g for k,g in((1,1),(2.02,.7),(3.1,.55),(5.3,.35),(7.9,.22)))*(1+.5*np.sin(2*np.pi*(5+3*np.sin(x))*x))
+a=np.tanh(a*1.3)+bp(nz(d+.01)[:len(x)],300,1300)*.5*np.abs(np.sin(ph*.5))**3
+save("nav_gemido",rev(a*np.minimum(1,x/.35)*np.minimum(1,(d-x)/1.0),2.2,.4),.85)
+# o apito do navio, ao longe
+d=4.0; x=t(d); a=sum(np.sin(2*np.pi*f*x+np.sin(2*np.pi*4.5*x)*.3)*g for f,g in((87,1),(130.5,.7),(174,.5),(261,.3),(348,.16)))
+save("nav_apito",rev(lp(np.tanh(a),900)*np.minimum(1,x/.25)*np.minimum(1,(d-x)/.7),3.0,.55),.8)
+# a carga correndo no trilho, cada vez mais rapida
+d=2.2; x=t(d); v=(x/d)**1.4; r_=bp(nz(d+.01)[:len(x)],90,2600)*v; g_=np.sin(2*np.pi*np.cumsum(9+46*v)/R); r_*=.55+.45*np.sign(g_)*np.abs(g_)**.4
+s_=np.sin(2*np.pi*np.cumsum(620+500*v+60*np.sin(2*np.pi*7*x))/R)*.22*v
+save("nav_corre",rev(r_+s_,1.2,.25),.9)
+# e batendo no costado
+d=2.6; x=t(d); a=sum(np.sin(2*np.pi*f*x)*np.exp(-x*k)*g for f,k,g in((41,4,1.4),(67,5,1),(118,6,.7),(203,7,.5),(371,8,.35),(655,11,.25),(1120,15,.15)))+lp(nz(d+.01)[:len(x)],1800)*np.exp(-x*16)*1.6
+save("nav_bate",rev(np.tanh(a*1.2),2.6,.4),.95)
+# o casco que range quando ninguem mexe
+d=2.8; x=t(d); f0=150+70*np.sin(2*np.pi*.4*x)+25*np.sin(2*np.pi*2.1*x); ph=2*np.pi*np.cumsum(f0)/R
+a=(np.abs(np.sin(ph*.5))**14)*np.sin(ph*3.7)*np.maximum(0,np.sin(2*np.pi*.36*x))**.6
+save("nav_range",rev(bp(a,120,2400),2.4,.5),.7)
+# a fita da capita
+for n,(f,p,s,v) in enumerate((("Cais, aqui é a capitã Odete. O porão está cheio. Cadê o meu pessoal?",34,116,"pt-br+f3"),("Não tem pessoal, capitã. A carga é a viagem. Saia com a maré.",50,110,"pt-br+f5"),("A carga respira. E ela chamou o meu imediato pelo nome.",28,102,"pt-br+f3"),
+    ("Uma mulher me achou no rádio, na dezessete. Disse: se isso sair da ilha, não para mais.",30,108,"pt-br+f3"),("Então eu abri o lastro e encalhei o navio. Daqui não sai.",26,98,"pt-br+f3"))):
+    a=fala(f,p,s,v); a=bp(a/np.abs(a).max(),300,3000); save(f"nav_{n+1}",rev(np.tanh(a*2.1)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)

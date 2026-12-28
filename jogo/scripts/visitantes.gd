@@ -1,6 +1,6 @@
 class_name Visitantes
 extends Bairro
-## Missao Esperem no Refeitorio: o centro de visitantes da Genesis, entre a Sirene e o Pantano.
+## Missao Esperem no Refeitorio: o centro de visitantes da Genesis, entre a Sirene e o navio.
 ## Quarenta e uma pessoas receberam a ordem de esperar no refeitorio, e a porta foi trancada por fora. Davi solta a
 ## corrente, e tres Deinonychus entram atras dele. O aviso gravado que prendeu todo mundo ali serve de isca.
 ## Depois da cozinha e do despacho, a saida e correndo, ate o onibus que nunca foi buscar ninguem.
@@ -963,7 +963,7 @@ func _descer(dt: float) -> void:
 	if _anda_onibus > 5.6 and not eventos.has("fim"):
 		eventos["fim"] = true
 		Missoes.avancar(MISSAO, 8)
-		Missoes.achar("pantano")
+		Missoes.achar("navio")
 		Mochila.guardar()
 		terminou.emit()
 
