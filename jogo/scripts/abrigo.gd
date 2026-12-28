@@ -638,7 +638,7 @@ func _deixar() -> void:
 		["iara_naoresponde", "IARA — Lá embaixo, não responde. Nunca.", 4.6]]):
 		return
 	Missoes.avancar(missao, 6)
-	Missoes.achar("cartoes")
+	Missoes.achar("extincao")
 	eventos["fim"] = true
 	terminou.emit()
 

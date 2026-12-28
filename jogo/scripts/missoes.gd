@@ -66,14 +66,17 @@ const LISTA := {
 	"abrigo": {"nome": "O Abrigo de Lia", "pista": Vector2.INF,
 		"historia": 20, "fim": "Lia viveu catorze anos aqui, chamando. A voz lá embaixo não é dela.",
 		"passos": ["Siga Iara.", "Entre na cabana.", "Veja o que Lia deixou na cabana: são quatro coisas.", "Conserte o gravador: ache uma correia e pilhas na cabana.", "Procure Iara, atrás da cabana.", "Deixe alguma coisa para Lia.", "Escute."]},
+	"extincao": {"nome": "Protocolo de Extinção", "pista": Vector2.INF,
+		"historia": 21, "fim": "Era a torre que respondia por todos. Davi a desligou, e a ilha começou a queimar.",
+		"passos": ["Desça pela estrada queimada.", "O fogo fechou a estrada. Siga o cano amarelo e abra o registro.", "Atravesse a mata até o segundo registro. Na fumaça ele não vê você.", "Passe pela água e siga a estrada.", "O cano secou. Toque o sino e saia de perto da torre: deixe que ele a derrube.", "Corra para o abrigo do operador e erga a porta!", "Ouça a gravação, na mesa.", "Confirme no painel que ainda há alguém."]},
 	"cartoes": {"nome": "Três Cartões", "pista": Vector2.INF,
-		"historia": 21, "fim": "Tomé religou a energia para a enfermaria. Ela agora sabe dizer o seu nome.",
+		"historia": 22, "fim": "Tomé religou a energia para a enfermaria. Ela agora sabe dizer o seu nome.",
 		"passos": ["Desça com o cartão de Lia. Passe na porta.", "Ache os três cartões: energia, vozes e berçário, em qualquer ordem.", "Passe os três cartões na porta grande do salão.", "A porta está abrindo. Fique longe do barulho.", "Passe pela porta sem ser ouvido."]},
 	"voz": {"nome": "A Voz de Davi", "pista": Vector2.INF,
-		"historia": 22, "fim": "Ela aprendeu a frase com Lia. Ela chama porque chamar funciona.",
+		"historia": 23, "fim": "Ela aprendeu a frase com Lia. Ela chama porque chamar funciona.",
 		"passos": ["Pegue o gravador, perto do corpo.", "Ela chama com a sua voz. Grave quando ela falar: [G].", "Largue a fita longe da porta e passe quando ela for atrás.", "Ouça a bobina de Lia, no arquivo.", "Abra a porta do Núcleo: ela só aceita a sua voz.", "Entre no Núcleo.", "Olhe os controles."]},
 	"silencio": {"nome": "Silêncio", "pista": Vector2.INF,
-		"historia": 23, "fim": "Ninguém mais desce atrás de uma voz.",
+		"historia": 24, "fim": "Ninguém mais desce atrás de uma voz.",
 		"passos": ["Os três controles do Núcleo decidem tudo. Puxe um.",
 			"Tudo apagou e as travas soltaram. Atravesse o reator até o arquivo.", "Solte o contrapeso: a porta de aço cai e ela fica presa.", "Não responda.", "Suba pela galeria até a saída.",
 			"O sinal está fraco. Ligue os dois amplificadores, nas salas dos lados do reator.", "Falta um amplificador.", "Volte ao Núcleo.", "Conte ao mundo, no microfone. Em voz alta.", "Suba pelo elevador de serviço.",
@@ -305,6 +308,9 @@ func aplicar(v: Dictionary) -> void:
 		if id == "cheia" and not v.get("passo", {}).has(id):       # partida de antes: o curral dava direto na montanha
 			passo[id] = 0 if int(v.get("passo", {}).get("nuvens", -1)) >= 0 else -1
 			continue
+		if id == "extincao" and not v.get("passo", {}).has(id):       # partida de antes: o abrigo dava direto no Complexo
+			passo[id] = 0 if int(v.get("passo", {}).get("cartoes", -1)) >= 0 else -1
+			continue
 		passo[id] = clampi(int(v.get("passo", {}).get(id, passo[id])), -1, total(id))
 	seguida = v.get("seguida", seguida) if v.get("seguida", "") in LISTA else "principal"
 	if v.get("v", 1) < 3 and (int(v.get("passo", {}).get("principal", 0)) > 0 or not v.get("partida", {}).is_empty()):
@@ -390,7 +396,7 @@ func avancar(id: String, de: int) -> bool:
 	mudou.emit(id, "Tarefa concluída: %s" if feita(id) else "")
 	return true
 
-## A missao 23 se divide: cada final pula para os passos dele.
+## A missao 24 se divide: cada final pula para os passos dele.
 func saltar(id: String, para: int) -> void:
 	passo[id] = para
 	salvar()
@@ -462,7 +468,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "extincao", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

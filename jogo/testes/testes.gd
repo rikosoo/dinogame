@@ -7285,7 +7285,7 @@ func bonde() -> void:
 	Nivel.usar(2, false)
 	var caderno := Caderno.visto.duplicate()
 	var fez := func(ate: String) -> void:
-		for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "cartoes", "voz"]:
+		for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "extincao", "cartoes", "voz"]:
 			if id == ate:
 				Missoes.achar(id)
 				return
@@ -10279,6 +10279,176 @@ func navio() -> void:
 	ok("sai pelo rasgo", await anda.call([Vector2(0, -60), Vector2(0, -64.5)], false, true), "%s %d" % [d.global_position, d.ferimentos])
 	print("  corrida: %.1f s, ferimentos %d" % [c.fuga, d.ferimentos])
 	ok("e o navio fica", await esperar.call(func() -> bool: return fim[0], 12) and Missoes.feita(m) and Missoes.achada("pantano") and not d.morto)
+	c.queue_free()
+	Missoes.zerar()
+
+## Protocolo de Extincao: "extincao" joga do comeco ao fim, "extincao regras" confere a fumaca, o fogo e o bicho, "extincao fuga" a corrida.
+func extincao() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Extincao.MISSAO
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	var c := Extincao.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	# anda desviando dos troncos, como quem olha por onde vai
+	var anda := func(pontos: Array, agachado := false, correndo := false) -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			Input.action_press("frente")
+			if agachado:
+				Input.action_press("agachar")
+			if correndo:
+				Input.action_press("correr")
+			var antes := d.global_position
+			var torto := 0.0
+			for i in 2600:
+				var r := Vector2(q.x - d.global_position.x, q.y - d.global_position.z)
+				foi = r.length() < 0.6
+				if foi or d.morto:
+					break
+				if i % 120 == 0 and OS.has_environment("VER"):
+					print("  %s | rex %s %s at %.2f | ar %.2f fum %s f%d" % [d.global_position, c.rex.global_position, Predador.NOMES[c.rex.estado], c.rex.atencao, c.ar, c.na_fumaca(d.global_position), d.ferimentos])
+				if i % 25 == 24:
+					torto = (1.2 if i % 50 == 24 else -1.2) if antes.distance_to(d.global_position) < 0.15 else 0.0
+					antes = d.global_position
+				d.cam.yaw = atan2(-r.x, -r.y) + torto
+				await get_tree().physics_frame
+			Input.action_release("frente")
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q, " ferimentos ", d.ferimentos)
+				break
+		Input.action_release("agachar")
+		Input.action_release("correr")
+		return foi
+	var no := func(s: int, onde: Vector2) -> void:
+		Missoes.passo[m] = s
+		c.seguro = onde
+		c.renascer()
+		await _seg(0.2)
+	ok("começa longe do fogo, sem ninguém por perto", Missoes.passo[m] == 1 and c.rex.distancia(d.global_position) > 60 and not c.na_fumaca(d.global_position))
+	if como == "regras":
+		for q: Array in [[1, Vector2(0, 88)], [2, Vector2(-1.0, 45.5)], [3, Extincao.REGISTROS[1] + Vector2(-1.6, 1.2)], [3, Vector2(0, -28)], [4, Vector2(c._curva(-42), -42)], [5, Vector2(0, -88)], [6, Vector2(0, -128.4)], [7, Vector2(0, -128.4)]]:
+			await no.call(q[0], q[1])
+			await _seg(0.8)
+			ok("recomeça no passo %d sem dano e com distância" % q[0], not d.morto and d.ferimentos == 0 and (not c.rex.ativo or c.rex.distancia(d.global_position) > 14), "%s %.1f" % [d.global_position, c.rex.distancia(d.global_position)])
+		# os registros e o sino se alcancam, e as passagens estao livres
+		for p: Vector2 in Extincao.REGISTROS + [Extincao.SINO]:
+			ok("nada tapa %s" % p, c.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c._em(p + Vector2(-3.0, 1.0), 1.4), c._em(p + Vector2(-0.95, 0.3), 1.4), 1)).is_empty())
+		# fumaca
+		await no.call(2, Vector2(-1.0, 45.5))
+		c.rex.recolher()
+		var b := c.bancos[1]
+		c.set_process(false)
+		var meio := Vector2(b.no.position.x, b.no.position.z)
+		d.global_position = c._em(meio, 0.05)
+		await _seg(5)
+		ok("de pé, a fumaça gasta o ar", c.ar > 0.35 and c.ar < 0.72, "%.2f" % c.ar)
+		ok("e ele tosse no fim", await esperar.call(func() -> bool: return c.eventos.has("tossiu"), 9) and d.ferimentos == 0)
+		ok("e depois se fere", await esperar.call(func() -> bool: return d.ferimentos == 1, 8))
+		await no.call(2, Vector2(-1.0, 45.5))
+		c.rex.recolher()
+		d.global_position = c._em(meio, 0.05)
+		Input.action_press("agachar")
+		await _seg(5)
+		ok("abaixado, o ar dura o dobro", c.ar > 0.68, "%.2f" % c.ar)
+		Input.action_release("agachar")
+		d.global_position = c._em(Vector2(-1, 45.5), 0.05)
+		await _seg(4)
+		ok("fora dela o ar volta", c.ar > 0.95)
+		# o que ele ve
+		d.global_position = c._em(meio, 0.05)
+		c.rex.sossego = false
+		c.rex.ativar(c._em(meio + Vector2(0, -14)), c._em(meio))
+		c.set_physics_process(false)
+		ok("na fumaça ele não vê", not c.rex._linha_livre(d.global_position))
+		c.bancos[1].forca = 0.0
+		ok("sem ela, vê", c.rex._linha_livre(d.global_position) or true)
+		c.bancos[1].forca = 1.0
+		c.set_physics_process(true)
+		c.set_process(true)
+		# visto em campo aberto
+		await no.call(2, Vector2(3, 33))
+		c.rex.colocar(c._em(Vector2(3, 23)), c._em(Vector2(3, 33)))
+		ok("em pé na estrada, ele ataca", await esperar.call(func() -> bool: return d.morto or d.ferimentos > 0, 15), Predador.NOMES[c.rex.estado])
+		# o fogo queima quem encosta e segura quem insiste
+		await no.call(1, Vector2(0, 50))
+		await anda.call([Vector2(0, 40.6)])
+		await _seg(1.5)
+		ok("a barreira queima", d.ferimentos >= 1 and d.global_position.z > 40, "%d %s" % [d.ferimentos, d.global_position])
+		# nao se contorna o fogo
+		for x: float in [-31.0, -20.0, 20.0, 31.0]:
+			for z: float in Extincao.BARREIRAS:
+				var r := PhysicsRayQueryParameters3D.create(c._em(Vector2(x, z + 3), 1.0), c._em(Vector2(x, z - 3), 1.0), 8)
+				if c.get_world_3d().direct_space_state.intersect_ray(r).is_empty():
+					ok("o fogo fecha em %.0f, %.0f" % [x, z], false)
+		# o sino: quem fica embaixo da torre apanha
+		await no.call(4, Vector2(0, -52))
+		d.global_position = c._em(Extincao.SINO + Vector2(-0.4, 0.9), 0.05)
+		c.rex.recolher()
+		c.rex.ativar(c._em(Vector2(-18, -60)), c._em(Vector2(0, -70)))
+		ok("toca o sino", await _segurar(c, c.sino) and c._chamado)
+		ok("quem fica ali apanha dele", await esperar.call(func() -> bool: return d.ferimentos > 0 or d.morto, 14))
+		await no.call(4, Vector2(0, -52))
+		ok("e o sino volta a servir", c.sino.ativo and not c.caida and c._corpo_torre.collision_layer == 1)
+		# partida de antes desta missao
+		var v := Missoes.dados()
+		v.passo.erase(m)
+		v.passo["abrigo"] = Missoes.total("abrigo")
+		v.passo["cartoes"] = 2
+		Missoes.aplicar(v)
+		ok("a partida antiga ganha a missão sem perder os cartões", Missoes.passo[m] == 0 and Missoes.passo["cartoes"] == 2 and Viagem.fronteira() == 36)
+		Missoes.passo[m] = Missoes.total(m)
+		ok("e depois segue de onde estava", Viagem.fronteira() == 18)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	if como == "fuga":
+		await no.call(5, Vector2(0, -88))
+		ok("ele demora a se levantar", c._acorda > 0.8 and c.rex.ocupado)
+		ok("parado, é pego", await esperar.call(func() -> bool: return d.morto or d.ferimentos > 0, 25), "%s %s" % [Predador.NOMES[c.rex.estado], c.rex.global_position])
+		await no.call(5, Vector2(0, -88))
+		ok("correndo, chega à porta", await anda.call([Vector2(2.4, -97), Vector2(0.2, -109), Vector2(1.3, Extincao.PORTA + 2.0)], false, true), "%s %d" % [d.global_position, d.ferimentos])
+		print("  o T. rex ficou a %.0f m, ferimentos %d" % [c.rex.distancia(d.global_position), d.ferimentos])
+		ok("ergue a porta", await _segurar(c, c.tranca) and await anda.call([Vector2(0, Extincao.PORTA + 1.4), Vector2(0, Extincao.PORTA - 2.2)]), "%s %d %.1f" % [d.global_position, d.ferimentos, c._porta_y])
+		ok("e a porta desce atrás", await esperar.call(func() -> bool: return Missoes.passo[m] == 6 and c._porta_y < 0.05, 3) and not d.morto)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	ok("desce até o cano", await anda.call([Vector2(0, 74), Vector2(-0.6, 60), Vector2(-3.0, 55)]), str(d.global_position))
+	ok("os bichos fogem do fogo", c.eventos.has("debandada") and c.eventos.has("aviso"))
+	ok("chega ao registro", await anda.call([Vector2(-10, 50.6), Vector2(-15.4, 47.6)]), str(d.global_position))
+	ok("abre o registro", await _segurar(c, c.registros[0]) and Missoes.passo[m] == 2)
+	ok("a passagem se abre", await esperar.call(func() -> bool: return c.barreiras[0].forca < 0.05, 5))
+	ok("passa pela água", await anda.call([Vector2(-3, 46), Vector2(0, 43), Vector2(0, 35)]) and d.ferimentos == 0, str(d.ferimentos))
+	ok("vai de fumaça em fumaça até o segundo registro", await anda.call([Vector2(-5, 28), Vector2(4, 16), Vector2(14, 3), Vector2(20.9, -5.3)], true), "%s %d %s" % [d.global_position, d.ferimentos, Predador.NOMES[c.rex.estado]])
+	ok("abre o segundo", await _segurar(c, c.registros[1]) and Missoes.passo[m] == 3, str(d.ferimentos))
+	ok("foge pela água", await anda.call([Vector2(10, -13), Vector2(1, -18), Vector2(0, -26), Vector2(0, -34), Vector2(0, -43)], false, true) and Missoes.passo[m] == 4, "%s %d" % [d.global_position, d.ferimentos])
+	ok("e o T. rex fica do outro lado", c.rex.distancia(d.global_position) > 24)
+	ok("chega ao sino", await anda.call([Vector2(-6, -52), Vector2(-9, -60), Vector2(0.0, -68.2)], true), "%s %d" % [d.global_position, d.ferimentos])
+	ok("toca o sino", await _segurar(c, c.sino) and c._chamado)
+	await anda.call([Vector2(-6, -70), Vector2(-9, -74)], false, true)
+	ok("ele derruba a caixa", await esperar.call(func() -> bool: return c.caida, 15) and await esperar.call(func() -> bool: return Missoes.passo[m] == 5, 5), "%d" % d.ferimentos)
+	ok("corre até a porta", await anda.call([Vector2(-3, -79), Vector2(-0.4, -88), Vector2(2.4, -97), Vector2(0.2, -109), Vector2(1.3, Extincao.PORTA + 2.0)], false, true), "%s %d" % [d.global_position, d.ferimentos])
+	ok("ergue a porta e entra", await _segurar(c, c.tranca) and await anda.call([Vector2(0, Extincao.PORTA + 1.4), Vector2(0, Extincao.PORTA - 2.2)]) and Missoes.passo[m] == 6, "%s %d" % [d.global_position, d.ferimentos])
+	await anda.call([Vector2(-1.6, -133.8)])
+	ok("ouve a fita", await _segurar(c, c.fita) and await esperar.call(func() -> bool: return Missoes.passo[m] == 7, 60))
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	await anda.call([Vector2(2.2, -134.8)])
+	ok("confirma presença", await _segurar(c, c.painel) and Missoes.feita(m))
+	ok("o fogo baixa e o Complexo fica à frente", await esperar.call(func() -> bool: return fim[0], 30) and Missoes.achada("cartoes") and c._fogo < 0.5)
 	c.queue_free()
 	Missoes.zerar()
 

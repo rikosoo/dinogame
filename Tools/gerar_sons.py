@@ -645,3 +645,58 @@ for n_,(f_,p_,s_,v_) in enumerate((("Jurandir, da drenagem. A represa abriu as c
     ("Ontem a Nair me chamou, do fundo do cano. Pelo nome.",24,98,"pt-br+m3"),("A Nair estava do meu lado. Ela também ouviu.",22,94,"pt-br+m3"),("Se a voz vier do cano, não respondam.",20,92,"pt-br+m3"))):
     a=fala(f_,p_,s_,v_); a=bp(a/np.abs(a).max(),300,3000); save(f"che_{n_+1}",rev(np.tanh(a*2.0)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
 a=fala("Nair? Você ainda está aí?",26,86,"pt-br+m3"); a=bp(a/np.abs(a).max(),140,1100); x=np.arange(len(a))/R; a=a*(1+.35*np.sin(2*np.pi*31*x)); save("che_6",rev(np.tanh(a*1.8),4.2,.75),.8)
+
+# ---- extincao ----
+rng=np.random.default_rng(51)
+# o incendio: ronco fundo, sopro e estalos (laco)
+d=9.0; x=t(d+1.0); N=len(x); lento=lp(nz(d+1.01)[:N],3)*60
+a=lp(nz(d+1.01)[:N],150)*2.6*(.7+.3*np.clip(lento,-1,1))+bp(nz(d+1.01)[:N],250,1100)*.55*(.7+.3*np.sin(2*np.pi*.4*x))
+for _ in range(210):
+    i=int(rng.uniform(0,N-3000)); m=int(rng.uniform(200,2600)); a[i:i+m]+=bp(rng.standard_normal(m),900,rng.uniform(3000,9000))*np.exp(-np.arange(m)/(m*.16))*rng.uniform(.3,2.0)
+n=int(R*d); k=int(R*1.0); f=np.linspace(0,1,k); b=a[:n].copy(); b[:k]=a[:k]*f+a[n:n+k]*(1-f); save("ext_fogo_loop",np.tanh(b*.9),.8,False)
+# agua batendo no fogo
+d=3.4; x=t(d); a=bp(nz(d+.01)[:len(x)],1400,9000)*np.minimum(1,x/.12)*np.exp(-x*1.1)*1.4+lp(nz(d+.01)[:len(x)],240)*1.6*np.exp(-x*2.2)
+save("ext_vapor",rev(np.tanh(a),1.6,.25),.85)
+# sino de bronze
+d=3.6; x=t(d); f0=392
+a=sum(np.sin(2*np.pi*f0*q*x+.3*q)*np.exp(-x*k_)*v for q,k_,v in((.5,.7,.6),(1,.9,1),(1.19,1.3,.7),(1.5,1.7,.45),(2,2.2,.6),(2.74,3.4,.35),(3.76,5,.25),(5.2,9,.2)))+bp(nz(d+.01)[:len(x)],1500,7000)*np.exp(-x*60)*1.2
+save("ext_sino",rev(a,2.2,.25),.9)
+# tosse funda, duas vezes
+def tosse_(d,p): x=t(d); return (bp(rng.standard_normal(len(x)),350,2600)*1.0+np.sign(np.sin(2*np.pi*p*x))*.35)*np.minimum(1,x/.012)*np.exp(-x*13)
+a=np.zeros(int(R*1.5))
+for i_,p_,v_ in((.02,130,1),(.34,118,.85),(.86,125,.7)):
+    c=bp(tosse_(.36,p_),220,3000)*v_; k=int(i_*R); a[k:k+len(c)]+=c
+save("ext_tosse",rev(np.tanh(a*2.2),.4,.12),.85)
+# o alto-falante e a fita de Aurelio
+def altof(s): a=fala(s,40,118,"pt-br+f2"); a=bp(a/np.abs(a).max(),420,3000); return rev(np.tanh(a*2.8),2.8,.45)
+save("ext_1",altof("Protocolo de Extinção. Nenhuma resposta há nove noites. Queima em andamento."),.9)
+for n_,(f_,p_,s_) in enumerate((("Aurélio, operador do protocolo. Toda noite a máquina pergunta se ainda há alguém.",34,112),("Se ninguém responde nove noites seguidas, ela queima a mata inteira. Com tudo dentro.",32,106),
+    ("Eu não aguento mais. Pus a torre da montanha para responder por mim.",28,100),("Não desliguem a torre.",25,92))):
+    a=fala(f_,p_,s_,"pt-br+m2"); a=bp(a/np.abs(a).max(),280,3200); save(f"ext_{n_+2}",rev(np.tanh(a*2.0)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
+save("ext_6",altof("Presença confirmada. Queima suspensa. Próxima chamada em vinte e quatro horas."),.85)
+
+# ---- gelo ----
+rng=np.random.default_rng(52)
+# vento de nevasca (laco): sopro largo e um assobio que sobe e desce
+d=12.0; x=t(d+1.5); N=len(x); l_=.6+.4*np.sin(2*np.pi*x/6.0)*np.sin(2*np.pi*x/4.0+1)
+f_=430+150*np.sin(2*np.pi*x/6.0)+70*np.sin(2*np.pi*x/2.4+.7); a=lp(nz(d+1.51)[:N],420)*2.0*l_+bp(nz(d+1.51)[:N],500,2600)*.45*l_+np.sin(2*np.pi*np.cumsum(f_)/R+lp(nz(d+1.51)[:N],40)*26)*.10*l_**2
+n=int(R*d); k=int(R*1.5); f=np.linspace(0,1,k); b=a[:n].copy(); b[:k]=a[:k]*f+a[n:n+k]*(1-f); save("gelo_vento_loop",b,.7,False)
+# gelo trincando: o estalo que corre pelo lago e desce de tom
+d=2.4; x=t(d); a=np.zeros(len(x))
+for q,g,f0 in((0,1,2600),(.10,.6,1900),(.27,.45,3100),(.52,.25,1500)):
+    y=np.maximum(0,x-q); a+=(x>=q)*g*(np.sin(2*np.pi*(240*y+(f0-240)*(1-np.exp(-y*16))/16))*np.exp(-y*7)+bp(nz(d+.01)[:len(x)],1500,8000)*np.exp(-y*70)*1.3)
+save("gelo_racha",rev(np.tanh(a*1.2),2.6,.35),.85)
+# gelo quebrando: pancada, placas e agua
+d=2.8; x=t(d); a=lp(nz(d+.01)[:len(x)],260)*3*np.exp(-x*6)+bp(nz(d+.01)[:len(x)],1200,9000)*np.exp(-x*14)*1.6
+for _ in range(26):
+    q=rng.uniform(.02,1.3); y=np.maximum(0,x-q); a+=(x>=q)*np.sin(2*np.pi*rng.uniform(900,4200)*y)*np.exp(-y*rng.uniform(18,50))*rng.uniform(.1,.4)
+a+=bp(nz(d+.01)[:len(x)],300,1800)*np.maximum(0,np.minimum(1,(x-.15)/.2))*np.exp(-np.maximum(0,x-.3)*2.2)*(.7+.3*np.sin(2*np.pi*5*x))
+save("lago_quebra",rev(np.tanh(a*1.2),1.8,.25),.95)
+# riscar e acender o lampiao
+d=1.3; x=t(d); a=bp(nz(d+.01)[:len(x)],2500,9000)*(x<.22)*(.4+.6*rng.random(len(x)))+bp(nz(d+.01)[:len(x)],250,2200)*np.maximum(0,np.minimum(1,(x-.2)/.05))*np.exp(-np.maximum(0,x-.25)*4)*1.3
+save("gelo_acende",rev(a,.4,.12),.7)
+# o grito do Criolofossauro: trombeta rouca pela crista
+d=2.3; x=t(d); f_=250+230*np.exp(-((x-.55)/.38)**2)+90*np.exp(-((x-1.35)/.30)**2)+14*np.sin(2*np.pi*23*x); ph=2*np.pi*np.cumsum(f_)/R
+a=sum(np.sin(ph*k_+k_*.4)*g_ for k_,g_ in((.5,.5),(1,1),(2,.75),(3,.5),(4,.34),(6,.2)))*(1+.55*np.sign(np.sin(2*np.pi*37*x+3*np.sin(2*np.pi*1.2*x)))*np.minimum(1,x/.8))
+a=(np.tanh(a*1.1)+bp(nz(d+.01)[:len(x)],700,4200)*.5)*np.minimum(1,x/.07)*np.minimum(1,(d-x)/.55)
+save("crio_grito",rev(bp(a,150,4800),2.6,.42),.92)

@@ -264,7 +264,11 @@ func _ready() -> void:
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(7)
-	ok("do abrigo se desce ao Complexo", j.cena is Complexo and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 18)
+	ok("do abrigo se chega à mata em chamas", j.cena is Extincao and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 36)
+	j.cena.eventos["fim"] = true
+	j.cena.terminou.emit()
+	await _seg(7)
+	ok("do incêndio se desce ao Complexo", j.cena is Complexo and j.cena.davi.controle and Missoes.partida.get("cena", -1) == 18)
 	j.cena.eventos["fim"] = true
 	j.cena.terminou.emit()
 	await _seg(7)
@@ -365,6 +369,9 @@ func _ready() -> void:
 	await _tecla(KEY_F2)
 	await _seg(3)
 	ok("F2 leva ao abrigo", j.cena is Abrigo)
+	await _tecla(KEY_F2)
+	await _seg(3)
+	ok("F2 leva à mata em chamas", j.cena is Extincao)
 	await _tecla(KEY_F2)
 	await _seg(3)
 	ok("F2 leva ao Complexo", j.cena is Complexo)

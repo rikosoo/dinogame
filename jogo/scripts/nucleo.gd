@@ -36,7 +36,7 @@ var _tocando := false
 var _zumbido: AudioStreamPlayer3D
 var _alavancas: Array[Node3D] = []
 
-func _mais_lugares() -> void:                         # a missao 23 continua o predio daqui
+func _mais_lugares() -> void:                         # a missao 24 continua o predio daqui
 	pass
 
 func piso(_p: Vector3) -> Array:

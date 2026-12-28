@@ -76,6 +76,10 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("ext_"):
+		await _extincao(a)
+		get_tree().quit()
+		return
 	if a[1].begins_with("che_"):
 		await _cheia(a)
 		get_tree().quit()
@@ -2336,6 +2340,59 @@ func _cheia(a: PackedStringArray) -> void:
 					c.dono.visible = true
 				c._mostrar_agua()
 		for i in 14:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
+
+func _extincao(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Extincao.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	for n in a[1].split(","):
+		Missoes.passo["extincao"] = {"ext_comeco": 1, "ext_fuga": 1, "ext_barreira": 1, "ext_registro": 1, "ext_agua": 2, "ext_rex": 2, "ext_fumaca": 2, "ext_torre": 4, "ext_queda": 5, "ext_corrida": 5, "ext_porta": 5, "ext_dentro": 6, "ext_tela": 7, "ext_olha": 2}[n]
+		c.repor()
+		var q: Array = {"ext_comeco": [0.0, 88.0, 0.0, 0.05], "ext_fuga": [0.6, 76.0, 0.30, 0.02], "ext_barreira": [-1.0, 53.0, 0.0, 0.04], "ext_registro": [-13.6, 49.6, 0.95, -0.10], "ext_agua": [0.6, 46.5, 0.0, 0.08], "ext_rex": [2.0, 30.0, -0.18, 0.06], "ext_fumaca": [-8.0, 24.0, -0.6, 0.02], "ext_torre": [-3.0, -58.0, -0.32, 0.22],
+			"ext_queda": [1.0, -72.5, 0.0, 0.04], "ext_corrida": [0.6, -99.0, PI + 0.05, 0.06], "ext_porta": [0.8, -112.5, 0.0, 0.05], "ext_dentro": [2.2, -127.6, 0.42, -0.08], "ext_tela": [1.2, -133.4, -0.42, -0.02], "ext_olha": [14.0, 8.0, 1.2, 0.05]}[n]
+		d.global_position = c._em(Vector2(q[0], q[1]), 0.05)
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.rotation.y = q[2]
+		d._facho.visible = n in ["ext_dentro"]
+		var por := func(b: Vulto, p: Vector2, olha: Vector2, anim: String, k := 0.45) -> void:
+			b.set_physics_process(false)
+			b.visible = true
+			b.colocar(c._em(p), c._em(olha))
+			b.anim.play(anim)
+			b.anim.seek(b.anim.get_animation(anim).length * k, true)
+			b.anim.speed_scale = 0
+		c.rex.set_physics_process(false)
+		c.rex.visible = false
+		match n:
+			"ext_fuga":
+				for i in 5:
+					por.call(c._fuga[i], [Vector2(-6.0, 63), Vector2(1.5, 61), Vector2(6.0, 66), Vector2(-1.8, 64.5), Vector2(-9.6, 66.5)][i], Vector2(-60, 70), "Correr" if c._fuga[i].anim.has_animation("Correr") else "Andar", 0.2 + i * 0.13)
+			"ext_rex": por.call(c.rex, Vector2(4.4, 16.0), Vector2(1.0, 27), "Rugir", 0.42)
+			"ext_olha": por.call(c.rex, Vector2(-2.0, 2.4), Vector2(12, 20), "Andar", 0.3)
+			"ext_torre": por.call(c.rex, Vector2(-12, -76), Vector2(2, -68), "Correr" if c.rex.anim.has_animation("Correr") else "Andar", 0.4)
+			"ext_corrida": por.call(c.rex, Vector2(-0.4, -86.5), Vector2(0.6, -99), "Correr" if c.rex.anim.has_animation("Correr") else "Andar", 0.3)
+			"ext_porta":
+				c._porta_y = 1.3
+		for i in 30:
+			c._process(0.1)
+		for i in 6:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))

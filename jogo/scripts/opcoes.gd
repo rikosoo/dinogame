@@ -16,7 +16,7 @@ const FAIXA := {"brilho": [0.5, 1.6, 0.05], "contraste": [0.7, 1.3, 0.05], "camp
 const CANAIS := {"efeitos": "Efeitos", "vozes": "Vozes", "ambiente": "Ambiente"}
 ## Comeco dos nomes dos arquivos em que alguem fala.
 const FALA := ["caio_", "cecilia_", "cha_", "dalva_", "davi_", "ela_", "elias_", "genesis_", "hel_", "iara_", "iris_", "joa_", "lia_", "lig_", "luz_g", "luz_pedido", "mot_", "mundo_", "nilda_", "pantano_lia", "porta_diga", "porta_re",
-	"radio_", "ref_", "registro_", "rui_", "tecnico_", "telefone_lia", "teste31", "tome_", "torre_registro", "ves_", "vigia_", "voz", "isca_", "nav_", "che_1", "che_2", "che_3", "che_4", "che_5", "che_6"]
+	"radio_", "ref_", "registro_", "rui_", "tecnico_", "telefone_lia", "teste31", "tome_", "torre_registro", "ves_", "vigia_", "voz", "isca_", "nav_", "che_1", "che_2", "che_3", "che_4", "che_5", "che_6", "ext_1", "ext_2", "ext_3", "ext_4", "ext_5", "ext_6"]
 
 var v := PADRAO.duplicate()
 var gravar := true

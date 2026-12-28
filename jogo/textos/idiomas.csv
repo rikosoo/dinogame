@@ -3680,3 +3680,82 @@ Eles não cabem na porta. Aqui em cima a água não chega.,Eles não cabem na po
 Dois na mesa. Ninguém os atacou.,Dois na mesa. Ninguém os atacou.,Two at the desk. Nothing attacked them.,Deux à la table. Rien ne les a attaqués.,Dos en la mesa. Nadie los atacó.
 Começou a chover forte. A estrada já virou um rio.,Começou a chover forte. A estrada já virou um rio.,It has started to pour. The road is already a river.,Il pleut à verse. La route est déjà une rivière.,Empezó a llover fuerte. El camino ya es un río.
 Montanha,Montanha,Mountain,Montagne,Montaña
+Protocolo de Extinção,Protocolo de Extinção,Extinction Protocol,Protocole d'extinction,Protocolo de extinción
+A Mata em Chamas,A Mata em Chamas,The Burning Woods,Le bois en flammes,El bosque en llamas
+A fumaça esconde você. E tira o seu ar.,A fumaça esconde você. E tira o seu ar.,The smoke hides you. And takes your breath.,La fumée te cache. Et te prend ton souffle.,El humo te esconde. Y te quita el aire.
+"Era a torre que respondia por todos. Davi a desligou, e a ilha começou a queimar.","Era a torre que respondia por todos. Davi a desligou, e a ilha começou a queimar.","It was the tower that answered for everyone. Davi shut it down, and the island began to burn.","C'était la tour qui répondait pour tous. Davi l'a éteinte, et l'île s'est mise à brûler.","Era la torre la que respondía por todos. Davi la apagó, y la isla empezó a arder."
+Desça pela estrada queimada.,Desça pela estrada queimada.,Go down the burnt road.,Descends la route brûlée.,Baja por el camino quemado.
+O fogo fechou a estrada. Siga o cano amarelo e abra o registro.,O fogo fechou a estrada. Siga o cano amarelo e abra o registro.,Fire has closed the road. Follow the yellow pipe and open the valve.,Le feu a fermé la route. Suis le tuyau jaune et ouvre la vanne.,El fuego cerró el camino. Sigue el tubo amarillo y abre la llave.
+Atravesse a mata até o segundo registro. Na fumaça ele não vê você.,Atravesse a mata até o segundo registro. Na fumaça ele não vê você.,"Cross the woods to the second valve. In the smoke, it can't see you.","Traverse le bois jusqu'à la deuxième vanne. Dans la fumée, il ne te voit pas.",Cruza el bosque hasta la segunda llave. En el humo no te ve.
+Passe pela água e siga a estrada.,Passe pela água e siga a estrada.,Go through the water and follow the road.,Passe sous l'eau et suis la route.,Pasa por el agua y sigue el camino.
+O cano secou. Toque o sino e saia de perto da torre: deixe que ele a derrube.,O cano secou. Toque o sino e saia de perto da torre: deixe que ele a derrube.,The pipe is dry. Ring the bell and get away from the tower: let it knock it down.,Le tuyau est à sec. Sonne la cloche et éloigne-toi de la tour : laisse-le la renverser.,El tubo se secó. Toca la campana y aléjate de la torre: deja que él la derribe.
+Corra para o abrigo do operador e erga a porta!,Corra para o abrigo do operador e erga a porta!,Run to the operator's bunker and raise the door!,Cours à l'abri de l'opérateur et lève la porte !,¡Corre al refugio del operador y levanta la puerta!
+"Ouça a gravação, na mesa.","Ouça a gravação, na mesa.",Listen to the recording on the desk.,"Écoute l'enregistrement, sur le bureau.","Escucha la grabación, en la mesa."
+Confirme no painel que ainda há alguém.,Confirme no painel que ainda há alguém.,Confirm on the panel that someone is still here.,Confirme sur le panneau qu'il reste quelqu'un.,Confirma en el panel que aún queda alguien.
+"Na fumaça ele não vê você.
+Vá de um banco de fumaça a outro, e respire no caminho.","Na fumaça ele não vê você.
+Vá de um banco de fumaça a outro, e respire no caminho.","It can't see you in the smoke.
+Move from one patch of smoke to the next, and breathe in between.","Dans la fumée, il ne te voit pas.
+Va d'une nappe de fumée à l'autre, et respire en chemin.","En el humo no te ve.
+Ve de una nube de humo a otra y respira por el camino."
+"A fumaça esconde, mas sufoca.
+Abaixado, o ar dura mais.","A fumaça esconde, mas sufoca.
+Abaixado, o ar dura mais.","Smoke hides you, but it chokes you.
+Stay low and your air lasts longer.","La fumée cache, mais elle étouffe.
+Accroupi, l'air dure plus longtemps.","El humo esconde, pero asfixia.
+Agachado, el aire dura más."
+"Fogo queima antes de encostar.
+A água dos registros abre a passagem.","Fogo queima antes de encostar.
+A água dos registros abre a passagem.","Fire burns before you touch it.
+Water from the valves opens the way.","Le feu brûle avant qu'on le touche.
+L'eau des vannes ouvre le passage.","El fuego quema antes de tocarlo.
+El agua de las llaves abre el paso."
+"Quando a árvore estalar, saia de baixo.","Quando a árvore estalar, saia de baixo.","When a tree cracks, get out from under it.","Quand un arbre craque, écarte-toi.","Cuando un árbol cruja, sal de debajo."
+Segure para abrir o registro,Segure para abrir o registro,Hold to open the valve,Maintiens pour ouvrir la vanne,Mantén para abrir la llave
+Segure para tocar o sino,Segure para tocar o sino,Hold to ring the bell,Maintiens pour sonner la cloche,Mantén para tocar la campana
+Segure para erguer a porta,Segure para erguer a porta,Hold to raise the door,Maintiens pour lever la porte,Mantén para levantar la puerta
+Segure para ouvir a gravação,Segure para ouvir a gravação,Hold to play the recording,Maintiens pour écouter la bande,Mantén para oír la grabación
+Segure para confirmar presença,Segure para confirmar presença,Hold to confirm presence,Maintiens pour confirmer ta présence,Mantén para confirmar presencia
+ZONA DE EXTINÇÃO,ZONA DE EXTINÇÃO,EXTINCTION ZONE,ZONE D'EXTINCTION,ZONA DE EXTINCIÓN
+"SE A SIRENE TOCAR, NÃO VOLTE","SE A SIRENE TOCAR, NÃO VOLTE","IF THE SIREN SOUNDS, DO NOT RETURN","SI LA SIRÈNE SONNE, NE REVENEZ PAS","SI SUENA LA SIRENA, NO VUELVA"
+SINO DE INCÊNDIO,SINO DE INCÊNDIO,FIRE BELL,CLOCHE D'INCENDIE,CAMPANA DE INCENDIO
+ABRIGO DO OPERADOR,ABRIGO DO OPERADOR,OPERATOR'S BUNKER,ABRI DE L'OPÉRATEUR,REFUGIO DEL OPERADOR
+REGISTRO,REGISTRO,VALVE,VANNE,LLAVE
+CAIXA-D'ÁGUA,CAIXA-D'ÁGUA,WATER TOWER,CHÂTEAU D'EAU,TORRE DE AGUA
+"“TODA NOITE, ALGUÉM RESPONDE.”","“TODA NOITE, ALGUÉM RESPONDE.”","“EVERY NIGHT, SOMEONE ANSWERS.”","« CHAQUE NUIT, QUELQU'UN RÉPOND. »","«CADA NOCHE, ALGUIEN RESPONDE.»"
+"PRESENÇA CONFIRMADA
+PRÓXIMA CHAMADA EM 24 H","PRESENÇA CONFIRMADA
+PRÓXIMA CHAMADA EM 24 H","PRESENCE CONFIRMED
+NEXT CALL IN 24 H","PRÉSENCE CONFIRMÉE
+PROCHAIN APPEL DANS 24 H","PRESENCIA CONFIRMADA
+PRÓXIMA LLAMADA EN 24 H"
+"SEM RESPOSTA HÁ 9 NOITES
+QUEIMA EM ANDAMENTO","SEM RESPOSTA HÁ 9 NOITES
+QUEIMA EM ANDAMENTO","NO ANSWER FOR 9 NIGHTS
+BURN IN PROGRESS","SANS RÉPONSE DEPUIS 9 NUITS
+BRÛLAGE EN COURS","SIN RESPUESTA HACE 9 NOCHES
+QUEMA EN CURSO"
+Sem ar: saia da fumaça!,Sem ar: saia da fumaça!,No air: get out of the smoke!,Plus d'air : sors de la fumée !,Sin aire: ¡sal del humo!
+Na fumaça: ele não vê você,Na fumaça: ele não vê você,In the smoke: it can't see you,Dans la fumée : il ne te voit pas,En el humo: no te ve
+Recuperando o ar,Recuperando o ar,Catching your breath,Tu reprends ton souffle,Recuperando el aire
+A água ainda corre. O fogo abriu uma passagem.,A água ainda corre. O fogo abriu uma passagem.,The water still runs. There's a gap in the fire.,L'eau coule encore. Le feu a ouvert un passage.,El agua aún corre. El fuego abrió un paso.
+Ele ouviu o cano. Entre na fumaça antes que ele chegue.,Ele ouviu o cano. Entre na fumaça antes que ele chegue.,It heard the pipe. Get into the smoke before it comes.,Il a entendu le tuyau. Entre dans la fumée avant qu'il arrive.,Oyó el tubo. Entra en el humo antes de que llegue.
+Ele vem para o sino. Saia de perto da torre.,Ele vem para o sino. Saia de perto da torre.,It's coming for the bell. Get away from the tower.,Il vient vers la cloche. Éloigne-toi de la tour.,Viene hacia la campana. Aléjate de la torre.
+"A caixa caiu em cima do fogo. Corra, antes que ele se levante!","A caixa caiu em cima do fogo. Corra, antes que ele se levante!","The tank fell on the fire. Run, before it gets up!","Le réservoir est tombé sur le feu. Cours, avant qu'il se relève !","El tanque cayó sobre el fuego. ¡Corre, antes de que se levante!"
+A porta desceu.,A porta desceu.,The door came down.,La porte est retombée.,La puerta bajó.
+"[fita] — Aurélio, operador do protocolo. Toda noite a máquina pergunta se ainda há alguém.","[fita] — Aurélio, operador do protocolo. Toda noite a máquina pergunta se ainda há alguém.","[tape] — Aurélio, protocol operator. Every night the machine asks if anyone is still here.","[bande] — Aurélio, opérateur du protocole. Chaque nuit, la machine demande s'il reste quelqu'un.","[cinta] — Aurélio, operador del protocolo. Cada noche la máquina pregunta si aún queda alguien."
+"[fita] — Se ninguém responde nove noites seguidas, ela queima a mata inteira. Com tudo dentro.","[fita] — Se ninguém responde nove noites seguidas, ela queima a mata inteira. Com tudo dentro.","[tape] — If no one answers nine nights in a row, it burns the whole forest. With everything in it.","[bande] — Si personne ne répond neuf nuits de suite, elle brûle toute la forêt. Avec tout dedans.","[cinta] — Si nadie responde nueve noches seguidas, quema todo el bosque. Con todo dentro."
+[fita] — Eu não aguento mais. Pus a torre da montanha para responder por mim.,[fita] — Eu não aguento mais. Pus a torre da montanha para responder por mim.,[tape] — I can't go on. I set the mountain tower to answer for me.,[bande] — Je n'en peux plus. J'ai réglé la tour de la montagne pour répondre à ma place.,[cinta] — No aguanto más. Puse la torre de la montaña a responder por mí.
+[fita] — Não desliguem a torre.,[fita] — Não desliguem a torre.,[tape] — Don't shut down the tower.,[bande] — N'éteignez pas la tour.,[cinta] — No apaguen la torre.
+DAVI — Fui eu. Eu desliguei a torre.,DAVI — Fui eu. Eu desliguei a torre.,DAVI — It was me. I shut down the tower.,DAVI — C'est moi. J'ai éteint la tour.,DAVI — Fui yo. Yo apagué la torre.
+[alto-falante] — Presença confirmada. Queima suspensa. Próxima chamada em vinte e quatro horas.,[alto-falante] — Presença confirmada. Queima suspensa. Próxima chamada em vinte e quatro horas.,[loudspeaker] — Presence confirmed. Burn suspended. Next call in twenty-four hours.,[haut-parleur] — Présence confirmée. Brûlage suspendu. Prochain appel dans vingt-quatre heures.,[altavoz] — Presencia confirmada. Quema suspendida. Próxima llamada en veinticuatro horas.
+DAVI — Amanhã alguém vai ter que responder.,DAVI — Amanhã alguém vai ter que responder.,DAVI — Tomorrow someone will have to answer.,"DAVI — Demain, quelqu'un devra répondre.",DAVI — Mañana alguien tendrá que responder.
+"Atrás do painel, uma escada de serviço desce. O cartão de Lia abre a grade.","Atrás do painel, uma escada de serviço desce. O cartão de Lia abre a grade.","Behind the panel, a service stairway goes down. Lia's card opens the gate.","Derrière le panneau, un escalier de service descend. La carte de Lia ouvre la grille.",Detrás del panel baja una escalera de servicio. La tarjeta de Lia abre la reja.
+"A fumaça esconde você, mas o ar acaba. Abaixado, dura o dobro.","A fumaça esconde você, mas o ar acaba. Abaixado, dura o dobro.","The smoke hides you, but your air runs out. Crouched, it lasts twice as long.","La fumée te cache, mais l'air s'épuise. Accroupi, il dure le double.","El humo te esconde, pero el aire se acaba. Agachado, dura el doble."
+O calor queima antes da chama. Fique longe das barreiras.,O calor queima antes da chama. Fique longe das barreiras.,The heat burns before the flame does. Stay away from the fire lines.,La chaleur brûle avant la flamme. Reste loin des barrières.,El calor quema antes que la llama. Aléjate de las barreras.
+[alto-falante] — Protocolo de Extinção. Nenhuma resposta há nove noites. Queima em andamento.,[alto-falante] — Protocolo de Extinção. Nenhuma resposta há nove noites. Queima em andamento.,[loudspeaker] — Extinction Protocol. No answer for nine nights. Burn in progress.,[haut-parleur] — Protocole d'extinction. Aucune réponse depuis neuf nuits. Brûlage en cours.,[altavoz] — Protocolo de extinción. Ninguna respuesta hace nueve noches. Quema en curso.
+O fogo fechou a estrada. O cano amarelo leva a um registro de água.,O fogo fechou a estrada. O cano amarelo leva a um registro de água.,Fire has closed the road. The yellow pipe leads to a water valve.,Le feu a fermé la route. Le tuyau jaune mène à une vanne d'eau.,El fuego cerró el camino. El tubo amarillo lleva a una llave de agua.
+T. rex. Na fumaça ele não vê você. Vá de um banco a outro.,T. rex. Na fumaça ele não vê você. Vá de um banco a outro.,T. rex. It can't see you in the smoke. Move from one patch to the next.,"T. rex. Dans la fumée, il ne te voit pas. Va d'une nappe à l'autre.",T. rex. En el humo no te ve. Ve de una nube a otra.
+"O último cano está seco. Só sobrou a água da caixa, lá em cima.","O último cano está seco. Só sobrou a água da caixa, lá em cima.","The last pipe is dry. The only water left is in the tank, up there.","Le dernier tuyau est à sec. Il ne reste que l'eau du réservoir, là-haut.","El último tubo está seco. Solo queda el agua del tanque, allá arriba."
+A torre está podre. Um empurrão dele basta. O sino chama tudo o que caça.,A torre está podre. Um empurrão dele basta. O sino chama tudo o que caça.,The tower is rotten. One shove from it is enough. The bell calls everything that hunts.,La tour est pourrie. Un coup de sa part suffit. La cloche appelle tout ce qui chasse.,La torre está podrida. Basta un empujón suyo. La campana llama a todo lo que caza.
+Ele está batendo na porta. Ela aguenta.,Ele está batendo na porta. Ela aguenta.,It's pounding on the door. It will hold.,Il cogne à la porte. Elle tiendra.,Está golpeando la puerta. Aguantará.
