@@ -11,7 +11,7 @@ float altura(vec2 p) {
 	float n = textureLod(ruido, vec2(p.x * 0.11, z * 0.13 - TIME * 0.55), 0.0).r - 0.5;
 	float n2 = textureLod(ruido, vec2(p.x * 0.31 + TIME * 0.12, z * 0.34 - TIME * 0.95), 0.0).r - 0.5;
 	float forte = smoothstep(-5.0, 0.0, z) * (1.0 - 0.6 * smoothstep(1.2, 1.9, z));
-	return perfil + (n * 1.2 + n2 * 0.55) * forte;
+	return perfil + (n * 1.1 + n2 * 0.18) * forte;
 }
 
 void vertex() {
@@ -25,15 +25,16 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 q = pl.xz + vec2(0.0, pl.y * 0.7);
-	float n = texture(ruido, q * 0.55 + vec2(0.0, -TIME * 1.1)).r;
-	float n2 = texture(ruido, q * 1.7 + vec2(TIME * 0.3, -TIME * 1.7)).r;
-	float n3 = texture(ruido, q * 4.6 + vec2(-TIME * 0.5, -TIME * 2.3)).r;
-	float rede = n * 0.45 + n2 * 0.33 + n3 * 0.22;
-	float crista = smoothstep(1.35, 2.3, pl.y);
-	float e = smoothstep(0.50, 0.60, rede + crista * 0.10 + espuma * 0.02) * espuma;
-	ALBEDO = mix(vec3(0.045, 0.052, 0.034) * (0.6 + n), vec3(0.40, 0.41, 0.34) * (0.45 + 0.9 * n3), e);
-	ROUGHNESS = mix(0.10, 0.95, e);
-	SPECULAR = 0.4;
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((n2 - 0.5) * 1.1, (n3 - 0.5) * 0.9, (n - 0.5) * 1.1, 0.0)).xyz);
+	vec2 q = vec2(pl.x, pl.z - pl.y);                 // mede ao longo da face: assim a espuma nao estica
+	float n = texture(ruido, q * 0.16 + vec2(0.0, -TIME * 0.45)).r;
+	float n2 = texture(ruido, q * 0.42 + vec2(TIME * 0.08, -TIME * 0.8)).r;
+	float n3 = texture(ruido, q * 1.3 + vec2(-TIME * 0.15, -TIME * 1.3)).r;
+	float veio = 1.0 - abs(n2 * 2.0 - 1.0) * 2.2;    // rede de espuma, fina
+	float crista = smoothstep(1.1, 2.1, pl.y + (n3 - 0.5) * 0.9);
+	float pe = 1.0 - smoothstep(0.05, 0.55, pl.y + (n3 - 0.5) * 0.5);
+	float e = clamp(smoothstep(0.55, 1.0, veio * 0.7 + n3 * 0.5) * 0.55 + crista * 0.8 + pe * 0.7, 0.0, 1.0) * espuma * smoothstep(0.30, 0.62, n3 + 0.18);
+	ALBEDO = mix(vec3(0.030, 0.042, 0.032) * (0.7 + n * 0.8), vec3(0.42, 0.44, 0.38), e);
+	ROUGHNESS = mix(0.06, 0.9, e);
+	SPECULAR = 0.5;
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((n2 - 0.5) * 0.6, 0.0, (n - 0.5) * 0.6, 0.0)).xyz);
 }

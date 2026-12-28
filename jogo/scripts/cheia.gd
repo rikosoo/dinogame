@@ -395,6 +395,7 @@ func _gotas(p: Vector3, tam: Vector3, quantas: int, dura: float, cor: Color, lar
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	sm.albedo_texture = _pinga()
 	q.material = sm
 	g.draw_pass_1 = q
 	g.visibility_aabb = AABB(Vector3(-20, -24, -20), Vector3(40, 34, 40))
@@ -402,6 +403,23 @@ func _gotas(p: Vector3, tam: Vector3, quantas: int, dura: float, cor: Color, lar
 	g.position = p
 	add_child(g)
 	return g
+
+static var _pinga_t: GradientTexture2D
+
+## Mancha redonda e macia: sem ela cada gota e um quadradinho.
+static func _pinga() -> GradientTexture2D:
+	if not _pinga_t:
+		var gr := Gradient.new()
+		gr.set_color(0, Color.WHITE)
+		gr.set_color(1, Color(1, 1, 1, 0))
+		_pinga_t = GradientTexture2D.new()
+		_pinga_t.gradient = gr
+		_pinga_t.width = 32
+		_pinga_t.height = 32
+		_pinga_t.fill = GradientTexture2D.FILL_RADIAL
+		_pinga_t.fill_from = Vector2(0.5, 0.5)
+		_pinga_t.fill_to = Vector2(1.0, 0.5)
+	return _pinga_t
 
 ## Um cano quebrado que despeja agua. A cortina e feita de riscos que caem.
 func _jorro(p: Vector3, para: Vector3, raio := 0.32) -> void:
