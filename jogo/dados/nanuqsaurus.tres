@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Especie" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/especie.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Nanuqsaurus"
+visao = 30.0
+angulo = 72.0
+audicao = 1.1
+olfato = 4.0
+altura_olhos = 2.4
+ronda = 1.8
+ataque = 5.0
+giro = 2.4
+folego = 11.0
+corpo = 0.7
+dano = 1
+alcance = 3.1
+preparo = 0.4
+regra = "Com o céu aceso, ele enxerga longe.
+Ande no escuro. Na luz, abaixe-se no capim."

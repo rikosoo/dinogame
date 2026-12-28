@@ -8,9 +8,9 @@ signal alarmou(p: Vector3)
 enum {CALMO, ALERTA, FOGE}
 const LONGE := 92.0             # daqui para la os animais nem sao simulados
 const SOME := 108.0
-const VOZ := {"parasaurolophus": "trombone", "stegosaurus": "grunhido", "ankylosaurus": "ronco"}
+const VOZ := {"parasaurolophus": "trombone", "stegosaurus": "grunhido", "ankylosaurus": "ronco", "leaellynasaura": "leael_pio", "compsognathus": "pio_grito", "pachycephalosaurus": "grunhido"}
 const BRAVOS := {"stegosaurus": "Os espinhos da cauda alcançam quem chega por trás.\nDê espaço ao Estegossauro.", "ankylosaurus": "A clava quebra ossos.\nDê espaço ao Anquilossauro."}
-const CARNIVOROS := ["rugido", "assobio", "urro", "chiado", "bramido"]
+const CARNIVOROS := ["rugido", "assobio", "urro", "chiado", "bramido", "nanuq_ronco"]
 ## [especie, quantos, por onde a manada passa]
 const MANADAS := [
 	["parasaurolophus", 4, [[-42, 66], [-24, 72], [-50, 62]]],
@@ -26,6 +26,14 @@ const MANADAS := [
 	["stegosaurus", 3, [[104, 22], [136, 48], [102, 10]]],
 	["parasaurolophus", 3, [[56, 60], [96, 76], [66, 52]]],
 ]
+## Os cantos do mapa sem manada fixa. A cada visita, um bando sorteado: so animais que nao atacam ninguem.
+const VAZIOS := [
+	[[184, -58], [170, -66], [196, -50]], [[-172, 22], [-160, 30], [-150, 24]], [[-206, -61], [-196, -50], [-214, -48]], [[186, 72], [172, 78], [198, 66]],
+	[[-84, -73], [-75, -74], [-93, -56]], [[-182, 72], [-170, 78], [-192, 66]], [[98, -70], [84, -58], [104, -56]], [[212, -24], [208, -38], [216, -8]],
+	[[-88, 48], [-76, 40], [-98, 56]], [[-212, -8], [-218, 8], [-206, -20]], [[42, -48], [36, -54], [30, -50]]]
+## [especie, quantos]
+const PASSANTES := [["leaellynasaura", 5], ["compsognathus", 6], ["parasaurolophus", 3], ["leaellynasaura", 4], ["pachycephalosaurus", 3], ["compsognathus", 5]]
+static var sorteio := -1        # os testes fixam; no jogo, cada visita e outra
 ## [especie, ronda]
 const RONDAS := [
 	["carnotaurus", [[54, 36], [60, 6], [72, -26, "come"], [84, -44], [98, -18], [94, 38]]],
@@ -77,13 +85,25 @@ static func pisado(x: float, z: float) -> bool:
 func montar(c: Node3D) -> void:
 	campo = c
 	_rng.seed = 41
-	for m: Array in MANADAS:
+	var acaso := RandomNumberGenerator.new()
+	if sorteio >= 0:
+		acaso.seed = sorteio
+	else:
+		acaso.randomize()
+	var todas := MANADAS.duplicate()
+	for r: Array in VAZIOS:
+		var q: Array = PASSANTES[acaso.randi() % PASSANTES.size()]
+		var gira := acaso.randi() % r.size()
+		todas.append([q[0], q[1], r.slice(gira) + r.slice(0, gira)])
+	for m: Array in todas:
 		var b := {"especie": m[0], "rota": m[2], "i": 0, "centro": Vector2(m[2][0][0], m[2][0][1]), "membros": [] as Array[Vulto], "estado": CALMO, "t": 0.0, "muda": _rng.randf_range(35, 80), "voz": _rng.randf_range(5, 20), "de": Vector3.INF, "acordada": false, "perto": 0.0}
 		for k: int in m[1]:
 			var filhote: bool = m[1] > 2 and k == m[1] - 1
 			var v: Vulto = campo._novo(m[0], Vector3(b.centro.x, 0, b.centro.y), 0.5 if filhote else _rng.randf_range(0.88, 1.06))
+			if VOZ[m[0]] == "leael_pio":
+				v.giro = 5.0
 			v.desviar = campo.desviar
-			v.corpo = 0.9 * v.scale.x
+			v.corpo = (0.35 if m[0] in ["leaellynasaura", "compsognathus"] else 0.9) * v.scale.x
 			v.forca = 0.35
 			v.set_meta("pasto", _rng.randf_range(0, 5))
 			b.membros.append(v)

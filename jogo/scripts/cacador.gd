@@ -5,7 +5,7 @@ extends Predador
 
 signal avisou(especie: String)
 
-const VOZ := {"carnotaurus": "urro", "dilophosaurus": "chiado", "trex": "rugido", "deinonychus": "assobio", "cryolophosaurus": "crio_grito"}
+const VOZ := {"carnotaurus": "urro", "dilophosaurus": "chiado", "trex": "rugido", "deinonychus": "assobio", "cryolophosaurus": "crio_grito", "nanuqsaurus": "nanuq_ronco"}
 
 var rota: Array = []            # [x, z] ou [x, z, "come"]
 var i := 0

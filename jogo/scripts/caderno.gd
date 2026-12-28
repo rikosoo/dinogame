@@ -6,7 +6,7 @@ signal aprendeu(texto: String)
 
 const ARQUIVO := "user://caderno.json"
 const NIVEIS := [0.25, 0.6, 1.0]
-const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus", "pachycephalosaurus", "compsognathus", "cryolophosaurus"]
+const ORDEM := ["deinonychus", "trex", "spinosaurus", "quetzalcoatlus", "carnotaurus", "dilophosaurus", "brachiosaurus", "triceratops", "parasaurolophus", "stegosaurus", "ankylosaurus", "pachycephalosaurus", "compsognathus", "cryolophosaurus", "nanuqsaurus", "leaellynasaura", "sanajeh"]
 const PAGINAS := {
 	"deinonychus": ["Deinonychus", "Vivem em trio. Um se mostra enquanto os outros dão a volta.", "Assobiam para combinar o ataque e rosnam antes do bote. Recuam de quem para e encara. Correr só os anima.", "A luz e o fogo os afastam. Nunca saem da mata: o campo aberto é do T. rex. Fogem do rugido dele, mesmo gravado."],
 	"trex": ["Tyrannosaurus rex", "Dono do campo aberto. Anda devagar, para e cheira o ar. Os insetos se calam quando ele chega.", "Percebe movimento, barulho, luz e sangue. Ruge antes de perseguir.", ""],
@@ -22,6 +22,9 @@ const PAGINAS := {
 	"pachycephalosaurus": ["Pachycephalosaurus", "O topo do crânio é osso maciço, da grossura de um punho. Vive em grupos pequenos, na mata.", "Os machos disputam a cabeçadas. O estalo se ouve de longe, e eles não olham para mais nada.", "Abaixa a cabeça antes de investir e só corre em linha reta. Se bater num tronco, fica tonto."],
 	"compsognathus": ["Compsognathus", "Do tamanho de uma galinha, sempre em bando. Mora nas casas vazias da cidade.", "Não morde, mas grita quando alguém corre perto. O grito chama o T. rex.", "Rouba tudo o que brilha e larga na hora por comida. Ande devagar: ele só dá licença."],
 	"cryolophosaurus": ["Cryolophosaurus", "Mora no frio, no alto do planalto. Penugem branca e uma crista vermelha atravessada na testa, como um leque aberto.", "Na nevasca ele quase não enxerga: caça de cabeça baixa, de pegada em pegada, até alcançar quem as deixou.", "Gelo escuro não guarda pegada, e não aguenta o peso dele. Quem atravessa depressa faz com que ele caia na água."],
+	"nanuqsaurus": ["Nanuqsaurus", "Um tiranossauro pequeno, coberto de penugem, dos lugares onde a noite dura meses.", "Caça com a luz do céu. Quando a aurora acende, ele enxerga longe. Quando ela apaga, ele para e espera.", "Ande no escuro e pare na luz. No capim, abaixado, ele não encontra ninguém."],
+	"leaellynasaura": ["Leaellynasaura", "Pequena, de cauda três vezes maior que o corpo. Os olhos enormes brilham no escuro.", "O bando inteiro olha para o mesmo lado quando um caçador se mexe. É a melhor bússola da mata.", "Quem corre a espanta. Quem anda devagar pode ir atrás dela: ela conhece o caminho sem luz."],
+	"sanajeh": ["Sanajeh indicus", "Não é um dinossauro. É uma cobra do mesmo tempo, de três metros e meio, sempre perto da água.", "Já foi achada enrolada em volta de ovos, dentro de um ninho. Esperava eles abrirem.", "Ergue a cabeça e silva antes de tudo. Dê dois passos para trás: ela prefere a água a você."],
 }
 
 ## Come, tamanho, peso, perigo (0 a 3). Medidas aproximadas dos animais reais.
@@ -40,6 +43,9 @@ const FICHA := {
 	"pachycephalosaurus": ["Herbívoro: folhas, frutos e sementes", "4,5 m de comprimento", "450 kg", 1],
 	"compsognathus": ["Carnívoro: insetos, lagartos e restos", "1 m de comprimento", "3 kg", 0],
 	"cryolophosaurus": ["Carnívoro: rebanhos na neve", "6,5 m de comprimento", "460 kg", 2],
+	"nanuqsaurus": ["Carnívoro: o que a aurora mostrar", "6 m de comprimento", "900 kg", 3],
+	"leaellynasaura": ["Herbívoro: samambaias e brotos", "2 a 3 m, quase tudo cauda", "20 kg", 0],
+	"sanajeh": ["Carnívoro: filhotes e ovos", "3,5 m de comprimento", "20 kg", 0],
 }
 
 ## Como escapar de cada um. Aparece ja na primeira observacao: saber fugir nao pode depender de completar a pagina.
@@ -58,6 +64,9 @@ const FRACO := {
 	"pachycephalosaurus": "Dê espaço. Se ele abaixar a cabeça, saia de lado.",
 	"compsognathus": "Ande devagar perto dele. Ofereça comida.",
 	"cryolophosaurus": "Pise no gelo escuro: a trilha acaba, e ele não aguenta em cima.",
+	"nanuqsaurus": "Ande com o céu apagado. Com o céu aceso, abaixe-se no capim.",
+	"leaellynasaura": "Não ataca. Olhe para onde ela olha.",
+	"sanajeh": "Quando ela silvar, recue dois passos.",
 }
 
 ## O que a voz dele faz quando sai do gravador.
@@ -76,6 +85,9 @@ const SOM := {
 	"compsognathus": "O grito gravado atrai o T. rex.",
 	"cryolophosaurus": "Gravado, espanta as manadas.",
 	"triceratops": "Teme o fogo e o rugido do T. rex, mesmo gravado.",
+	"nanuqsaurus": "Gravado, espanta as manadas.",
+	"leaellynasaura": "Gravado, chama o próprio bando.",
+	"sanajeh": "O silvo gravado não assusta ninguém.",
 }
 
 var visto := {}

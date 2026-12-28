@@ -44,6 +44,7 @@ var cabecas := Cabecas.new()
 var retratos := Retratos.new()                   # a secundaria O Album de Otto
 var lembrancas := Lembrancas.new()               # a secundaria A Casa Que Ele Ronda
 var sinais := Sinais.new()
+var cobras: Cobras
 var iris := Iris.new()
 var sacos := Sacos.new()                         # a secundaria Cabeca Dura
 var licoes := Licoes.new()
@@ -316,6 +317,8 @@ func _ready() -> void:
 	lembrancas.montar(self)
 	sinais.montar(self)
 	iris.montar(self)
+	Aurora.montar(self, lugares)
+	cobras = Cobras.criar(self, agua, Cobras.LAGO)
 	add_child(licoes)
 	licoes.montar(self)
 	_mata_nova()
@@ -487,7 +490,7 @@ static func corre(q: Vector2) -> bool:
 	return aberto(q) or Lembrancas.corre(q) or q.distance_to(Geometry2D.get_closest_point_to_segment(q, Licoes.MANCHA, Vector2(3.4, 50))) < 1.8
 
 static func aberto(q: Vector2) -> bool:
-	return Iris.limpo(q) or Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q) or Gigante.limpo(q) or Sinais.limpo(q)
+	return Iris.limpo(q) or Promessa.limpo(q) or Cinco.limpo(q) or Rui.limpo(q) or Balsa.limpo(q) or Minas.limpo(q) or Teatro.limpo(q) or Cabecas.limpo(q) or Licoes.limpo(q) or Bonde.limpo(q) or Retratos.limpo(q) or Lembrancas.limpo(q) or Gigante.limpo(q) or Sinais.limpo(q) or Aurora.limpo(q) or Cobras.limpo(q)
 
 func _mata() -> void:
 	var arv := {"arvore1": [], "arvore2": [], "arvore3": []}

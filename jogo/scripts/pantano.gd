@@ -23,6 +23,7 @@ const ESCOTILHA := Vector2(-8, -69)
 const REGRA := "Ele sente a água se mexer.\nEntre agachado e descanse em cada pedra."
 
 var agua := 0.0
+var cobras: Cobras
 var espino: Nadador
 var volante: Ponto
 var solta: Ponto                                 # a roda vermelha, fora do lugar
@@ -64,6 +65,34 @@ func _alt(x: float, z: float) -> float:
 
 func fundura(x: float, z: float) -> float:
 	return maxf(0.0, agua - altura(x, z))
+
+var _beiras: Array = []
+
+func _ninhos() -> Array:
+	if _beiras.is_empty():
+		_beiras = [[_na_beira(ILHAS[1]), _na_beira(ILHAS[1], 5.0), 1.35, false], [_na_beira(ILHAS[3]), _na_beira(ILHAS[3], 5.0), 1.3, true], [_na_beira(ILHAS[4]), _na_beira(ILHAS[4], 5.0), 1.2, false]]
+	return _beiras
+
+func _tem_cobra(p: Vector2) -> bool:
+	return _ninhos().any(func(q: Array) -> bool: return p.distance_to(q[0]) < 2.8)
+
+## Na beira de uma ilha, do lado de fora do caminho. fora < 0: em terra.
+func _na_beira(ilha: Array, fora := -1.2) -> Vector2:
+	var melhor: Vector2 = ilha[0]
+	var longe := -1.0
+	for k in 16:
+		var u := Vector2.from_angle(k * TAU / 16.0)
+		var r := 1.0
+		while r < 30.0 and altura(ilha[0].x + u.x * r, ilha[0].y + u.y * r) > agua:
+			r += 0.25
+		var q: Vector2 = ilha[0] + u * r
+		var d := INF
+		for l_: Array in BAIXIOS:
+			d = minf(d, _ate_linha(q, l_))
+		if d > longe:
+			longe = d
+			melhor = q + u * fora
+	return melhor
 
 func molhado(p: Vector3) -> bool:
 	return p.y < agua and fundura(p.x, p.z) > 0.05
@@ -109,6 +138,7 @@ func _ready() -> void:
 	Restos.rastro(self, [Vector2(5.5, 28.0), Vector2(9.0, 25.0)], altura, 0.9, 0.9)
 	Restos.corpo(self, _em(Vector2(3.0, -22.5)), 0.5, "Bento", true, false)
 	Restos.rastro(self, [Vector2(7, -26), Vector2(3.0, -22.5)], altura, 0.9, 0.9)
+	cobras = Cobras.criar(self, agua, _ninhos())
 	espino = _novo("spinosaurus", _em(Vector2(24, 44)), 1.0, Nadador.new())
 	espino.fundura = fundura
 	espino.agua = agua
@@ -222,9 +252,13 @@ func _mata() -> void:
 			sam.append(_tr(p.x, p.y, _rng.randf_range(0.6, 1.2), 0.04, 0.15))
 		else:
 			cap.append(_tr(p.x, p.y, _rng.randf_range(0.5, 1.0)))
+	for l_: Array in [cap, sam]:                       # some, mas continua na conta
+		for k in l_.size():
+			if _tem_cobra(Vector2(l_[k].origin.x, l_[k].origin.z)):
+				l_[k] = l_[k].scaled_local(Vector3.ONE * 0.001)
 	_espalhar("capim", cap, 46.0, false, Color(0.85, 1.0, 0.7))
 	_espalhar("samambaia", sam, 60.0, false)
-	(func() -> void: _miudezas(Rect2(-meia + 2, z_norte + 2, meia * 2 - 4, z_sul - z_norte - 4), func(p: Vector2, _n: String) -> bool: return altura(p.x, p.y) > 0.12, {
+	(func() -> void: _miudezas(Rect2(-meia + 2, z_norte + 2, meia * 2 - 4, z_sul - z_norte - 4), func(p: Vector2, _n: String) -> bool: return altura(p.x, p.y) > 0.12 and not _tem_cobra(p), {
 		"arbusto1": [700, 0.6, 1.2, Color(0.85, 1.0, 0.7), 60.0], "arbusto2": [300, 0.6, 1.3, Color.WHITE, 55.0], "galhos": [500, 0.6, 1.2, Color.WHITE, 45.0], "toco": [120, 0.7, 1.3, Color.WHITE, 0.0], "folhas_chao": [900, 0.8, 1.5, Color.WHITE, 34.0]})).call_deferred()
 
 func _pedra_em(p: Vector2, r: float) -> bool:

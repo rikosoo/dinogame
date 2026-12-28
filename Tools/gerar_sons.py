@@ -700,3 +700,27 @@ d=2.3; x=t(d); f_=250+230*np.exp(-((x-.55)/.38)**2)+90*np.exp(-((x-1.35)/.30)**2
 a=sum(np.sin(ph*k_+k_*.4)*g_ for k_,g_ in((.5,.5),(1,1),(2,.75),(3,.5),(4,.34),(6,.2)))*(1+.55*np.sign(np.sin(2*np.pi*37*x+3*np.sin(2*np.pi*1.2*x)))*np.minimum(1,x/.8))
 a=(np.tanh(a*1.1)+bp(nz(d+.01)[:len(x)],700,4200)*.5)*np.minimum(1,x/.07)*np.minimum(1,(d-x)/.55)
 save("crio_grito",rev(bp(a,150,4800),2.6,.42),.92)
+# ---- a noite mais longa, e as cobras ----
+rng=np.random.default_rng(61)
+# aurora (laco): um coro de vidro muito baixo, que sobe e desce, com estalos secos
+d=14.0; x=t(d+2.0); N=len(x); a=np.zeros(N)
+for f0,g,p in((110,1,3),(164.8,.7,4.5),(220,.55,7),(329.6,.35,3.6),(493.9,.22,5.5),(987.8,.07,2.8)):
+    a+=g*np.sin(2*np.pi*(f0*x+.35*np.sin(2*np.pi*x*.21+f0)))*(.45+.55*np.sin(2*np.pi*x/p+f0)**2)
+a+=bp(nz(d+2.01)[:N],2400,6000)*.10*(.5+.5*np.sin(2*np.pi*x/5)); e_=np.zeros(N)
+for q in rng.uniform(.5,d,26): y=np.maximum(0,x-q); e_+=(x>=q)*bp(nz(d+2.01)[:N],3000,9000)*np.exp(-y*170)*rng.uniform(.2,.9)
+a=a+e_; n=int(R*d); k=int(R*2.0); f=np.linspace(0,1,k); b=a[:n].copy(); b[:k]=a[:k]*np.sqrt(f)+a[n:n+k]*np.sqrt(1-f); save("aurora_loop",b,.55,False)
+# o ceu apaga: tudo desce de tom e some
+d=3.4; x=t(d); f_=240*np.exp(-x*.9)+38; a=np.sin(2*np.pi*np.cumsum(f_)/R)*np.exp(-x*.9)+.5*np.sin(4.02*np.pi*np.cumsum(f_)/R)*np.exp(-x*1.4)+lp(nz(d+.01)[:len(x)],160)*2*np.exp(-x*1.2); save("ceu_apaga",rev(a,2.6,.4),.85)
+# Nanuqsaurus: grave de peito, quase sem ar, com um ronco que pulsa
+d=2.7; x=t(d); f_=62+46*np.exp(-((x-.7)/.5)**2)+5*np.sin(2*np.pi*17*x); ph=2*np.pi*np.cumsum(f_)/R
+a=sum(np.sin(ph*k_+k_*.7)*g_ for k_,g_ in((1,1),(2,.8),(3,.6),(4,.45),(6,.3),(9,.18)))*(1+.6*np.sin(2*np.pi*23*x))+bp(nz(d+.01)[:len(x)],180,1500)*.7
+save("nanuq_ronco",rev(np.tanh(a*.9)*np.minimum(1,x/.12)*np.minimum(1,(d-x)/.7),2.4,.4),.95)
+# Leaellynasaura: dois pios curtos e um trinado
+d=.9; x=t(d); a=np.zeros(len(x))
+for q,l_,f0,f1 in((0,.09,2300,2900),(.15,.09,2500,3100),(.33,.34,2900,2100)):
+    m=(x>=q)&(x<q+l_); y=(x[m]-q)/l_; f_=f0+(f1-f0)*y+(160*np.sin(2*np.pi*31*(x[m]-q)) if l_>.2 else 0); a[m]+=(np.sin(2*np.pi*np.cumsum(f_)/R)+.25*np.sin(4*np.pi*np.cumsum(f_)/R))*np.sin(np.pi*y)
+save("leael_pio",rev(a,1.2,.3),.6)
+# cobra: silvo que comeca seco e se alonga
+d=1.7; x=t(d); a=bp(nz(d+.01)[:len(x)],3200,9500)*np.minimum(1,x/.05)*np.minimum(1,(d-x)/.7)*(.75+.25*np.sin(2*np.pi*11*x)); save("cobra_silvo",a,.6)
+# o obturador da camera de chapa
+d=.5; x=t(d); a=bp(nz(d+.01)[:len(x)],900,6000)*(np.exp(-x*90)+(x>.13)*np.exp(-np.maximum(0,x-.13)*70)*.8)+np.sin(2*np.pi*310*x)*np.exp(-x*40)*.3; save("chapa_abre",a,.7)

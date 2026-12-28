@@ -1,4 +1,4 @@
-"""Anquilossauro, Estegossauro, Parassaurolofo, Carnotauro, Dilofossauro, Paquicefalossauro e Criolofossauro do jogo, a partir dos prototipos de Tools/base:
+"""Anquilossauro, Estegossauro, Parassaurolofo, Carnotauro, Dilofossauro, Paquicefalossauro, Criolofossauro, Nanuqsaurus e Leaellynasaura do jogo, a partir dos prototipos de Tools/base:
 pele continua no lugar das emendas, pescoco com osso proprio, pintura e animacoes. Uso: python preparar_novos.py <especie>"""
 import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from comum import *
@@ -6,8 +6,9 @@ from mathutils.kdtree import KDTree
 n=sys.argv[1]
 # escala, pescoco (base y,z), cabeca (y,z), faces, bipede, velocidades, quanto o pescoco baixa para pastar
 ESC,PB,CB,FAC,BI,PASTA={"ankylosaurus":(1.0,(-.95,.86),(-1.30,.80),30000,0,(14,14)),"stegosaurus":(1.08,(-.98,1.10),(-1.48,.82),32000,0,(20,16)),"parasaurolophus":(1.12,(-.92,1.75),(-1.42,2.22),30000,0,(64,-16)),
- "carnotaurus":(1.05,(-.45,2.36),(-1.0,2.62),30000,1,(40,-10)),"dilophosaurus":(.92,(-.50,2.05),(-.98,2.42),26000,1,(40,-10)),"cryolophosaurus":(1.04,(-.50,2.05),(-.98,2.42),28000,1,(40,-10)),"pachycephalosaurus":(1.30,(-.14,1.04),(-.40,1.26),26000,1,(48,-14))}[n]
-PQ=n=="pachycephalosaurus"; CR=n=="cryolophosaurus"; K=.5 if PQ else 1      # o menor deles: raios e transicoes pela metade
+ "carnotaurus":(1.05,(-.45,2.36),(-1.0,2.62),30000,1,(40,-10)),"dilophosaurus":(.92,(-.50,2.05),(-.98,2.42),26000,1,(40,-10)),"cryolophosaurus":(1.04,(-.50,2.05),(-.98,2.42),28000,1,(40,-10)),"pachycephalosaurus":(1.30,(-.14,1.04),(-.40,1.26),26000,1,(48,-14)),
+ "nanuqsaurus":(.96,(-.45,2.36),(-1.0,2.58),30000,1,(40,-10)),"leaellynasaura":(.80,(-.16,.90),(-.37,1.18),24000,1,(66,-22))}[n]
+PQ=n in("pachycephalosaurus","leaellynasaura"); LE=n=="leaellynasaura"; NQ=n=="nanuqsaurus"; CR=n=="cryolophosaurus"; K=.5 if PQ else 1      # o menor deles: raios e transicoes pela metade
 sm=lambda v,a,b:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 limpar(); O.import_scene.gltf(filepath=D+f"/base/{n}_prototipo.glb"); o0=next(x for x in bpy.data.objects if x.type=="MESH" and x.vertex_groups); a0=next(x for x in bpy.data.objects if x.type=="ARMATURE")
 OS={b.name:(tuple(b.head_local),tuple(b.tail_local)) for b in a0.data.bones}; nomes=[g.name for g in o0.vertex_groups]
@@ -48,7 +49,7 @@ def do_prototipo(o,voltas,so=None):
     for i,p in enumerate(P):
         for _,j,d in kd.find_n(V(p),6):
             if so is None or dom[j]==so: W[i]+=W0[j]/(d+.01)
-    W/=np.maximum(W.sum(1,keepdims=True),1e-9); W=pesos(P,W); E=np.array([e.vertices[:] for e in o.data.edges]); g=np.bincount(E.ravel(),minlength=len(P))[:,None]
+    W/=np.maximum(W.sum(1,keepdims=True),1e-9); W=pesos(P,W); j=ib["mandibula"]; NQ and (W.__setitem__((slice(None),ib["cabeca"]),W[:,ib["cabeca"]]+W[:,j]),W.__setitem__((slice(None),j),0)); E=np.array([e.vertices[:] for e in o.data.edges]); g=np.bincount(E.ravel(),minlength=len(P))[:,None]
     for _ in range(voltas): X=np.zeros_like(W); np.add.at(X,E[:,0],W[E[:,1]]); np.add.at(X,E[:,1],W[E[:,0]]); W=.5*W+.5*X/np.maximum(g,1)
     W/=np.maximum(W.sum(1,keepdims=True),1e-9); por(o,W)
 # ---- pele: musculos que amarram as pernas e o pescoco ao tronco, tudo numa malha so
@@ -56,16 +57,17 @@ MT=lambda q,c=(.4,.4,.4):bpy.data.materials.get(q) or mat(q,c)
 pele=MT("dino_"+n[:5],(.2,.22,.16)); par=lambda c:[c,espelhar(c)]; C=[]
 def musc(a,b_,r0,r1,dentro=.55):
     a,b_=np.array(OS[a][0]),np.array(OS[b_][0]); m=a*np.array((dentro,1,1)); return par([(*m,r0*.72,r0),(*((a+b_)/2),(r0+r1)/2*.8,(r0+r1)/2),(*b_,r1*.9,r1)])
-g={"ankylosaurus":(.36,.20,.30,.17),"stegosaurus":(.50,.23,.32,.17),"parasaurolophus":(.46,.22,.32,.15),"carnotaurus":(.42,.19,0,0),"dilophosaurus":(.34,.15,.17,.08),"cryolophosaurus":(.40,.18,.19,.09),"pachycephalosaurus":(.19,.09,.09,.05)}[n]
+g={"ankylosaurus":(.36,.20,.30,.17),"stegosaurus":(.50,.23,.32,.17),"parasaurolophus":(.46,.22,.32,.15),"carnotaurus":(.42,.19,0,0),"dilophosaurus":(.34,.15,.17,.08),"cryolophosaurus":(.40,.18,.19,.09),"pachycephalosaurus":(.19,.09,.09,.05),"nanuqsaurus":(.44,.20,0,0),"leaellynasaura":(.10,.05,.045,.026)}[n]
 C+=musc("thigh1","shin1",g[0],g[1])
 if g[2]: C+=musc("arm1","forearm1",g[2],g[3])
-r=(.20 if not BI else .21)*(.62 if PQ else 1.2 if CR else 1); C.append([(0,PB[0]+.35*K,PB[1]-.12*K,r*1.3,r*1.5),(0,*PB,r*1.05,r*1.25),(0,(PB[0]+CB[0])/2,(PB[1]+CB[1])/2,r*.9,r)])      # peito que sobe ao pescoco
+if NQ: C.append([(0,-1.10,2.66,.25,.19),(0,-1.55,2.62,.20,.15),(0,-1.98,2.56,.14,.10)]); C.append([(0,-1.15,2.49,.24,.075),(0,-1.45,2.48,.25,.075),(0,-1.78,2.48,.225,.08),(0,-2.01,2.49,.155,.085)])      # o focinho fundo de tiranossauro
+r=(.20 if not BI else .21)*(.26 if LE else .62 if PQ else 1.2 if CR else 1); C.append([(0,PB[0]+.35*K,PB[1]-.12*K,r*1.3,r*1.5),(0,*PB,r*1.05,r*1.25),(0,(PB[0]+CB[0])/2,(PB[1]+CB[1])/2,r*.9,r)])      # peito que sobe ao pescoco
 us,fs=parte(lambda f:f[1]=="pele" and dom[f[0][0]]!=JW)
-o=fundir(n,C,pele,.022*(.6 if PQ else 1),FAC,.013*K,4,.9,base=(P0[us],fs)); ativo(o)
+o=fundir(n,C,pele,.022*(.42 if LE else .6 if PQ else 1),FAC,.013*K*(.4 if LE else 1),4,.9,base=(P0[us],fs)); ativo(o)
 x=o.modifiers.new("m","SMOOTH"); x.factor=.5; x.iterations=3; O.object.modifier_apply(modifier="m"); do_prototipo(o,9); ex=[]
 us,fs=parte(lambda f:f[1]=="pele" and dom[f[0][0]]==JW)
 if fs: j=malha("mandibula",P0[us],fs,pele); por(j,pesos(P0[us],W0[us])); ex.append(j)
-DE={"cupula_ossea":"dino_cupula","unhas":"garra","olhos":"olho_trice","lingua":"gengiva","barriga":"dino_pachy","bico":"bico","boca":"gengiva","olho":"olho_trice","pupila":"pupila","garras":"garra","dentes":"osso","chifres":"osso","espinhos":"osso","armadura":"dino_couro","clava":"dino_couro","placas":"dino_placa","crista":"dino_placa","cristas":"dino_leque" if CR else "dino_placa"}
+DE={"cupula_ossea":"dino_cupula","unhas":"garra","olhos":"olho_lua" if LE else "olho_trice","lingua":"gengiva","barriga":"dino_leael" if LE else "dino_pachy","bico":"bico","boca":"gengiva","olho":"olho_gelo" if NQ else "olho_trice","pupila":"pupila","garras":"garra","dentes":"osso","chifres":"osso","espinhos":"osso","armadura":"dino_couro","clava":"dino_couro","placas":"dino_placa","crista":"dino_placa","cristas":"dino_leque" if CR else "dino_placa"}
 for m in DE:
     us,fs=parte(lambda f:f[1]==m)
     if not fs: continue
@@ -92,15 +94,15 @@ def penugem(o):   # o casaco do frio: laminas curtas deitadas para tras no pesco
     vs=[];fs=[];uv=[];cs=[];ns=[];ps=[]; cel={}; nm=[g.name for g in o.vertex_groups]
     for p,m_,i in zip(pts,nor,iv):
         x,y,z=p; g={nm[a]:b for a,b in G[i].items()}; tem=lambda *k:sum(v for a,v in g.items() if a.startswith(k)); m_=V(m_).normalized()
-        if y<-1.10 or tem("tmeio","tbaixo","fcima","fmeio","mandibula","cabeca")>.45 or tem("tcima")>.4 and z<1.10: continue
-        pc=tem("pescoco"); cauda=tem("rabo"); L=(.17 if pc>.4 else .15)*(1-.45*float(sm(y,.8,3.8)))*(1-.35*max(0,-m_.z))
+        if y<(-1.36 if NQ else -1.10) or tem("tmeio","tbaixo","fcima","fmeio","mandibula",*(() if NQ else ("cabeca",)))>.45 or tem("tcima")>.4 and z<1.10: continue
+        pc=tem("pescoco"); cauda=tem("rabo"); L=(.17 if pc>.4 else .15)*(1-.5*float(sm(-y,1.0,1.3)) if NQ else 1)*(1-.45*float(sm(y,.8,3.8)))*(1-.35*max(0,-m_.z))
         if y>4.1: continue
-        rr=L*.19; c=tuple(int(a//.045) for a in p)
+        rr=L*(.155 if NQ else .19); c=tuple(int(a//.045) for a in p)
         if any((a[0]-x)**2+(a[1]-y)**2+(a[2]-z)**2<rr*rr for a_ in((i_,j_,k_) for i_ in(-1,0,1) for j_ in(-1,0,1) for k_ in(-1,0,1)) for a in cel.get((c[0]+a_[0],c[1]+a_[1],c[2]+a_[2]),())): continue
         cel.setdefault(c,[]).append((x,y,z)); f=V((0,.75 if pc>.4 else 1,-.70 if pc>.4 else -.28)); t=f-m_*f.dot(m_)
         if t.length<.1: t=V((0,1,0))
         d=(t.normalized()+m_*(.16+.12*rg.random())+V(rg.normal(0,.09,3))).normalized(); lado=d.cross(m_).normalized(); k0=len(vs); dorso=float(sm(m_.z,-.2,.7))
-        cor=np.array((.40,.41,.42))*(1-dorso)+np.array((.075,.085,.105))*dorso; cor=cor*(1-.45*float(sm(np.sin(y*6.0+1.8*noise.noise(V(p)*1.3)),.2,.8))*dorso)*(.8+.4*rg.random()); cor=cor+np.array((.22,.22,.22))*float(sm(pc,.4,.9)*sm(-z,-2.35,-1.9))
+        cor=np.array((.40,.41,.42))*(1-dorso)+np.array((.075,.085,.105))*dorso; cor=cor*(1-.45*float(sm(np.sin(y*6.0+1.8*noise.noise(V(p)*1.3)),.2,.8))*dorso)*(.8+.4*rg.random()); cor=cor*(1.35 if NQ else 1)+np.array((.22,.22,.22))*float(sm(pc,.4,.9)*sm(-z,-2.35,-1.9))
         for j in range(3):
             t_=j/2; a=L*.15*(.8,1,.45)[j]; ce=V(p)-m_*.008+d*L*t_-m_*L*.14*t_*t_
             for s in(-1,1): vs.append(ce+lado*a*s); uv.append((.5+.5*s,t_)); cs.append((*np.clip(cor*(.7+.45*t_),.008,1),.5*t_)); ns.append(tuple(m_)); ps.append(G[i])
@@ -110,7 +112,7 @@ def penugem(o):   # o casaco do frio: laminas curtas deitadas para tras no pesco
     c=e.data.color_attributes.new("Col","FLOAT_COLOR","POINT"); c.data.foreach_set("color",np.array(cs,"f4").ravel()); e.data.color_attributes.active_color=c; GG=[e.vertex_groups.new(name=a) for a in nm]
     for i,g in enumerate(ps): [GG[a].add([i],b,"REPLACE") for a,b in g.items()]
     ativo(e); O.object.shade_smooth(); e.data.normals_split_custom_set_from_vertices(ns); print("penugem",len(fs)//2); return e
-if CR: ex.append(penugem(o))
+if CR or NQ: ex.append(penugem(o))
 juntar(o,ex); me=o.data
 for v in me.vertices: v.co*=ESC
 o.name=me.name=n; arm=esqueleto([(a,V(c)*ESC,V(d)*ESC,p) for a,c,d,p in B]); md=o.modifiers.new("Esqueleto","ARMATURE"); md.object=arm; o.parent=arm
@@ -149,7 +151,7 @@ def investir(t):   # corre com a cabeca baixa, o corpo numa linha so
 def morto(t):
     r("pescoco",-16,z=14); r("cabeca",-10,z=16); r("mandibula",16); [r(f"rabo{i}",z=-7,x=3) for i in range(4)]
     for s,k in(("E",1),("D",-1)): r("tcima"+s,-26+12*k); r("tmeio"+s,34); r("tbaixo"+s,26); r("fcima"+s,-18-14*k); r("fmeio"+s,42); r("fbaixo"+s,30)
-for nome,f,fn,ps in(("Parado",130,parado,2),("Andar",46 if BI else 50,andar,1),("Correr",22 if BI else 24,correr,1),("Baixar",220,baixar,2),("Alerta",110,alerta,2),("Rugir",80,rugir,1),("Golpe",30,cabecada if PQ else golpe,1),("Morto",10,morto,5))+((("Investir",22,investir,1),) if PQ else ()): P_.anim(nome,f,fn,ps)
+for nome,f,fn,ps in(("Parado",130,parado,2),("Andar",46 if BI else 50,andar,1),("Correr",22 if BI else 24,correr,1),("Baixar",220,baixar,2),("Alerta",110,alerta,2),("Rugir",80,rugir,1),("Golpe",30,cabecada if PQ and not LE else golpe,1),("Morto",10,morto,5))+((("Investir",22,investir,1),) if PQ and not LE else ()): P_.anim(nome,f,fn,ps)
 for nome,f in(("Andar",46 if BI else 50),("Correr",22 if BI else 24)):
     arm.animation_data.action=bpy.data.actions[nome]; h=[]
     for i in range(1,f+1): bpy.context.scene.frame_set(i); h.append([tuple(arm.pose.bones["tbaixo"+s].head) for s in "ED"])

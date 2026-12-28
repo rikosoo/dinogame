@@ -129,7 +129,7 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 - **No Meio Deles**: o abrigo anda. Olga contava a manada para a Gênesis e se escondia nela; `Missoes.cria` guarda se o filhote chegou.
 - **O Ninho Vazio**: o último ovo. Diferente de O Ovo Perdido, aqui o inimigo é o frio: o ovo só vive perto do vapor. O Tricerátopo guardava um ninho vazio, de uma espécie que não é a dele.
 
-## Fechamento do jogo: 25 principais e 40 secundárias
+## Fechamento do jogo: 25 principais e 41 secundárias
 Combinado: mais 5 principais e 3 secundárias, e o jogo fecha. Nomes provisórios, menos o da primeira.
 
 | Tipo | Missão | Ideia | Onde entra | Estado |
@@ -143,6 +143,7 @@ Combinado: mais 5 principais e 3 secundárias, e o jogo fecha. Nomes provisório
 | Secundária | Terra Queimada (*Scorched Earth*) | O mesmo fogo, ao contrário: queimar três faixas de capim antes que ele chegue, com dois Deinonychus que só respeitam a tocha de frente. No fim, o fogo passa por cima da lona | Depois de Protocolo de Extinção, no rádio da cabana de Lia | Feita |
 | Secundária | O Quarto Acampamento (*The Fourth Camp*) | O diário fala de três acampamentos de um pesquisador. Existe mais um | Livre | Reserva: as 40 já fecharam |
 | Secundária | O Que Deixou Estas Marcas (*What Left These Marks*) | A primeira secundária do pântano. Um animal que não está no caderno bate três vezes e escuta: quem se mexe a chama. Só observar. As quatro pedras preparam os quatro berços de Três Cartões | Depois de Água Parada, no bote da ilha do leste | Feita |
+| Secundária | A Noite Mais Longa (*The Longest Night*) | O canto vazio a oeste da trilha, na primeira floresta. A aurora acende e apaga: acesa, o Nanuqsaurus enxerga longe; apagada, ele para. Três chapas de Ivo só gravam com luz. Na volta, sem luz nenhuma, os olhos das Leaellynasaura mostram o caminho, e um par não pisca | Desde o começo; o rádio chama depois da primeira passagem por Iara |
 | Secundária | Um Lugar Para Voltar (*Somewhere to Come Back To*) | Restaurar três postos: abrigo, salvamento e reabastecimento | Livre | Reserva: as 40 já fecharam |
 
 As outras ideias já existem no jogo: o laboratório (O Laboratório Submerso, Três Cartões), o vale dos gigantes (Amanhecer, No Meio Deles), o território de caça (O Dono da Avenida, Eles Ouvem o Motor), a antena (Acima das Nuvens, De Onde Vem a Voz), o filhote perdido (Água para o Filhote, O Gigante Ferido) e o fotógrafo (O Álbum de Otto).

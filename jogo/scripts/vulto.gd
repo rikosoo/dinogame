@@ -21,6 +21,9 @@ const ESPECIES := {
 	"carnotaurus": {"andar": 1.63, "correr": 5.06, "pisada": "pisada", "db": -4.0, "tremor": 0.35, "alcance": 60.0},
 	"dilophosaurus": {"andar": 1.24, "correr": 4.3, "pisada": "folhas", "db": -10.0, "tremor": 0.0, "alcance": 45.0},
 	"cryolophosaurus": {"andar": 1.4, "correr": 4.86, "pisada": "folhas", "db": -6.0, "tremor": 0.15, "alcance": 55.0},
+	"nanuqsaurus": {"andar": 1.49, "correr": 5.21, "pisada": "pisada", "db": -8.0, "tremor": 0.3, "alcance": 60.0},
+	"leaellynasaura": {"andar": 0.32, "correr": 1.39, "pisada": "folhas", "db": -20.0, "tremor": 0.0, "alcance": 16.0},
+	"sanajeh": {"andar": 0.55, "correr": 1.44, "nadar": 0.75, "pisada": "folhas", "db": -40.0, "tremor": 0.0, "alcance": 6.0},
 	"compsognathus": {"andar": 0.45, "correr": 1.65, "pisada": "folhas", "db": -26.0, "tremor": 0.0, "alcance": 12.0},
 	"iara": {"modelo": "Iara", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
 	"tome": {"modelo": "Tome", "andar": 1.4, "correr": 3.9, "nadar": 1.05, "pisada": "folhas", "db": -18.0, "tremor": 0.0, "alcance": 14.0},
@@ -174,7 +177,7 @@ func corpo_leve() -> bool:
 
 ## Altura do meio do corpo.
 func centro() -> float:
-	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "pachycephalosaurus": 1.1, "carnotaurus": 2.1, "dilophosaurus": 1.7, "cryolophosaurus": 1.9, "compsognathus": 0.3, "iara": 0.9, "tome": 0.9, "nilda": 0.9, "bento": 0.9, "caio": 0.7, "imitadora": 1.2}[especie] * scale.x
+	return {"trex": 3.2, "deinonychus": 0.95, "brachiosaurus": 4.2, "quetzalcoatlus": 2.4, "spinosaurus": 3.0, "triceratops": 1.7, "parasaurolophus": 1.6, "stegosaurus": 1.6, "ankylosaurus": 0.9, "pachycephalosaurus": 1.1, "carnotaurus": 2.1, "dilophosaurus": 1.7, "cryolophosaurus": 1.9, "nanuqsaurus": 2.0, "leaellynasaura": 0.65, "sanajeh": 0.2, "compsognathus": 0.3, "iara": 0.9, "tome": 0.9, "nilda": 0.9, "bento": 0.9, "caio": 0.7, "imitadora": 1.2}[especie] * scale.x
 
 func acertou(p: Vector3) -> bool:
 	var c := centro()

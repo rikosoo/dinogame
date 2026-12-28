@@ -76,6 +76,14 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("aur_"):
+		await _aurora(a)
+		get_tree().quit()
+		return
+	if a[1].begins_with("cob_"):
+		await _cobras(a)
+		get_tree().quit()
+		return
 	if a[1].begins_with("mrc_"):
 		await _marcas(a)
 		return
@@ -2466,6 +2474,98 @@ func _navio(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
+
+func _tirar(a: PackedStringArray, n: String, quadros := 16) -> void:
+	for i in quadros:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
+
+## Cobras e bandos: cob_lago, cob_ninho, cob_pantano, cob_vale, cob_luz (a luz verde na floresta).
+func _cobras(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	Fauna.sorteio = 0
+	for n in a[1].split(","):
+		var c: Node3D = Pantano.new() if n == "cob_pantano" else Vale.new() if n == "cob_vale" else Campo.new()
+		add_child(c)
+		if c.has_method("qualidade"):
+			c.qualidade(2)
+		for i in 6:
+			await get_tree().physics_frame
+		var d: Davi = c.davi
+		if n == "cob_luz":
+			d.reviver(Vector3(-80, c.altura(-80, 44) + 0.05, 44), atan2(10, 14))
+			d.cam.pitch = 0.08
+			c.fauna.ligados = false
+		else:
+			var q: Dictionary = c.cobras.todas[1 if n == "cob_ninho" else 0]
+			var p: Vector2 = q.casa + (q.casa - q.refugio).normalized().rotated(0.7) * (2.7 if n == "cob_ninho" else 3.6)
+			d.reviver(Vector3(p.x, c.altura(p.x, p.y) + 0.05, p.y), atan2(p.x - q.casa.x, p.y - q.casa.y))
+			d.cam.pitch = -0.38
+			if n != "cob_ninho":
+				await get_tree().create_timer(1.0).timeout
+			else:
+				c.cobras.set_physics_process(false)
+				q.v.visible = true
+				q.v.process_mode = Node.PROCESS_MODE_INHERIT
+		await _tirar(a, n)
+		c.queue_free()
+		await get_tree().process_frame
+
+func _aurora(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Aurora.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, onde, olha para, levanta o olhar, ele, brilho, bando]
+		var q: Array = {"aur_comeco": [1, Vector2(1, 80), Vector2(4, 62), 0.16, Vector2.INF, 0.9, Vector2(-2, 70)], "aur_cupula": [1, Vector2(2.4, 72), Aurora.CUPULA, 0.10, Vector2.INF, 1.0, Vector2(3, 58)],
+			"aur_dentro": [1, Aurora.CUPULA + Vector2(-2.4, 0.2), Aurora.CUPULA + Vector2(1.6, 0.4), -0.08, Vector2.INF, 0.9, Vector2(3, 58)], "aur_maquina": [2, Vector2(-14.6, 35.4), Vector2(-17, 28), 0.06, Vector2(-13, 20), 1.0, Vector2(-20, 24)],
+			"aur_bando": [2, Vector2(9, 21), Vector2(12, 12), -0.04, Vector2(20, -4), 1.0, Vector2(11, 14)], "aur_lago": [2, Vector2(1, -33), Vector2(3, -46), 0.10, Vector2(-9, -38), 1.0, Vector2(8, -34)],
+			"aur_escuro": [3, Vector2(-8, -27), Vector2(-24, -21), 0.02, Vector2(4, -15), 0.0, Vector2.INF], "aur_dez": [3, Vector2(-37, 12), Vector2(-33, 30), 0.03, Vector2(-34, 38), 0.0, Vector2.INF],
+			"aur_chapas": [4, Aurora.CUPULA + Vector2(0.5, 0.9), Aurora.CUPULA + Vector2(0.4, -2.5), 0.02, Vector2.INF, 0.9, Vector2.INF], "aur_fim": [5, Vector2(4.0, 64), Vector2(-16, 46), 0.10, Vector2(-9, 53), 1.0, Vector2(-3, 57)]}[n]
+		Missoes.passo[c.missao] = q[0]
+		c.repor()
+		c.brilho = q[5]
+		c._iluminar()
+		if n == "aur_chapas":
+			c._fotografar()
+			await get_tree().create_timer(3.6).timeout
+			c.reveladas = 3
+			c.acertar()
+		c.davi.reviver(c._em(q[1], 0.05), 0)
+		c.davi.cam.yaw = atan2(-(q[2].x - q[1].x), -(q[2].y - q[1].y))
+		c.davi.cam.pitch = q[3]
+		if q[4] != Vector2.INF:
+			c.rex.recolher()
+			c.rex.colocar(c._em(q[4]), c._em(q[1]))
+			c.rex.visible = true
+		if q[6] != Vector2.INF:
+			for i in c.bando.size():
+				var o: Vector2 = q[6] + Vector2.from_angle(i * 2.4) * (0.9 + 0.5 * i)
+				c.bando[i].colocar(c._em(o), c._em(q[4] if q[4] != Vector2.INF else q[1]))
+				c.bando[i].anim.play("Alerta" if i % 3 == 0 else "Parado")
+		elif n == "aur_dez":
+			for i in c.bando.size():
+				c.bando[i].colocar(c._em(Vector2(-36.5 + (i % 4) * 1.7, 25 + (i / 4) * 2.6)), c._em(q[1]))
+		c.par = {"aur_dez": 4}.get(n, 0)
+		for i in 9:
+			c._pisca[i] = 3.0
+			c._olhos[i].emission_energy_multiplier = lerpf(7.0, 1.2, q[5])
+		c._olhos[-1].emission_energy_multiplier = lerpf(8.0, 1.4, q[5])
+		c._piscar(0.0)
+		for i in 9:
+			c._luzir(i, 1.0 - q[5] * 0.85)
+		await _tirar(a, n)
 
 func _marcas(a: PackedStringArray) -> void:
 	Missoes.zerar()

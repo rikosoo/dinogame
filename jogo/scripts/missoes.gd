@@ -164,8 +164,11 @@ const LISTA := {
 		"fim": "O capim já nasce verde nas três faixas pretas. Os filhotes comem ali primeiro.",
 		"passos": ["O rádio da brigada chama na cabana de Lia. Atenda.", "Leia o plano da brigada, ao lado do carro vermelho.", "Primeira linha: acenda as três pontas de capim antes que o fogo chegue.", "Segunda linha, mais ao norte. Se ouvir um assobio, vire a tocha para ele.", "Terceira linha. A última ponta fica do lado do fogo.", "Entre debaixo da lona prateada antes que o fogo chegue.", "Leia a página de Otávio, no fundo do vale.", "Volte pela placa, ao lado do rebanho."]},
 	"marcas": {"nome": "O Que Deixou Estas Marcas", "pista": Vector2.INF,
-		"fim": "Ela ainda bate nas quatro pedras, toda noite. O caderno continua com quatorze animais.",
+		"fim": "Ela ainda bate nas quatro pedras, toda noite. O caderno continua sem o nome dela.",
 		"passos": ["O bote da ilha do leste, no pântano, apareceu riscado. Saia nele.", "Leia o caderno de Ulisses, no posto de escuta.", "Anote os quatro lugares que ela marcou. Quando ouvir três batidas, não se mexa.", "Vá ao esconderijo do norte e observe. Parado.", "Leia a última página, no meio das quatro pedras.", "Bata três vezes na pedra menor, ou vá embora em silêncio.", "Volte ao bote."]},
+	"aurora": {"nome": "A Noite Mais Longa", "pista": Aurora.ONDE,
+		"fim": "Três chapas. Em uma delas, você não está sozinho.",
+		"passos": ["Um fio de luz verde desce sobre a mata, a oeste da trilha. Vá até ele.", "Leia o caderno de Ivo, na cúpula de metal.", "Abra o obturador das três máquinas com o céu aceso e esconda-se no capim até a chapa gravar. Ande quando o céu apagar.", "O céu apagou. Siga os olhos que piscam até a cúpula, sem lanterna e sem correr. O par que não pisca é o dele.", "Revele as três chapas sob a luz vermelha.", "Volte pela placa. O céu está aceso, mas ele não olha para você."]},
 	"isca": {"nome": "Enquanto Ela Come", "pista": Vector2.INF,
 		"fim": "Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.",
 		"passos": ["Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.", "Siga a trilha para o norte e veja o que fecha a passagem.", "Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.", "Saia de perto da pedra e se abaixe atrás das rochas, a oeste.", "Passe enquanto ela come. Quando a mastigação parar, não se mexa.", "Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.", "Suba pela corda."]},
@@ -495,6 +498,7 @@ func alvo(id: String) -> Vector2:
 		"retratos": return Retratos.alvo(p)
 		"lembrancas": return onde_lembra
 		"luzes": return Luzes.ALCAPAO
+		"aurora": return Aurora.ONDE
 		"migracao": return Iris.BARRACA
 		"foto": return [Mundo.OSSADA, Mundo.MARGEM, Mundo.MIRANTE][p]
 		"ovo": return Mundo.ACAMPAMENTO if p < 2 else Mundo.NINHO

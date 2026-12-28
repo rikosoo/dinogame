@@ -115,7 +115,7 @@ func _posto() -> void:
 	l._bloco(g, Vector3(-0.9, 0.72, -0.6), Vector3(0.9, 0.08, 1.3), mad)
 	_lampiao(g, Vector3(-1.1, 0.92, -1.0))
 	l._bloco(g, Vector3(-1.0, 0.84, -0.1), Vector3(0.34, 0.16, 0.24), Navio._lata(Color(0.20, 0.23, 0.20)), false)
-	folha_ = _papel(g, Vector3(-0.8, 0.78, -0.5), "Ler o caderno de Ulisses", "Caderno de Ulisses", ["“Não é nenhum dos quatorze. Não deixa ossos, não deixa sangue. Deixa marcas, e sempre três.”", "“Ela não enxerga. Bate três vezes na madeira e escuta o que volta. Eu ouço as batidas e fico parado até passar.”", "“Se eu me mexo, ela vem olhar. Do jeito dela. Na terceira vez, acordei dentro do bote.”", "“Quatro lugares para anotar. Depois, o esconderijo do norte. Só olhar. Nunca tocar, nunca responder.”"], func() -> void:
+	folha_ = _papel(g, Vector3(-0.8, 0.78, -0.5), "Ler o caderno de Ulisses", "Caderno de Ulisses", ["“Não é nenhum dos que estão no caderno. Não deixa ossos, não deixa sangue. Deixa marcas, e sempre três.”", "“Ela não enxerga. Bate três vezes na madeira e escuta o que volta. Eu ouço as batidas e fico parado até passar.”", "“Se eu me mexo, ela vem olhar. Do jeito dela. Na terceira vez, acordei dentro do bote.”", "“Quatro lugares para anotar. Depois, o esconderijo do norte. Só olhar. Nunca tocar, nunca responder.”"], func() -> void:
 		if Missoes.avancar(MISSAO, 1):
 			abrigar(POSTO + Vector2(3.4, 1.0))
 			falta = 7.0

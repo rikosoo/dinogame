@@ -37,6 +37,7 @@ var _cruz: Node3D
 var _gelos: Node3D
 var _chiado: AudioStreamPlayer
 var _limpa: AudioStreamPlayer
+var manadas: Array[Pasto] = []
 var _motor: AudioStreamPlayer
 var _coracao: AudioStreamPlayer
 var _parado := 0.0
@@ -109,6 +110,9 @@ func _ready() -> void:
 	_respiro()
 	if Missoes.feita(missao):
 		Gelo.montar(self)
+	# um rebanho no alto, longe de onde o Criolofossauro passa
+	manadas.append(Pasto.criar(self, ["parasaurolophus", "parasaurolophus", "parasaurolophus"], [1.0, 0.92, 0.5], Vector2(-46, 20), 7.0))
+	manadas.append(Pasto.criar(self, ["leaellynasaura", "leaellynasaura", "leaellynasaura", "leaellynasaura"], [1.0, 0.9, 1.05, 0.6], Vector2(44, 14), 5.0))
 	_criar_davi(seguro, 0)
 	Rugidos.criar(self, davi, ["urro", "rugido"], 50, 100)
 	Restos.corpo(self, _em(Vector2(7.5, 30.0)), 1.1, "Bento", true, false)

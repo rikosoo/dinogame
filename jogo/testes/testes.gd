@@ -1015,7 +1015,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["marcas.gd", "contrafogo.gd", "incendio.gd", "gelo.gd", "cheia.gd", "navio.gd", "momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["aurora.gd", "marcas.gd", "contrafogo.gd", "incendio.gd", "gelo.gd", "cheia.gd", "navio.gd", "momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -7889,7 +7889,7 @@ func retratos() -> void:
 	Retratos.pasta = "user://teste_fotos_%d/" % OS.get_process_id()
 	var m := Retratos.MISSAO
 	ok("estrelas", Retratos.nota(0.5, 1, false) == 1 and Retratos.nota(1, 0.4, false) == 2 and Retratos.nota(1, 1, true) == 2 and Retratos.nota(1, 1, false) == 3)
-	ok("cada animal tem onde procurar", Caderno.ORDEM.all(func(e: String) -> bool: return Retratos.ONDE.has(e)) and Retratos.ONDE.size() == 14)
+	ok("cada animal tem onde procurar", Caderno.ORDEM.all(func(e: String) -> bool: return Retratos.ONDE.has(e)) and Retratos.ONDE.size() == Caderno.ORDEM.size())
 	var c := Campo.new()
 	add_child(c)
 	c.fauna.ligados = false
@@ -11076,6 +11076,335 @@ func marcas() -> void:
 	ok("e vai embora", await esperar.call(func() -> bool: return saiu[0], 10) and Missoes.feita(m))
 	c.queue_free()
 	Missoes.zerar()
+
+## A Noite Mais Longa: "aurora" joga do comeco ao fim, "aurora regras" confere o ceu, as maquinas, o escuro e os recomecos,
+## "aurora jogo" a ida e a volta pela floresta.
+func aurora() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Aurora.MISSAO
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	if como == "jogo":
+		await _aurora_jogo(m, esperar)
+		return
+	var c := Aurora.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	var ve := OS.has_environment("VER")
+	var conta := func() -> void:
+		print("  %s rex %s %.0f m est %d at %.1f ativo %s | passo %d brilho %.1f ciclo %.0f chapas %d luz %.1f par %d fer %d" % [d.global_position, c.rex.global_position, c.rex.distancia(d.global_position), c.rex.estado, c.rex.atencao, c.rex.ativo, Missoes.passo[m], c.brilho, c.ciclo, c.feitas, c.luz_c, c.par, d.ferimentos])
+	var perto_moita := func() -> Vector2:
+		var melhor := Vector2.INF
+		var q := Vector2(d.global_position.x, d.global_position.z)
+		for x: Array in c.moitas:
+			if x[0].distance_to(q) < melhor.distance_to(q):
+				melhor = x[0]
+		return melhor
+	# anda como quem joga: no escuro anda; quando o ceu acende, vai para o capim mais perto se houver um, e abaixa
+	var anda := func(pontos: Array, cuidado := true) -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			for i in 6000:
+				if d.morto:
+					print("  morreu em ", d.global_position)
+					conta.call()
+					_soltar()
+					return false
+				var alvo := q
+				var para := false
+				if cuidado and Missoes.passo[m] == 2 and (c.aceso() or c.ciclo > Aurora.ACESO + Aurora.APAGADO - 2.0):
+					var x: Vector2 = perto_moita.call()
+					var dx := x.distance_to(Vector2(d.global_position.x, d.global_position.z))
+					if dx < 0.8 or dx > 14.0:
+						para = true
+					else:
+						alvo = x
+				if para:
+					Input.action_press("agachar")
+				else:
+					Input.action_release("agachar")
+				var r := alvo - Vector2(d.global_position.x, d.global_position.z)
+				if ve and i % 200 == 0:
+					conta.call()
+				if para:
+					Input.action_release("frente")
+					await get_tree().physics_frame
+					continue
+				foi = alvo == q and r.length() < 0.7
+				if foi:
+					break
+				d.cam.yaw = atan2(-r.x, -r.y)
+				Input.action_press("frente")
+				await get_tree().physics_frame
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q)
+				break
+		_soltar()
+		return foi
+	var no := func(s: int, onde: Vector2) -> void:
+		Missoes.passo[m] = s
+		c.seguro = onde
+		c.renascer()
+		await _seg(0.3)
+	ok("começa na trilha, com o céu aceso e ele longe", Missoes.passo[m] == 1 and c.volta.ativo and c.aceso() and not c.rex.ativo)
+	if como == "regras":
+		await _aurora_regras(c, d, m, esperar, no)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	ok("entra na cúpula", await anda.call([Vector2(1, 66), Vector2(3.6, 64), Aurora.CUPULA + Vector2(1.0, -0.4)]), str(d.global_position))
+	ok("lê o caderno", await _segurar(c, c.caderno) and Missoes.passo[m] == 2 and c.quantas() == 0)
+	await anda.call([Aurora.CUPULA + Vector2(-2.0, 0), Vector2(3.0, 64)], false)
+	var ida := [[Vector2(0, 58), Vector2(-15.2, 32.9)], [Vector2(-8, 26), Vector2(8, 15), Vector2(16.2, 8.9)], [Vector2(12, -2), Vector2(6, -16), Vector2(-2.6, -27.0)]]
+	for k in 3:
+		var foi := false
+		for t in 6:                                      # quem morre volta para a ultima chapa
+			foi = await anda.call(ida[k])
+			if foi:
+				ok("abre o obturador %d" % (k + 1), await _segurar(c, c.maquinas[k]) and c.aberta == k)
+				foi = await anda.call([Aurora.ABRIGOS_C[k][0]], false)
+				Input.action_press("agachar")
+				foi = await esperar.call(func() -> bool: return c.quantas() == k + 1 or d.morto, 50) and not d.morto
+				_soltar()
+				if foi:
+					break
+			await _seg(1)
+			if d.morto or t < 5 and not foi:
+				print("  de novo, chapa ", k + 1)
+				c.renascer()
+				await _seg(0.3)
+		ok("chapa %d gravada" % (k + 1), foi, str(d.global_position))
+	ok("o céu apaga de vez", Missoes.passo[m] == 3 and await esperar.call(func() -> bool: return c.brilho < 0.02, 6))
+	ok("o par que não pisca fica no caminho de ida", await esperar.call(func() -> bool: return c.rex.visible, 6) and c.rex.distancia(c._em(Aurora.FALSO)) < 1.0 and not c.rex.ativo)
+	var fora: Array = Aurora.OLHOS.duplicate()
+	fora.append_array([Vector2(3.4, 64), Aurora.CUPULA + Vector2(-1.0, 0)])
+	ok("segue os olhos até a cúpula", await anda.call(fora) and await esperar.call(func() -> bool: return Missoes.passo[m] == 4, 4), str(d.global_position))
+	ok("com os passos atrás, sem encostar", c._atras and d.ferimentos == 0)
+	await anda.call([Aurora.CUPULA + Vector2(0.4, -0.2)], false)
+	for k in 3:
+		ok("revela a chapa %d" % (k + 1), await esperar.call(func() -> bool: return c.revelar.ativo and c._papeis[2].has_meta("sv"), 12) and await _segurar(c, c.revelar) and c.reveladas == k + 1)
+	ok("a porta abre com o céu aceso", await esperar.call(func() -> bool: return Missoes.passo[m] == 5, 16) and not c._porta.visible and c.rex.visible and not c.rex.ativo)
+	ok("sai pela trilha", await anda.call([Aurora.CUPULA + Vector2(-2.0, 0), Vector2(2.6, 64), Vector2(1, 78), Vector2(-3.0, 87.4)], false), str(d.global_position))
+	var saiu := [false]
+	c.terminou.connect(func() -> void: saiu[0] = true)
+	await _segurar(c, c.volta)
+	ok("e volta para a mata", await esperar.call(func() -> bool: return saiu[0], 10) and Missoes.feita(m))
+	c.queue_free()
+	Missoes.zerar()
+
+func _aurora_regras(c: Aurora, d: Davi, m: String, esperar: Callable, no: Callable) -> void:
+	await no.call(2, Aurora.INICIO)
+	c.rex.sossego = true
+	c.ciclo = 0.0
+	await esperar.call(func() -> bool: return c.brilho > 0.98, 6)
+	var claro: float = c.rex.dados.visao
+	c.ciclo = Aurora.ACESO + 0.1
+	await esperar.call(func() -> bool: return c.brilho < 0.02, 6)
+	ok("aceso ele enxerga longe, apagado não", claro > 30 and c.rex.dados.visao < 7, "%.0f e %.0f m" % [claro, c.rex.dados.visao])
+	ok("e o céu gira sozinho", await esperar.call(func() -> bool: return c.aceso(), 16) and await esperar.call(func() -> bool: return not c.aceso(), 24))
+	# a maquina so grava com luz, e so com ele por perto
+	var q: Vector2 = Aurora.CHAPAS[0] + Vector2(1.0, 1.4)
+	d.global_position = c._em(q, 0.05)
+	c.ciclo = Aurora.ACESO + 1.0
+	await _seg(2.5)
+	ok("abre a máquina", await _segurar(c, c.maquinas[0]) and c.aberta == 0 and not c.maquinas[1].ativo)
+	await _seg(3)
+	ok("no escuro nada grava", c.luz_c < 0.5, "%.1f" % c.luz_c)
+	d.global_position = c._em(Aurora.CHAPAS[0] + Vector2(13, 0), 0.05)
+	await _seg(0.5)
+	ok("longe demais, ela fecha", c.aberta < 0 and c.maquinas[0].ativo and c.feitas == 0)
+	d.global_position = c._em(q, 0.05)
+	c.ciclo = 0.0
+	await _seg(0.4)
+	await _segurar(c, c.maquinas[0])
+	ok("com o céu aceso, grava", await esperar.call(func() -> bool: return c.quantas() == 1, 16) and c.alvo(m) == Aurora.CHAPAS[1])
+	c.renascer()
+	await _seg(0.3)
+	ok("e a chapa fica depois de morrer", c.quantas() == 1 and Vector2(d.global_position.x, d.global_position.z).distance_to(Aurora.ABRIGOS_C[0][0]) < 2)
+	# o bando aponta para ele
+	d.global_position = c._em(Aurora.INICIO, 0.05)
+	c.rex.sossego = true
+	c.rex.set_physics_process(false)
+	c.rex.ativo = true
+	c._mudar_bando(Aurora.BANDO[1], false)
+	for i in c.bando.size():
+		c.bando[i].colocar(c._em(c._lugar(i)), c._em(Aurora.INICIO))
+	c.rex.colocar(c._em(Aurora.BANDO[1] + Vector2(-16, -8)))
+	await _seg(2.5)
+	var olham := c.bando.filter(func(v: Vulto) -> bool: return v.frente().dot(((c.rex.global_position - v.global_position) * Vector3(1, 0, 1)).normalized()) > 0.8).size()
+	ok("o bando inteiro olha para ele", olham >= 8, "%d de 9" % olham)
+	c.rex.colocar(c._em(Aurora.BANDO[1] + Vector2(-5, -2)))
+	await _seg(0.5)
+	ok("e foge se ele chega perto", c._onde_bando != Aurora.BANDO[1])
+	c.rex.set_physics_process(true)
+	c.rex.sossego = false
+	# no escuro
+	await no.call(3, Aurora.CHAPAS[2] + Vector2(0, 2))
+	ok("no escuro não há seta nem ele à solta", c.alvo(m) == Vector2.INF and not c.rex.ativo and c.rex.visible and not c.volta.ativo)
+	var piscou := [0, 0]
+	for i in 240:
+		await get_tree().physics_frame
+		for k in 3:
+			piscou[0] += int(c._olhos[k].emission_energy_multiplier < 0.01)
+		piscou[1] += int(c._olhos[-1].emission_energy_multiplier < 1.0)
+	ok("os olhos do bando piscam; os dele, nunca", piscou[0] > 3 and piscou[1] == 0, str(piscou))
+	d.global_position = c._em(Aurora.FALSO + Vector2(-3, -5), 0.05)
+	ok("ir ao par que não pisca o solta", await esperar.call(func() -> bool: return c.rex.ativo, 3))
+	await no.call(3, Aurora.CHAPAS[2] + Vector2(0, 2))
+	Input.action_press("correr")
+	Input.action_press("frente")
+	d.cam.yaw = PI / 2
+	ok("correr também", await esperar.call(func() -> bool: return c.rex.ativo, 6), "%.1f" % c._pressa)
+	_soltar()
+	for x: Array in [[1, Aurora.INICIO], [2, Aurora.INICIO], [4, Aurora.CUPULA + Vector2(-1.2, 0.6)], [5, Aurora.CUPULA + Vector2(-1.2, 0.6)]]:
+		await no.call(x[0], x[1])
+		ok("recomeça no passo %d" % x[0], d.controle and not c.rex.cacando() and c.alvo(m) != Vector2.INF and c._porta.visible == (x[0] == 4))
+
+func _aurora_jogo(m: String, esperar: Callable) -> void:
+	Missoes.passo["cerca"] = Missoes.total("cerca")
+	var j: Node = load("res://cenas/jogo.tscn").instantiate()
+	j.qual_cena = 0
+	add_child(j)
+	j.abrir()
+	await _seg(2)
+	j.cena.fauna.ligados = false
+	j.cena.eventos["caca"] = "escapou"
+	var acha := func() -> Ponto:
+		for p: Ponto in get_tree().get_nodes_in_group("pontos"):
+			if p.texto == "Segure para ir atrás da luz verde" and not p.is_queued_for_deletion():
+				return p
+		return null
+	Mochila.itens["pedra"] = 3
+	ok("há uma luz verde na mata", acha.call() != null and j.cena.fundura(Aurora.ONDE.x, Aurora.ONDE.y) < 0.05)
+	var q := Aurora.ONDE + Vector2(0.9, 1.2)
+	j.cena.davi.reviver(Vector3(q.x, j.cena.altura(q.x, q.y) + 0.05, q.y), 0)
+	await _seg(0.5)
+	ok("dá para usar", await _segurar(j.cena, acha.call()) and Missoes.achada(m))
+	ok("chega lá", await esperar.call(func() -> bool: return j.qual_cena == 40 and j.cena is Aurora, 25))
+	await _seg(1)
+	ok("com a mochila que trazia", Mochila.itens["pedra"] == 3 and Missoes.passo[m] == 1, str(Mochila.itens))
+	Mochila.itens["pedra"] = 1
+	var v: Ponto = j.cena.volta
+	j.cena.davi.controle = true
+	j.cena.davi.reviver(j.cena._em(Vector2(v.global_position.x, v.global_position.z) + Vector2(0.2, 1.3), 0.05), 0)
+	await _seg(0.5)
+	ok("a placa de volta funciona", await _segurar(j.cena, v))
+	ok("volta à floresta", await esperar.call(func() -> bool: return j.qual_cena == 0 and j.cena is Campo and j.cena.davi != null, 25))
+	await _seg(1.5)
+	var p: Vector3 = j.cena.davi.global_position
+	ok("ao lado da luz", Vector2(p.x, p.z).distance_to(Aurora.ONDE) < 5, str(p))
+	ok("com o que sobrou na mochila", Mochila.itens["pedra"] == 1, str(Mochila.itens))
+	ok("o mundo como estava", j.cena.eventos.get("caca") == "escapou" and not j.cena.eventos.has("ir"))
+	ok("e o mapa aponta a luz", Missoes.alvo(m) == Aurora.ONDE)
+	j.queue_free()
+	await _seg(0.3)
+	Missoes.zerar()
+
+## As cobras da agua e os bandos sorteados nos cantos vazios.
+func cobras() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var conjuntos := {}
+	for n in 6:                                          # cada visita, outros bichos; nunca um que ataca
+		Fauna.sorteio = n
+		var c := Campo.new()
+		add_child(c)
+		var f: Fauna = c.fauna
+		var novos := f.bandos.slice(Fauna.MANADAS.size())
+		var quem := novos.map(func(b: Dictionary) -> String: return b.especie)
+		conjuntos[str(quem)] = 1
+		if n == 0:
+			ok("um bando em cada canto vazio", novos.size() == Fauna.VAZIOS.size() and novos.all(func(b: Dictionary) -> bool: return not Fauna.BRAVOS.has(b.especie) and Fauna.VOZ.has(b.especie)), str(quem))
+			var ruins := []
+			for r: Array in Fauna.VAZIOS:
+				for q: Array in r:
+					if c.fundura(q[0], q[1]) > 0.05 or c._do_posto(q[0], q[1]) < 8 or absf(q[0] - c.trilha(q[1])) < 11 or Mundo.da_estrada(q[0], q[1]) < 8 or absf(q[0]) > 232:
+						ruins.append([q, c.fundura(q[0], q[1]), c._do_posto(q[0], q[1]), absf(q[0] - c.trilha(q[1])), Mundo.da_estrada(q[0], q[1])])
+			ok("em chão seco, fora da trilha e das estradas", ruins.is_empty(), str(ruins))
+			var viu := 0
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 5
+			for i in 300:
+				var q := Vector2(rng.randf_range(-225, 225), rng.randf_range(-80, 88))
+				viu += int(f.bandos.any(func(b: Dictionary) -> bool: return b.centro.distance_to(q) < 60))
+			ok("quase não sobra lugar vazio", viu > 270, "%d%%" % (viu / 3))
+			f.ligados = false
+			var b: Dictionary = novos[4]
+			c.davi.reviver(Vector3(b.centro.x + 12, c.altura(b.centro.x + 12, b.centro.y) + 0.05, b.centro.y), 0)
+			await _seg(2)
+			ok("acordam perto do jogador", b.acordada and b.membros[0].visible)
+			for i in 40:
+				await _seg(0.25)
+			ok("e não ferem ninguém", c.davi.ferimentos == 0)
+			await _cobra(c, c.cobras, func(q: Vector2) -> bool: return c.fundura(q.x, q.y) > 0.0, "lago")
+		c.queue_free()
+		await _seg(0.2)
+	ok("a cada visita, um sorteio", conjuntos.size() >= 5, "%d de 6" % conjuntos.size())
+	Fauna.sorteio = -1
+	var p := Pantano.new()
+	add_child(p)
+	await _seg(0.5)
+	await _cobra(p, p.cobras, func(q: Vector2) -> bool: return p.fundura(q.x, q.y) > 0.0, "pântano")
+	p.queue_free()
+	await _seg(0.2)
+	var v := Vale.new()
+	add_child(v)
+	await _seg(0.5)
+	ok("manadas pequenas no vale", v.rebanhos.size() == 3 and v.rebanhos.all(func(r: Pasto) -> bool: return v.altura(r.centro.x, r.centro.y) > Vale.AGUA + 0.3 and v.ate_caminho(r.centro) > 7.0), str(v.rebanhos.map(func(r: Pasto) -> Array: return [r.centro, v.altura(r.centro.x, r.centro.y), v.ate_caminho(r.centro)])))
+	await _cobra(v, v.cobras, func(q: Vector2) -> bool: return v.altura(q.x, q.y) < Vale.AGUA, "rio")
+	v.queue_free()
+	Missoes.zerar()
+
+func _cobra(c: Node3D, n: Cobras, molhado: Callable, onde: String) -> void:
+	var d: Davi = c.davi
+	var secas := n.todas.all(func(q: Dictionary) -> bool: return not molhado.call(q.casa) and molhado.call(q.refugio))
+	ok("%s: dormem em terra e têm água por perto" % onde, secas, str(n.todas.map(func(q: Dictionary) -> Array: return [q.casa, molhado.call(q.casa), molhado.call(q.refugio)])))
+	var q: Dictionary = n.todas.filter(func(x: Dictionary) -> bool: return not x.ovos)[0]
+	var v: Vulto = q.v
+	var fora: Vector2 = (q.casa - q.refugio).normalized()
+	var eixo := [v, fora]
+	var por := func(m: float) -> void:
+		var p: Vector2 = Vector2(eixo[0].global_position.x, eixo[0].global_position.z) + eixo[1] * m
+		d.reviver(Vector3(p.x, c.altura(p.x, p.y) + 0.05, p.y), 0)
+	por.call(9.0)
+	await _seg(1)
+	ok("%s: enrolada de longe" % onde, v.visible and q.modo == Cobras.ENROLADA and v.anim.current_animation == "Parado", v.anim.current_animation)
+	por.call(4.4)
+	await _seg(0.5)
+	ok("%s: ergue-se e silva" % onde, q.modo == Cobras.AVISO and v.anim.current_animation == "Alerta" and v.voz.playing)
+	por.call(1.5)
+	var golpe := false
+	for i in 20:
+		await _seg(0.1)
+		golpe = golpe or v.anim.current_animation == "Golpe"
+	ok("%s: dá um bote que não fere" % onde, golpe and d.ferimentos == 0)
+	var nadou := false
+	for i in 90:
+		await _seg(0.1)
+		nadou = nadou or v.anim.current_animation == "Nadar"
+	var p2 := Vector2(v.global_position.x, v.global_position.z)
+	ok("%s: e foge nadando" % onde, nadou and p2.distance_to(q.refugio) < 1.5 and d.ferimentos == 0, "%s %s" % [p2, q.refugio])
+	var o: Array = n.todas.filter(func(x: Dictionary) -> bool: return x.ovos)
+	if o.size():
+		v = o[0].v
+		eixo[0] = v
+		eixo[1] = (o[0].casa - o[0].refugio).normalized()
+		por.call(1.6)
+		await _seg(6)
+		ok("%s: a dos ovos não sai do ninho" % onde, o[0].modo == Cobras.AVISO and v.distancia(Vector3(o[0].casa.x, 0, o[0].casa.y)) < 0.5 and d.ferimentos == 0)
 
 ## Terra Queimada: "contrafogo" joga do comeco ao fim, "contrafogo regras" confere o fogo, a tocha, a lona e os recomecos.
 func contrafogo() -> void:

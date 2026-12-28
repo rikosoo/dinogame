@@ -46,7 +46,7 @@ func _fugir(de: Vector3) -> void:
 		v.ir(campo.desviar(v.global_position + fora * 26.0, 1.2), v._d.correr * 0.85)
 
 func _grito(v: Vulto) -> String:
-	return "alarme" if v.especie == "parasaurolophus" else "bramido"
+	return "leael_pio" if v.especie == "leaellynasaura" else "alarme" if v.especie == "parasaurolophus" else "bramido"
 
 func _physics_process(dt: float) -> void:
 	var p: Vector3 = campo.davi.global_position

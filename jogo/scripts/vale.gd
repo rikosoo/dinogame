@@ -12,6 +12,8 @@ const MIRANTE := Vector3(-6, TOPO, 87)
 const FIM_Z := -140.0
 const FUMACA := Vector2(12, -211)       # a aldeia, vista de longe
 
+var rebanhos: Array[Pasto] = []
+var cobras: Cobras
 var sol_nasceu := 0.0           # 0..1
 var caminho: Array[Vector3] = []
 var manada: Array[Vulto] = []
@@ -72,6 +74,10 @@ func _alt(x: float, z: float) -> float:
 
 func _aplainar(h: float, _x: float, _z: float) -> float:
 	return h
+
+## Aqui nada barra os animais; as regioes que herdam daqui tem os seus obstaculos.
+func desviar(p: Vector3, _raio: float) -> Vector3:
+	return p
 
 func altura(x: float, z: float) -> float:
 	var fx := clampf((x + X) / PASSO, 0, _nx - 1.001)
@@ -161,7 +167,19 @@ func _marchar() -> void:
 
 ## Onde pode nascer planta. A campina dos Triceratops fica aberta.
 func _livre(p: Vector2) -> bool:
-	return p.distance_to(_campina()) >= 13
+	return p.distance_to(_campina()) >= 13 and not (get_script() == load("res://scripts/vale.gd") and _ninhos().any(func(q: Array) -> bool: return p.distance_to(q[0]) < 2.8))
+
+var _beiras: Array = []
+
+## Onde dormem as cobras, na margem do rio.
+func _ninhos() -> Array:
+	if _beiras.is_empty():
+		for q: Array in [[-12.0, 1.1, false], [-74.0, 1.0, true], [22.0, 0.95, false]]:
+			var x := rio(q[0]) + 3.0
+			while altura(x, q[0]) < AGUA + 0.12:
+				x += 0.25
+			_beiras.append([Vector2(x + 1.0, q[0]), Vector2(x - 5.0, q[0] + 2.0), q[1], q[2]])
+	return _beiras
 
 func _com_capim(_p: Vector2) -> bool:
 	return true
@@ -511,6 +529,11 @@ func _animais() -> void:
 	irmao.set_meta("lado", 0.0)
 	irmao.set_meta("espera", 3.0)
 	manada.append(irmao)
+	if get_script() == load("res://scripts/vale.gd"):      # manadas pequenas nas margens, e cobras na beira
+		rebanhos.append(Pasto.criar(self, ["parasaurolophus", "parasaurolophus", "parasaurolophus"], [1.0, 0.9, 0.5], Vector2(rio(-44) - 22, -44), 7.0))
+		rebanhos.append(Pasto.criar(self, ["pachycephalosaurus", "pachycephalosaurus", "pachycephalosaurus"], [1.0, 0.9, 0.8], Vector2(rio(2) + 36, 2), 5.0))
+		rebanhos.append(Pasto.criar(self, ["leaellynasaura", "leaellynasaura", "leaellynasaura", "leaellynasaura", "leaellynasaura"], [1.0, 0.92, 1.05, 0.6, 0.55], Vector2(rio(-112) + 33, -112), 5.0))
+		cobras = Cobras.criar(self, AGUA, _ninhos())
 	chifres = Chifres.new()                  # outra familia, longe do caminho: aqui so avisam
 	add_child(chifres)
 	chifres.montar(self, _campina(), bravos)

@@ -41,6 +41,9 @@ const ONDE := {
 	"deinonychus": [Vector2.INF, "Ele é que acha você, quase sempre de noite e em bando."],
 	"compsognathus": [Vector2.INF, "Procure na Cidade Abandonada."],
 	"cryolophosaurus": [Vector2.INF, "Procure no lago gelado, depois do planalto das antenas."],
+	"nanuqsaurus": [Aurora.ONDE, "Procure onde o céu fica verde, a oeste da trilha."],
+	"leaellynasaura": [Aurora.ONDE, "Procure onde o céu fica verde, a oeste da trilha."],
+	"sanajeh": [Mundo.LAGO, "Procure na margem do lago, enrolada."],
 }
 
 static var pasta := "user://fotos/"
