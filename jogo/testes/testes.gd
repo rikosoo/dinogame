@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -3340,7 +3340,7 @@ func sirene() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 12. "" vai agachado e descansa nas pedras; "correndo" atravessa correndo; "errado" pega o caminho do leste;
+## Missao 13. "" vai agachado e descansa nas pedras; "correndo" atravessa correndo; "errado" pega o caminho do leste;
 ## "cair" pula na agua; "passeio".
 func pantano() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -3449,7 +3449,7 @@ func pantano() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 13. "" chama e atravessa andando; "calado" corre pela borda sem chamar; "voz" confere que a voz tira ele de um ataque; "passeio".
+## Missao 14. "" chama e atravessa andando; "calado" corre pela borda sem chamar; "voz" confere que a voz tira ele de um ataque; "passeio".
 func submerso() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -3562,7 +3562,7 @@ func submerso() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 14. "" ate a sala do vigia; "lia" dali ate o fim; "passeio lia" idem, sem perigo; "parado" fica atras dele e leva; "vazio" confere que so a parede da vez quebra; "passeio".
+## Missao 15. "" ate a sala do vigia; "lia" dali ate o fim; "passeio lia" idem, sem perigo; "parado" fica atras dele e leva; "vazio" confere que so a parede da vez quebra; "passeio".
 func dentro() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -3716,7 +3716,7 @@ func dentro() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 15. "" sobe do comeco ao fim, andando na nuvem e abaixado no claro; "claro" anda de pe no ceu limpo;
+## Missao 16. "" sobe do comeco ao fim, andando na nuvem e abaixado no claro; "claro" anda de pe no ceu limpo;
 ## "corda" sobe no claro e cai; "crista" confere o animal no chao; "passeio".
 func nuvens() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -3921,7 +3921,7 @@ func nuvens() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 16. "" joga do comeco ao fim com o Carnotauro solto, usando os alto-falantes; "sinal" confere o prato, o eco,
+## Missao 17. "" joga do comeco ao fim com o Carnotauro solto, usando os alto-falantes; "sinal" confere o prato, o eco,
 ## o barulho e o gelo; "ataque" apanha com a manivela na mao, morre e volta; "passeio".
 func antenas() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -4128,7 +4128,7 @@ func antenas() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 17. "" segue Iara, ve tudo, conserta e termina; "volta" confere a partida gravada, as interrupcoes e a fotografia.
+## Missao 18. "" segue Iara, ve tudo, conserta e termina; "volta" confere a partida gravada, as interrupcoes e a fotografia.
 func abrigo() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -4240,7 +4240,7 @@ func abrigo() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 18. "" a porta de baixo e as regras; "energia", "vozes" e "bercario" jogam uma ala; "porta" abre a grande e passa; "passeio".
+## Missao 19. "" a porta de baixo e as regras; "energia", "vozes" e "bercario" jogam uma ala; "porta" abre a grande e passa; "passeio".
 func cartoes() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -4394,7 +4394,7 @@ func cartoes() -> void:
 	Mochila.zerar()
 	Nivel.usar(2, false)
 
-## Missao 19. "" as regras dela; "fita" grava, larga a fita e passa; "bobina" ouve Lia; "porta" abre com a fita; "boca" abre falando; "vida".
+## Missao 20. "" as regras dela; "fita" grava, larga a fita e passa; "bobina" ouve Lia; "porta" abre com a fita; "boca" abre falando; "vida".
 func voz() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -4747,7 +4747,7 @@ func placas() -> void:
 	Idioma.usar(lingua, false)
 	Missoes.zerar()
 
-## Missao 20. "" confere o lugar e as regras da escolha; "escuro", "porta" e "caverna" jogam um final cada; "epilogo" os tres fins.
+## Missao 21. "" confere o lugar e as regras da escolha; "escuro", "porta" e "caverna" jogam um final cada; "epilogo" os tres fins.
 func silencio() -> void:
 	var a := OS.get_cmdline_user_args()
 	var como: String = a[1] if a.size() > 1 else ""
@@ -7272,7 +7272,7 @@ func bonde() -> void:
 	Nivel.usar(2, false)
 	var caderno := Caderno.visto.duplicate()
 	var fez := func(ate: String) -> void:
-		for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz"]:
+		for id: String in ["cerca", "principal", "iara", "amanhecer", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz"]:
 			if id == ate:
 				Missoes.achar(id)
 				return
@@ -9918,3 +9918,158 @@ func _mig_jogo() -> void:
 	j.queue_free()
 	Missoes.zerar()
 	Mochila.zerar()
+
+## Esperem no Refeitorio: "refeitorio" joga do comeco ao fim, "refeitorio regras" confere os tres, "refeitorio lento" quem fica para tras na garagem.
+func refeitorio() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Visitantes.MISSAO
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			await _seg(0.1)
+		return cond.call()
+	var c := Visitantes.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	var anda := func(pontos: Array, agachado := false, correndo := false) -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			Input.action_press("frente")
+			if agachado:
+				Input.action_press("agachar")
+			if correndo:
+				Input.action_press("correr")
+			for i in 900:
+				var r := Vector2(q.x - d.global_position.x, q.y - d.global_position.z)
+				foi = r.length() < 0.4
+				if foi or d.morto:
+					break
+				d.cam.yaw = atan2(-r.x, -r.y)
+				await get_tree().physics_frame
+			Input.action_release("frente")
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q)
+				break
+		Input.action_release("agachar")
+		Input.action_release("correr")
+		return foi
+	ok("começa no depósito, sem ninguém por perto", Missoes.passo[m] == 1 and c._pronto and c.bichos.size() == 3 and c.bichos.all(func(b: Vulto) -> bool: return not b.visible))
+	if como == "regras":
+		var sem := []
+		for z: Array in Visitantes.RONDA_P:
+			for q: Vector2 in z + [Visitantes.CAIXA, Vector2(-4, 5), Vector2(12, -9), Vector2(13, -4), Vector2(21, -10), Vector2(27, -12), Vector2(27, 3)]:
+				if c._grade_a.get_point_path(c._livre_em(Vector2(0, -2.5)), c._livre_em(q)).is_empty():
+					sem.append(q)
+		ok("eles chegam a todo o prédio", sem.is_empty(), str(sem))
+		Missoes.passo[m] = 4
+		c.seguro = Visitantes.ESPERA
+		c.renascer()
+		c.set_physics_process(false)
+		ok("quem recomeça fica longe dos três", c.bichos.all(func(b: Vulto) -> bool: return b.distancia(d.global_position) > 13))
+		var b0 := c.bichos[0]
+		for b in c.bichos.slice(1):
+			b.colocar(c._em(Vector2(6.8, -2)))
+		d.reviver(c._em(Vector2(-3.5, -9.6), 0.05), 0)
+		b0.colocar(c._em(Vector2(-3.5, -6.6)), d.global_position)
+		await _seg(0.5)
+		ok("em pé, ele vê por cima da mesa", c._ve(b0))
+		Input.action_press("agachar")
+		await _seg(0.5)
+		ok("agachado, não vê", d.mov.agachado and not c._ve(b0))
+		c.set_physics_process(true)
+		c._subir(b0, 4)
+		await _seg(1.2)
+		ok("sobe na mesa", b0.global_position.y > 0.7 and b0.get_meta("alto") > 0, str(b0.global_position))
+		ok("e desce", await esperar.call(func() -> bool: return b0.global_position.y < 0.1 and b0.get_meta("modo") != Visitantes.MESA, 8), str(b0.global_position))
+		Input.action_release("agachar")
+		d.reviver(c._em(Vector2(-0.2, -17.5), 0.05), 0)
+		c.aviso = 0.0
+		c._ligar_aviso()
+		ok("o aviso leva os três ao canto", await esperar.call(func() -> bool: return c.bichos.all(func(b: Vulto) -> bool: return b.distancia(c._em(Visitantes.CAIXA)) < 4.0), 12), str(c.bichos.map(func(b: Vulto) -> Vector3: return b.global_position)))
+		ok("e depois precisa rebobinar", await esperar.call(func() -> bool: return c.recarga > 0, 15) and not c.paineis[0].ativo)
+		ok("e volta a funcionar", await esperar.call(func() -> bool: return c.passo() != 4 or c.paineis[0].ativo, 20))
+		d.reviver(c._em(Vector2(0, -6.5), 0.05), 0)
+		ok("visto em pé no meio do salão, é atacado", await esperar.call(func() -> bool: return d.ferimentos > 0 or d.morto, 30))
+		await _seg(1.5)
+		ok("e os três recuam", c.bichos.all(func(b: Vulto) -> bool: return b.get_meta("modo") in [Visitantes.FOGE, Visitantes.MESA, Visitantes.RONDA]) and d.ferimentos == 1, "%s %d" % [c.bichos.map(func(b: Vulto) -> int: return b.get_meta("modo")), d.ferimentos])
+		ok("as bandejas fazem barulho", c.piso(Vector3(-7, 0, -10.5))[1] > 2 and c.piso(Vector3(-7, 0, -6.5))[1] == 1.0)
+		# partida de antes desta missao
+		var v := Missoes.dados()
+		v.passo.erase(m)
+		v.passo["sirene"] = Missoes.total("sirene")
+		v.passo["pantano"] = 2
+		Missoes.aplicar(v)
+		ok("a partida antiga ganha a missão sem perder o resto", Missoes.passo[m] == 0 and Missoes.passo["pantano"] == 2 and Viagem.fronteira() == 33)
+		Missoes.passo[m] = Missoes.total(m)
+		ok("e depois segue de onde estava", Viagem.fronteira() == 12)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	if como == "lento":
+		Missoes.passo[m] = 7
+		c.seguro = Vector2(16, -4.4)
+		c.renascer()
+		ok("recomeça a corrida no despacho", c.fuga >= 0 and c.garagem.ativo and d.global_position.x > 15)
+		await _segurar(c, c.garagem)
+		await anda.call([Vector2(17.4, -3), Vector2(20.6, -3)])
+		ok("parado na garagem, é alcançado", await esperar.call(func() -> bool: return d.ferimentos > 0, 12))
+		ok("e morre se ficar", await esperar.call(func() -> bool: return d.morto, 25), str(d.ferimentos))
+		c.renascer()
+		await _seg(0.3)
+		ok("volta ao despacho com a vantagem de novo", d.ferimentos == 0 and c.fuga < 1.0 and c.garagem.ativo and c.bichos.all(func(b: Vulto) -> bool: return not b.visible))
+		c.queue_free()
+		Missoes.zerar()
+		return
+	ok("chega ao balcão", await anda.call([Vector2(0, 15), Vector2(0, 12), Vector2(5, 9), Vector2(7.6, 6.9)]))
+	ok("lê o livro", await _segurar(c, c.livro) and Missoes.passo[m] == 2)
+	await _seg(2.5)
+	ok("um vulto passa do lado de fora do vidro", c.bichos[0].visible and c.bichos[0].global_position.z > 14.5)
+	ok("chega à porta", await anda.call([Vector2(4.5, 6.6), Vector2(3.4, 3), Vector2(-4, 1.7)]))
+	ok("a porta está barrada", (c._barra.refeitorio as StaticBody3D).collision_layer == 1)
+	ok("solta a corrente", await _segurar(c, c.corrente) and Missoes.passo[m] == 3)
+	await _seg(3)
+	ok("a cozinha está trancada", c.cozinha.segurar == 0.0)
+	ok("acha Nara", await anda.call([Vector2(-4, -2.4), Vector2(-7, -2.6), Vector2(-7.2, -8.5), Vector2(-8, -10.4), Vector2(-7.2, -14.4), Vector2(-7.4, -18.6), Vector2(-11.2, -18.2)]))
+	ok("pega a chave", await _segurar(c, c.chave) and Missoes.passo[m] == 4)
+	ok("tem tempo de se esconder", await anda.call([Vector2(-9.5, -17.5)], true) and c._entram > 0 or c.bichos[0].visible, str(c._entram))
+	Input.action_press("agachar")
+	ok("os três entram", await esperar.call(func() -> bool: return c.bichos.all(func(b: Vulto) -> bool: return b.visible), 6))
+	ok("um sobe na mesa", await esperar.call(func() -> bool: return c.bichos[0].global_position.y > 0.7, 3))
+	Input.action_release("agachar")
+	ok("chega ao painel", await anda.call([Vector2(-6, -18.9)], true), str(d.ferimentos))
+	ok("liga o aviso", await _segurar(c, c.paineis[0]) and c.aviso > 0)
+	Input.action_press("agachar")
+	await _seg(3.0)
+	Input.action_release("agachar")
+	ok("atravessa enquanto ele toca", await anda.call([Vector2(0.4, -18.5), Vector2(6.6, -18.4), Vector2(7.0, -14.2), Vector2(6.8, -10.0)]), "%s %d" % [d.global_position, d.ferimentos])
+	ok("abre a cozinha", await _segurar(c, c.cozinha) and Missoes.passo[m] == 5)
+	ok("entra", await anda.call([Vector2(9.8, -9.5), Vector2(12, -9.6)]))
+	ok("sem um arranhão", d.ferimentos == 0, str(d.ferimentos))
+	await _seg(0.4)
+	ok("a porta bate, e eles ficam do outro lado", (c._barra.cozinha as StaticBody3D).collision_layer == 1 and c.bichos.all(func(b: Vulto) -> bool: return not b.visible))
+	ok("chega ao despacho", await anda.call([Vector2(15.5, -9.2), Vector2(15.5, -5.5), Vector2(12.6, -2.6)]))
+	ok("ouve a fita", await _segurar(c, c.fita) and await esperar.call(func() -> bool: return Missoes.passo[m] == 6, 50))
+	await anda.call([Vector2(14.6, -2.0)])
+	ok("pega o mapa", await _segurar(c, c.mapa) and Missoes.passo[m] == 7 and Missoes.tem("mapa_ilha") and c.fuga >= 0)
+	await anda.call([Vector2(16.7, -3)], false, true)
+	ok("abre a garagem", await _segurar(c, c.garagem) and (c._barra.garagem as StaticBody3D).collision_layer == 0)
+	ok("corre até a grade", await anda.call([Vector2(20.8, -3), Vector2(21, -15.5), Vector2(22.6, -17), Vector2(25, -17)], false, true), str(d.global_position))
+	ok("bate a grade", await _segurar(c, c.grade) and c.fechada > 0, str(c.bichos.map(func(b: Vulto) -> Vector3: return b.global_position)))
+	ok("chega ao ônibus", await anda.call([Vector2(28.5, -14), Vector2(26.6, -8.5), Vector2(26.7, 1.6)], false, true), str(d.global_position))
+	ok("entra no ônibus", await _segurar(c, c.porta_onibus) and Missoes.passo[m] == 8 and d.ferimentos == 0, str(d.ferimentos))
+	await _seg(1.5)
+	ok("um deles está no capô", c.bichos[0].global_position.y > 1.0 and c.bichos[0].visible)
+	var fim := [false]
+	c.terminou.connect(func() -> void: fim[0] = true)
+	ok("solta o freio", await _segurar(c, c.freio) and c._anda_onibus >= 0)
+	ok("o ônibus leva ele embora", await esperar.call(func() -> bool: return fim[0], 10) and Missoes.feita(m) and Missoes.achada("pantano") and d.global_position.z > 25, str(d.global_position))
+	c.queue_free()
+	Missoes.zerar()

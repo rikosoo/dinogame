@@ -1,4 +1,4 @@
-# As 20 missões principais
+# As missões principais
 
 Proposta para fechar a história do [documento de design](GDD.md). Cada missão tem um lugar, um animal que muda a regra, algo que se aprende e uma revelação que puxa a próxima.
 
@@ -32,34 +32,35 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | 9 | O Dono da Avenida | Atravessa o centro por dentro dos prédios enquanto ele ronda a rua | T. rex | O caminho mais curto nunca é o mais seguro | Feita |
 | 10 | Quem Avisou | Religa a central e ouve as ligações daquela noite, na ordem certa | T. rex, do lado de fora | A cidade foi evacuada dois dias antes. Quem ligou para todos foi Lia | Feita |
 | 11 | A Sirene | A central dispara a sirene da cidade. Ele precisa calá-la e sair antes que tudo o que caça chegue | T. rex e Deinonychus | A sirene foi ligada de longe. Alguém sabe que ele está ali | Feita |
+| 12 | Esperem no Refeitório | No centro de visitantes, solta a corrente do refeitório. Três entram atrás dele: esconde-se atrás das mesas, usa o aviso gravado de isca e foge pela garagem até o ônibus | Três Deinonychus | A Gênesis mandou 41 pessoas esperarem e trancou a porta por fora. No mapa, um nome do pântano foi raspado | Feita |
 
 ## Capítulo 4: Pântano dos Esquecidos
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 12 | Água Parada | Cruza o pântano lendo os sinais na água, de pedra em pedra | Espinossauro | A corrente leva a um prédio afundado | Feita |
-| 13 | O Laboratório Submerso | Explora salas meio alagadas e recupera as gravações de Lia | Espinossauro | A Gênesis queria animais que obedecessem à voz humana | Feita |
-| 14 | A Porta de Dentro | Atrai o animal encouraçado para que a cauda dele quebre a parede selada | Anquilossauro | O colapso foi uma escolha. Lia soltou os animais para esconder um só | Feita |
+| 13 | Água Parada | Cruza o pântano lendo os sinais na água, de pedra em pedra | Espinossauro | A corrente leva a um prédio afundado | Feita |
+| 14 | O Laboratório Submerso | Explora salas meio alagadas e recupera as gravações de Lia | Espinossauro | A Gênesis queria animais que obedecessem à voz humana | Feita |
+| 15 | A Porta de Dentro | Atrai o animal encouraçado para que a cauda dele quebre a parede selada | Anquilossauro | O colapso foi uma escolha. Lia soltou os animais para esconder um só | Feita |
 
 ## Capítulo 5: Montanhas do Silêncio
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 15 | Acima das Nuvens | Sobe com o gancho, esperando a nuvem passar para se mover | Quetzalcoatlus | A torre da montanha só repete um sinal que vem de outro lugar | Feita |
-| 16 | De Onde Vem a Voz | Alinha as antenas para achar a origem da frequência 17 | Carnotauro | A voz vem de baixo da terra. Não é gravação: ela responde | Feita |
-| 17 | O Abrigo de Lia | Iara o leva a uma cabana escondida. Sem perigo: é o respiro antes do fim | Nenhum | O túmulo de Lia. Ela criou Iara e nunca parou de tentar falar com ele | Feita |
+| 16 | Acima das Nuvens | Sobe com o gancho, esperando a nuvem passar para se mover | Quetzalcoatlus | A torre da montanha só repete um sinal que vem de outro lugar | Feita |
+| 17 | De Onde Vem a Voz | Alinha as antenas para achar a origem da frequência 17 | Carnotauro | A voz vem de baixo da terra. Não é gravação: ela responde | Feita |
+| 18 | O Abrigo de Lia | Iara o leva a uma cabana escondida. Sem perigo: é o respiro antes do fim | Nenhum | O túmulo de Lia. Ela criou Iara e nunca parou de tentar falar com ele | Feita |
 
 ## Capítulo 6: Complexo Gênesis
 | # | Missão | O que o jogador faz | Animal | O que descobre | Estado |
 |---|---|---|---|---|---|
-| 18 | Três Cartões | Desce ao subsolo e abre três alas, em qualquer ordem, no escuro | A Imitadora | Tomé religou a energia para a enfermaria. A do Posto 3 não era a única | Feita |
-| 19 | A Voz de Davi | Ela passa a usar a voz dele. O gravador vira a única defesa | A Imitadora | Ela aprendeu a frase com Lia. Ela chama porque chamar funciona | Feita |
-| 20 | Silêncio | A escolha final, feita com uma ação: cortar a energia, abrir a porta ao mundo ou guiá-la para longe com a voz de Lia | A Imitadora | Um dos três finais | Feita |
+| 19 | Três Cartões | Desce ao subsolo e abre três alas, em qualquer ordem, no escuro | A Imitadora | Tomé religou a energia para a enfermaria. A do Posto 3 não era a única | Feita |
+| 20 | A Voz de Davi | Ela passa a usar a voz dele. O gravador vira a única defesa | A Imitadora | Ela aprendeu a frase com Lia. Ela chama porque chamar funciona | Feita |
+| 21 | Silêncio | A escolha final, feita com uma ação: cortar a energia, abrir a porta ao mundo ou guiá-la para longe com a voz de Lia | A Imitadora | Um dos três finais | Feita |
 
 ## Itens das missões
 | Missão | Item | Onde está |
 |---|---|---|
 | 10 | Cabo de bateria | Na mesa do salão da central |
-| 12 | Volante da comporta | Dentro da casa de bombas |
-| 17 | Correia e pilhas | Na cabana de Lia |
+| 13 | Volante da comporta | Dentro da casa de bombas |
+| 18 | Correia e pilhas | Na cabana de Lia |
 | Teatro de Sombras | Quatro figuras de papel; a grande vai para a lanterna | Escondidas em volta do lençol |
 | Não Tire o Pé | Detector com bandeiras e pedra pesada | Na tábua da entrada e a quatro metros de Inácio |
 | O Balseiro | Roldana e caderno de Damião | Ao lado do bote virado e na boia do sino |
@@ -68,20 +69,20 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 | O Gigante Ferido | Alicate de corte | Na caixa de ferramentas, junto da torre caída |
 
 ## Como as secundárias pesam na história
-- **Posto 3** e **Não Responda** preparam as missões 6, 16 e 18.
+- **Posto 3** e **Não Responda** preparam as missões 6, 17 e 19.
 - **Ninguém Cortou o Bolo** antecipa a missão 10. Quem a fez reconhece a voz de Lia na central.
-- **O Rosto na Foto** antecipa a missão 17.
+- **O Rosto na Foto** antecipa a missão 18.
 - **O Ovo Perdido** prepara as marcas de caminhão da missão 7.
 - **Três Torres Mudas** libera o terceiro final: sem as três torres, o sinal não chega na porta de carga. Com a rede aberta, o final da transmissão pede só um amplificador, mas a Imitadora passa a usar as torres da floresta.
 - **O Homem da Floresta** ensina a lama, que serve contra todos os predadores da floresta, e conta quem não abriu o portão na noite do acidente.
-- **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 15.
-- **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 20.
-- **As cinco lições** (Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente) ficam no caminho da missão 2. Os desenhos são de Iara criança, e ela fala deles na missão 17 se Davi os tiver achado.
+- **A Promessa** explica por que Nilda não responde a ninguém, e o apito ajuda na missão 16.
+- **Antes do Silêncio** abre depois da missão 10 e conta que a cidade sabia. Levar a fita a Tomé muda uma fala da missão 21.
+- **As cinco lições** (Nos Olhos Dele, Uma Pedra Basta, O Que Não se Mexe, Longe de Você, Saia da Frente) ficam no caminho da missão 2. Os desenhos são de Iara criança, e ela fala deles na missão 18 se Davi os tiver achado.
 - **Teatro de Sombras** mostra o mesmo medo pelo lado das crianças: uma história contada para que ninguém olhasse para trás.
 - **Não Tire o Pé** mostra que a Gênesis fechou a região para os dois lados, e que a saída foi aberta por gente comum, um metro por vez.
 - **O Balseiro** mostra a noite do colapso pelo lado de quem fugiu a pé, e que um som pode salvar gente: o contrário das caixas dos caçadores.
-- **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 19.
-- **Os Cinco de Helena** mostra o Deinonychus sem medo dele, e que a Gênesis queria chamar os animais por um som, como na missão 13.
+- **Quem Responde** é o avesso da missão 2: desta vez quem pede socorro é gente. Mostra que os caçadores usam a gravação de isca, e a voz de Rui que se repete no rádio prepara a missão 20.
+- **Os Cinco de Helena** mostra o Deinonychus sem medo dele, e que a Gênesis queria chamar os animais por um som, como na missão 14.
 - **Carga Viva** mostra como a Gênesis pegava as mães: com o filhote de isca. Ela persegue o caminhão, e nunca Davi. Prepara a escolha final entre prender e soltar.
 - **Enquanto Ela Come** põe Davi no lugar da Gênesis: agora é ele quem usa um animal de isca. Quem poupa o Velho o reencontra na aldeia; quem o usa encontra só o sino.
 - **O Ninho** era secundária e passou a ser a missão principal 6.
@@ -91,10 +92,10 @@ Proposta para fechar a história do [documento de design](GDD.md). Cada missão 
 |---|---|---|
 | Floresta dos Sussurros | Vegetação densa, neblina constante, torres de observação e predadores escondidos | Pronta |
 | Vale dos Gigantes | Grandes campos, manadas de herbívoros e tranquilidade | Pronta |
-| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 11). O hospital e a escola têm uma travessa própria, com interiores, na secundária Antes do Silêncio |
-| Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | Pronta (missões 12 a 14) |
-| Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | Pronta (missões 15 a 17) |
-| Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | Pronto (missões 18, 19 e 20) |
+| Cidade Abandonada | Casas, hospital, escola e histórias de antigos moradores | História pronta (missões 8 a 12). O hospital e a escola têm uma travessa própria, com interiores, na secundária Antes do Silêncio |
+| Pântano dos Esquecidos | Água turva, instalações submersas e sons de animais invisíveis na neblina | Pronta (missões 13 a 15) |
+| Montanhas do Silêncio | Penhascos, cavernas, frio e antigos postos científicos | Pronta (missões 16 a 18) |
+| Complexo Gênesis | Instalação subterrânea com as respostas sobre o passado | Pronto (missões 19, 20 e 21) |
 
 A cerca, a aldeia e a planície ligam uma região à outra.
 
@@ -105,15 +106,15 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 3. **Missão 1**, a travessia da cerca.
 4. **Decidir o tamanho.** Com 1 a 6 prontas, dá para pôr outras pessoas para jogar antes de criar regiões novas.
    **Missões 8 a 11.** Feitas: a cidade começa no fim da planície, depois vêm o centro, a central e o quartel da sirene. A galeria do pátio leva ao pântano.
-   **Missão 12.** Feita: a escotilha no telhado do prédio afundado é a entrada da missão 13.
-   **Missão 13.** Feita: a parede selada do auditório é o começo da missão 14. A voz que manda no animal volta na missão 20.
-   **Missão 14.** Feita: o portão do curral dá na estrada da montanha, começo da missão 15.
-   **Missão 15.** Feita: a repetidora está desligada e a voz continua. A missão 16 procura de onde ela vem. O Quetzalcoatlus voa e pousa; o gancho pode voltar em outros paredões.
-   **Missão 16.** Feita: o poço G-0, no planalto, desce para o Complexo (missão 18). Iara aparece no fim e leva à missão 17.
-   **Missão 17.** Feita: Davi sai com o cartão de Lia, que abre a porta da missão 18. Iara avisa: lá embaixo, não responder. Lia morreu há oito anos, e a voz aprendeu com o rádio dela e com a Iara criança.
-   **Missão 18.** Feita: a porta de baixo grava a voz de Davi, e no fim ela repete o nome dele do outro lado da porta. São quatro berços: Posto 3, salão, a que dorme e um aberto por dentro (sem dono ainda; a missão 19 pode usar). Davi fica preso no nível −1, diante da descida para o Núcleo.
-   **Missão 19.** Feita: a do quarto berço usa a voz de Davi. Lia ficou três noites presa ali, chamou no rádio, e ela copiou a frase. Davi termina no Núcleo, seguro, diante de três controles: ENERGIA, TRANSMISSÃO e SAÍDA DE CARGA (os três finais da missão 20). A voz de Lia fica na fita do gravador.
-   **Missão 20.** Feita: cada alavanca é um final jogado. ENERGIA: tudo apaga, ele cruza o reator no escuro, tranca a porta de aço e não responde. TRANSMISSÃO: liga dois amplificadores e conta tudo no microfone, em voz alta. SAÍDA DE CARGA: vai na frente dela, de alto-falante em alto-falante, até a gruta. O epílogo é no túmulo de Lia e muda com o final. Dá para voltar pela placa da aldeia e escolher outro.
+   **Missão 13.** Feita: a escotilha no telhado do prédio afundado é a entrada da missão 14.
+   **Missão 14.** Feita: a parede selada do auditório é o começo da missão 15. A voz que manda no animal volta na missão 21.
+   **Missão 15.** Feita: o portão do curral dá na estrada da montanha, começo da missão 16.
+   **Missão 16.** Feita: a repetidora está desligada e a voz continua. A missão 17 procura de onde ela vem. O Quetzalcoatlus voa e pousa; o gancho pode voltar em outros paredões.
+   **Missão 17.** Feita: o poço G-0, no planalto, desce para o Complexo (missão 19). Iara aparece no fim e leva à missão 18.
+   **Missão 18.** Feita: Davi sai com o cartão de Lia, que abre a porta da missão 19. Iara avisa: lá embaixo, não responder. Lia morreu há oito anos, e a voz aprendeu com o rádio dela e com a Iara criança.
+   **Missão 19.** Feita: a porta de baixo grava a voz de Davi, e no fim ela repete o nome dele do outro lado da porta. São quatro berços: Posto 3, salão, a que dorme e um aberto por dentro (sem dono ainda; a missão 20 pode usar). Davi fica preso no nível −1, diante da descida para o Núcleo.
+   **Missão 20.** Feita: a do quarto berço usa a voz de Davi. Lia ficou três noites presa ali, chamou no rádio, e ela copiou a frase. Davi termina no Núcleo, seguro, diante de três controles: ENERGIA, TRANSMISSÃO e SAÍDA DE CARGA (os três finais da missão 21). A voz de Lia fica na fita do gravador.
+   **Missão 21.** Feita: cada alavanca é um final jogado. ENERGIA: tudo apaga, ele cruza o reator no escuro, tranca a porta de aço e não responde. TRANSMISSÃO: liga dois amplificadores e conta tudo no microfone, em voz alta. SAÍDA DE CARGA: vai na frente dela, de alto-falante em alto-falante, até a gruta. O epílogo é no túmulo de Lia e muda com o final. Dá para voltar pela placa da aldeia e escolher outro.
 5. Resto da cidade, pântano, montanhas e Complexo, um capítulo por vez.
 
 **Versão menor:** juntando cidade, pântano e montanhas numa região só, a história cabe em 12 missões (1 a 6, 10, 13, 17, 18, 19 e 20).
@@ -123,3 +124,21 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 - **Eles Ouvem o Motor**: o sinal perdido. O gerador que matou a equipe de Heitor vira a rota de fuga: enquanto ele ronca, os Deinonychus não ouvem mais nada. O mapa dele marca as tarefas da floresta que faltavam.
 - **No Meio Deles**: o abrigo anda. Olga contava a manada para a Gênesis e se escondia nela; `Missoes.cria` guarda se o filhote chegou.
 - **O Ninho Vazio**: o último ovo. Diferente de O Ovo Perdido, aqui o inimigo é o frio: o ovo só vive perto do vapor. O Tricerátopo guardava um ninho vazio, de uma espécie que não é a dele.
+
+## Fechamento do jogo: 25 principais e 40 secundárias
+Combinado: mais 5 principais e 3 secundárias, e o jogo fecha. Nomes provisórios, menos o da primeira.
+
+| Tipo | Missão | Ideia | Onde entra | Estado |
+|---|---|---|---|---|
+| Principal | Esperem no Refeitório (*Wait in the Canteen*) | Centro de visitantes e três Deinonychus | Depois de A Sirene | Feita |
+| Principal | O Navio Não Partiu (*The Ship Never Left*) | Cargueiro encalhado, porões escuros, algo a bordo. É o cais de que a fita do despacho fala | Capítulo 4 | Falta |
+| Principal | A Água Sobe (*The Water Is Rising*) | Túneis de manutenção numa tempestade: as válvulas mudam por onde se passa | Capítulo 4 | Falta |
+| Principal | O Que a Represa Esconde (*What the Dam Hides*) | Usina hidrelétrica: o barulho das turbinas cobre os passos dele e os dos outros | Antes da montanha | Falta |
+| Principal | Protocolo de Extinção (*Extinction Protocol*) | O bunker e a última evacuação: esperar o resgate com o T. rex em volta | Perto do fim | Falta |
+| Secundária | O Quarto Acampamento (*The Fourth Camp*) | O diário fala de três acampamentos de um pesquisador. Existe mais um | Livre | Falta |
+| Secundária | O Que Deixou Estas Marcas (*What Left These Marks*) | Pegadas, troncos riscados e gravações de um animal que não está no caderno. Só observar | Livre | Falta |
+| Secundária | Um Lugar Para Voltar (*Somewhere to Come Back To*) | Restaurar três postos: abrigo, salvamento e reabastecimento | Livre | Falta |
+
+As outras ideias já existem no jogo: o laboratório (O Laboratório Submerso, Três Cartões), o vale dos gigantes (Amanhecer, No Meio Deles), o território de caça (O Dono da Avenida, Eles Ouvem o Motor), a antena (Acima das Nuvens, De Onde Vem a Voz), o filhote perdido (Água para o Filhote, O Gigante Ferido) e o fotógrafo (O Álbum de Otto).
+
+Para completar tudo, depois das missões: lugares secretos, registros para colecionar e conquistas especiais.

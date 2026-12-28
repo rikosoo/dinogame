@@ -4,6 +4,7 @@ class_name Nomeados
 const CHAVES := [
 	"DAVI — Uma porta que só abre por fora. É a câmara fria, na cozinha.",
 	"DAVI — O apito. A mulher caída na rua, com o crachá da escola.",
+	"DAVI — A corrente está do lado de cá. Alguém trancou eles.",
 	"DAVI — Escola do Vale, turma de 1998. Vou terminar a chamada. Ana.",
 	"DAVI — Beto. Célia. Dario.",
 	"DAVI — Falta um. Número vinte e três. Nino.",

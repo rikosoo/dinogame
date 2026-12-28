@@ -182,7 +182,7 @@ func _comecar() -> void:
 		Missoes.achar("caio")
 	elif Missoes.feita("caio"):
 		Missoes.achar("estrada")
-	Missoes.seguida = "silencio" if Missoes.achada("silencio") and not Missoes.feita("silencio") else "voz" if Missoes.achada("voz") and not Missoes.feita("voz") else "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
+	Missoes.seguida = "silencio" if Missoes.achada("silencio") and not Missoes.feita("silencio") else "voz" if Missoes.achada("voz") and not Missoes.feita("voz") else "cartoes" if Missoes.achada("cartoes") and not Missoes.feita("cartoes") else "abrigo" if Missoes.achada("abrigo") and not Missoes.feita("abrigo") else "antenas" if Missoes.achada("antenas") and not Missoes.feita("antenas") else "nuvens" if Missoes.achada("nuvens") and not Missoes.feita("nuvens") else "dentro" if Missoes.achada("dentro") and not Missoes.feita("dentro") else "submerso" if Missoes.achada("submerso") and not Missoes.feita("submerso") else "pantano" if Missoes.achada("pantano") and not Missoes.feita("pantano") else "refeitorio" if Missoes.achada("refeitorio") and not Missoes.feita("refeitorio") else "sirene" if Missoes.achada("sirene") and not Missoes.feita("sirene") else "avisou" if Missoes.achada("avisou") and not Missoes.feita("avisou") else "avenida" if Missoes.achada("avenida") and not Missoes.feita("avenida") else "mesa" if Missoes.achada("mesa") and not Missoes.feita("mesa") else "estrada" if Missoes.achada("estrada") else ("caio" if Missoes.achada("caio") else "ficaram")
 	if Missoes.passo["antes"] == 12:                     # veio da cidade com a fita
 		Missoes.seguida = "antes"
 	repor()
@@ -546,7 +546,7 @@ func alvo(id: String) -> Vector2:
 		return Ultima.ONDE if Missoes.achada(id) and not Missoes.feita(id) and Missoes.feita("caio") else Vector2.INF
 	if id == "isca":
 		return Isca.CORDA if Missoes.achada(id) and not Missoes.feita(id) and Missoes.feita("caio") else Vector2.INF
-	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio"]:
+	if id in ["estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio"]:
 		return PLACA
 	return Vector2.INF
 

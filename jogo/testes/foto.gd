@@ -73,6 +73,9 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("ref_"):
+		await _refeitorio(a)
+		return
 	if a[1].begins_with("cha_"):
 		await _chamada(a)
 		return
@@ -2072,4 +2075,71 @@ func _migracao(a: PackedStringArray) -> void:
 		for i in 9:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
+	get_tree().quit()
+
+func _refeitorio(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Visitantes.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	for b in c.bichos:
+		b.set_physics_process(false)
+	for n in a[1].split(","):
+		Missoes.passo["refeitorio"] = {"ref_vulto": 2, "ref_corrente": 2, "ref_salao": 3, "ref_nara": 3, "ref_tres": 4, "ref_mesa": 4, "ref_porta": 4, "ref_cozinha": 5, "ref_despacho": 6, "ref_fuga": 7, "ref_garagem": 7, "ref_onibus": 7, "ref_capo": 8}.get(n, 1)
+		c.repor()
+		var q: Array = {"ref_saguao": [-11.5, 12.4, -0.75, -0.06, 1.6], "ref_vulto": [5.0, 9.0, 3.65, 0.0, 1.6], "ref_corrente": [-3.2, 3.0, 0.3, -0.12, 1.6], "ref_salao": [-4.0, -1.0, 0.0, -0.10, 1.6], "ref_nara": [-9.4, -15.2, 0.75, -0.22, 1.6],
+			"ref_tres": [-6.0, -10.9, 3.35, -0.02, 1.05], "ref_mesa": [-4.6, -13.6, 3.0, 0.10, 0.95], "ref_porta": [2.0, -11.0, -1.75, -0.04, 1.6], "ref_cozinha": [16.4, -9.6, 0.95, -0.10, 1.6], "ref_despacho": [15.8, -5.6, 2.75, -0.08, 1.6],
+			"ref_fuga": [21.0, -10.0, 3.14, -0.02, 1.6], "ref_garagem": [25.4, -14.6, 3.6, -0.04, 1.6], "ref_onibus": [25.0, 3.6, -0.9, -0.02, 1.6], "ref_capo": [29.62, 2.4, PI, -0.05, 2.2]}[n]
+		d.global_position = c._em(Vector2(q[0], q[1]), 0.03 + q[4] - 1.6)
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.rotation.y = q[2]
+		d._facho.visible = n in ["ref_nara", "ref_despacho", "ref_cozinha"]
+		var por := func(i: int, p: Vector2, olha: Vector2, anim: String, y := 0.0) -> void:
+			var b := c.bichos[i]
+			b.visible = true
+			b.colocar(c._em(p), c._em(olha))
+			b.global_position.y = y
+			b.anim.play(anim)
+			b.anim.seek(b.anim.get_animation(anim).length * 0.45, true)
+		if n == "ref_vulto":
+			por.call(0, Vector2(8.6, 15.3), Vector2(20, 15.3), "Andar")
+		elif n == "ref_tres":
+			por.call(0, Vector2(-4.4, -4.5), Vector2(-5.6, -10), "Alerta", 0.79)
+			por.call(1, Vector2(-7.2, -3.0), Vector2(-8, -9), "Andar")
+			por.call(2, Vector2(-1.2, -5.6), Vector2(4, -7), "Andar")
+		elif n == "ref_mesa":
+			por.call(0, Vector2(-5.0, -10.6), Vector2(-3.0, -14.0), "Parado")
+			por.call(1, Vector2(-1.0, -8.5), Vector2(3, -8), "Andar")
+			por.call(2, Vector2(3.0, -6.6), Vector2(-3, -7), "Andar")
+		elif n == "ref_porta":
+			por.call(0, Vector2(6.2, -6.2), Vector2(4, -10), "Andar")
+		elif n == "ref_fuga":
+			por.call(0, Vector2(20.6, -4.6), Vector2(21, -12), "Correr")
+			por.call(1, Vector2(22.2, -2.6), Vector2(21, -12), "Correr")
+			por.call(2, Vector2(19.8, -1.0), Vector2(21, -12), "Correr")
+		elif n == "ref_capo":
+			Missoes.passo["refeitorio"] = 8
+			c.acertar()
+			por.call(0, Vector2(29.35, 5.1), Vector2(29.3, 2.8), "Golpe", 1.30)
+			c.bichos[0].rotation.x = -0.42
+			por.call(1, Vector2(31.4, 1.8), Vector2(29.4, 2.4), "Alerta")
+			for f in c._farol:
+				f.light_energy = 9.0
+		for i in 14:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
 	get_tree().quit()

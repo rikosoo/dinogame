@@ -1,6 +1,6 @@
 class_name Nuvens
 extends Passagem
-## Missao 15. A encosta da montanha, em degraus: sobe-se na corda, e a nuvem passa de tempos em tempos.
+## Missao 16. A encosta da montanha, em degraus: sobe-se na corda, e a nuvem passa de tempos em tempos.
 ## No claro o Quetzalcoatlus ve quem esta em pe; dentro da nuvem, nao. No alto, a torre.
 
 const BASE := 2.0

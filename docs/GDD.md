@@ -50,7 +50,7 @@ Há 22 anos, a organização **Gênesis** perdeu o controle da região do Vale. 
 | 5 | Montanhas do Silêncio | A torre da frequência 17. A transmissão vem de baixo da terra | Quem está falando? |
 | 6 | Complexo Gênesis | Terror fechado. A voz da irmã no escuro, e depois a voz do próprio Davi | — |
 
-As 20 missões principais estão em [MISSOES.md](MISSOES.md).
+As missões principais estão em [MISSOES.md](MISSOES.md).
 
 ### Finais
 A escolha é uma ação no jogo, não um menu. As missões secundárias mudam quem está presente e o que Davi sabe.

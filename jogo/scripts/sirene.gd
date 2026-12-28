@@ -559,10 +559,10 @@ func _descer() -> void:
 	for r in raptores:
 		r.sossego = true
 	Missoes.avancar(missao, 4)
-	Missoes.achar("pantano")
+	Missoes.achar("refeitorio")
 	davi._tocar(Kit.som("porta"), -4, 0.6)
 	create_tween().tween_property(_tampa, "position:x", BUEIRO.x + 1.5, 1.6)
-	legenda.emit("Água corrente, lá embaixo. Ela vai para o sul, para o pântano.", 5.0)
+	legenda.emit("Água corrente, lá embaixo. Ela passa por baixo de um prédio e segue para o pântano.", 5.0)
 	await _esperar(5.5)
 	eventos["fim"] = true
 	terminou.emit()

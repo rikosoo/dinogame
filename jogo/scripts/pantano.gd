@@ -1,6 +1,6 @@
 class_name Pantano
 extends Passagem
-## Missao 12, Agua Parada. Um pantano na neblina, de pedra em pedra. Os sapos calam e os vaga-lumes apagam onde o
+## Missao 13, Agua Parada. Um pantano na neblina, de pedra em pedra. Os sapos calam e os vaga-lumes apagam onde o
 ## Espinossauro passa. A comporta da casa de bombas faz a agua correr, e as folhas mostram o caminho ate o predio.
 
 const CHEGADA := Vector2(0, 68)

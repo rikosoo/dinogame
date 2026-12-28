@@ -580,3 +580,17 @@ rng=np.random.default_rng(47)
 for n,f in enumerate(("Aqui é Heitor Salles. Estação do Morro, noite doze. Sou o último.","A Gênesis perguntou se eles atacam por fome. Não. Eles atacam o barulho.","Eu liguei o motor para pedir socorro. Matei três pessoas com isso.","Marquei no mapa todos os lugares onde ainda tem gente. Está atrás do rádio.","Se você ligou isto, eles já estão aí. Deixe o motor roncar e saia andando.")):
     a=fala(f,30,118,"pt-br+m5"); a=bp(a/np.abs(a).max(),280,2900)
     save(f"mot_{n+1}",rev(np.tanh(a*2.2)+bp(nz(len(a)/R),500,3500)[:len(a)]*.05,.5,.12),.78)
+
+# ---- refeitorio ----
+rng=np.random.default_rng(48)
+# o aviso gravado: tres notas de saguao de aeroporto e uma voz gentil demais, num alto-falante velho
+d=1.9; x=t(d); s_=sum(np.where(x>=q,np.exp(-np.maximum(0,x-q)*3.2),0)*np.sin(2*np.pi*f*np.maximum(0,x-q)) for q,f in((.05,784),(.45,659),(.85,523)))*.5
+def caixa(a): a=bp(a/np.abs(a).max(),380,3400); return np.tanh(a*2.0)
+v_=[fala(f,58,112,"pt-br+f2") for f in("Atenção, funcionários.","Permaneçam no refeitório.","O transporte está a caminho.")]
+pausa=np.zeros(int(.55*R)); um=np.concatenate([s_]+sum([[caixa(a),pausa] for a in v_],[])); tudo=np.concatenate([um,np.zeros(int(.5*R)),um])
+n_=len(tudo); w_=np.interp(np.arange(n_)+np.sin(np.arange(n_)/R*2*np.pi*.7)*26,np.arange(n_),tudo)      # a fita esticada, que oscila
+save("ref_aviso",rev(w_+bp(nz(n_/R+.01)[:n_],600,3500)*.03,1.6,.32),.8)
+# a fita do despacho
+for n,(f,p,s,v) in enumerate((("Despacho, aqui é Cássio, ônibus dois. Tanque cheio, quarenta e um lugares. Posso buscar o pessoal?",26,122,"pt-br+m3"),("Negativo, Cássio. Recolha cancelada.",50,112,"pt-br+f5"),("Como, cancelada? Eles estão no refeitório, esperando.",28,124,"pt-br+m3"),
+    ("Vão continuar esperando. Passe a corrente na porta e desça para o cais.",50,110,"pt-br+f5"),("Eu passei a corrente. A chave ficou no ônibus. Se alguém sair, que leve ele.",20,98,"pt-br+m3"))):
+    a=fala(f,p,s,v); a=bp(a/np.abs(a).max(),300,3000); save(f"ref_{n+1}",rev(np.tanh(a*2.1)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
