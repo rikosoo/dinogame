@@ -1,6 +1,6 @@
 class_name Nucleo
 extends Subsolo
-## Missao 21, A Voz de Davi. O nivel -2: a quarta criatura chama com a voz dele, e so outra voz a tira do lugar.
+## Missao 22, A Voz de Davi. O nivel -2: a quarta criatura chama com a voz dele, e so outra voz a tira do lugar.
 ## Grava-se a fala dela, usa-se a fita de isca, e a mesma fita abre a porta que so aceita Davi.
 
 const SALAS := {
@@ -36,7 +36,7 @@ var _tocando := false
 var _zumbido: AudioStreamPlayer3D
 var _alavancas: Array[Node3D] = []
 
-func _mais_lugares() -> void:                         # a missao 22 continua o predio daqui
+func _mais_lugares() -> void:                         # a missao 23 continua o predio daqui
 	pass
 
 func piso(_p: Vector3) -> Array:

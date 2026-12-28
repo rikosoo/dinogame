@@ -62,6 +62,15 @@ void fragment() {
 		c *= 1.0 - 0.7 * smoothstep(0.46, 0.66, esc.r) * smoothstep(0.3, 4.7, h);
 		c *= mix(0.4, 1.0, smoothstep(0.0, 1.0, h + (f.r - 0.5)));
 	}
+	if (tipo == 4) {
+		// concreto de galeria: escorridos do teto e o limo escuro ate onde a agua chega (chao = essa altura)
+		vec4 esc = tri(manchas, pw * vec3(0.8, 0.045, 0.8), w);
+		c *= 1.0 - 0.55 * smoothstep(0.44, 0.68, esc.r) * (1.0 - w.y);
+		float limo = 1.0 - smoothstep(-0.10, 0.12, pw.y - chao - (f.r - 0.5) * 0.35);
+		c = mix(c, c * vec3(0.50, 0.60, 0.46), limo * (1.0 - 0.5 * w.y));
+		c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.10, abs(pw.y - chao - 0.04 - (f.r - 0.5) * 0.12))) * (1.0 - w.y);
+		r = mix(r, 0.34, limo * 0.8);
+	}
 	float umido = smoothstep(0.46, 0.62, m.r + perto * 0.16);
 	if (tipo == 2) {
 		c *= mix(1.0, 0.58, umido);

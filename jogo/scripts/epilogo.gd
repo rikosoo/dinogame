@@ -1,6 +1,6 @@
 class_name Epilogo
 extends Abrigo
-## O fim, no tumulo de Lia. O mesmo lugar da missao 19; o que se ve e se ouve depende do controle que ele puxou.
+## O fim, no tumulo de Lia. O mesmo lugar da missao 20; o que se ve e se ouve depende do controle que ele puxou.
 
 const ULTIMO := 15
 const CHEGADA := Vector2(12.6, -22.5)

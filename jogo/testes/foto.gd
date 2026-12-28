@@ -76,6 +76,10 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("che_"):
+		await _cheia(a)
+		get_tree().quit()
+		return
 	if a[1].begins_with("nav_"):
 		await _navio(a)
 		return
@@ -2258,6 +2262,83 @@ func _momento(a: PackedStringArray) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()
+
+func _cheia(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Cheia.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	for b: Vulto in c.bichos + [c.dono]:
+		b.set_physics_process(false)
+	for n in a[1].split(","):
+		Missoes.passo["cheia"] = {"che_canal": 1, "che_grade": 1, "che_agachado": 2, "che_vazia": 3, "che_poco": 3, "che_bombas": 3, "che_cheia": 4, "che_flutua": 4, "che_medidores": 5, "che_come": 7, "che_onda": 8, "che_escada": 8, "che_fora": 9}[n]
+		c.repor()
+		for b: Vulto in c.bichos + [c.dono]:
+			b.set_physics_process(false)
+		var q: Array = {"che_canal": [-1.6, 31.0, -0.03, 0.10, 1.2], "che_grade": [0.8, 0.6, 0.05, 0.02, 0.0], "che_agachado": [0.6, -3.6, 0.0, -0.12, 0.0], "che_vazia": [0.8, -19.4, 0.42, -0.02, 0.0], "che_poco": [-10.6, -25.4, -0.95, -0.05, 0.0],
+			"che_bombas": [-20.6, -41.2, PI + 0.42, 0.18, 0.0], "che_cheia": [-13.6, -31.0, -0.75, -0.12, 3.1], "che_flutua": [-6.6, -45.2, -1.95, -0.10, 3.1], "che_medidores": [16.4, -41.2, -0.65, -0.10, 3.1], "che_come": [12.8, -39.6, 1.45, -0.26, 3.1],
+			"che_onda": [11.0, -73.6, PI + 0.03, 0.02, 0.0], "che_escada": [-15.0, -86.0, 0.0, 0.16, 0.0], "che_fora": [-15.0, -104.0, 0.0, 0.24, 3.4]}[n]
+		d.global_position = Vector3(q[0], q[4] + 0.03, q[1])
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.rotation.y = q[2]
+		d._facho.visible = n in ["che_vazia", "che_agachado", "che_poco"]
+		c._t = 3.0
+		c._chuva.visible = n in ["che_canal", "che_fora"]
+		c._chuva.global_position = Vector3(q[0], q[4] + 9, q[1])
+		c._chuva.restart()
+		c._raio.light_energy = 1.6 if n in ["che_canal", "che_fora"] else 0.0
+		if n in ["che_canal", "che_fora"]:
+			c._amb.background_color = Color(0.10, 0.13, 0.16)
+			c._amb.fog_light_color = Color(0.075, 0.10, 0.125)
+		var por := func(b: Vulto, p: Vector3, olha: Vector2, anim: String, k := 0.45) -> void:
+			b.visible = true
+			b.colocar(p, Vector3(olha.x, p.y, olha.y))
+			b.anim.play(anim)
+			b.anim.seek(b.anim.get_animation(anim).length * k, true)
+			b.anim.speed_scale = 0
+		for b: Vulto in c.bichos + [c.dono]:
+			b.visible = false
+		match n:
+			"che_vazia":
+				por.call(c.bichos[0], c._em(Vector2(-1.6, -24.6)), Vector2(2.2, -20.2), "Andar")
+				por.call(c.bichos[1], c._em(Vector2(-9.6, -28.4)), Vector2(-4, -20), "Andar")
+			"che_poco":
+				por.call(c.dono, Vector3(-0.6, -1.4, -31.4), Vector2(-12.0, -29.8), "Rugir", 0.4)
+			"che_cheia":
+				por.call(c.dono, Vector3(-4.5, c.nivel_c - 4.1, -36.5), Vector2(6, -44), "Nadar")
+			"che_flutua":
+				por.call(c.dono, Vector3(1.5, c.nivel_c - 1.9, -38.6), Vector2(-4.6, -43.6), "Rugir", 0.4)
+			"che_come":
+				por.call(c.dono, Vector3(1.6, -1.0, -34.6), Vector2(5.0, -41.0), "Rugir", 0.4)
+				por.call(c.bichos[1], Vector3(4.2, 2.2, -39.4), Vector2(9, -41), "Correr")
+				c.bichos[1].rotation.z = 1.2
+				por.call(c.bichos[0], c._em(Vector2(9.4, -41.4)), Vector2(14, -38), "Correr")
+			"che_onda", "che_escada":
+				c.fuga = 8.0
+				c.frente = 18.6 if n == "che_onda" else 52.0
+				c.eventos["rompeu"] = true
+				for k in 40:
+					c._correr(0.016)
+				if n == "che_onda":
+					c.dono.visible = true
+				c._mostrar_agua()
+		for i in 14:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
 
 func _navio(a: PackedStringArray) -> void:
 	Missoes.zerar()

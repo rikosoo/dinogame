@@ -474,12 +474,15 @@ func _abrir_portao() -> void:
 func _sair() -> void:
 	eventos["saida"] = true
 	Missoes.avancar(missao, 6)
-	Missoes.achar("nuvens")
+	Missoes.achar("cheia")
 	legenda.emit("Ele não olhou para trás.", 4.0)
 	await _esperar(4.5)
 	davi._tocar(Kit.som("radio_lia"), -4, 1)
 	legenda.emit("O rádio nunca pegou tão bem. A voz vem do alto da montanha.", 6.0)
 	await _esperar(6.5)
+	davi._tocar(Kit.som("che_trovao"), -8, 1)
+	legenda.emit("Começou a chover forte. A estrada já virou um rio.", 4.5)
+	await _esperar(4.8)
 	eventos["fim"] = true
 	terminou.emit()
 

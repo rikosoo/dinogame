@@ -620,3 +620,28 @@ save("nav_range",rev(bp(a,120,2400),2.4,.5),.7)
 for n,(f,p,s,v) in enumerate((("Cais, aqui é a capitã Odete. O porão está cheio. Cadê o meu pessoal?",34,116,"pt-br+f3"),("Não tem pessoal, capitã. A carga é a viagem. Saia com a maré.",50,110,"pt-br+f5"),("A carga respira. E ela chamou o meu imediato pelo nome.",28,102,"pt-br+f3"),
     ("Uma mulher me achou no rádio, na dezessete. Disse: se isso sair da ilha, não para mais.",30,108,"pt-br+f3"),("Então eu abri o lastro e encalhei o navio. Daqui não sai.",26,98,"pt-br+f3"))):
     a=fala(f,p,s,v); a=bp(a/np.abs(a).max(),300,3000); save(f"nav_{n+1}",rev(np.tanh(a*2.1)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
+
+# ---- cheia ----
+rng=np.random.default_rng(50)
+# trovao: o estalo e o ronco que rola
+d=6.0; x=t(d); a=bp(nz(d+.01)[:len(x)],60,2600)*np.exp(-x*9)*1.6+lp(nz(d+.01)[:len(x)],140)*3.2*np.exp(-x*.75)*(.55+.45*np.sin(2*np.pi*1.3*x+2*np.sin(2*np.pi*.4*x)))
+save("che_trovao",rev(np.tanh(a*1.3),3.2,.4),.92)
+# agua correndo dentro de concreto (laco)
+d=8.0; x=t(d+1.0); a=bp(nz(d+1.01)[:len(x)],180,1500)*(.7+.3*np.sin(2*np.pi*.5*x))+bp(nz(d+1.01)[:len(x)],2200,6000)*.28*(.6+.4*np.sin(2*np.pi*1.25*x+1))+lp(nz(d+1.01)[:len(x)],160)*1.4
+n=int(R*d); k=int(R*1.0); f=np.linspace(0,1,k); b=a[:n].copy(); b[:k]=a[:k]*f+a[n:n+k]*(1-f); save("che_agua_loop",b,.7,False)
+# a onda: ronco fundo que nao para (laco)
+d=6.0; x=t(d+1.0); a=lp(nz(d+1.01)[:len(x)],260)*3.0*(.75+.25*np.sin(2*np.pi*2*x))+bp(nz(d+1.01)[:len(x)],300,3200)*.8*(.7+.3*np.sin(2*np.pi*3.5*x))
+n=int(R*d); b=a[:n].copy(); b[:k]=a[:k]*f+a[n:n+k]*(1-f); save("che_onda_loop",np.tanh(b*1.2),.9,False)
+# volante enferrujado
+d=1.9; x=t(d); f0=310+90*np.sin(2*np.pi*1.1*x)+30*np.sin(2*np.pi*3.7*x); ph=2*np.pi*np.cumsum(f0)/R
+a=(np.abs(np.sin(ph*.5))**9)*np.sin(ph*2.3)*(.4+.6*np.abs(np.sin(2*np.pi*1.05*x)))+bp(nz(d+.01)[:len(x)],500,2400)*.25
+save("che_valvula",rev(a*np.minimum(1,x/.05)*np.minimum(1,(d-x)/.2),1.4,.3),.75)
+# comporta de aco caindo no trilho
+d=2.8; x=t(d); g_=bp(nz(d+.01)[:len(x)],200,2400)*np.minimum(1,x/.3)*(x<.36)*.7; y=np.maximum(0,x-.36)
+a=g_+(x>=.36)*(sum(np.sin(2*np.pi*f_*y)*np.exp(-y*k_)*q for f_,k_,q in((38,4,1.5),(74,5,1.1),(131,5,.8),(247,7,.5),(419,8,.4),(880,12,.2)))+lp(nz(d+.01)[:len(x)],2200)*np.exp(-y*18)*1.5)
+save("che_comporta",rev(np.tanh(a*1.2),2.4,.35),.95)
+# a fita de Jurandir, e a voz que vem do cano
+for n_,(f_,p_,s_,v_) in enumerate((("Jurandir, da drenagem. A represa abriu as comportas de novo. Ninguém mandou.",30,112,"pt-br+m3"),("Vazia, os ligeiros descem. Cheia, o grande sobe. Não tem hora boa para passar.",28,108,"pt-br+m3"),
+    ("Ontem a Nair me chamou, do fundo do cano. Pelo nome.",24,98,"pt-br+m3"),("A Nair estava do meu lado. Ela também ouviu.",22,94,"pt-br+m3"),("Se a voz vier do cano, não respondam.",20,92,"pt-br+m3"))):
+    a=fala(f_,p_,s_,v_); a=bp(a/np.abs(a).max(),300,3000); save(f"che_{n_+1}",rev(np.tanh(a*2.0)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
+a=fala("Nair? Você ainda está aí?",26,86,"pt-br+m3"); a=bp(a/np.abs(a).max(),140,1100); x=np.arange(len(a))/R; a=a*(1+.35*np.sin(2*np.pi*31*x)); save("che_6",rev(np.tanh(a*1.8),4.2,.75),.8)

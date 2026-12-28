@@ -54,23 +54,26 @@ const LISTA := {
 	"dentro": {"nome": "A Porta de Dentro", "pista": Vector2.INF,
 		"historia": 16, "fim": "O colapso foi uma escolha. Lia soltou todos os animais para esconder um só.",
 		"passos": ["Passe agachado pelo rombo da parede.", "Bata na chapa da sala do vigia. Quando ele erguer a cauda, saia de lado.", "Ouça o registro na mesa do vigia.", "Faça ele quebrar a parede que diz para não abrir. Vai precisar de dois golpes.", "Ouça a última gravação de Lia.", "Gire a manivela e solte ele pelo portão.", "Saia atrás dele."]},
+	"cheia": {"nome": "A Água Sobe", "pista": Vector2.INF,
+		"historia": 17, "fim": "A água não vinha da chuva. As comportas da represa ainda se abrem, e não há ninguém lá para abrir.",
+		"passos": ["Chegue à boca da galeria.", "A água tapa a grade. Ache a válvula e esvazie a galeria.", "Passe agachado por baixo da grade.", "Chegue à casa de bombas e gire a válvula. Longe da beira do poço.", "Cruze a cisterna cheia pelos flutuadores, agachado, até a sala dos medidores.", "Ouça a gravação, na mesa dos medidores.", "Gire a válvula e esvazie a cisterna.", "Desça a escada e abra a comporta do norte. Eles voltaram para o fundo.", "Corra! Solte a comporta do meio e suba a escada."]},
 	"nuvens": {"nome": "Acima das Nuvens", "pista": Vector2.INF,
-		"historia": 17, "fim": "A torre da montanha só repete. O sinal vem de outro lugar.",
+		"historia": 18, "fim": "A torre da montanha só repete. O sinal vem de outro lugar.",
 		"passos": ["Pegue o gancho no abrigo da equipe da torre.", "Lance o gancho na argola amarela e suba.", "Ande dentro da nuvem e abaixe-se no céu limpo. Suba o segundo paredão.", "Passe por ele abaixado. Suba o último paredão.", "Chegue à torre e ouça o registro.", "Desligue a repetidora.", "Escute."]},
 	"antenas": {"nome": "De Onde Vem a Voz", "pista": Vector2.INF,
-		"historia": 18, "fim": "A voz vem de baixo da terra. Não é gravação: ela responde.",
+		"historia": 19, "fim": "A voz vem de baixo da terra. Não é gravação: ela responde.",
 		"passos": ["Entre no posto de escuta e ligue o receptor.", "Alinhe as três antenas: gire até a voz ficar limpa.", "Faltam duas antenas. Use o alto-falante como isca.", "Falta uma antena.", "Volte ao posto e veja no mapa onde as linhas se cruzam.", "Vá até o lugar onde as três linhas se cruzam.", "Escute."]},
 	"abrigo": {"nome": "O Abrigo de Lia", "pista": Vector2.INF,
-		"historia": 19, "fim": "Lia viveu catorze anos aqui, chamando. A voz lá embaixo não é dela.",
+		"historia": 20, "fim": "Lia viveu catorze anos aqui, chamando. A voz lá embaixo não é dela.",
 		"passos": ["Siga Iara.", "Entre na cabana.", "Veja o que Lia deixou na cabana: são quatro coisas.", "Conserte o gravador: ache uma correia e pilhas na cabana.", "Procure Iara, atrás da cabana.", "Deixe alguma coisa para Lia.", "Escute."]},
 	"cartoes": {"nome": "Três Cartões", "pista": Vector2.INF,
-		"historia": 20, "fim": "Tomé religou a energia para a enfermaria. Ela agora sabe dizer o seu nome.",
+		"historia": 21, "fim": "Tomé religou a energia para a enfermaria. Ela agora sabe dizer o seu nome.",
 		"passos": ["Desça com o cartão de Lia. Passe na porta.", "Ache os três cartões: energia, vozes e berçário, em qualquer ordem.", "Passe os três cartões na porta grande do salão.", "A porta está abrindo. Fique longe do barulho.", "Passe pela porta sem ser ouvido."]},
 	"voz": {"nome": "A Voz de Davi", "pista": Vector2.INF,
-		"historia": 21, "fim": "Ela aprendeu a frase com Lia. Ela chama porque chamar funciona.",
+		"historia": 22, "fim": "Ela aprendeu a frase com Lia. Ela chama porque chamar funciona.",
 		"passos": ["Pegue o gravador, perto do corpo.", "Ela chama com a sua voz. Grave quando ela falar: [G].", "Largue a fita longe da porta e passe quando ela for atrás.", "Ouça a bobina de Lia, no arquivo.", "Abra a porta do Núcleo: ela só aceita a sua voz.", "Entre no Núcleo.", "Olhe os controles."]},
 	"silencio": {"nome": "Silêncio", "pista": Vector2.INF,
-		"historia": 22, "fim": "Ninguém mais desce atrás de uma voz.",
+		"historia": 23, "fim": "Ninguém mais desce atrás de uma voz.",
 		"passos": ["Os três controles do Núcleo decidem tudo. Puxe um.",
 			"Tudo apagou e as travas soltaram. Atravesse o reator até o arquivo.", "Solte o contrapeso: a porta de aço cai e ela fica presa.", "Não responda.", "Suba pela galeria até a saída.",
 			"O sinal está fraco. Ligue os dois amplificadores, nas salas dos lados do reator.", "Falta um amplificador.", "Volte ao Núcleo.", "Conte ao mundo, no microfone. Em voz alta.", "Suba pelo elevador de serviço.",
@@ -299,6 +302,9 @@ func aplicar(v: Dictionary) -> void:
 		if id in ["refeitorio", "navio"] and not v.get("passo", {}).has(id):       # partida de antes: a galeria ia direto ao pantano
 			passo[id] = 0 if int(v.get("passo", {}).get("pantano", -1)) >= 0 else -1
 			continue
+		if id == "cheia" and not v.get("passo", {}).has(id):       # partida de antes: o curral dava direto na montanha
+			passo[id] = 0 if int(v.get("passo", {}).get("nuvens", -1)) >= 0 else -1
+			continue
 		passo[id] = clampi(int(v.get("passo", {}).get(id, passo[id])), -1, total(id))
 	seguida = v.get("seguida", seguida) if v.get("seguida", "") in LISTA else "principal"
 	if v.get("v", 1) < 3 and (int(v.get("passo", {}).get("principal", 0)) > 0 or not v.get("partida", {}).is_empty()):
@@ -384,7 +390,7 @@ func avancar(id: String, de: int) -> bool:
 	mudou.emit(id, "Tarefa concluída: %s" if feita(id) else "")
 	return true
 
-## A missao 22 se divide: cada final pula para os passos dele.
+## A missao 23 se divide: cada final pula para os passos dele.
 func saltar(id: String, para: int) -> void:
 	passo[id] = para
 	salvar()
@@ -456,7 +462,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

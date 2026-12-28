@@ -3582,3 +3582,101 @@ O convés partiu ao meio. O outro lado só pelo porão.,O convés partiu ao meio
 CAIS,CAIS,PIER,QUAI,MUELLE
 PROA,PROA,BOW,PROUE,PROA
 Pântano,Pântano,Swamp,Marais,Pantano
+A Água Sobe,A Água Sobe,The Water Is Rising,L'eau monte,El agua sube
+Galeria 4,Galeria 4,Gallery 4,Galerie 4,Galería 4
+"Vazia, os ligeiros descem. Cheia, o grande sobe.","Vazia, os ligeiros descem. Cheia, o grande sobe.","Empty, the fast ones come down. Full, the big one comes up.","Vide, les rapides descendent. Pleine, le grand remonte.","Vacía, bajan los rápidos. Llena, sube el grande."
+"A água não vinha da chuva. As comportas da represa ainda se abrem, e não há ninguém lá para abrir.","A água não vinha da chuva. As comportas da represa ainda se abrem, e não há ninguém lá para abrir.","The water was not from the rain. The dam gates still open, and there is no one there to open them.","L'eau ne venait pas de la pluie. Les vannes du barrage s'ouvrent encore, et il n'y a personne là-bas pour les ouvrir.","El agua no venía de la lluvia. Las compuertas de la presa aún se abren, y no hay nadie allí para abrirlas."
+Chegue à boca da galeria.,Chegue à boca da galeria.,Reach the mouth of the gallery.,Atteins l'entrée de la galerie.,Llega a la boca de la galería.
+A água tapa a grade. Ache a válvula e esvazie a galeria.,A água tapa a grade. Ache a válvula e esvazie a galeria.,The water covers the grate. Find the valve and drain the gallery.,L'eau couvre la grille. Trouve la vanne et vide la galerie.,El agua tapa la reja. Encuentra la válvula y vacía la galería.
+Passe agachado por baixo da grade.,Passe agachado por baixo da grade.,Crouch under the grate.,Passe accroupi sous la grille.,Pasa agachado por debajo de la reja.
+Chegue à casa de bombas e gire a válvula. Longe da beira do poço.,Chegue à casa de bombas e gire a válvula. Longe da beira do poço.,Reach the pump house and turn the valve. Stay away from the edge of the pit.,Atteins la salle des pompes et tourne la vanne. Loin du bord du puits.,Llega a la casa de bombas y gira la válvula. Lejos del borde del pozo.
+"Cruze a cisterna cheia pelos flutuadores, agachado, até a sala dos medidores.","Cruze a cisterna cheia pelos flutuadores, agachado, até a sala dos medidores.","Cross the full cistern on the floats, crouched, to the gauge room.","Traverse la citerne pleine sur les flotteurs, accroupi, jusqu'à la salle des jauges.","Cruza la cisterna llena por los flotadores, agachado, hasta la sala de medidores."
+"Ouça a gravação, na mesa dos medidores.","Ouça a gravação, na mesa dos medidores.",Listen to the recording on the gauge room desk.,Écoute l'enregistrement sur la table des jauges.,Escucha la grabación en la mesa de los medidores.
+Gire a válvula e esvazie a cisterna.,Gire a válvula e esvazie a cisterna.,Turn the valve and drain the cistern.,Tourne la vanne et vide la citerne.,Gira la válvula y vacía la cisterna.
+Desça a escada e abra a comporta do norte. Eles voltaram para o fundo.,Desça a escada e abra a comporta do norte. Eles voltaram para o fundo.,Go down the stairs and open the north gate. They are back on the bottom.,Descends l'escalier et ouvre la vanne du nord. Ils sont revenus au fond.,Baja la escalera y abre la compuerta del norte. Han vuelto al fondo.
+Corra! Solte a comporta do meio e suba a escada.,Corra! Solte a comporta do meio e suba a escada.,Run! Drop the middle gate and climb the stairs.,Cours ! Lâche la vanne du milieu et monte l'escalier.,¡Corre! Suelta la compuerta del medio y sube la escalera.
+"Com a água baixa, eles caçam no fundo.
+Andar agachado não chama. A beira do poço também é perigosa para eles.","Com a água baixa, eles caçam no fundo.
+Andar agachado não chama. A beira do poço também é perigosa para eles.","When the water is low, they hunt on the bottom.
+Crouching makes no noise. The edge of the pit is dangerous for them too.","Quand l'eau est basse, ils chassent au fond.
+Accroupi, tu ne les attires pas. Le bord du puits est dangereux pour eux aussi.","Con el agua baja, cazan en el fondo.
+Andar agachado no los atrae. El borde del pozo también es peligroso para ellos."
+"Ele sente os flutuadores mexerem.
+Atravesse agachado, e pare se a vela virar para você.","Ele sente os flutuadores mexerem.
+Atravesse agachado, e pare se a vela virar para você.","It feels the floats move.
+Cross crouched, and stop if the sail turns toward you.","Il sent bouger les flotteurs.
+Traverse accroupi, et arrête-toi si la voile se tourne vers toi.","Siente moverse los flotadores.
+Cruza agachado, y detente si la vela gira hacia ti."
+"O poço é dele. Fique longe da beira
+enquanto a cisterna estiver vazia.","O poço é dele. Fique longe da beira
+enquanto a cisterna estiver vazia.","The pit belongs to it. Stay away from the edge
+while the cistern is empty.","Le puits est à lui. Reste loin du bord
+tant que la citerne est vide.","El pozo es suyo. Aléjate del borde
+mientras la cisterna esté vacía."
+"A água funda leva você.
+Baixe o nível ou ande por cima.","A água funda leva você.
+Baixe o nível ou ande por cima.","Deep water sweeps you away.
+Lower the level or walk above it.","L'eau profonde t'emporte.
+Baisse le niveau ou passe par le haut.","El agua profunda te arrastra.
+Baja el nivel o camina por arriba."
+"Feche a comporta do meio para ganhar tempo.
+Não gaste o fôlego antes dela.","Feche a comporta do meio para ganhar tempo.
+Não gaste o fôlego antes dela.","Close the middle gate to buy time.
+Do not run out of breath before it.","Ferme la vanne du milieu pour gagner du temps.
+Ne t'essouffle pas avant.","Cierra la compuerta del medio para ganar tiempo.
+No gastes el aliento antes."
+DRENAGEM — GALERIA 4,DRENAGEM — GALERIA 4,DRAINAGE — GALLERY 4,DRAINAGE — GALERIE 4,DRENAJE — GALERÍA 4
+NÃO ENTRE COM CHUVA,NÃO ENTRE COM CHUVA,DO NOT ENTER IN RAIN,NE PAS ENTRER PAR TEMPS DE PLUIE,NO ENTRAR CON LLUVIA
+REPRESA,REPRESA,DAM,BARRAGE,PRESA
+Segure para esvaziar a galeria,Segure para esvaziar a galeria,Hold to drain the gallery,Maintiens pour vider la galerie,Mantén para vaciar la galería
+Ler o aviso da equipe,Ler o aviso da equipe,Read the crew notice,Lire l'avis de l'équipe,Leer el aviso del equipo
+Equipe da drenagem,Equipe da drenagem,Drainage crew,Équipe du drainage,Equipo de drenaje
+“Cisterna vazia: os ligeiros descem pelo cano. Cisterna cheia: o grande sai do poço. Escolham.”,“Cisterna vazia: os ligeiros descem pelo cano. Cisterna cheia: o grande sai do poço. Escolham.”,“Cistern empty: the fast ones come down the pipe. Cistern full: the big one leaves the pit. Take your pick.”,“Citerne vide : les rapides descendent par le tuyau. Citerne pleine : le grand sort du puits. Choisissez.”,“Cisterna vacía: los rápidos bajan por el tubo. Cisterna llena: el grande sale del pozo. Elijan.”
+“O Jurandir e a Nair ficam nos medidores até a chuva parar.”,“O Jurandir e a Nair ficam nos medidores até a chuva parar.”,“Jurandir and Nair stay at the gauges until the rain stops.”,“Jurandir et Nair restent aux jauges jusqu'à la fin de la pluie.”,“Jurandir y Nair se quedan en los medidores hasta que pare la lluvia.”
+"Embaixo, com outra caneta: “Não parou.”","Embaixo, com outra caneta: “Não parou.”","Below, in another pen: “It didn't stop.”","D'un autre stylo : “Elle n'a pas cessé.”","Debajo, con otro bolígrafo: “No paró.”"
+CISTERNA,CISTERNA,CISTERN,CITERNE,CISTERNA
+MEDIDORES,MEDIDORES,GAUGES,JAUGES,MEDIDORES
+BOMBAS,BOMBAS,PUMPS,POMPES,BOMBAS
+POÇO,POÇO,PIT,PUITS,POZO
+GALERIA 4,GALERIA 4,GALLERY 4,GALERIE 4,GALERÍA 4
+COMPORTA NORTE,COMPORTA NORTE,NORTH GATE,VANNE NORD,COMPUERTA NORTE
+“O FUNDO É DELE.”,“O FUNDO É DELE.”,“THE BOTTOM IS ITS OWN.”,“LE FOND EST À LUI.”,“EL FONDO ES SUYO.”
+“NÃO RESPONDAM.”,“NÃO RESPONDAM.”,“DO NOT ANSWER.”,“NE RÉPONDEZ PAS.”,“NO RESPONDAN.”
+ENCHER,ENCHER,FILL,REMPLIR,LLENAR
+ESVAZIAR,ESVAZIAR,DRAIN,VIDER,VACIAR
+REPRESA — COMPORTAS ABERTAS: 3,REPRESA — COMPORTAS ABERTAS: 3,DAM — GATES OPEN: 3,BARRAGE — VANNES OUVERTES : 3,PRESA — COMPUERTAS ABIERTAS: 3
+Segure para abrir a comporta do norte,Segure para abrir a comporta do norte,Hold to open the north gate,Maintiens pour ouvrir la vanne du nord,Mantén para abrir la compuerta norte
+Segure para encher a cisterna,Segure para encher a cisterna,Hold to fill the cistern,Maintiens pour remplir la citerne,Mantén para llenar la cisterna
+Segure para esvaziar a cisterna,Segure para esvaziar a cisterna,Hold to drain the cistern,Maintiens pour vider la citerne,Mantén para vaciar la cisterna
+Segure para soltar a comporta,Segure para soltar a comporta,Hold to drop the gate,Maintiens pour lâcher la vanne,Mantén para soltar la compuerta
+SAÍDA,SAÍDA,EXIT,SORTIE,SALIDA
+Pare de mexer! Ele sente o flutuador.,Pare de mexer! Ele sente o flutuador.,Stop moving! It feels the float.,Ne bouge plus ! Il sent le flotteur.,¡Deja de moverte! Siente el flotador.
+A água desce. A grade não chega ao chão.,A água desce. A grade não chega ao chão.,The water drops. The grate does not reach the floor.,L'eau descend. La grille ne va pas jusqu'au sol.,El agua baja. La reja no llega al suelo.
+A cisterna está enchendo. Os ligeiros correm para o cano.,A cisterna está enchendo. Os ligeiros correm para o cano.,The cistern is filling. The fast ones run for the pipe.,La citerne se remplit. Les rapides courent vers le tuyau.,La cisterna se está llenando. Los rápidos corren al tubo.
+A água desce. Ele volta para o poço.,A água desce. Ele volta para o poço.,The water drops. It goes back to the pit.,L'eau descend. Il retourne dans le puits.,El agua baja. Vuelve al pozo.
+[cano] — Nair? Você ainda está aí?,[cano] — Nair? Você ainda está aí?,[pipe] — Nair? Are you still there?,[tuyau] — Nair ? Tu es encore là ?,[tubo] — ¿Nair? ¿Sigues ahí?
+"DAVI — Se a voz vier do cano, não responda.","DAVI — Se a voz vier do cano, não responda.","DAVI — If the voice comes from the pipe, don't answer.","DAVI — Si la voix vient du tuyau, ne réponds pas.","DAVI — Si la voz viene del tubo, no respondas."
+"[fita] — Jurandir, da drenagem. A represa abriu as comportas de novo. Ninguém mandou.","[fita] — Jurandir, da drenagem. A represa abriu as comportas de novo. Ninguém mandou.","[tape] — Jurandir, drainage. The dam opened its gates again. Nobody gave the order.","[bande] — Jurandir, du drainage. Le barrage a encore ouvert ses vannes. Personne ne l'a ordonné.","[cinta] — Jurandir, de drenaje. La presa abrió las compuertas otra vez. Nadie lo ordenó."
+"[fita] — Vazia, os ligeiros descem. Cheia, o grande sobe. Não tem hora boa para passar.","[fita] — Vazia, os ligeiros descem. Cheia, o grande sobe. Não tem hora boa para passar.","[tape] — Empty, the fast ones come down. Full, the big one comes up. There is no good time to cross.","[bande] — Vide, les rapides descendent. Pleine, le grand remonte. Il n'y a pas de bon moment pour passer.","[cinta] — Vacía, bajan los rápidos. Llena, sube el grande. No hay buen momento para pasar."
+[fita] — Ontem a Nair me chamou do fundo do cano. Pelo nome.,[fita] — Ontem a Nair me chamou do fundo do cano. Pelo nome.,[tape] — Yesterday Nair called me from down the pipe. By name.,"[bande] — Hier, Nair m'a appelé du fond du tuyau. Par mon nom.",[cinta] — Ayer Nair me llamó desde el fondo del tubo. Por mi nombre.
+[fita] — A Nair estava do meu lado. Ela também ouviu.,[fita] — A Nair estava do meu lado. Ela também ouviu.,[tape] — Nair was right beside me. She heard it too.,[bande] — Nair était à côté de moi. Elle a entendu aussi.,[cinta] — Nair estaba a mi lado. Ella también lo oyó.
+"[fita] — Se a voz vier do cano, não respondam.","[fita] — Se a voz vier do cano, não respondam.","[tape] — If the voice comes from the pipe, do not answer.","[bande] — Si la voix vient du tuyau, ne répondez pas.","[cinta] — Si la voz viene del tubo, no respondan."
+A represa abriu inteira. Corra!,A represa abriu inteira. Corra!,The whole dam has opened. Run!,Le barrage s'est ouvert en entier. Cours !,La presa se abrió entera. ¡Corre!
+Ela não segura muito. Continue!,Ela não segura muito. Continue!,It won't hold for long. Keep going!,Elle ne tiendra pas longtemps. Continue !,No aguantará mucho. ¡Sigue!
+Cisterna vazia: eles andam no fundo,Cisterna vazia: eles andam no fundo,Cistern empty: they walk the bottom,Citerne vide : ils marchent au fond,Cisterna vacía: andan por el fondo
+Cisterna cheia: ele nada por tudo,Cisterna cheia: ele nada por tudo,Cistern full: it swims everywhere,Citerne pleine : il nage partout,Cisterna llena: nada por todas partes
+"Ele viu você. Quebre a visão, ou faça ele passar na beira do poço.","Ele viu você. Quebre a visão, ou faça ele passar na beira do poço.","It saw you. Break its line of sight, or lead it past the edge of the pit.","Il t'a vu. Coupe sa vue, ou fais-le passer au bord du puits.","Te vio. Corta su visión, o haz que pase por el borde del pozo."
+A água do poço mexeu. Saia da beira!,A água do poço mexeu. Saia da beira!,The pit water moved. Get off the edge!,L'eau du puits a bougé. Quitte le bord !,El agua del pozo se movió. ¡Sal del borde!
+O poço também não perdoa eles.,O poço também não perdoa eles.,The pit does not spare them either.,Le puits ne les épargne pas non plus.,El pozo tampoco los perdona a ellos.
+Ele veio com a água. Está batendo na comporta.,Ele veio com a água. Está batendo na comporta.,It came with the water. It is ramming the gate.,Il est venu avec l'eau. Il cogne contre la vanne.,Vino con el agua. Está golpeando la compuerta.
+A água parou na escada. Ele não sobe.,A água parou na escada. Ele não sobe.,The water stopped at the stairs. It can't come up.,L'eau s'est arrêtée à l'escalier. Il ne monte pas.,El agua se detuvo en la escalera. No sube.
+A água não vem da chuva. A represa está aberta.,A água não vem da chuva. A represa está aberta.,The water is not from the rain. The dam is open.,L'eau ne vient pas de la pluie. Le barrage est ouvert.,El agua no viene de la lluvia. La presa está abierta.
+O rádio volta a chiar. A voz ainda vem do alto da montanha.,O rádio volta a chiar. A voz ainda vem do alto da montanha.,The radio crackles again. The voice still comes from the mountaintop.,La radio grésille de nouveau. La voix vient toujours du haut de la montagne.,La radio vuelve a chirriar. La voz aún viene de lo alto de la montaña.
+"O caminho para a montanha é por baixo, pela drenagem.","O caminho para a montanha é por baixo, pela drenagem.","The way to the mountain is below, through the drains.","Le chemin vers la montagne passe par en dessous, par le drainage.","El camino a la montaña es por abajo, por el drenaje."
+A grade está debaixo d'água. Tem uma porta à esquerda.,A grade está debaixo d'água. Tem uma porta à esquerda.,The grate is underwater. There is a door on the left.,La grille est sous l'eau. Il y a une porte à gauche.,La reja está bajo el agua. Hay una puerta a la izquierda.
+A comporta desceu atrás de você.,A comporta desceu atrás de você.,The gate came down behind you.,La vanne est descendue derrière toi.,La compuerta bajó detrás de ti.
+Eles não cabem na porta. Aqui em cima a água não chega.,Eles não cabem na porta. Aqui em cima a água não chega.,They don't fit through the door. The water doesn't reach up here.,Ils ne passent pas la porte. L'eau n'arrive pas jusqu'ici.,No caben por la puerta. Aquí arriba no llega el agua.
+"Ele saiu do poço. Nos flutuadores, só agachado.","Ele saiu do poço. Nos flutuadores, só agachado.","It has left the pit. On the floats, stay crouched.","Il est sorti du puits. Sur les flotteurs, reste accroupi.","Salió del pozo. En los flotadores, solo agachado."
+Dois na mesa. Ninguém os atacou.,Dois na mesa. Ninguém os atacou.,Two at the desk. Nothing attacked them.,Deux à la table. Rien ne les a attaqués.,Dos en la mesa. Nadie los atacó.
+Começou a chover forte. A estrada já virou um rio.,Começou a chover forte. A estrada já virou um rio.,It has started to pour. The road is already a river.,Il pleut à verse. La route est déjà une rivière.,Empezó a llover fuerte. El camino ya es un río.
+Montanha,Montanha,Mountain,Montagne,Montaña
