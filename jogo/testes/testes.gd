@@ -11366,6 +11366,13 @@ func cobras() -> void:
 	ok("manadas pequenas no vale", v.rebanhos.size() == 3 and v.rebanhos.all(func(r: Pasto) -> bool: return v.altura(r.centro.x, r.centro.y) > Vale.AGUA + 0.3 and v.ate_caminho(r.centro) > 7.0), str(v.rebanhos.map(func(r: Pasto) -> Array: return [r.centro, v.altura(r.centro.x, r.centro.y), v.ate_caminho(r.centro)])))
 	await _cobra(v, v.cobras, func(q: Vector2) -> bool: return v.altura(q.x, q.y) < Vale.AGUA, "rio")
 	v.queue_free()
+	await _seg(0.2)
+	var t := Antenas.new()
+	add_child(t)
+	await _seg(3)
+	var perto: Array = t.manadas.map(func(r: Pasto) -> float: return t.bicho.rota.map(func(q: Array) -> float: return r.centro.distance_to(Vector2(q[0], q[1]))).min() if t.get("bicho") else 99.0)
+	ok("duas manadas no planalto", t.manadas.size() == 2 and t.manadas.all(func(r: Pasto) -> bool: return r.grupo.size() >= 3 and r.grupo.all(func(x: Vulto) -> bool: return x.anim != null and absf(x.global_position.y - t.altura(x.global_position.x, x.global_position.z)) < 0.4)), str(perto))
+	t.queue_free()
 	Missoes.zerar()
 
 func _cobra(c: Node3D, n: Cobras, molhado: Callable, onde: String) -> void:

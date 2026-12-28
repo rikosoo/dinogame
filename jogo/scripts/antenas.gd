@@ -110,10 +110,10 @@ func _ready() -> void:
 	_respiro()
 	if Missoes.feita(missao):
 		Gelo.montar(self)
+	_criar_davi(seguro, 0)
 	# um rebanho no alto, longe de onde o Criolofossauro passa
 	manadas.append(Pasto.criar(self, ["parasaurolophus", "parasaurolophus", "parasaurolophus"], [1.0, 0.92, 0.5], Vector2(-46, 20), 7.0))
 	manadas.append(Pasto.criar(self, ["leaellynasaura", "leaellynasaura", "leaellynasaura", "leaellynasaura"], [1.0, 0.9, 1.05, 0.6], Vector2(44, 14), 5.0))
-	_criar_davi(seguro, 0)
 	Rugidos.criar(self, davi, ["urro", "rugido"], 50, 100)
 	Restos.corpo(self, _em(Vector2(7.5, 30.0)), 1.1, "Bento", true, false)
 	Restos.rastro(self, [Vector2(3, 37), Vector2(7.5, 30.0)], altura, 0.9, 0.9)
