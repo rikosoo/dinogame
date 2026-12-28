@@ -778,19 +778,13 @@ static func montar(c: Node3D, l_: Lugares) -> void:
 	l_._roda(g, Vector3(0, 1.42, -0.18), 0.10, 0.24, l_._cor(Color(0.05, 0.05, 0.05), 0.0, 0.5)).rotation.x = PI / 2
 	l_._luz(g, Vector3(0, 3.4, -1.5), Color(0.20, 1.0, 0.55), 2.2, 11.0)
 	var facho := CylinderMesh.new()                  # um fio de luz verde que desce do ceu
-	facho.top_radius = 2.6
-	facho.bottom_radius = 0.5
+	facho.top_radius = 3.4
+	facho.bottom_radius = 0.7
 	facho.height = 34.0
 	facho.cap_top = false
 	facho.cap_bottom = false
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.02, 0.16, 0.08, 0.55)
-	m.proximity_fade_enabled = true
-	m.proximity_fade_distance = 2.0
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/facho.gdshader")
 	facho.material = m
 	var mi := MeshInstance3D.new()
 	mi.mesh = facho

@@ -7971,7 +7971,7 @@ func retratos() -> void:
 		await _seg(0.1)
 		if n in [3, 8, 13]:
 			ok("com %d a tarefa anda" % n, Missoes.passo[m] == {3: 2, 8: 3, 13: 4}[n], str(Missoes.passo[m]))
-	ok("álbum completo", Missoes.feita(m) and r.levando().is_empty() and Trofeus.conta("fotos") == [14, 14])
+	ok("álbum completo", Missoes.feita(m) and r.levando().is_empty() and Trofeus.conta("fotos") == [Caderno.ORDEM.size(), Caderno.ORDEM.size()])
 	var guardado := Missoes.dados()
 	if not Missoes.fotos.has("trex"):
 		return
@@ -7981,7 +7981,7 @@ func retratos() -> void:
 	ok("jogo novo começa sem fotos", Missoes.fotos.is_empty() and not Retratos.tem_camera())
 	Retratos._prontas.clear()
 	Missoes.aplicar(guardado)
-	ok("a partida guardada traz as fotos", Missoes.fotos.size() == 14 and Retratos.foto("trex") != null)
+	ok("a partida guardada traz as fotos", Missoes.fotos.size() == Caderno.ORDEM.size() and Retratos.foto("trex") != null)
 	Missoes.fotos.trex[0] = "sumiu.jpg"
 	ok("arquivo apagado não quebra nada", Retratos.foto("trex") == null and Retratos.estrelas("trex") > 0)
 	for f in DirAccess.get_files_at(Retratos.pasta):
