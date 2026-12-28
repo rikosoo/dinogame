@@ -101,6 +101,8 @@ func _ready() -> void:
 	_predio()
 	_folhas_na_agua()
 	_coros()
+	if Missoes.feita(missao):
+		Marcas.montar(self)
 	_criar_davi(seguro, 0)
 	Rugidos.criar(self, davi, ["bramido", "rugido"], 45, 95)
 	Restos.corpo(self, _em(Vector2(9.0, 25.0)), 2.0, "Nilda", true, true)
@@ -519,6 +521,8 @@ func folha() -> Dictionary:
 	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "agua": [CORRENTE], "marcas": [["Bombas", BOMBAS], ["Laboratório", ESCOTILHA]]}
 
 func alvo(id: String) -> Vector2:
+	if id == Marcas.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
+		return Marcas.ONDE
 	if id != missao or Missoes.feita(id):
 		return Vector2.INF
 	var p := Vector2(davi.global_position.x, davi.global_position.z)

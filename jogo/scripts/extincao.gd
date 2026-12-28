@@ -53,7 +53,6 @@ var _tosse_t := 0.0
 var _quente := 0.0
 var _apagando := false
 var _fogo := 1.0
-var _ruido_t: NoiseTexture2D
 var _chamas_m: ShaderMaterial
 var _fumaca_m: ShaderMaterial
 var _chao_m: ShaderMaterial
@@ -114,15 +113,6 @@ func _ready() -> void:
 	_rng.seed = 36
 	_r.seed = 41
 	_r.frequency = 0.03
-	_ruido_t = NoiseTexture2D.new()
-	_ruido_t.seamless = true
-	_ruido_t.width = 256
-	_ruido_t.height = 256
-	_ruido_t.generate_mipmaps = true
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.018
-	fn.fractal_octaves = 4
-	_ruido_t.noise = fn
 	_chamas_m = _de("chama")
 	_fumaca_m = _de("fumaca")
 	_clarao()
@@ -185,118 +175,23 @@ func _ready() -> void:
 # ---------- a luz e o ar ----------
 
 func _de(nome: String) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = load("res://scripts/%s.gdshader" % nome)
-	m.set_shader_parameter("ruido", _ruido_t)
-	return m
+	return Incendio.de(nome)
 
 func _clarao() -> void:
-	var sol := DirectionalLight3D.new()               # o incendio do norte: contra ele tudo vira silhueta
-	sol.light_color = Color(1.0, 0.54, 0.25)
-	sol.light_energy = 1.25
-	sol.light_volumetric_fog_energy = 0.5
-	sol.shadow_enabled = true
-	sol.directional_shadow_max_distance = 90
-	sol.shadow_blur = 1.8
-	sol.look_at_from_position(Vector3(-0.32, 0.46, -1.0) * 40, Vector3.ZERO)
-	add_child(sol)
-	_ceu_m = _de("ceu_fogo")
-	var c := Sky.new()
-	c.sky_material = _ceu_m
-	_amb.background_mode = Environment.BG_SKY
-	_amb.sky = c
-	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_amb.ambient_light_color = Color(0.46, 0.40, 0.43)
-	_amb.ambient_light_energy = 0.95
-	_amb.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_amb.tonemap_white = 1.7
-	_amb.fog_enabled = true
-	_amb.fog_light_color = Color(0.40, 0.185, 0.092)
-	_amb.fog_density = 0.0105
-	_amb.fog_sky_affect = 0.0
-	_amb.volumetric_fog_enabled = true
-	_amb.volumetric_fog_density = 0.010
-	_amb.volumetric_fog_albedo = Color(0.82, 0.55, 0.40)
-	_amb.volumetric_fog_emission = Color(0.040, 0.014, 0.006)
-	_amb.volumetric_fog_length = 90
-	_amb.volumetric_fog_sky_affect = 0.1
-	_amb.glow_enabled = true
-	_amb.glow_intensity = 0.7
-	_amb.glow_bloom = 0.06
-	_amb.ssao_radius = 1.2
-	_amb.ssao_intensity = 2.4
-	_amb.adjustment_enabled = true
-	_amb.adjustment_contrast = 1.10
-	_amb.adjustment_saturation = 0.86
-	var we := WorldEnvironment.new()
-	we.environment = _amb
-	add_child(we)
-	_montanhas([[420.0, 80.0, 20.0]], Color(0.34, 0.12, 0.045), Color(0.05, 0.03, 0.028), 12)
+	_ceu_m = Incendio.clarao(self)
 
 ## Brasas que sobem e cinza que cai, sempre em volta de quem anda.
 func _no_ar_() -> void:
-	_faiscas = _po(420, 5.0, Vector3(17, 4, 17), Color(1.0, 0.42, 0.08), 3.4, 0.035)
-	var a := _faiscas.process_material as ParticleProcessMaterial
-	a.gravity = Vector3(0.5, 0.45, 0.2)
-	a.initial_velocity_min = 0.5
-	a.initial_velocity_max = 1.9
-	a.direction = Vector3(0.3, 1, 0.1)
-	a.spread = 35
-	a.turbulence_enabled = true
-	a.turbulence_noise_strength = 1.2
-	_cinza = _po(420, 7.0, Vector3(17, 5, 17), Color(0.42, 0.38, 0.35), 0.0, 0.040)
-	var b := _cinza.process_material as ParticleProcessMaterial
-	b.gravity = Vector3(0.10, -0.10, 0.05)
-	b.initial_velocity_min = 0.3
-	b.initial_velocity_max = 0.7
-	b.direction = Vector3(0.6, -1, 0.2)
-	b.spread = 40
+	var q := Incendio.no_ar(self)
+	_faiscas = q[0]
+	_cinza = q[1]
 
 func _po(n: int, dura: float, tam: Vector3, cor: Color, brilho: float, q: float) -> GPUParticles3D:
-	var g := GPUParticles3D.new()
-	g.amount = n
-	g.lifetime = dura
-	g.preprocess = dura
-	g.visibility_aabb = AABB(Vector3(-22, -12, -22), Vector3(44, 30, 44))
-	var m := ParticleProcessMaterial.new()
-	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	m.emission_box_extents = tam
-	m.scale_min = 0.5
-	m.scale_max = 1.3
-	g.process_material = m
-	var qm := QuadMesh.new()
-	qm.size = Vector2(q, q)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.albedo_texture = Cheia._pinga()
-	sm.albedo_color = cor * maxf(1.0, brilho)
-	sm.albedo_color.a = 1.0 if brilho > 0 else 0.75
-	qm.material = sm
-	g.draw_pass_1 = qm
-	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(g)
-	return g
+	return Incendio.po(self, n, dura, tam, cor, brilho, q)
 
 ## Um punhado de linguas de fogo. lista: [posicao, largura, altura].
 func _chamas(pai: Node3D, lista: Array, mat: ShaderMaterial) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = QuadMesh.new()
-	mm.instance_count = lista.size()
-	var cx := AABB(lista[0][0], Vector3.ZERO)
-	for i in lista.size():
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(lista[i][1], lista[i][2], 1)), lista[i][0]))
-		cx = cx.expand(lista[i][0]).expand(lista[i][0] + Vector3.UP * lista[i][2] * 1.3)
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.custom_aabb = cx.grow(3.0)
-	pai.add_child(mi)
-	return mi
+	return Incendio.chamas(pai, lista, mat)
 
 func _tremula(p: Vector3, e: float, alcance: float, sombra := false) -> OmniLight3D:
 	var z := l._luz(l, p, Color(1.0, 0.42, 0.13), e, alcance, sombra)
@@ -389,21 +284,7 @@ func _ao_longe() -> void:
 	_rolos(self, fum, alto)
 
 func _rolos(pai: Node3D, lista: Array, mat: ShaderMaterial) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = QuadMesh.new()
-	mm.instance_count = lista.size()
-	for i in lista.size():
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * lista[i][1]), lista[i][0]))
-		mm.set_instance_custom_data(i, Color(_rng.randf(), _rng.randf(), 0, 0))
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.custom_aabb = AABB(Vector3(-120, -4, -200), Vector3(240, 110, 400))
-	pai.add_child(mi)
-	return mi
+	return Incendio.rolos(_rng, pai, lista, mat)
 
 ## Um banco de fumaca baixo, onde o jogador some.
 func _banco(p: Vector2, raio: float) -> void:

@@ -95,6 +95,8 @@ func _ready() -> void:
 	_lago_gelado()
 	_a_cabana()
 	_o_tumulo()
+	if Missoes.feita("extincao"):
+		Contrafogo.montar(self)
 	_criar_davi(seguro, 0)
 	iara = _novo("iara", _em(ROTA[0]), 1.0)
 	iara.remove_from_group("animais")
@@ -462,6 +464,8 @@ func folha() -> Dictionary:
 	return {"area": Rect2(-meia * 0.8, z_norte + 12, meia * 1.6, z_sul - z_norte - 18), "mato": 110, "marcas": [["Cabana", CABANA]]}
 
 func alvo(id: String) -> Vector2:
+	if id == Contrafogo.MISSAO and Missoes.achada(id) and not Missoes.feita(id):
+		return Contrafogo.ONDE
 	if id != missao:
 		return Vector2.INF
 	match Missoes.passo[missao]:

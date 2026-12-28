@@ -160,6 +160,12 @@ const LISTA := {
 	"gelo": {"nome": "Debaixo do Gelo", "pista": Vector2.INF,
 		"fim": "O rebanho para sobre a sexta luz todo inverno. Depois segue para o norte.",
 		"passos": ["Há um trenó parado no planalto das antenas, com um lampião aceso. Siga as marcas dele.", "Leia o caderno na cabana de Noemi, à beira do lago.", "Acenda os cinco lampiões sobre o lago. Gelo branco aguenta, mas guarda pegadas. Gelo escuro quebra com quem para em cima.", "O rebanho está atravessando. Faça o Criolofossauro seguir você por cima do gelo escuro.", "Siga o rebanho até a outra margem.", "Leia a última página de Noemi, no abrigo do norte.", "Volte pela placa, atrás do abrigo."]},
+	"contrafogo": {"nome": "Terra Queimada", "pista": Vector2.INF,
+		"fim": "O capim já nasce verde nas três faixas pretas. Os filhotes comem ali primeiro.",
+		"passos": ["O rádio da brigada chama na cabana de Lia. Atenda.", "Leia o plano da brigada, ao lado do carro vermelho.", "Primeira linha: acenda as três pontas de capim antes que o fogo chegue.", "Segunda linha, mais ao norte. Se ouvir um assobio, vire a tocha para ele.", "Terceira linha. A última ponta fica do lado do fogo.", "Entre debaixo da lona prateada antes que o fogo chegue.", "Leia a página de Otávio, no fundo do vale.", "Volte pela placa, ao lado do rebanho."]},
+	"marcas": {"nome": "O Que Deixou Estas Marcas", "pista": Vector2.INF,
+		"fim": "Ela ainda bate nas quatro pedras, toda noite. O caderno continua com quatorze animais.",
+		"passos": ["O bote da ilha do leste, no pântano, apareceu riscado. Saia nele.", "Leia o caderno de Ulisses, no posto de escuta.", "Anote os quatro lugares que ela marcou. Quando ouvir três batidas, não se mexa.", "Vá ao esconderijo do norte e observe. Parado.", "Leia a última página, no meio das quatro pedras.", "Bata três vezes na pedra menor, ou vá embora em silêncio.", "Volte ao bote."]},
 	"isca": {"nome": "Enquanto Ela Come", "pista": Vector2.INF,
 		"fim": "Rosa e Abílio voltaram. Alguém ficou na pedra no lugar deles.",
 		"passos": ["Rosa e Abílio desceram à Garganta e não voltaram. Desça pela corda, perto do portão da aldeia.", "Siga a trilha para o norte e veja o que fecha a passagem.", "Leve um animal até a pedra manchada: toque o sino para o Velho seguir você, ou corte carne na toca do Dilofossauro e deixe que ele o persiga.", "Saia de perto da pedra e se abaixe atrás das rochas, a oeste.", "Passe enquanto ela come. Quando a mastigação parar, não se mexa.", "Traga Rosa e Abílio de volta. Eles param quando ela levanta a cabeça.", "Suba pela corda."]},
@@ -471,7 +477,7 @@ func alvo(id: String) -> Vector2:
 	match id:
 		"principal": return Mundo.radio(p) if p < 3 else Mundo.torre()
 		"iara": return [Mundo.LACO, Mundo.LACO, onde_guia, Mundo.REFUGIO, DESCIDA][p]
-		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "gelo", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "extincao", "cartoes", "voz", "silencio": return DESCIDA
+		"amanhecer", "antes", "vento", "pingo", "carga", "isca", "cercado", "motor", "especie", "meio", "gelo", "contrafogo", "marcas", "portas", "chamada", "ficaram", "caio", "estrada", "mesa", "avenida", "avisou", "sirene", "refeitorio", "navio", "pantano", "submerso", "dentro", "cheia", "nuvens", "antenas", "abrigo", "extincao", "cartoes", "voz", "silencio": return DESCIDA
 		"posto": return Mundo.POSTO + Vector2(-9.5, 0)
 		"aniversario": return Mundo.CASA + Vector2(1.2, 3.5)
 		"vozes": return Mundo.ESTACAO + Vector2(-1.5, 2)

@@ -1015,7 +1015,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["gelo.gd", "cheia.gd", "navio.gd", "momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["marcas.gd", "contrafogo.gd", "incendio.gd", "gelo.gd", "cheia.gd", "navio.gd", "momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -10948,6 +10948,283 @@ func gelo() -> void:
 	ok("vai à placa", await anda.call([Vector2(4, -79), Gelo.FIM + Vector2(2.4, -7.0)]), str(d.global_position))
 	ok("e volta ao planalto", await _segurar(c, c.fim_) and Missoes.feita(m) and saiu[0])
 	ok("vivo", not d.morto)
+	c.queue_free()
+	Missoes.zerar()
+
+## O Que Deixou Estas Marcas: "marcas" joga do comeco ao fim, "marcas regras" confere a escuta, a volta ao bote e os recomecos.
+func marcas() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Marcas.MISSAO
+	if como == "jogo":
+		await _outro_lugar(12, 39, m, Marcas.ONDE, "Segure para sair de bote", ["estrada", "navio", "pantano", "submerso"])
+		return
+	var c := Marcas.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	var ve := OS.has_environment("VER")
+	var conta := func() -> void:
+		print("  %s ela %s %.0f m modo %d chegou %d falta %.1f passo %d vendo %.1f pedra %d %s" % [d.global_position, c.ela.global_position, c.ela.distancia(d.global_position), c.modo, c.chegou, c.falta, Missoes.passo[m], c.vendo, c._pedra_n, c.eventos])
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			if ve and i % 30 == 0:
+				conta.call()
+			await _seg(0.1)
+		return cond.call()
+	var anda := func(pontos: Array, respeita := true) -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			for i in 4000:
+				if respeita and (c.modo == Marcas.OUVE or c.modo == Marcas.BATE and c._batidas == 3):
+					_soltar()
+					await get_tree().physics_frame
+					continue
+				var r := q - Vector2(d.global_position.x, d.global_position.z)
+				foi = r.length() < 0.7
+				if foi:
+					break
+				if ve and i % 200 == 0:
+					conta.call()
+				d.cam.yaw = atan2(-r.x, -r.y)
+				Input.action_press("frente")
+				await get_tree().physics_frame
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q)
+				break
+		_soltar()
+		return foi
+	var no := func(s: int, onde: Vector2) -> void:
+		Missoes.passo[m] = s
+		c.seguro = onde
+		c.renascer()
+		await _seg(0.3)
+	ok("começa ao lado do bote", Missoes.passo[m] == 1 and c.volta.ativo and not c.bote.ativo and not c.ela.visible)
+	if como == "regras":
+		await no.call(2, Marcas.LUGARES[0] + Vector2(0, 2.4))
+		ok("fica longe", c.ela.distancia(d.global_position) > 18, "%.0f" % c.ela.distancia(d.global_position))
+		ok("ela bate e escuta", await esperar.call(func() -> bool: return c.modo == Marcas.OUVE, 20) and c._batidas == 3)
+		ok("parado, nada acontece", await esperar.call(func() -> bool: return c.eventos.get("parou", 0) > 0, 8) and c.chegou == 0)
+		var perto := [99.0]
+		for k in 3:
+			await esperar.call(func() -> bool: return c.modo == Marcas.OUVE, 25)
+			var antes := c.chegou
+			var i := 0
+			while c.modo == Marcas.OUVE and i < 400:       # anda na hora errada
+				Input.action_press("frente" if (i / 40) % 2 == 0 else "tras")
+				await get_tree().physics_frame
+				i += 1
+			_soltar()
+			if k < 2:
+				await _seg(4)
+				var x := c.ela.distancia(d.global_position)
+				ok("mexeu %d: ela vem mais perto" % (k + 1), c.chegou == antes + 1 and x < perto[0] - 3 and x > 3, "%.1f" % x)
+				perto[0] = x
+		ok("na terceira, ela o leva", c.eventos.get("levou", 0) == 1 and not d.controle)
+		ok("e ele acorda no bote, inteiro", await esperar.call(func() -> bool: return d.controle, 10) and d.ferimentos == 0 and not d.morto and Vector2(d.global_position.x, d.global_position.z).distance_to(Marcas.INICIO) < 2 and Missoes.passo[m] == 2, str(d.global_position))
+		c.eventos["notas"] = 5
+		await no.call(2, Marcas.LUGARES[1])
+		ok("as anotações ficam", c.notas() == 2 and c.pontos_[1].ativo and not c.pontos_[0].ativo)
+		await no.call(3, Marcas.VIGIA)
+		ok("ela aparece nas pedras", await esperar.call(func() -> bool: return c.vendo >= 0, 12) and c.ela.visible)
+		await esperar.call(func() -> bool: return c.modo == Marcas.OUVE, 25)
+		var n := 0
+		while c.vendo >= 0 and n < 300:
+			Input.action_press("tras" if (n / 30) % 2 == 0 else "frente")
+			await get_tree().physics_frame
+			n += 1
+		_soltar()
+		ok("quem se mexe a espanta", c.eventos.get("espantou", 0) == 1 and Missoes.passo[m] == 3, "%s %d vendo %.1f mexeu %.2f modo %d" % [c.eventos, n, c.vendo, c._mexeu, c.modo])
+		d.reviver(c._em(Marcas.VIGIA, 0.05), 0)
+		ok("e ela volta", await esperar.call(func() -> bool: return c.vendo >= 0, 15))
+		for q: Array in [[1, Marcas.INICIO], [4, Marcas.VIGIA + Vector2(0, 2.4)], [5, Marcas.RODA], [6, Marcas.VIGIA + Vector2(0, 2.4)]]:
+			await no.call(q[0], q[1])
+			ok("recomeça no passo %d" % q[0], d.controle and not c.ela.visible and c.alvo(m) != Vector2.INF)
+		await no.call(5, Marcas.RODA + Vector2(0, 3))
+		ok("dá para ir embora sem responder", await anda.call([Marcas.VIGIA + Vector2(3, -3), Marcas.VIGIA + Vector2(3.4, 4)]) and Missoes.passo[m] == 6 and c.bote.ativo and c._riscos.visible and not c._presente.visible, str(d.global_position))
+		c.queue_free()
+		Missoes.zerar()
+		return
+	ok("vai ao posto", await anda.call([Marcas.POSTO + Vector2(2.6, 0.0), Marcas.POSTO + Vector2(0.8, 0.1)]), str(d.global_position))
+	ok("lê o caderno", await _segurar(c, c.folha_) and Missoes.passo[m] == 2)
+	ok("volta à trilha", await anda.call([Marcas.POSTO + Vector2(2.6, 0.0), Vector2(0, 56)]))
+	for k in 4:
+		ok("chega ao lugar %d" % (k + 1), await anda.call([Marcas.LUGARES[k] + Vector2(0.0, 1.9)]), str(d.global_position))
+		ok("anota", await _segurar(c, c.pontos_[k]) and c.notas() == k + 1)
+	ok("ouviu as batidas e parou", c.eventos.get("parou", 0) >= 3 and c.eventos.get("mexeu", 0) == 0, str(c.eventos))
+	ok("vai ao esconderijo", Missoes.passo[m] == 3 and await anda.call([Marcas.VIGIA + Vector2(0, 3), Marcas.VIGIA + Vector2(0, 0.2)]), str(d.global_position))
+	d.cam.yaw = 0.0
+	ok("ela bate nas quatro pedras e vai embora", await esperar.call(func() -> bool: return Missoes.passo[m] == 4, 110) and not c.eventos.has("espantou"), str(c.eventos))
+	ok("vai às pedras", await anda.call([Marcas.VIGIA + Vector2(0, 3), Marcas.VIGIA + Vector2(3.2, 2), Marcas.VIGIA + Vector2(3.2, -4), Marcas.RODA + Vector2(0.2, 2.6)], false), str(d.global_position))
+	ok("lê a página", await _segurar(c, c.bolsa) and Missoes.passo[m] == 5)
+	ok("vai à menor", await anda.call([Marcas.RODA + Marcas.QUATRO[3] + Vector2(0, 1.4)], false), str(d.global_position))
+	ok("bate três vezes", await _segurar(c, c.bater) and Missoes.passo[m] == 6 and c.eventos.has("respondeu"))
+	ok("ela responde", await esperar.call(func() -> bool: return c.ela.visible, 8))
+	ok("volta ao bote", await anda.call([Marcas.VIGIA + Vector2(3.2, -4), Marcas.VIGIA + Vector2(3.2, 3), Marcas.LUGARES[3], Marcas.LUGARES[2] + Vector2(0, 2.5), Marcas.LUGARES[1] + Vector2(0, 2.5), Marcas.LUGARES[0] + Vector2(0, 2.5), Vector2(0, 54), Marcas.INICIO, Marcas.BOTE + Vector2(2.0, 0)], false), str(d.global_position))
+	ok("com ela atrás, sem encostar", c.ela.distancia(d.global_position) < 30 and c.ela.distancia(d.global_position) > 4 and d.ferimentos == 0, "%.0f" % c.ela.distancia(d.global_position))
+	ok("com o presente no banco", c._presente.visible)
+	var saiu := [false]
+	c.terminou.connect(func() -> void: saiu[0] = true)
+	await _segurar(c, c.bote)
+	ok("e vai embora", await esperar.call(func() -> bool: return saiu[0], 10) and Missoes.feita(m))
+	c.queue_free()
+	Missoes.zerar()
+
+## Terra Queimada: "contrafogo" joga do comeco ao fim, "contrafogo regras" confere o fogo, a tocha, a lona e os recomecos.
+func contrafogo() -> void:
+	var a := OS.get_cmdline_user_args()
+	var como: String = a[1] if a.size() > 1 else ""
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	Nivel.usar(2, false)
+	var m := Contrafogo.MISSAO
+	if como == "jogo":
+		await _outro_lugar(17, 38, m, Contrafogo.ONDE, "Segure para atender a brigada", ["estrada", "nuvens", "antenas", "abrigo", "extincao"])
+		return
+	var c := Contrafogo.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	var ve := OS.has_environment("VER")
+	var conta := func() -> void:
+		print("  %s fogo %.1f espera %.1f passo %d modos %s bichos %.1f %.1f f%d" % [d.global_position, c.frente, c.espera, Missoes.passo[m], c.modos, c.bichos[0].distancia(d.global_position), c.bichos[1].distancia(d.global_position), d.ferimentos])
+	var esperar := func(cond: Callable, s: float) -> bool:
+		for i in int(s * 10):
+			if cond.call():
+				return true
+			if ve and i % 20 == 0:
+				conta.call()
+			await _seg(0.1)
+		return cond.call()
+	# quem ouve o assobio para e vira a tocha, como um jogador faria
+	var defende := func() -> void:
+		for k in 80:
+			var qual := -1
+			for i in 2:
+				if c.bichos[i].visible and c.modos[i] in [Contrafogo.AVISO, Contrafogo.BOTE]:
+					qual = i
+			if qual < 0 or d.morto:
+				return
+			var r := c.bichos[qual].global_position - d.global_position
+			d.cam.yaw = rotate_toward(d.cam.yaw, atan2(-r.x, -r.z), 0.6)
+			await _seg(0.08)
+	var anda := func(pontos: Array, jeito := "", cuida := true) -> bool:
+		var foi := true
+		for q: Vector2 in pontos:
+			foi = false
+			for i in 3000:
+				if cuida and c.modos.any(func(x: int) -> bool: return x in [Contrafogo.AVISO, Contrafogo.BOTE]) and c.bichos[0].visible:
+					_soltar()
+					Input.action_release("correr")
+					await defende.call()
+				var r := q - Vector2(d.global_position.x, d.global_position.z)
+				foi = r.length() < 0.7
+				if foi or d.morto:
+					break
+				if ve and i % 120 == 0:
+					conta.call()
+				d.cam.yaw = atan2(-r.x, -r.y)
+				Input.action_press("frente")
+				if jeito == "corre":
+					Input.action_press("correr")
+				await get_tree().physics_frame
+			if not foi:
+				print("  parou em ", d.global_position, " indo para ", q, " ferimentos ", d.ferimentos)
+				break
+		_soltar()
+		Input.action_release("correr")
+		return foi
+	var no := func(s: int, onde: Vector2) -> void:
+		Missoes.passo[m] = s
+		c.seguro = onde
+		c.renascer()
+		await _seg(0.3)
+	ok("começa sem perigo", Missoes.passo[m] == 1 and not c.em_perigo() and c.frente >= Contrafogo.PASSOU)
+	if como == "regras":
+		for q: Array in [[1, Contrafogo.INICIO], [2, Vector2(0, 74)], [3, Vector2(0, 22)], [4, Vector2(0, -16)], [5, Contrafogo.LONA + Vector2(0.8, 1.6)], [6, Contrafogo.LONA + Vector2(0.4, -1.4)]]:
+			await no.call(q[0], q[1])
+			await _seg(4.0)
+			ok("recomeça no passo %d sem dano e com distância" % q[0], not d.morto and d.ferimentos == 0 and (not c.bichos[0].visible or c.bichos.all(func(b: Vulto) -> bool: return b.distancia(d.global_position) > 6)) and c.distancia_do_fogo() > 8, "%s fogo %.1f" % [d.global_position, c.distancia_do_fogo()])
+		# parado: o fogo passa a linha e ele tenta de novo
+		await no.call(2, Vector2(0, 20))
+		ok("sem as pontas, o fogo passa e recomeça", await esperar.call(func() -> bool: return c.eventos.get("mortes", 0) > 6, 130) and Missoes.passo[m] == 2 and c.frente > 90, "%.1f" % c.frente)
+		# o tempo que sobra andando
+		await no.call(3, Vector2(0, 22))
+		ok("andando dá tempo na segunda linha", (38.0 + 9.0 * 0.56) / Contrafogo.VEL[3] > (28.0 + 30.0) / 1.9 + 3.3 + 15.0)
+		# de costas: ele assobia antes, e pega
+		c.frente = 90.0
+		c._folga = 0.0
+		c.espera = 999.0
+		var viu := [false]
+		var mordeu: bool = await esperar.call(func() -> bool:
+			viu[0] = viu[0] or Contrafogo.AVISO in c.modos
+			var b: Vulto = c.bichos[0] if c.bichos[0].distancia(d.global_position) < c.bichos[1].distancia(d.global_position) else c.bichos[1]
+			if c.modos.max() == Contrafogo.CERCA:
+				d.cam.yaw = 0.0
+			return d.ferimentos > 0, 60)
+		ok("de costas, ele assobia e ataca", mordeu and viu[0])
+		await _seg(1)
+		ok("um só golpe", d.ferimentos == 1, str(d.ferimentos))
+		await no.call(3, Vector2(0, 22))
+		c.espera = 999.0
+		c._folga = 0.0
+		var bom := true
+		for k in 3:
+			c._folga = 0.0
+			bom = bom and await esperar.call(func() -> bool: return Contrafogo.AVISO in c.modos, 30)
+			await _seg(0.4)
+			await defende.call()
+		ok("quem vira a tocha não se fere", bom and d.ferimentos == 0 and c.eventos.get("encarou", 0) >= 3, "%s f%d" % [c.eventos, d.ferimentos])
+		# a lona
+		await no.call(5, Contrafogo.LONA + Vector2(0.8, 1.6))
+		var n: int = c.eventos.get("mortes", 0)
+		ok("fora da lona o fogo mata", await esperar.call(func() -> bool: return d.morto, 25))
+		await no.call(5, Contrafogo.LONA + Vector2(0.8, 1.6))
+		ok("dá para entrar nela", await _segurar(c, c.lona) and c.sob >= 0 and not d.controle)
+		c.renascer()
+		await _seg(0.3)
+		ok("recomeçar tira da lona", c.sob < 0 and d.controle and not c._tenda.visible and c.lona.ativo)
+		c.queue_free()
+		Missoes.zerar()
+		return
+	ok("vai ao carro", await anda.call([Contrafogo.CARRO + Vector2(4.0, 1.2)]), str(d.global_position))
+	ok("lê o plano", await _segurar(c, c.folha_) and Missoes.passo[m] == 2 and c.em_perigo())
+	for i in 3:
+		var ordem: Array = [0, 1, 2]
+		for k: int in ordem:
+			var pt: Vector2 = Contrafogo.PONTAS[i][k]
+			ok("chega à ponta %d da linha %d" % [k + 1, i + 1], await anda.call([pt + Vector2(0.2, -1.2)] if i < 2 or k < 2 else [Vector2(3, -36), pt + Vector2(-0.4, -1.2)], "corre"), "%s fogo %.1f" % [d.global_position, c.frente])
+			await defende.call()
+			var foi := false
+			for vez in 5:
+				if await _segurar(c, c.pontas[i][k].ponto):
+					foi = true
+					break
+				await defende.call()
+			ok("acende", foi and c.pontas[i][k].acesa)
+		ok("a linha %d pega" % (i + 1), Missoes.passo[m] == i + 3 and d.ferimentos < 3, "f%d fogo %.1f" % [d.ferimentos, c.frente])
+	ok("os Deinonychus vieram", c.eventos.get("encarou", 0) >= 2, str(c.eventos))
+	ok("corre para a lona", await anda.call([Contrafogo.LONA + Vector2(0.9, 0.6)], "corre", false), "%s fogo %.1f" % [d.global_position, c.frente])
+	ok("entra debaixo dela", await _segurar(c, c.lona) and c.sob >= 0)
+	await _seg(1)
+	ok("abaixado", d.mov.agachado and d.cam._olhos < 1.2, "%.2f" % d.cam._olhos)
+	ok("o fogo passa", await esperar.call(func() -> bool: return Missoes.passo[m] == 6, 25) and not d.morto and d.controle)
+	await _seg(1)
+	ok("não sobra fogo", c.frente >= Contrafogo.PASSOU and not c.em_perigo())
+	ok("anda no chão preto até o rebanho", await anda.call([Vector2(0, -44), Vector2(2, -62), Contrafogo.OTAVIO + Vector2(-0.6, 1.4)]), str(d.global_position))
+	ok("lê a página", await _segurar(c, c.pagina) and Missoes.passo[m] == 7)
+	var saiu := [false]
+	c.terminou.connect(func() -> void: saiu[0] = true)
+	ok("vai à placa", await anda.call([Vector2(0, -73), Contrafogo.FIM + Vector2(-6.6, 6.8)]), str(d.global_position))
+	ok("e volta à cabana", await _segurar(c, c.fim_) and Missoes.feita(m) and saiu[0])
 	c.queue_free()
 	Missoes.zerar()
 

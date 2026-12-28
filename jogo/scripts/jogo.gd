@@ -3,8 +3,8 @@ extends Node
 
 var ui := Interface.new()
 var cena: Node3D
-var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta), 28 garganta (secundaria, sai da aldeia), 29 patio da cerca, 30 estacao do morro, 31 vale das fendas, 32 passagem da manada (secundarias), 33 centro de visitantes (entre a sirene e o navio), 34 navio (entre o centro de visitantes e o pantano), 35 drenagem (entre o curral e a montanha), 36 mata em chamas (entre o abrigo e o Complexo), 37 lago gelado (secundaria, sai do planalto das antenas)
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 33, 13, 14, 35, 16, 17, 36, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5, 7, 8, 5, 7, 34, 12, 15, 18, 16]
+var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta), 28 garganta (secundaria, sai da aldeia), 29 patio da cerca, 30 estacao do morro, 31 vale das fendas, 32 passagem da manada (secundarias), 33 centro de visitantes (entre a sirene e o navio), 34 navio (entre o centro de visitantes e o pantano), 35 drenagem (entre o curral e a montanha), 36 mata em chamas (entre o abrigo e o Complexo), 37 lago gelado (secundaria, sai do planalto das antenas), 38 vale da brigada (secundaria, sai do abrigo de Lia), 39 ilha das marcas (secundaria, sai do pantano)
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 33, 13, 14, 35, 16, 17, 36, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5, 7, 8, 5, 7, 34, 12, 15, 18, 16, 17, 12]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -201,7 +201,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca, Cercado, Motor, Ultima, Meio, Visitantes, Navio, Cheia, Extincao, Gelo][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca, Cercado, Motor, Ultima, Meio, Visitantes, Navio, Cheia, Extincao, Gelo, Contrafogo, Marcas][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	if Bonde.ONDE.has(qual_cena) and not _demo:
@@ -227,6 +227,16 @@ func abrir() -> void:
 					Ultima.chamar(esta)
 				elif not Missoes.achada("motor") and Missoes.feita("mesa"):
 					Motor.chamar(esta))
+	if Missoes.feita("submerso") and not Missoes.achada(Marcas.MISSAO) and qual_cena in [5, 7, 8, 9, 12, 15, 16, 17]:
+		var onde := cena
+		get_tree().create_timer(45.0, false).timeout.connect(func() -> void:      # depois dos outros chamados
+			if is_instance_valid(onde) and cena == onde and not Missoes.achada(Marcas.MISSAO):
+				Marcas.chamar(onde))
+	if Missoes.feita("extincao") and Missoes.achada(Gelo.MISSAO) and not Missoes.achada(Contrafogo.MISSAO) and qual_cena in [5, 7, 8, 9, 12, 15, 16, 17]:
+		var ali := cena
+		get_tree().create_timer(22.0, false).timeout.connect(func() -> void:
+			if is_instance_valid(ali) and cena == ali and not Missoes.achada(Contrafogo.MISSAO):
+				Contrafogo.chamar(ali))
 	if Missoes.feita("antenas") and not Missoes.achada(Gelo.MISSAO) and qual_cena in [5, 7, 8, 9, 12, 15, 16, 17]:
 		var aqui := cena
 		get_tree().create_timer(22.0, false).timeout.connect(func() -> void:
@@ -312,6 +322,8 @@ func abrir() -> void:
 		35: ui.abrir("", "Galeria 4", "Vazia, os ligeiros descem. Cheia, o grande sobe.", false)
 		36: ui.abrir("", "A Mata em Chamas", "A fumaça esconde você. E tira o seu ar.", false)
 		37: ui.abrir("", "Debaixo do Gelo", "O gelo branco guarda pegadas. O escuro guarda quem parou.", false)
+		38: ui.abrir("", "Terra Queimada", "O fogo não volta onde já queimou.", false)
+		39: ui.abrir("", "O Que Deixou Estas Marcas", "Três batidas. Depois, ela escuta.", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -414,7 +426,7 @@ func _fim() -> void:
 	elif cena is Mata:
 		await ui.escurecer(1.5)
 		Mochila.guardar()                         # a copia leva o que foi guardado, nao o que esta na mao
-		var de: Array = {29: [7, Cercado.ONDE + Vector2(-2.0, 2.4)], 30: [8, Motor.ONDE + Vector2(-1.8, 1.6)], 31: [5, Ultima.ONDE + Vector2(0.6, 2.4)], 32: [7, Meio.ONDE + Vector2(1.6, 1.8)], 37: [16, Gelo.ONDE + Vector2(2.2, 1.6)]}[qual_cena]
+		var de: Array = {29: [7, Cercado.ONDE + Vector2(-2.0, 2.4)], 30: [8, Motor.ONDE + Vector2(-1.8, 1.6)], 31: [5, Ultima.ONDE + Vector2(0.6, 2.4)], 32: [7, Meio.ONDE + Vector2(1.6, 1.8)], 37: [16, Gelo.ONDE + Vector2(2.2, 1.6)], 38: [17, Contrafogo.ONDE + Vector2(1.6, 1.2)], 39: [12, Marcas.ONDE + Vector2(-1.2, -0.8)]}[qual_cena]
 		var la: Dictionary = Missoes.partida if Missoes.partida.get("cena", -1) == de[0] else {"cena": de[0]}
 		la["seguro"] = de[1]
 		la["mochila"] = Mochila.copia()

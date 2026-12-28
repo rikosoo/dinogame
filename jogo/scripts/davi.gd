@@ -15,6 +15,7 @@ signal morreu(regra: String)
 var mov := Locomocao.new()
 var cam: CameraJogador
 var controle := true            # falso durante cenas
+var encolhido := false          # abaixado a forca, mesmo sem controle
 var ferimentos := 0
 var morto := false
 var carregando := false         # um ovo nos bracos: nao corre nem usa os itens
@@ -132,7 +133,7 @@ func _physics_process(dt: float) -> void:
 
 	if Input.is_action_just_pressed("correr"):
 		baixo = false
-	var y := mov.atualizar(dt, d, controle and not carregando and Input.is_action_pressed("correr"), controle and (baixo or Input.is_action_pressed("agachar")), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
+	var y := mov.atualizar(dt, d, controle and not carregando and Input.is_action_pressed("correr"), encolhido or controle and (baixo or Input.is_action_pressed("agachar")), _pular and controle, is_on_floor(), _pode_levantar(), sentido)
 	_pular = false
 	_altura(AGACHADO if mov.agachado else EM_PE)
 	_ferimentos(dt)

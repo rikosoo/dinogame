@@ -76,6 +76,12 @@ func _ready() -> void:
 	if a[1].begins_with("car_"):
 		await _carga(a)
 		return
+	if a[1].begins_with("mrc_"):
+		await _marcas(a)
+		return
+	if a[1].begins_with("ctf_"):
+		await _contrafogo(a)
+		return
 	if a[1].begins_with("gel_"):
 		await _gelo(a)
 		get_tree().quit()
@@ -2460,6 +2466,111 @@ func _navio(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
+
+func _marcas(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	if a[1].begins_with("mrc_x"):
+		Missoes.passo["pantano"] = Missoes.total("pantano")
+		var v := Pantano.new()
+		add_child(v)
+		v.davi.reviver(v._em(Marcas.ONDE + Vector2(-2.6, 0.6), 0.05), 0)
+		v.davi.cam.yaw = -1.7
+		v.davi.cam.pitch = -0.14
+		for i in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + a[1] + ".png")
+		return
+	var c := Marcas.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, onde, olha para, levanta o olhar, onde ela esta, animacao dela]
+		var q: Array = {"mrc_comeco": [1, Vector2(2, 79), Vector2(-3, 66), -0.04, Vector2.INF, ""], "mrc_posto": [1, Marcas.POSTO + Vector2(3.4, 3.0), Marcas.POSTO, -0.02, Vector2.INF, ""], "mrc_pegadas": [2, Vector2(13.5, 39.4), Vector2(15, 36), -0.30, Vector2(17, 22), "Parado"], "mrc_riscos": [2, Vector2(-15.4, 22.0), Vector2(-16, 18), -0.04, Vector2(-20, 8), "Parado"], "mrc_botas": [2, Vector2(15.4, -2.2), Vector2(15, -6), -0.20, Vector2(12, -14), "Parado"],
+			"mrc_perto": [2, Vector2(-2, 26), Vector2(-9, 21), 0.0, Vector2(-6.4, 22.6), "Farejar"], "mrc_leva": [2, Vector2(-14, -23), Vector2(-14, -28), 0.06, Vector2(-14, -26.0), "Farejar"], "mrc_vigia": [3, Marcas.VIGIA + Vector2(0, 0.1), Marcas.RODA, 0.0, Marcas.RODA + Vector2(-1.9, -2.8), "Farejar"], "mrc_pedras": [5, Marcas.RODA + Vector2(-1.0, 6.0), Marcas.RODA, -0.06, Vector2(3, -84), "Parado"]}[n]
+		Missoes.passo[c.missao] = q[0]
+		c.repor()
+		c.davi.reviver(c._em(q[1], 0.05), 0)
+		c.davi.cam.yaw = atan2(-(q[2].x - q[1].x), -(q[2].y - q[1].y))
+		c.davi.cam.pitch = q[3]
+		c.ela.visible = q[4] != Vector2.INF
+		if c.ela.visible:
+			c.ela.colocar(c._em(q[4]), c._em(q[1] if n != "mrc_vigia" else Marcas.RODA + Marcas.QUATRO[1]))
+			c.ela.set_physics_process(false)
+			c.ela.anim.play(q[5])
+		c.modo = Marcas.OUVE if n in ["mrc_perto", "mrc_riscos"] else Marcas.ANDA
+		for i in 40:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
+
+func _contrafogo(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	if a[1].begins_with("ctf_x"):
+		for id: String in ["estrada", "nuvens", "antenas", "abrigo", "extincao"]:
+			Missoes.passo[id] = Missoes.total(id)
+		var v := Abrigo.new()
+		add_child(v)
+		v.davi.reviver(v._em(Contrafogo.ONDE + Vector2(2.4, 3.2), 0.05), 0)
+		v.davi.cam.yaw = atan2(2.4, 3.2)
+		v.davi.cam.pitch = -0.16
+		for i in 30:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + a[1] + ".png")
+		return
+	var c := Contrafogo.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	for n in a[1].split(","):
+		# [passo, onde, olha para, levanta o olhar, z do fogo, linha acesa]
+		var q: Array = {"ctf_comeco": [1, Vector2(1, 90), Vector2(-3, 74), 0.0, 500.0, -1], "ctf_vale": [2, Vector2(1, 60), Vector2(-3, 90), 0.04, 78.0, -1], "ctf_ponta": [2, Vector2(3.2, 30.2), Vector2(1, 32.6), -0.16, 58.0, -1], "ctf_linha": [3, Vector2(4, 20), Vector2(0, 34), 0.02, 52.0, 0], "ctf_garra": [3, Vector2(0, 12), Vector2(-3, 18.5), -0.06, 27.0, -1],
+			"ctf_parede": [4, Vector2(-6, -24), Vector2(2, -8), 0.06, -9.0, -1], "ctf_lona": [5, Vector2(0.2, -21.6), Vector2(-1.5, -25), -0.36, -10.0, 2], "ctf_dentro": [5, Contrafogo.LONA, Contrafogo.LONA + Vector2(5, 0), 0.1, -24.0, -1], "ctf_depois": [6, Vector2(-1, -25), Vector2(-9.5, -31), -0.10, 500.0, -1], "ctf_rebanho": [6, Vector2(1, -63), Contrafogo.OTAVIO + Vector2(-3, -5), -0.02, 500.0, -1], "ctf_otavio": [6, Contrafogo.OTAVIO + Vector2(-1.6, 3.4), Contrafogo.OTAVIO, -0.24, 500.0, -1]}[n]
+		Missoes.passo[c.missao] = q[0]
+		c.repor()
+		c.davi.reviver(c._em(q[1], 0.05), 0)
+		c.davi.cam.yaw = atan2(-(q[2].x - q[1].x), -(q[2].y - q[1].y))
+		c.davi.cam.pitch = q[3]
+		c.frente = q[4]
+		c.espera = 0.0
+		c._forca = 1.0 if q[4] < 400 else 0.0
+		if q[5] >= 0:
+			c.faixas[q[5]].forca = 1.0
+			c.faixas[q[5]].queimada = 0.6
+		for i in 2:
+			c.bichos[i].visible = n == "ctf_garra"
+			c.bichos[i].set_physics_process(false)
+		if n == "ctf_garra":
+			c.bichos[0].colocar(c._em(Vector2(-2.4, 16.8)), c._em(q[1]))
+			c.bichos[1].colocar(c._em(Vector2(1.8, 20.5)), c._em(q[1]))
+			c.bichos[0].anim.play("Alerta")
+		if n == "ctf_dentro":
+			c._cobrir()
+			c._tenda_m.set_shader_parameter("fogo", 1.25)
+			c._tenda_m.set_shader_parameter("vulto", 0.5)
+			c._tenda_z.light_energy = 0.7
+			c.frente = -24.0
+			ui._preto.color.a = 0
+		for i in 40:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
 
 func _gelo(a: PackedStringArray) -> void:
 	Missoes.zerar()

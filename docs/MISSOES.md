@@ -140,10 +140,10 @@ Combinado: mais 5 principais e 3 secundárias, e o jogo fecha. Nomes provisório
 | Principal | O Que a Represa Esconde (*What the Dam Hides*) | Usina hidrelétrica: o barulho das turbinas cobre os passos dele e os dos outros | Antes da montanha | Falta |
 | Principal | Protocolo de Extinção (*Extinction Protocol*) | A mata em chamas, o T. rex e o abrigo do operador, que tem de confirmar que ainda há alguém | Depois de O Abrigo de Lia | Feita |
 | Secundária | Debaixo do Gelo (*Under the Ice*) | Um lago gelado, um rebanho que segue lampiões e o Criolofossauro, que caça por pegadas na neve | Depois de De Onde Vem a Voz, no planalto das antenas | Feita |
-| Secundária | Outra missão no fogo | Mesmo cenário, outro objetivo e outro perigo | A decidir | Falta |
-| Secundária | O Quarto Acampamento (*The Fourth Camp*) | O diário fala de três acampamentos de um pesquisador. Existe mais um | Livre | Falta |
-| Secundária | O Que Deixou Estas Marcas (*What Left These Marks*) | Pegadas, troncos riscados e gravações de um animal que não está no caderno. Só observar | Livre | Falta |
-| Secundária | Um Lugar Para Voltar (*Somewhere to Come Back To*) | Restaurar três postos: abrigo, salvamento e reabastecimento | Livre | Falta |
+| Secundária | Terra Queimada (*Scorched Earth*) | O mesmo fogo, ao contrário: queimar três faixas de capim antes que ele chegue, com dois Deinonychus que só respeitam a tocha de frente. No fim, o fogo passa por cima da lona | Depois de Protocolo de Extinção, no rádio da cabana de Lia | Feita |
+| Secundária | O Quarto Acampamento (*The Fourth Camp*) | O diário fala de três acampamentos de um pesquisador. Existe mais um | Livre | Reserva: as 40 já fecharam |
+| Secundária | O Que Deixou Estas Marcas (*What Left These Marks*) | A primeira secundária do pântano. Um animal que não está no caderno bate três vezes e escuta: quem se mexe a chama. Só observar. As quatro pedras preparam os quatro berços de Três Cartões | Depois de Água Parada, no bote da ilha do leste | Feita |
+| Secundária | Um Lugar Para Voltar (*Somewhere to Come Back To*) | Restaurar três postos: abrigo, salvamento e reabastecimento | Livre | Reserva: as 40 já fecharam |
 
 As outras ideias já existem no jogo: o laboratório (O Laboratório Submerso, Três Cartões), o vale dos gigantes (Amanhecer, No Meio Deles), o território de caça (O Dono da Avenida, Eles Ouvem o Motor), a antena (Acima das Nuvens, De Onde Vem a Voz), o filhote perdido (Água para o Filhote, O Gigante Ferido) e o fotógrafo (O Álbum de Otto).
 
