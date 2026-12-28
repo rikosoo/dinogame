@@ -70,7 +70,7 @@ var _beiras: Array = []
 
 func _ninhos() -> Array:
 	if _beiras.is_empty():
-		_beiras = [[_na_beira(ILHAS[1]), _na_beira(ILHAS[1], 5.0), 1.35, false], [_na_beira(ILHAS[3]), _na_beira(ILHAS[3], 5.0), 1.3, true], [_na_beira(ILHAS[4]), _na_beira(ILHAS[4], 5.0), 1.2, false]]
+		_beiras = [[_na_beira(ILHAS[1]), _na_beira(ILHAS[1], 5.0), 1.6, false], [_na_beira(ILHAS[3]), _na_beira(ILHAS[3], 5.0), 1.5, true], [_na_beira(ILHAS[4]), _na_beira(ILHAS[4], 5.0), 1.5, false]]
 	return _beiras
 
 func _tem_cobra(p: Vector2) -> bool:

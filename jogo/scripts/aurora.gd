@@ -36,6 +36,7 @@ var feitas := 0                                      # um bit por chapa
 var reveladas := 0
 var par := 0                                         # ate que par de olhos ele ja chegou
 var _pressa := 0.0
+var _t_falso := 0.0
 var _atras := false
 var _porta: Node3D
 var _sol: DirectionalLight3D
@@ -109,6 +110,7 @@ func _ready() -> void:
 	rex.dados.regra = REGRA
 	for x: Array in moitas:                          # o capim alto e abrigo: ele chega ate a beira e desiste
 		rex.longe_de.append([x[0], x[1] + 1.6])
+	rex.desviar = _por_fora
 	_olhos.append(_olho_proprio(rex, "olho_gelo"))
 	_duble = Kit.modelo("Davi")
 	add_child(_duble)
@@ -119,6 +121,17 @@ func _ready() -> void:
 	_comecou()
 
 # ---------- montagem ----------
+
+## Ele da a volta nas moitas.
+func _por_fora(p: Vector3, raio: float) -> Vector3:
+	for x: Array in moitas:
+		var d := Vector2(p.x, p.z) - (x[0] as Vector2)
+		var falta: float = x[1] + 0.9 - d.length()
+		if falta > 0:
+			var n := d.normalized() if d.length() > 0.01 else Vector2.RIGHT
+			d = n * minf(falta, 0.4) + n.orthogonal() * 0.02
+			p += Vector3(d.x, 0, d.y)
+	return desviar(p, raio)
 
 func _ceu() -> void:
 	_ceu_m = ShaderMaterial.new()
@@ -244,27 +257,27 @@ func _cupula() -> void:
 			var r := RAIO * cos(e)
 			l._bloco(g, Vector3(cos(a) * r, 2.30 + sin(e) * 2.7, sin(a) * r), Vector3(0.08, [1.30, 1.42, 1.50, 1.62][j], 2.0 * r * tan(PI / 12.0) + 0.16), lata, false, Vector3(0, -a, e - 0.12 * j))
 	l._roda(g, Vector3(0, 0.0, 0), RAIO + 0.15, 0.10, Sala.velho("concreto"))
-	l._bloco(g, Vector3(1.5, 0.80, 1.2), Vector3(1.9, 0.08, 0.9), mad, true, Vector3(0, 0.6, 0))
-	for q: Vector3 in [Vector3(0.9, 0.4, 1.9), Vector3(2.2, 0.4, 0.6)]:
+	l._bloco(g, Vector3(0, 0.80, -1.80), Vector3(2.3, 0.08, 0.7), mad)
+	for q: Vector3 in [Vector3(-1.05, 0.4, -1.8), Vector3(1.05, 0.4, -1.8)]:
 		l._bloco(g, q, Vector3(0.08, 0.8, 0.08), mad, false)
 	for k in 3:                                      # as bacias
-		l._bloco(g, Vector3(1.05 + k * 0.46, 0.87, 1.5 - k * 0.31), Vector3(0.36, 0.06, 0.28), Navio._lata([Color(0.5, 0.5, 0.46), Color(0.30, 0.20, 0.16), Color(0.2, 0.24, 0.3)][k]), false, Vector3(0, 0.6, 0))
-	l._bloco(g, Vector3(0.0, 1.95, -2.55), Vector3(3.6, 0.012, 0.012), l._cor(Color(0.3, 0.28, 0.22)), false)       # o varal das chapas
+		l._bloco(g, Vector3(-0.85 + k * 0.52, 0.87, -1.78), Vector3(0.42, 0.06, 0.34), Navio._lata([Color(0.5, 0.5, 0.46), Color(0.30, 0.20, 0.16), Color(0.2, 0.24, 0.3)][k]), false)
+	l._bloco(g, Vector3(0.0, 2.14, -2.45), Vector3(4.2, 0.012, 0.012), l._cor(Color(0.3, 0.28, 0.22)), false)       # o varal das chapas
 	for k in 3:
 		var q := QuadMesh.new()
-		q.size = Vector2(0.96, 0.64)
+		q.size = Vector2(1.26, 0.84)
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.01, 0.012, 0.012)
-		m.roughness = 0.2
+		m.roughness = 0.75
 		m.emission_enabled = true
 		m.emission = Color.BLACK
 		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 		_papeis.append(m)
-		l._malha(g, q, Vector3((k - 1) * 1.10, 1.58, -2.50), m)
-		l._bloco(g, Vector3((k - 1) * 1.10, 1.92, -2.54), Vector3(0.05, 0.09, 0.03), mad, false)
+		l._malha(g, q, Vector3((k - 1) * 1.32, 1.66, -2.40), m)
+		l._bloco(g, Vector3((k - 1) * 1.32, 2.11, -2.44), Vector3(0.05, 0.09, 0.03), mad, false)
 	_lampada = l._luz(g, Vector3(0.2, 2.3, -0.4), Color(1.0, 0.12, 0.06), 1.5, 7.0)
 	l._bola(g, Vector3(0.2, 2.42, -0.4), 0.07, l._cor(Color(1.0, 0.10, 0.05), 3.0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	caderno = _papel(g, Vector3(1.9, 0.86, 0.75), "Ler o caderno de Ivo", "Caderno de Ivo", ["“Aqui o céu acende. Dezessete segundos de luz, doze de escuro. As antenas do planalto fazem isso com ele.”", "“As pequenas têm olhos para noites que duram meses. O grande também. Mas ele só caça com o céu aceso. Quando apaga, ele para e olha para cima.”", "“Faltam três chapas. Abra o obturador com o céu aceso e saia de perto. O capim serve. Se o bando olhar todo para um lado, é de lá que ele vem.”", "“Ontem contei nove pares de olhos no escuro. Hoje, dez. O décimo fica mais alto. E não pisca.”"], func() -> void:
+	caderno = _papel(g, Vector3(0.88, 0.86, -1.72), "Ler o caderno de Ivo", "Caderno de Ivo", ["“Aqui o céu acende. Dezessete segundos de luz, doze de escuro. As antenas do planalto fazem isso com ele.”", "“As pequenas têm olhos para noites que duram meses. O grande também. Mas ele só caça com o céu aceso. Quando apaga, ele para e olha para cima.”", "“Faltam três chapas. Abra o obturador com o céu aceso e saia de perto. O capim serve. Se o bando olhar todo para um lado, é de lá que ele vem.”", "“Ontem contei nove pares de olhos no escuro. Hoje, dez. O décimo fica mais alto. E não pisca.”"], func() -> void:
 		if Missoes.avancar(MISSAO, 1):
 			abrigar(CUPULA + Vector2(-5.0, 0))
 			ciclo = ACESO - 3.0
@@ -272,7 +285,7 @@ func _cupula() -> void:
 			rex.acordar(davi.global_position)
 			acertar()
 			legenda.emit("Três máquinas esperam na mata. Ande quando o céu apagar.", 5.0))
-	revelar = l._ponto(g, Vector3(1.4, 0.95, 1.2), "Segure para revelar a chapa", 2.2, 2.4)
+	revelar = l._ponto(g, Vector3(-0.2, 0.95, -1.7), "Segure para revelar a chapa", 2.2, 2.4)
 	revelar.usado.connect(_revelar)
 	_porta = Node3D.new()
 	g.add_child(_porta)
@@ -371,9 +384,9 @@ func alvo(id: String) -> Vector2:
 	if id != MISSAO:
 		return Vector2.INF
 	match passo():
-		1: return CUPULA + Vector2(1.4, 0.7)
+		1: return CUPULA + Vector2(0.88, -1.7)
 		2: return CHAPAS[_proxima()]
-		4: return CUPULA + Vector2(1.4, 1.2)
+		4: return CUPULA + Vector2(-0.2, -1.7)
 		5: return INICIO + Vector2(-3.4, 4.6)
 	return Vector2.INF                               # no escuro nao ha seta: so os olhos
 
@@ -546,12 +559,10 @@ func _apagar_tudo() -> void:
 		v.ir(_em(OLHOS[mini(i, OLHOS.size() - 1)] + Vector2(1.3 if i % 2 else -1.3, 0.4)), 4.2)
 	acertar()
 	legenda.emit("O céu apagou de vez. Não acenda nada. Siga os olhos que piscam.", 6.0)
-	var esta := _cena
-	await _esperar(3.0)
-	if esta == _cena and is_inside_tree() and passo() == 3:
-		_por_falso()
+	_t_falso = 3.0
 
 func _por_falso() -> void:
+	_t_falso = 0.0
 	rex.recolher()
 	rex.colocar(_em(FALSO), _em(CHAPAS[2]))
 	rex.visible = true
@@ -573,11 +584,15 @@ func _seguir_olhos(dt: float, p: Vector3) -> void:
 			rex.visible = true
 			rex.colocar(_em(OLHOS[0]), p)
 			_dizer("passos", "Passos atrás de você. Quando você para, eles param.", 5.0)
+	if _t_falso > 0:
+		_t_falso -= dt
+		if _t_falso <= 0:
+			_por_falso()
 	for v in bando:                                  # paradas, viram-se para quem vem
 		if v.destino == Vector3.INF:
 			var g := p - v.global_position
 			v.rotation.y = rotate_toward(v.rotation.y, atan2(-g.x, -g.z), dt * 5.0)
-	if rex.ativo:
+	if rex.ativo or not rex.visible:                 # enquanto nao aparece, nao conta
 		return
 	if rex.destino == Vector3.INF:
 		var o := p - rex.global_position
@@ -634,7 +649,7 @@ func _fotografar() -> void:
 	var meu: Vector2 = CHAPAS[2] + Vector2(0.4, -4.4)
 	_duble.visible = true
 	_duble.position = _em(meu)
-	_duble.rotation.y = 0.0
+	_duble.rotation.y = PI
 	var a: AnimationPlayer = _duble.find_children("*", "AnimationPlayer", true, false)[0]
 	a.play("Parado")
 	rex.colocar(_em(CHAPAS[2] + Vector2(1.6, -8.6)), _em(meu))
@@ -673,7 +688,7 @@ func _fotografar() -> void:
 
 func _mostrar(k: int, quanto: float) -> void:
 	_papeis[k].albedo_color = Color(0.01, 0.012, 0.012).lerp(Color(0.35, 0.36, 0.33), quanto)
-	_papeis[k].emission = Color(0.85, 0.95, 0.85) * 1.6 * quanto
+	_papeis[k].emission = Color(0.85, 0.95, 0.85) * 1.0 * quanto
 	_papeis[k].emission_energy_multiplier = 1.0
 
 func _revelar() -> void:

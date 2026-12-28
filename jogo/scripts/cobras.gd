@@ -5,7 +5,7 @@ extends Node3D
 
 enum {ENROLADA, AVISO, FOGE, LONGE}
 ## As do lago da floresta: [onde dorme, para onde foge, tamanho, guarda ovos]
-const LAGO := [[Vector2(26.6, -21.6), Vector2(19, -26), 1.0, false], [Vector2(0.6, -16.8), Vector2(6, -23), 0.9, true], [Vector2(-21.4, -27.6), Vector2(-12, -27), 1.1, false], [Vector2(19.0, -36.8), Vector2(12, -30), 0.95, false]]
+const LAGO := [[Vector2(26.6, -21.6), Vector2(19, -26), 1.3, false], [Vector2(0.6, -16.8), Vector2(6, -23), 1.2, true], [Vector2(-21.4, -27.6), Vector2(-12, -27), 1.4, false], [Vector2(19.0, -36.8), Vector2(12, -30), 1.25, false]]
 const VE := 5.2
 const PERTO := 2.0
 const SOME := 62.0
@@ -39,8 +39,8 @@ static func criar(cena: Node3D, nivel: float, lista: Array) -> Cobras:
 			g.position = Vector3(q[0].x, n._chao(q[0].x, q[0].y) + 0.02, q[0].y)
 			for k in 5:
 				var o := Kit.modelo("Ovo")
-				o.scale = Vector3.ONE * 0.55
-				o.position = Vector3(cos(k * 1.35) * 0.13 * float(k > 0), 0.05, sin(k * 1.35) * 0.13 * float(k > 0))
+				o.scale = Vector3.ONE * 0.5
+				o.position = Vector3(cos(k * 1.35) * 0.19 * float(k > 0), 0.05, sin(k * 1.35) * 0.19 * float(k > 0))
 				o.rotation = Vector3(1.2, k * 1.7, 0.3)
 				g.add_child(o)
 		n.todas.append({"v": v, "casa": q[0], "refugio": q[1], "ovos": q[3], "modo": ENROLADA, "t": 0.0, "bote": false})

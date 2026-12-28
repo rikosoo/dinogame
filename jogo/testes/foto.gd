@@ -2500,9 +2500,9 @@ func _cobras(a: PackedStringArray) -> void:
 			c.fauna.ligados = false
 		else:
 			var q: Dictionary = c.cobras.todas[1 if n == "cob_ninho" else 0]
-			var p: Vector2 = q.casa + (q.casa - q.refugio).normalized().rotated(0.7) * (2.7 if n == "cob_ninho" else 3.6)
+			var p: Vector2 = q.casa + (q.casa - q.refugio).normalized().rotated(0.7) * (2.4 if n == "cob_ninho" else 2.6)
 			d.reviver(Vector3(p.x, c.altura(p.x, p.y) + 0.05, p.y), atan2(p.x - q.casa.x, p.y - q.casa.y))
-			d.cam.pitch = -0.38
+			d.cam.pitch = -0.42
 			if n != "cob_ninho":
 				await get_tree().create_timer(1.0).timeout
 			else:
@@ -2529,10 +2529,10 @@ func _aurora(a: PackedStringArray) -> void:
 	for n in a[1].split(","):
 		# [passo, onde, olha para, levanta o olhar, ele, brilho, bando]
 		var q: Array = {"aur_comeco": [1, Vector2(1, 80), Vector2(4, 62), 0.16, Vector2.INF, 0.9, Vector2(-2, 70)], "aur_cupula": [1, Vector2(2.4, 72), Aurora.CUPULA, 0.10, Vector2.INF, 1.0, Vector2(3, 58)],
-			"aur_dentro": [1, Aurora.CUPULA + Vector2(-2.4, 0.2), Aurora.CUPULA + Vector2(1.6, 0.4), -0.08, Vector2.INF, 0.9, Vector2(3, 58)], "aur_maquina": [2, Vector2(-14.6, 35.4), Vector2(-17, 28), 0.06, Vector2(-13, 20), 1.0, Vector2(-20, 24)],
+			"aur_dentro": [1, Aurora.CUPULA + Vector2(-2.4, 0.2), Aurora.CUPULA + Vector2(0.4, -1.6), -0.08, Vector2.INF, 0.9, Vector2(3, 58)], "aur_maquina": [2, Vector2(-14.6, 35.4), Vector2(-17, 28), 0.06, Vector2(-13, 20), 1.0, Vector2(-20, 24)],
 			"aur_bando": [2, Vector2(9, 21), Vector2(12, 12), -0.04, Vector2(20, -4), 1.0, Vector2(11, 14)], "aur_lago": [2, Vector2(1, -33), Vector2(3, -46), 0.10, Vector2(-9, -38), 1.0, Vector2(8, -34)],
 			"aur_escuro": [3, Vector2(-8, -27), Vector2(-24, -21), 0.02, Vector2(4, -15), 0.0, Vector2.INF], "aur_dez": [3, Vector2(-37, 12), Vector2(-33, 30), 0.03, Vector2(-34, 38), 0.0, Vector2.INF],
-			"aur_chapas": [4, Aurora.CUPULA + Vector2(0.5, 0.9), Aurora.CUPULA + Vector2(0.4, -2.5), 0.02, Vector2.INF, 0.9, Vector2.INF], "aur_fim": [5, Vector2(4.0, 64), Vector2(-16, 46), 0.10, Vector2(-9, 53), 1.0, Vector2(-3, 57)]}[n]
+			"aur_chapas": [4, Aurora.CUPULA + Vector2(0.3, -0.35), Aurora.CUPULA + Vector2(0.3, -2.5), 0.06, Vector2.INF, 0.9, Vector2.INF], "aur_fim": [5, Vector2(4.0, 64), Vector2(-16, 46), 0.10, Vector2(-9, 53), 1.0, Vector2(-3, 57)]}[n]
 		Missoes.passo[c.missao] = q[0]
 		c.repor()
 		c.brilho = q[5]

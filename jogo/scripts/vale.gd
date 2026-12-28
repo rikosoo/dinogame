@@ -174,7 +174,7 @@ var _beiras: Array = []
 ## Onde dormem as cobras, na margem do rio.
 func _ninhos() -> Array:
 	if _beiras.is_empty():
-		for q: Array in [[-12.0, 1.1, false], [-74.0, 1.0, true], [22.0, 0.95, false]]:
+		for q: Array in [[-12.0, 1.35, false], [-74.0, 1.25, true], [22.0, 1.2, false]]:
 			var x := rio(q[0]) + 3.0
 			while altura(x, q[0]) < AGUA + 0.12:
 				x += 0.25

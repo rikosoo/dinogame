@@ -11135,7 +11135,7 @@ func aurora() -> void:
 				else:
 					Input.action_release("agachar")
 				var r := alvo - Vector2(d.global_position.x, d.global_position.z)
-				if ve and i % 200 == 0:
+				if ve and i % 40 == 0:
 					conta.call()
 				if para:
 					Input.action_release("frente")
@@ -11163,7 +11163,7 @@ func aurora() -> void:
 		c.queue_free()
 		Missoes.zerar()
 		return
-	ok("entra na cúpula", await anda.call([Vector2(1, 66), Vector2(3.6, 64), Aurora.CUPULA + Vector2(1.0, -0.4)]), str(d.global_position))
+	ok("entra na cúpula", await anda.call([Vector2(1, 66), Vector2(3.6, 64), Aurora.CUPULA + Vector2(0.4, 0.0)]), str(d.global_position))
 	ok("lê o caderno", await _segurar(c, c.caderno) and Missoes.passo[m] == 2 and c.quantas() == 0)
 	await anda.call([Aurora.CUPULA + Vector2(-2.0, 0), Vector2(3.0, 64)], false)
 	var ida := [[Vector2(0, 58), Vector2(-15.2, 32.9)], [Vector2(-8, 26), Vector2(8, 15), Vector2(16.2, 8.9)], [Vector2(12, -2), Vector2(6, -16), Vector2(-2.6, -27.0)]]
@@ -11186,7 +11186,7 @@ func aurora() -> void:
 				await _seg(0.3)
 		ok("chapa %d gravada" % (k + 1), foi, str(d.global_position))
 	ok("o céu apaga de vez", Missoes.passo[m] == 3 and await esperar.call(func() -> bool: return c.brilho < 0.02, 6))
-	ok("o par que não pisca fica no caminho de ida", await esperar.call(func() -> bool: return c.rex.visible, 6) and c.rex.distancia(c._em(Aurora.FALSO)) < 1.0 and not c.rex.ativo)
+	ok("o par que não pisca fica no caminho de ida", await esperar.call(func() -> bool: return c.rex.visible, 6) and c.rex.distancia(c._em(Aurora.FALSO)) < 1.0 and not c.rex.ativo, "%s ativo %s visível %s passo %d jogador %s" % [c.rex.global_position, c.rex.ativo, c.rex.visible, Missoes.passo[m], d.global_position])
 	var fora: Array = Aurora.OLHOS.duplicate()
 	fora.append_array([Vector2(3.4, 64), Aurora.CUPULA + Vector2(-1.0, 0)])
 	ok("segue os olhos até a cúpula", await anda.call(fora) and await esperar.call(func() -> bool: return Missoes.passo[m] == 4, 4), str(d.global_position))
