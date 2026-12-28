@@ -2,7 +2,7 @@ class_name Viagem
 extends RefCounted
 ## Para onde ja da para voltar: os lugares do mundo, os pontos de cada um e ate onde a historia chegou.
 
-const NOMES := ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia", "Antes do Silêncio", "Não Apague as Luzes", "A Última Migração", "Escola do Vale", "A Estrada Velha", "A Garganta", "O Pátio da Cerca", "Estação do Morro", "O Vale das Fendas"]
+const NOMES := ["Floresta dos Sussurros", "Vale dos Gigantes", "", "", "", "Aldeia do Rio", "A Cerca", "A Estrada Reta", "Cidade Abandonada", "O Centro", "Central Telefônica", "A Sirene", "Pântano dos Esquecidos", "O Laboratório Submerso", "A Porta de Dentro", "Acima das Nuvens", "De Onde Vem a Voz", "O Abrigo de Lia", "Três Cartões", "A Voz de Davi", "A Travessia", "Silêncio", "O Abrigo de Lia", "Antes do Silêncio", "Não Apague as Luzes", "A Última Migração", "Escola do Vale", "A Estrada Velha", "A Garganta", "O Pátio da Cerca", "Estação do Morro", "O Vale das Fendas", "A Passagem da Manada"]
 const ORDEM := [0, 1, 5, 7, 8, 23, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22]          # do comeco ao fim
 const PAGINAS := [0, 5, 7, 8, 9, 11, 12, 15, 16, 17]                  # os lugares abertos, que tem folha no mapa
 ## A missao que leva a cada cena: achada, ele ja esteve la.

@@ -130,7 +130,9 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **O Ninho Vazio** (secundária): placa CHOCADEIRA perto do portão da aldeia, depois de cuidar de Caio. O ovo esfria nos braços e o vapor das fendas o aquece. Chegue agachado ao ninho quando o Tricerátopo estiver comendo e fique parado depois. Prêmio: o troféu Crista Branca e um filhote na aldeia.
 
-Testes das três: `mata cercado`, `mata motor`, `mata especie`, `mata ruim1` a `ruim3`, `mata jogo1` a `jogo3`. Fotos: `mat_...`.
+**No Meio Deles** (secundária): pegadas a oeste, no começo da Estrada Reta, depois de passar por ela. Leia a folha de Olga na cabana e entre no meio dos Brachiosaurus: a manada só anda com você dentro. Quem se afasta uns segundos é caçado por um de dois Carnotauros, e quem anda embaixo das patas se machuca. Na metade, o filhote prende a perna num cabo: solte três voltas e, a cada investida, ponha o filhote entre você e o Carnotauro. Ir embora também é possível, e ele não chega. Prêmio: o troféu Um Deles e a manada pastando ao lado da estrada, onde o Carnotauro não entra. Testes: `mata meio`, `mata abandona`, `mata ruim4`, `mata jogo4`. Fotos: `mat_d_...`.
+
+Testes das três anteriores: `mata cercado`, `mata motor`, `mata especie`, `mata ruim1` a `ruim3`, `mata jogo1` a `jogo3`. Fotos: `mat_...`.
 
 **A Última Migração** (secundária): Íris está numa barraca perto do Mirante Velho e conta os animais há onze anos. Pegue a câmera, desça ao vale e ache três postos, fotografe três espécies e identifique três pegadas, em qualquer ordem (as anotações do primeiro posto ensinam a ler o chão). Passe agachado pelo capim alto do Carnotauro e suba antes do pôr do sol. Lá em cima não há tarefa, relógio nem perigo: a névoa abre, 38 animais atravessam o vale e, parado, a tela fica limpa. Fique o quanto quiser; dá para voltar depois. O caderno de Íris marca no mapa onde cada animal costuma estar. Testes: `migracao`, `migracao barraca` e `migracao jogo`.
 

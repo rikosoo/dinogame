@@ -1727,10 +1727,13 @@ func _mata(a: PackedStringArray) -> void:
 			Missoes.passo[id] = Missoes.total(id)
 		if a[1] == "mat_x_filhote":
 			Missoes.passo["especie"] = Missoes.total("especie")
-		var v: Regiao = Planicie.new() if a[1] == "mat_x_cerca" else Cidade.new() if a[1] == "mat_x_radio" else Aldeia.new()
+		if a[1] == "mat_x_manada":
+			Missoes.passo["meio"] = Missoes.total("meio")
+			Missoes.cria = "salva"
+		var v: Regiao = Planicie.new() if a[1] in ["mat_x_cerca", "mat_x_pegadas", "mat_x_manada"] else Cidade.new() if a[1] == "mat_x_radio" else Aldeia.new()
 		add_child(v)
-		var e: Vector2 = {"mat_x_cerca": Cercado.ONDE, "mat_x_radio": Motor.ONDE, "mat_x_chocadeira": Ultima.ONDE, "mat_x_filhote": Ultima.ONDE}[a[1]]
-		var o := e + (Vector2(-4.5, 3.5) if a[1] == "mat_x_radio" else Vector2(-0.5, 6.5))
+		var e: Vector2 = {"mat_x_cerca": Cercado.ONDE, "mat_x_pegadas": Meio.ONDE, "mat_x_manada": Meio.ONDE + Vector2(-14, 4), "mat_x_radio": Motor.ONDE, "mat_x_chocadeira": Ultima.ONDE, "mat_x_filhote": Ultima.ONDE}[a[1]]
+		var o := e + (Vector2(-4.5, 3.5) if a[1] == "mat_x_radio" else Vector2(15, 9) if a[1] == "mat_x_manada" else Vector2(-0.5, 6.5))
 		v.davi.reviver(v._em(o, 0.05), atan2(-(e.x - o.x), -(e.y - o.y)))
 		for i in 30:
 			await get_tree().process_frame
@@ -1738,7 +1741,7 @@ func _mata(a: PackedStringArray) -> void:
 		get_viewport().get_texture().get_image().save_png(a[0] + "/" + a[1] + ".png")
 		get_tree().quit()
 		return
-	var c: Mata = Cercado.new() if a[1].begins_with("mat_c") else Motor.new() if a[1].begins_with("mat_m") else Ultima.new()
+	var c: Mata = Cercado.new() if a[1].begins_with("mat_c") else Motor.new() if a[1].begins_with("mat_m") else Meio.new() if a[1].begins_with("mat_d") else Ultima.new()
 	add_child(c)
 	c.qualidade(2)
 	var ui := Interface.new()
@@ -1752,12 +1755,32 @@ func _mata(a: PackedStringArray) -> void:
 		# [passo, onde, olha para, levanta o olhar]
 		var q: Array = {"mat_c_rombo": [1, Vector2(1, 15), Cercado.ROMBO, 0.08], "mat_c_rex": [3, Vector2(-23, 3.4), Vector2(-9, 5), 0.10], "mat_c_abrigo": [5, Cercado.ABRIGO + Vector2(-0.4, 0.9), Vector2(0, 0), -0.03], "mat_c_grade": [6, Vector2(2.5, 7.5), Vector2(1, -5), 0.12],
 			"mat_m_torre": [1, Vector2(4, -8), Motor.CABANA, 0.10], "mat_m_corpo": [2, Motor.FUSIVEIS[0] + Vector2(2.4, 2.4), Motor.FUSIVEIS[0], -0.22], "mat_m_janela": [5, Motor.CABANA + Vector2(0.4, 0.2), Motor.CABANA + Vector2(3, 0), 0.0], "mat_m_motor": [4, Motor.GERADOR + Vector2(3, 8), Motor.GERADOR, 0.0],
+			"mat_d_casa": [1, Meio.CASA + Vector2(1.2, 1.4), Meio.CASA, -0.05], "mat_d_entra": [2, Vector2(3, 86), Vector2(2, 74), 0.16], "mat_d_meio": [4, Vector2.ZERO, Vector2.ZERO, 0.20], "mat_d_cabo": [4, Vector2.ZERO, Vector2.ZERO, 0.0], "mat_d_olga": [5, Meio.PEDRAS + Vector2(1.3, 2.0), Meio.PEDRAS + Vector2(0, -0.3), -0.2], "mat_d_pedras": [5, Meio.PEDRAS + Vector2(1.5, 6.5), Meio.PEDRAS, 0.10],
 			"mat_e_ovo": [2, Ultima.LAB + Vector2(0.7, 1.7), Ultima.LAB + Vector2(0, -1.2), -0.12], "mat_e_fenda": [3, Vector2(-7, 42), Ultima.FENDAS[0], 0.0], "mat_e_ninho": [3, Vector2(5, -33), Ultima.NINHO, 0.02], "mat_e_nasce": [6, Ultima.NINHO + Vector2(-1.2, 4.6), Ultima.NINHO + Vector2(0.6, 0.5), -0.10]}[n]
 		Missoes.passo[c.missao] = q[0]
 		c.repor()
 		c.davi.reviver(c._em(q[1], 0.05), 0)
 		c.davi.cam.yaw = atan2(-(q[2].x - q[1].x), -(q[2].y - q[1].y))
 		c.davi.cam.pitch = q[3]
+		if n in ["mat_d_meio", "mat_d_cabo"]:
+			if n == "mat_d_cabo":
+				Missoes.cria = ""
+				c.s = Meio.CABO
+				for b in 5:
+					c.bichos[b].colocar(c._em(c._lugar(b)), c._em(c._lugar(b) + c._rumo(c.s) * 6))
+				c._prender()
+				c.carnos[0].colocar(c.bichos[4].global_position + Vector3(-7, 0, -6), c.bichos[4].global_position)
+				c.carnos[0].agir("Alerta")
+			var r: Vector2 = c._rumo(c.s)
+			var o: Vector2 = c._curva.sample_baked(c.s) - r * (10.0 if n == "mat_d_cabo" else 7.0)
+			var olha: Vector2 = c._curva.sample_baked(c.s) + r * 4.0
+			if n == "mat_d_cabo":
+				olha = Vector2(c.bichos[4].global_position.x - 1.5, c.bichos[4].global_position.z)
+			c.davi.reviver(c._em(o, 0.05), 0)
+			c.davi.cam.yaw = atan2(-(olha.x - o.x), -(olha.y - o.y))
+			c.davi.cam.pitch = q[3]
+			for b in 4:
+				c.bichos[b].anim.play("Andar")
 		if n == "mat_c_rex":
 			for l: Array in c._luzes[-1.0]:
 				l[0].light_energy = 2.4

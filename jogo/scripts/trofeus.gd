@@ -11,6 +11,7 @@ const LISTA := {
 	"finais": ["Três Silêncios", "Veja os três finais."],
 	"fugas": ["Quem Sabe Escapa", "Aprenda a escapar dos cinco caçadores."],
 	"crista": ["Crista Branca", "Leve o último ovo até o ninho."],
+	"manada": ["Um Deles", "Atravesse o vale no meio da manada."],
 	"platina": ["Platina", "Consiga todos os outros troféus."],
 }
 const LICOES := ["l_luz", "l_pedra", "l_parado", "l_agua", "l_lado"]
@@ -30,6 +31,7 @@ static func conta(id: String) -> Array:
 		"lugares": return [Mundo.LUGARES.keys().filter(func(l: String) -> bool: return conhece(l)).size(), Mundo.LUGARES.size()]
 		"finais": return [Missoes.finais.size(), Missoes.FINAIS.size()]
 		"fugas": return _feitas(LICOES)
+		"manada": return _feitas(["meio"])
 		"crista": return _feitas(["especie"])
 	var outros := LISTA.keys().filter(func(t: String) -> bool: return t != "platina")
 	return [outros.filter(tem).size(), outros.size()]

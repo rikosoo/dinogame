@@ -146,6 +146,7 @@ Regra: cada uma tem pessoa, escolha e consequência, e acrescenta algo à histó
 | O Lado Dela (feita) | Religar uma cerca com o T. rex solto e trancá-lo com a sineta da comida | Ao acender as luzes, ela já estava do lado de Davi |
 | Eles Ouvem o Motor (feita) | Três fusíveis, um gerador que chama os Deinonychus e uma fita para ouvir até o fim | O barulho que matou a equipe é o que deixa Davi sair vivo |
 | O Ninho Vazio (feita) | Levar um ovo que esfria, de fenda em fenda, até um ninho guardado | O guardião não é predador, e o ninho estava vazio havia anos |
+| No Meio Deles (feita) | Atravessar um vale de noite no meio de uma manada de Brachiosaurus, com Carnotauros nas bordas | Os animais param toda noite nas pedras onde Olga morreu. Dá para salvar o filhote ou deixá-lo para trás |
 | Carga Viva (feita) | Davi dirige à noite com um filhote de T. rex no baú e a mãe no retrovisor | A Gênesis usava filhotes de isca; um motorista desistiu no meio do caminho e abriu a porta |
 | Ninguém Cortou o Bolo (feita) | Uma casa com a mesa posta. A família fugiu no meio da festa | A evacuação foi avisada por telefone, por Lia |
 | Não Responda (feita) | Uma transmissão pede ajuda e leva a um lugar vazio | Primeira pista da Imitadora |

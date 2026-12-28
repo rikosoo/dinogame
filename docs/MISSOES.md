@@ -121,4 +121,5 @@ A cerca, a aldeia e a planície ligam uma região à outra.
 ## As três da mata (feitas)
 - **O Lado Dela**: a cerca rompida. O primeiro painel acende as luzes e mostra que ela estava do lado de Davi. O painel não a prende: é a sineta da comida que a chama para dentro. Libera o atalho para a cidade.
 - **Eles Ouvem o Motor**: o sinal perdido. O gerador que matou a equipe de Heitor vira a rota de fuga: enquanto ele ronca, os Deinonychus não ouvem mais nada. O mapa dele marca as tarefas da floresta que faltavam.
+- **No Meio Deles**: o abrigo anda. Olga contava a manada para a Gênesis e se escondia nela; `Missoes.cria` guarda se o filhote chegou.
 - **O Ninho Vazio**: o último ovo. Diferente de O Ovo Perdido, aqui o inimigo é o frio: o ovo só vive perto do vapor. O Tricerátopo guardava um ninho vazio, de uma espécie que não é a dele.

@@ -104,13 +104,13 @@ func _resumo(f: Font) -> void:
 		var platina := id == "platina"
 		var cor := (Color(0.30, 0.42, 0.52) if platina else Color(0.62, 0.40, 0.08)) if tem else Color(TINTA, 0.28)
 		if platina:
-			draw_rect(Rect2(38, y - 24, 488, 56), Color(0.30, 0.42, 0.52, 0.16))
+			draw_rect(Rect2(38, y - 22, 488, 50), Color(0.30, 0.42, 0.52, 0.16))
 		_taca(Vector2(64, y + 2), cor, 1.25 if platina else 1.0)
 		draw_string(f, Vector2(94, y), tr(Trofeus.LISTA[id][0]), HORIZONTAL_ALIGNMENT_LEFT, 340, 19, TINTA if tem else Color(TINTA, 0.65))
 		draw_string(f, Vector2(94, y + 19), tr(Trofeus.LISTA[id][1]), HORIZONTAL_ALIGNMENT_LEFT, 420, 14, Color(TINTA, 0.6))
 		var c := Trofeus.conta(id)
 		draw_string(f, Vector2(420, y), "%d/%d" % c, HORIZONTAL_ALIGNMENT_RIGHT, 98, 15, cor if tem else Color(TINTA, 0.55))
-		y += 56
+		y += 48
 	draw_string(f, Vector2(-510, 268), Idioma.t("{A} / {D} vira a página: os animais vêm a seguir      Tab fecha"), HORIZONTAL_ALIGNMENT_LEFT, 480, 14, Color(TINTA, 0.6))
 
 func _taca(c: Vector2, cor: Color, e: float) -> void:

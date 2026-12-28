@@ -1007,7 +1007,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -8603,7 +8603,7 @@ func mata() -> void:
 	if como.begins_with("jogo"):
 		for id: String in ["cerca", "principal", "iara", "amanhecer", "caio", "estrada", "mesa"]:
 			Missoes.passo[id] = Missoes.total(id)
-		var q: Array = {"jogo1": [7, 29, Cercado.MISSAO, "Segure para seguir a cerca", Cercado.ONDE], "jogo2": [8, 30, Motor.MISSAO, "Segure para seguir o sinal de rádio", Motor.ONDE], "jogo3": [5, 31, Ultima.MISSAO, "Segure para ir à chocadeira", Ultima.ONDE]}[como]
+		var q: Array = {"jogo1": [7, 29, Cercado.MISSAO, "Segure para seguir a cerca", Cercado.ONDE], "jogo2": [8, 30, Motor.MISSAO, "Segure para seguir o sinal de rádio", Motor.ONDE], "jogo4": [7, 32, Meio.MISSAO, "Segure para seguir as pegadas", Meio.ONDE], "jogo3": [5, 31, Ultima.MISSAO, "Segure para ir à chocadeira", Ultima.ONDE]}[como]
 		var j: Node = load("res://cenas/jogo.tscn").instantiate()
 		j.direto = true
 		j.qual_cena = q[0]
@@ -8651,6 +8651,8 @@ func mata() -> void:
 			ok("leva à cidade", await esperar.call(func() -> bool: return j.qual_cena == 8 and j.cena is Cidade, 20))
 			await _seg(1)
 			ok("no começo dela", j.cena.davi.global_position.z > 60, str(j.cena.davi.global_position))
+		elif como == "jogo4":
+			ok("a manada pasta ao lado da estrada, e protege", acha.call(q[3]) == null and j.cena.bicho.longe_de.any(func(x: Array) -> bool: return x[0].distance_to(Meio.ONDE) < 20))
 		elif como == "jogo2":
 			ok("o rádio se cala", acha.call(q[3]) == null)
 		else:
@@ -8658,7 +8660,7 @@ func mata() -> void:
 		j.queue_free()
 		Missoes.zerar()
 		return
-	var c: Mata = {"cercado": Cercado, "motor": Motor, "especie": Ultima, "ruim1": Cercado, "ruim2": Motor, "ruim3": Ultima}[como].new()
+	var c: Mata = {"cercado": Cercado, "motor": Motor, "especie": Ultima, "ruim1": Cercado, "ruim2": Motor, "ruim3": Ultima, "meio": Meio, "abandona": Meio, "ruim4": Meio}[como].new()
 	add_child(c)
 	var m := c.missao
 	var d := c.davi
@@ -8808,6 +8810,112 @@ func mata() -> void:
 			await _seg(1)
 			ok("segue a trilha", await segue.call(Ultima.SAIDA + Vector2(0, 1.4), {"s": 60}), str(d.global_position))
 			ok("termina", await _segurar(k, k.fim_) and Missoes.feita(m) and d.ferimentos == 0)
+		"meio", "abandona":
+			var k := c as Meio
+			ok("são cinco, e os dois Carnotauros longe", k.bichos.size() == 5 and k.carnos.all(func(v: Vulto) -> bool: return v.distancia(d.global_position) > 20))
+			await segue.call(Meio.CASA + Vector2(3, 4), {"perto": 0.6})
+			ok("entra na cabana", await segue.call(Meio.CASA + Vector2(0.2, 0.3), {"perto": 0.6}), str(d.global_position))
+			ok("lê a folha", await _segurar(k, k.ficha) and Missoes.passo[m] == 2)
+			get_tree().paused = false
+			await segue.call(Meio.CASA + Vector2(3, 4), {"perto": 0.6, "s": 8})
+			await segue.call(Meio.CASA + Vector2(6, 0), {"perto": 0.8, "s": 8})
+			ok("entra no meio e eles andam", await segue.call(k._curva.sample_baked(3.0), {"perto": 2.5}) and await esperar.call(func() -> bool: return Missoes.passo[m] == 3, 5), str(d.global_position))
+			var so := [0.0]
+			var acompanha := func(ate: Callable, seg: float) -> bool:     # anda para o meio deles, no passo deles
+				for i in int(seg * 60):
+					if ate.call() or d.morto:
+						break
+					var e: Vector2 = k._curva.sample_baked(minf(k.s + 4.0, k.fim_s() - 6)) - Vector2(d.global_position.x, d.global_position.z)
+					if e.length() > 0.8:
+						d.cam.yaw = atan2(-e.x, -e.y)
+						Input.action_press("frente")
+					else:
+						_soltar()
+					so[0] = maxf(so[0], k._so)
+					await get_tree().physics_frame
+				_soltar()
+				return ate.call() and not d.morto
+			ok("chega à água com eles", await acompanha.call(func() -> bool: return k.bilhete.ativo, 80), "s %.0f ferimentos %d" % [k.s, d.ferimentos])
+			ok("andando no passo deles ninguém ataca", so[0] < 1.0 and d.ferimentos == 0, "%.1f %d" % [so[0], d.ferimentos])
+			ok("lê o bilhete", await segue.call(k.bilhete_em() + Vector2(0.6, 1.2), {"perto": 0.6, "s": 15}) and await _segurar(k, k.bilhete) and Missoes.passo[m] == 4, str(d.global_position))
+			get_tree().paused = false
+			ok("o filhote prende a perna", await acompanha.call(func() -> bool: return k.preso, 80), "s %.0f" % k.s)
+			var ff := k.bichos[4]
+			if como == "meio":
+				var botes := 0
+				var antes := false
+				for i in 60 * 90:
+					if not k.preso or d.morto:
+						break
+					var ameaca := -1
+					for j in 2:
+						if k._modo[j] in [Meio.AVISO, Meio.BOTE]:
+							ameaca = j
+					if ameaca >= 0 and not antes:
+						botes += 1
+					antes = ameaca >= 0
+					var la := Vector2(k._laco.global_position.x, k._laco.global_position.z)
+					if ameaca >= 0:                    # da a volta no filhote
+						var fv := Vector2(ff.global_position.x, ff.global_position.z)
+						la = fv + (fv - Vector2(k.carnos[ameaca].global_position.x, k.carnos[ameaca].global_position.z)).normalized() * 2.4
+					var e := la - Vector2(d.global_position.x, d.global_position.z)
+					if e.length() > (0.5 if ameaca >= 0 else 1.7):
+						Input.action_release("usar")
+						var fv2 := Vector2(ff.global_position.x, ff.global_position.z) - Vector2(d.global_position.x, d.global_position.z)
+						if fv2.length() < 2.6 and fv2.normalized().dot(e.normalized()) > 0.5:
+							e = fv2.orthogonal() * (1 if fv2.orthogonal().dot(e) > 0 else -1)
+						d.cam.yaw = atan2(-e.x, -e.y)
+						Input.action_press("frente")
+						Input.action_press("correr")
+						await get_tree().physics_frame
+					else:
+						_soltar()
+						Input.action_release("correr")
+						if ameaca < 0:
+							k.cabo.usar(1.0 / 60, false)
+						await get_tree().physics_frame
+				_soltar()
+				Input.action_release("correr")
+				print("  botes ", botes, " ferimentos ", d.ferimentos)
+				ok("solta o filhote, com os botes no meio", Missoes.cria == "salva" and botes >= 1 and d.ferimentos < 3, "%s botes %d ferimentos %d" % [Missoes.cria, botes, d.ferimentos])
+			else:
+				var longe := k._curva.sample_baked(k.s + 13.0)
+				ok("quem vai embora perde o filhote", await segue.call(longe, {"perto": 1.5, "s": 15}) and await esperar.call(func() -> bool: return Missoes.cria == "perdida", 20) and d.ferimentos == 0, "%s %d" % [Missoes.cria, d.ferimentos])
+			ok("chega às pedras", await acompanha.call(func() -> bool: return Missoes.passo[m] == 5, 130), "s %.0f de %.0f, ferimentos %d, cria %s" % [k.s, k.fim_s(), d.ferimentos, Missoes.cria])
+			ok("o que aconteceu com o filhote fica guardado", Missoes.cria == ("salva" if como == "meio" else "perdida") and Missoes.dados().cria == Missoes.cria, Missoes.cria)
+			await _seg(0.3)
+			ok("os Carnotauros somem", k.carnos.all(func(v: Vulto) -> bool: return not v.visible))
+			ok("lê o caderno", await segue.call(Meio.PEDRAS + Vector2(0.7, 1.7), {"perto": 0.5, "s": 30}) and await _segurar(k, k.caderno) and Missoes.passo[m] == 6, str(d.global_position))
+			get_tree().paused = false
+			ok("segue a trilha", await segue.call(Meio.SAIDA + Vector2(0, 1.4), {"s": 60}), str(d.global_position))
+			ok("termina", await _segurar(k, k.fim_) and Missoes.feita(m) and Trofeus.tem("manada"))
+		"ruim4":
+			var k := c as Meio
+			Missoes.passo[m] = 3
+			k.repor()
+			ok("continua no meio deles", k.abrigado(d.global_position) and k.s < 0.5)
+			d._sem_dano = 0.0
+			ok("parado, fica para trás e é caçado", await esperar.call(func() -> bool: return d.ferimentos > 0, 60), "s %.0f so %.1f %s" % [k.s, k._so, k._modo])
+			await esperar.call(func() -> bool: return d.morto, 40)
+			ok("sozinho não sobrevive", d.morto)
+			await _seg(1.5)
+			k.renascer()
+			ok("renasce no meio deles", not d.morto and k.abrigado(d.global_position) and Missoes.passo[m] == 3)
+			var b := k.bichos[1]                       # logo a frente de uma pata que anda
+			await _seg(6)
+			d._sem_dano = 0.0
+			d.global_position = b.to_global(Vector3(0.8, 0.1, -1.6))
+			ok("a pata machuca", await esperar.call(func() -> bool: return d.ferimentos > 0, 4), str(b.to_local(d.global_position)))
+			Missoes.passo[m] = 4
+			k.repor()
+			k.s = Meio.CABO - 0.1
+			k.parada = 0.0
+			await _seg(1)
+			ok("prende", k.preso)
+			var f := k.bichos[4].global_position
+			d.reviver(k._em(Vector2(f.x + 5.0, f.z), 0.05), 0)
+			d._sem_dano = 0.0
+			ok("quem não se esconde atrás dele leva o bote", await esperar.call(func() -> bool: return d.ferimentos > 0, 40), str(k._modo))
 		"ruim1":
 			var k := c as Cercado
 			Missoes.passo[m] = 3
