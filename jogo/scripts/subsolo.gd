@@ -13,6 +13,7 @@ var limites := Rect2i()
 var _malha := Caminhos.new()
 var _piscas: Array[OmniLight3D] = []
 var _falando := false
+var apagado := false                                  # a energia caiu
 
 func altura(_x: float, _z: float) -> float:
 	return 0.0
@@ -205,6 +206,8 @@ func _conversa(falas: Array) -> bool:
 	return true
 
 func _piscar() -> void:
+	if apagado:
+		return
 	for i in _piscas.size():
 		var falha := fmod(_t + i * 1.7, 4.3 + i) < 0.4 and sin(_t * 55.0) > 0
 		_piscas[i].light_energy = _piscas[i].get_meta("e") * (0.25 if falha else 0.95 + 0.05 * sin(_t * 40.0 + i))

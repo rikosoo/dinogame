@@ -15,6 +15,7 @@ const FUMACA := Vector2(12, -211)       # a aldeia, vista de longe
 var sol_nasceu := 0.0           # 0..1
 var caminho: Array[Vector3] = []
 var manada: Array[Vulto] = []
+var marcha: Array[Vulto] = []             # os que cruzam o vale quando o sol nasce
 var marcado: Vulto            # o gigante solto na floresta
 var filhote: Vulto
 var mae: Vulto
@@ -84,6 +85,14 @@ func altura(x: float, z: float) -> float:
 func _campina() -> Vector2:
 	return Vector2(rio(-84) + 41, -84)
 
+func _encher() -> void:
+	_miudezas(Rect2(-90, -165, 180, 300), func(p: Vector2, nome: String) -> bool:
+		if altura(p.x, p.y) < AGUA + 0.15 or not _livre(p) or absf(p.x - rio(p.y)) > 62:
+			return false
+		return nome in ["folhas_chao", "pedra1"] or ate_caminho(p) > 2.4 and p.distance_to(Vector2(MIRANTE.x, MIRANTE.z)) > 10, {
+		"arbusto1": [1500, 0.7, 1.5, Color(1.5, 1.6, 0.8), 75.0], "arbusto2": [300, 0.7, 1.3, Color(1.4, 1.2, 0.9), 60.0], "galhos": [420, 0.6, 1.2, Color(1.3, 1.1, 0.9), 45.0],
+		"toco": [110, 0.7, 1.4, Color(1.3, 1.1, 0.9), 0.0], "folhas_chao": [900, 0.8, 1.5, Color(1.4, 1.2, 0.8), 34.0], "pedra1": [1500, 0.08, 0.28, Color.WHITE, 45.0]})
+
 func ate_caminho(p: Vector2) -> float:
 	var m := 1e9
 	for i in caminho.size() - 1:
@@ -130,6 +139,25 @@ func _comecar() -> void:
 	_amanhecer(0.0)
 	fumaca(self, Vector3(FUMACA.x, 2, FUMACA.y), 5.0)
 	Missoes.achar("amanhecer")
+	# em fila, com os filhotes no meio
+	for q: Array in [[0.0, 0.0, 1.18], [15.0, 3.0, 1.02], [27.0, -1.0, 0.40], [33.0, 4.0, 0.34], [42.0, 1.0, 1.08], [58.0, 5.0, 0.96]]:
+		var b := _novo("brachiosaurus", Vector3(rio(26) + 26 + q[0], 0, 26 + q[1]), q[2])
+		b.rotation.y = PI / 2
+		b.forca = 0.55
+		b.reset_physics_interpolation()
+		marcha.append(b)
+	_volume_nevoa(Vector3(150, 9, 200), Vector3(rio(0), 1.5, 0), 0.10, 2.6, -0.5, Color(0.95, 0.88, 0.78))
+
+## A fila atravessa o rio devagar; quem chega ao outro lado vai pastar com os outros.
+func _marchar() -> void:
+	for k in marcha.size():
+		var b := marcha[k]
+		var fim := Vector3(rio(26) - 44 + k * 7.0, 0, 30 + (k % 3) * 9.0)
+		b.ir(fim, 2.0)
+		b.chegou.connect(func() -> void:
+			b.set_meta("lado", fim.x - rio(fim.z))
+			b.set_meta("espera", 4.0)
+			manada.append(b), CONNECT_ONE_SHOT)
 
 ## Onde pode nascer planta. A campina dos Triceratops fica aberta.
 func _livre(p: Vector2) -> bool:
@@ -458,6 +486,8 @@ func _plantas() -> void:
 				f.transform = t
 				corpo.add_child(f)
 		_espalhar(nome, l, 0.0, true, Color.WHITE)
+	if get_script() == load("res://scripts/vale.gd"):
+		_encher.call_deferred()
 
 func _animais() -> void:
 	# [z ao longo do rio, distancia do rio, escala]
@@ -574,12 +604,15 @@ func _cena_mirante() -> void:
 		davi._facho.visible = false
 		davi._tocar(Kit.som("clique"), -10, 0.9)
 	cinema.emit(true)
+	_marchar()
 	_musica.play()
 	create_tween().tween_property(_musica, "volume_db", -9.0, 7.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await _esperar(9)
-	manada[0].falar("canto_gigante", 10)
-	await _esperar(13)
-	manada[3].falar("canto_gigante", 12)
+	marcha[0].falar("canto_gigante", 11)
+	await _esperar(6)
+	marcha[2].falar("canto_filhote", 6)
+	await _esperar(7)
+	marcha[4].falar("canto_gigante", 12)
 	await _esperar(14)
 	cinema.emit(false)
 

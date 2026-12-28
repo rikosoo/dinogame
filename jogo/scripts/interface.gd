@@ -2,10 +2,11 @@ class_name Interface
 extends CanvasLayer
 ## Interface minima. F1 mostra a depuracao: numeros e aneis de som.
 
-const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa\nEsc pausa    L idioma"
+const CONTROLES := "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular\nV troca a câmera    F lanterna    T dá corda nela\nE pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa\nEsc pausa    L idioma    F9 esconde os avisos da tela"
 
 var cena: Node3D
 var depurar := false
+var filmando := false
 var _preto := ColorRect.new()
 var _legenda := Label.new()
 var _ajuda := Label.new()
@@ -192,6 +193,17 @@ func avisar(t: String) -> void:
 		escolha.nota = Idioma.t(t)
 		escolha.queue_redraw()
 	_mostrar(_aviso, t, 3.5, 0.1)
+
+## F9: some com setas, legendas e itens, para fotografar ou gravar. Ficam o papel, o mapa, os menus e as faixas de cinema.
+func filmar(sim: bool) -> void:
+	filmando = sim
+	for q in get_children():
+		if q is CanvasItem and q not in [exame, escolha, mapa, pagina, _preto, _dor, _lente] and q not in _faixas:
+			q.visibility_layer = 0 if sim else 1
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.is_action_pressed("filmar"):
+		filmar(not filmando)
 
 func cinema(ligado: bool) -> void:
 	var h := 62.0 if ligado else 0.0
@@ -481,31 +493,51 @@ func _caminho_ate(id: String, p: Vector2, alvo: Vector2) -> PackedVector2Array:
 		return Mundo.caminho(p, alvo)
 	return PackedVector2Array()
 
-## Pontos dourados no chao, a frente dele. Mostram o caminho; quem marca a chegada e o losango, que nao sai do lugar.
+## O caminho no chao, a frente dele. Discreto: riscos claros que so se veem de perto e somem em quem ja anda no rumo certo.
+## Marcado: os pontos dourados. Quem marca a chegada e o losango, que nao sai do lugar.
+var _perdido := 1.0              # quanto os riscos aparecem: parado ou fora do rumo, eles voltam
+
 func _pontinhos(d: Davi, l: PackedVector2Array, ouro: Color) -> void:
+	var forte: bool = Opcoes.v.trilha == 2
+	if Opcoes.v.trilha == 0:
+		return
+	var ate := 48.0 if forte else 24.0
+	var passo_ := 2.6 if forte else 3.6
+	if not forte:
+		var rumo := (l[1] - l[0]).normalized()
+		var anda := Vector2(d.velocity.x, d.velocity.z)
+		var certo := anda.length() > 0.8 and anda.normalized().dot(rumo) > 0.75
+		_perdido = move_toward(_perdido, 0.0 if certo else 1.0, 0.006 if certo else 0.02)
 	var tela := _quadro.size
 	var esc := tela / get_viewport().get_visible_rect().size
 	var andou := 0.0
 	var prox := 3.5
 	for i in range(1, l.size()):
 		var trecho := l[i - 1].distance_to(l[i])
-		while prox <= andou + trecho and prox < 48.0:
+		while prox <= andou + trecho and prox < ate:
 			var q := l[i - 1].move_toward(l[i], prox - andou)
+			var frente := (l[i] - l[i - 1]).normalized() * 0.55
 			var no := Vector3(q.x, cena.altura(q.x, q.y) + 0.12, q.y)
-			prox += 2.6
-			if d.cam.is_position_behind(no):
+			prox += passo_
+			var ponta := Vector3(q.x + frente.x, cena.altura(q.x + frente.x, q.y + frente.y) + 0.12, q.y + frente.y)
+			if d.cam.is_position_behind(no) or d.cam.is_position_behind(ponta):
 				continue
 			var v := d.cam.unproject_position(no) * esc
 			if v.x < 0 or v.x > tela.x or v.y < 0 or v.y > tela.y:
 				continue
 			var longe := no.distance_to(d.cam.global_position)
+			if not forte:
+				var some := (0.10 + 0.32 * _perdido) * (1.0 - longe / 28.0)
+				if some > 0.01:
+					_quadro.draw_line(v, d.cam.unproject_position(ponta) * esc, Color(0.92, 0.90, 0.80, some), clampf(26.0 / longe, 1.0, 5.0) * tela.y / 1080.0, true)
+				continue
 			var r := clampf(75.0 / longe, 2.6, 13.0) * tela.y / 1080.0 * 1.3
 			_quadro.draw_set_transform(v, 0.0, Vector2(1.0, 0.6))
 			_quadro.draw_circle(Vector2.ZERO, r + 1.5, Color(0, 0, 0, 0.30 * (1.0 - longe / 60.0)))
 			_quadro.draw_circle(Vector2.ZERO, r, Color(ouro, 0.95 * (1.0 - longe / 70.0)))
 			_quadro.draw_set_transform(Vector2.ZERO)
 		andou += trecho
-		if andou > 48.0:
+		if andou > ate:
 			return
 
 ## O losango no mundo: fica onde a tarefa acontece, e nao anda na frente do jogador.

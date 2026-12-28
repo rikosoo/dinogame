@@ -151,6 +151,32 @@ func _espalhar(malha: String, lista: Array, fim := 0.0, sombra := true, cor := C
 			_capim.append(mi)
 		add_child(mi)
 
+## Arbustos, galhos, tocos e folhas caidas: so enfeite, sem corpo. Tem sorteio proprio, para nao mexer em quem ja esta no lugar.
+## quantos: malha -> [quantidade, menor, maior, cor, ate onde se ve]
+func _miudezas(area: Rect2, livre: Callable, quantos: Dictionary) -> void:
+	var guarda := _rng
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = 5151
+	var ocupado := {}                                 # nada nasce em cima do que se pega ou se usa
+	for n: Node3D in get_tree().get_nodes_in_group("pegaveis") + get_tree().get_nodes_in_group("pontos"):
+		var c := Vector2i((Vector2(n.global_position.x, n.global_position.z) / 1.6).floor())
+		for k in 9:
+			ocupado[c + Vector2i(k % 3 - 1, k / 3 - 1)] = true
+	for nome: String in quantos:
+		var q: Array = quantos[nome]
+		var l_ := []
+		for i in int(q[0]):
+			var p := area.position + Vector2(_rng.randf(), _rng.randf()) * area.size
+			var e := _rng.randf_range(q[1], q[2])
+			if ocupado.has(Vector2i((p / 1.6).floor())) or not livre.call(p, nome):
+				continue
+			var t := _tr(p.x, p.y, e, 0.02)
+			if nome.begins_with("arbusto"):                # nem todos do mesmo jeito: uns altos, outros espalhados
+				t = t.scaled_local(Vector3(_rng.randf_range(0.8, 1.35), _rng.randf_range(0.7, 1.25), _rng.randf_range(0.8, 1.35)))
+			l_.append(t)
+		_espalhar(nome, l_, q[4], nome.begins_with("arbusto") or nome == "toco", q[3])
+	_rng = guarda
+
 func _tr(x: float, z: float, esc: float, afunda := 0.0, tomba := 0.0) -> Transform3D:
 	var b := Basis.from_euler(Vector3(_rng.randf_range(-tomba, tomba), _rng.randf() * TAU, _rng.randf_range(-tomba, tomba))).scaled(Vector3.ONE * esc)
 	return Transform3D(b, Vector3(x, altura(x, z) - afunda, z))
@@ -201,8 +227,9 @@ func mostrar(o: Dictionary) -> bool:
 	return true
 
 ## Um registro de uma ou mais folhas. Cada folha e um texto, ou [texto, segundos].
-func ler(titulo: String, folhas: Array) -> bool:
-	return mostrar({"tipo": "texto", "titulo": titulo, "folhas": folhas.map(func(f: Variant) -> String: return f[0] if f is Array else f)})
+## lado: -1 ergue a folha a esquerda e deixa ver o que esta atras dela.
+func ler(titulo: String, folhas: Array, lado := 0.0) -> bool:
+	return mostrar({"tipo": "texto", "lado": lado, "titulo": titulo, "folhas": folhas.map(func(f: Variant) -> String: return f[0] if f is Array else f)})
 
 func _esperar(s: float) -> void:
 	await get_tree().create_timer(s, false, true).timeout
@@ -211,7 +238,7 @@ func _esperar(s: float) -> void:
 func _noite() -> void:
 	var lua := DirectionalLight3D.new()
 	lua.light_color = Color(0.62, 0.84, 0.88)
-	lua.light_energy = 0.6
+	lua.light_energy = 0.85
 	lua.light_volumetric_fog_energy = 0.75
 	lua.shadow_enabled = true
 	lua.directional_shadow_max_distance = 110
@@ -228,8 +255,8 @@ func _noite() -> void:
 	_amb.background_mode = Environment.BG_SKY
 	_amb.sky = ceu
 	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_amb.ambient_light_color = Color(0.30, 0.46, 0.50)
-	_amb.ambient_light_energy = 1.7
+	_amb.ambient_light_color = Color(0.33, 0.45, 0.48)
+	_amb.ambient_light_energy = 2.9
 	_amb.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_amb.tonemap_exposure = 1.3
@@ -247,12 +274,12 @@ func _noite() -> void:
 	_amb.volumetric_fog_length = 110
 	_amb.volumetric_fog_sky_affect = 0.15
 	_amb.ssao_radius = 1.2
-	_amb.ssao_intensity = 3.5
+	_amb.ssao_intensity = 2.6
 	_amb.glow_enabled = true
 	_amb.glow_intensity = 0.55
 	_amb.adjustment_enabled = true
 	_amb.adjustment_saturation = 0.82
-	_amb.adjustment_contrast = 1.08
+	_amb.adjustment_contrast = 1.12
 	var we := WorldEnvironment.new()
 	we.environment = _amb
 	add_child(we)

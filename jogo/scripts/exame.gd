@@ -90,11 +90,11 @@ func _draw() -> void:
 	if o.is_empty():
 		return
 	var e := minf(size.x / 1280.0, size.y / 720.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.012, 0.016, minf(0.86, ha * 4.0)))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.012, 0.016, minf(0.86 if o.get("lado", 0.0) == 0.0 else 0.30, ha * 4.0)))
 	var m: Vector2 = MEDE[o.tipo]
 	var r := Rect2(-m / 2, m)
 	var gira: float = {"foto": -0.022, "desenho": 0.018, "muro": 0.0, "texto": 0.008}[o.tipo]
-	draw_set_transform(size / 2 + Vector2(0, -22) * e + _d * e, gira, Vector2.ONE * e * _z)
+	draw_set_transform(size / 2 + Vector2(o.get("lado", 0.0) * 270.0, -22) * e + _d * e, gira, Vector2.ONE * e * _z)
 	draw_rect(Rect2(r.position + Vector2(10, 14), m), Color(0, 0, 0, 0.45))
 	match o.tipo:
 		"foto":

@@ -512,8 +512,25 @@ func _falar() -> void:
 				["", "DAVI — Eu trago.", 2.4]]) and Missoes.avancar(MISSAO, 0):
 			acertar()
 			campo.abrigar(CABANA + Vector2(-0.6, 1.2))
+			_visita()
 	elif passo() < 5:
 		_conversa([["joa_espero", "JOAQUIM — Eu espero. Esperar eu sei.", 3.6]])
+
+## Enquanto ele ainda esta la dentro, alguma coisa vem conferir a cabana.
+func _visita() -> void:
+	if campo.eventos.has("abrigo") or Nivel.paz():
+		return
+	var esta := _cena
+	await campo._esperar(1.0)
+	if esta != _cena or not is_inside_tree() or not _na_cabana(campo.davi.global_position) or campo.em_perigo():
+		return
+	conversa.ativo = false
+	var quieto := await Momentos.do_lado_de_fora(campo, _c, _vela, _na_cabana)
+	if not is_inside_tree():
+		return
+	acertar()
+	if _na_cabana(campo.davi.global_position) and not campo.davi.morto:
+		campo.legenda.emit("JOAQUIM — Toda noite ele confere se tem alguém em casa." if quieto else "JOAQUIM — Da próxima vez, abaixe-se e espere.", 5.0)
 
 func _conversa(falas: Array) -> bool:
 	_cena += 1

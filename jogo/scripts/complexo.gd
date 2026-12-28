@@ -442,6 +442,18 @@ func _pegar(k: int) -> void:
 	if await _conversa(falas) and cartoes == TODOS and Missoes.passo[missao] == 2:
 		legenda.emit("São os três. Volte à porta grande, no salão.", 4.5)
 
+## Com o segundo cartao na mao, a energia cai uma vez. As duas ficam quietas enquanto isso.
+func _escurecer() -> void:
+	ela.recolher(COVIL)
+	for q: Imitadora in [ela, outra]:
+		q.process_mode = Node.PROCESS_MODE_DISABLED
+	await Momentos.apagao(self)
+	if not is_inside_tree():
+		return
+	for q: Imitadora in [ela, outra]:
+		q.process_mode = Node.PROCESS_MODE_INHERIT
+	guardar()
+
 func _abrir_a_grande() -> void:
 	if cartoes != TODOS:
 		davi._tocar(Kit.som("clique"), -6, 0.6)
@@ -535,6 +547,8 @@ func _physics_process(dt: float) -> void:
 			_dizer("d_bercario", "Tem outra, e ela dorme. Agachado, sem correr nem girar a manivela.", 5.5)
 	if s == 4 and not eventos.has("saida") and not davi.morto and p.z < 1.2:
 		_passou()
+	if s == 1 and cartoes in [3, 5, 6] and not eventos.has("apagao") and not _falando and not em_perigo() and _barulhos.is_empty() and not davi.morto and ela.distancia(p) > 9.0:
+		_escurecer()
 	var perto := minf(ela.distancia(p), outra.distancia(p) if outra.acordada() else 99.0)
 	var quer := 0.0 if davi.morto or eventos.has("saida") else 0.7 if em_perigo() else 0.22 * clampf(1.0 - (perto - 1.5) / 8.0, 0, 1)
 	_tensao.volume_db = linear_to_db(maxf(0.001, lerpf(db_to_linear(_tensao.volume_db), quer, 1.0 - exp(-2.5 * dt))))

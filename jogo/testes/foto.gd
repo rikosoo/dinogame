@@ -18,6 +18,9 @@ func _ready() -> void:
 	if a[1].begins_with("rel_") or a[1].begins_with("vento_") or a[1].begins_with("pingo_"):
 		await _relato(a)
 		return
+	if a[1].begins_with("mom_"):
+		await _momento(a)
+		return
 	if a[1].begins_with("dino_"):
 		await _dinos(a)
 		return
@@ -2142,4 +2145,113 @@ func _refeitorio(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
+	get_tree().quit()
+
+## Uma por processo: mom_nevoa, mom_janela, mom_abrigo, mom_apagao, mom_vale. A cena roda de verdade e a foto sai no meio dela.
+func _momento(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Missoes.gravar = false
+	Mochila.zerar()
+	var n := a[1]
+	var c: Regiao = Vale.new() if n == "mom_vale" else Complexo.new() if n == "mom_apagao" else Campo.new()
+	add_child(c)
+	c.qualidade(2)
+	var d := c.davi
+	d.cam.primeira = true
+	d.cam._troca = 0.0
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	c.ver.connect(ui.exame.abrir)
+	ui.filmar(not OS.has_environment("AVISOS"))
+	for i in 5:
+		await get_tree().physics_frame
+	var bicho := func(e: String) -> Vulto: return c.get_children().filter(func(q: Node) -> bool: return q is Vulto and q.especie == e and not q.is_in_group("animais"))[-1]
+	var olhar := func(p: Vector3, yaw: float, pitch: float) -> void:
+		d.reviver(p, yaw)
+		d.cam.pitch = pitch
+		d.ferramentas._olhar = Vector2(yaw, pitch)
+	c.set_physics_process(false)
+	match n:
+		"mom_nevoa":
+			var z := 44.0
+			olhar.call(Vector3(c.trilha(z), c.altura(c.trilha(z), z) + 0.05, z), 0.0, 0.07)
+			d._facho.visible = true
+			c._amb.fog_density = 0.030
+			c._amb.fog_light_color = Color(0.055, 0.085, 0.092)
+			var alvo := d.global_position + Vector3(1.5, 0, -17.0)
+			var s: Vulto = c._novo("trex", alvo, c._rex.scale.x)
+			s.colocar(alvo, alvo + Vector3(-8, 0, 1))
+			Momentos.silhueta(s)
+			s.anim.play("Andar")
+			s.anim.seek(0.4, true)
+			s.anim.pause()
+			s.set_physics_process(false)
+			s.vida.forcado = true
+			var halo := Momentos.contraluz(c, s)
+			for i in 40:
+				await get_tree().process_frame
+				if halo.light_energy > 2.6:
+					break
+		"mom_janela":
+			var onde: Vector3 = c.lugares.cartao.global_position
+			olhar.call(Vector3(onde.x + 0.2, onde.y - 0.88, onde.z + 1.2), 0.0, 0.0)
+			Missoes.passo["aniversario"] = 1
+			c.lugares.cartao.usado.emit()
+			for i in 45:
+				await get_tree().process_frame
+				if ui.exame.visible:
+					break
+				await get_tree().create_timer(0.02).timeout
+		"mom_abrigo":
+			var g: Node3D = c.lembrancas._c
+			var p := g.to_global(Vector3(0.3, 0.06, -0.6))
+			var la := g.to_global(Vector3(1.2, 0, 4.6))
+			olhar.call(p, atan2(-(la.x - p.x), -(la.z - p.z)), 0.12)
+			Input.action_press("agachar")
+			for q: Light3D in c.lembrancas._vela.find_children("*", "Light3D", true, false):
+				q.light_energy = 0.25
+			Momentos.luar(c, g)
+			var w := g.to_global(Vector3(1.2, 0, 4.9))
+			var b: Vulto = c._novo("dilophosaurus", w, 0.92)
+			b.global_position = Vector3(w.x, c.altura(w.x, w.z), w.z)
+			b.rotation.y = atan2(-(p.x - w.x), -(p.z - w.z)) + 0.35
+			b.vida.forcado = true
+			b.reset_physics_interpolation()
+		"mom_apagao":
+			Missoes.passo["cartoes"] = 1
+			olhar.call(Vector3(0, 0.05, 18.5), 0.25, 0.0)
+			c.apagado = true
+			for q: Light3D in c.find_children("*", "Light3D", true, false):
+				if not d.is_ancestor_of(q) and not d.cam.is_ancestor_of(q):
+					q.light_energy = 0.0
+			c._amb.ambient_light_energy *= 0.12
+			var onde := Momentos.a_frente(c, 4.2)
+			var v: Vulto = c._novo("imitadora", onde, 1.0)
+			v.global_position = onde
+			v.rotation.y = atan2(-(d.global_position.x - onde.x), -(d.global_position.z - onde.z))
+			v.set_physics_process(false)
+			v.reset_physics_interpolation()
+			var l := OmniLight3D.new()
+			l.light_color = Color(0.80, 0.90, 1.0)
+			l.omni_range = 13.0
+			l.light_energy = 3.2
+			l.shadow_enabled = true
+			c.add_child(l)
+			l.global_position = onde.lerp(d.global_position, 0.72) + Vector3(0, 2.0, 0)
+		"mom_vale":
+			c._amanhecer(0.75)
+			d.global_position = Vector3(-3, Vale.TOPO + 0.2, 81.5)
+			olhar.call(d.global_position, -0.10, -0.26)
+			for k in c.marcha.size():
+				var b: Vulto = c.marcha[k]
+				b.colocar(b.global_position + Vector3(-52, 0, 0), b.global_position + Vector3(-90, 0, 0))
+				b.set_physics_process(false)
+				b.anim.play("Andar")
+				b.anim.seek(0.7 * k, true)
+	for i in 14:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a[0], n])
 	get_tree().quit()

@@ -284,17 +284,38 @@ func _vila() -> void:
 	Caos.foto(self, campo, h + Vector3(0, 1.0, 0.2), Vector3(-PI / 2, 0.4, 0), "velha_familia", "Rua dos Funcionários, 12", "“Bia no colo, a casa ainda cheirando a tinta.\nA cerca fica pronta mês que vem, prometeram.”")
 	Caos.registro(self, campo, Vector3(-171, campo.altura(-171, 54.9) + 0.05, 54.9), "Ata dos moradores", ["“Item 1: a cerca do lado norte caiu de novo. A Gênesis diz que foi vento.”", "“Item 2: sumiram dois cachorros e a vaca do Nilo.”", "“Item 3: a voz no rádio, à noite, não é de nenhum de nós. Item 4: não respondam.”"])
 
+const LATAS := [Color(0.62, 0.70, 0.68), Color(0.62, 0.22, 0.16), Color(0.24, 0.36, 0.52), Color(0.78, 0.74, 0.60), Color(0.26, 0.38, 0.28), Color(0.70, 0.48, 0.16)]
+static var _latas := {}
+
+## A lata velha de uma cor so existe uma vez.
+static func _lata(cor: Color) -> ShaderMaterial:
+	if not _latas.has(cor):
+		var m := Sala.velho("metal").duplicate() as ShaderMaterial
+		m.set_shader_parameter("cor", cor)
+		_latas[cor] = m
+	return _latas[cor]
+
+## So a forma do carro, sem marcar o lugar no chao. O nariz aponta para o norte dele.
+func _sedan(g: Node3D, cor: Color) -> void:
+	var n := _modelo(g, "carro", Vector3(0, -0.02, 0))
+	var mi: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
+	for i in mi.mesh.get_surface_count():
+		if mi.mesh.surface_get_material(i).resource_name.begins_with("lataria"):
+			mi.set_surface_override_material(i, _lata(cor))
+	var corpo := StaticBody3D.new()
+	for q: Array in [[Vector3(1.74, 0.72, 4.24), Vector3(0, 0.55, 0)], [Vector3(1.40, 0.56, 1.70), Vector3(0, 1.17, 0.2)]]:
+		var f := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = q[0]
+		f.shape = s
+		f.position = q[1]
+		corpo.add_child(f)
+	g.add_child(corpo)
+
 func _carro(p: Vector2, giro: float) -> Node3D:
 	var g := _grupo(p, giro)
-	var lata := Sala.velho("metal")
-	var esc := Sala.velho("escuro")
 	paredes.append(Rect2(p - Vector2(2.4, 2.4), Vector2(4.8, 4.8)))
-	_bloco(g, Vector3(0, 0.52, 0), Vector3(1.65, 0.55, 3.9), lata)
-	_bloco(g, Vector3(0, 1.02, 0.25), Vector3(1.45, 0.55, 1.9), esc, true)
-	_bloco(g, Vector3(0, 1.32, 0.25), Vector3(1.5, 0.08, 1.95), lata, false)
-	for x: float in [-0.82, 0.82]:
-		for z: float in [-1.25, 1.25]:
-			_roda(g, Vector3(x, 0.26, z), 0.30, 0.2, esc).rotation.z = PI / 2
+	_sedan(g, LATAS[absi(int(p.x * 7.0 + p.y * 3.0)) % LATAS.size()])
 	campo._obstaculo(p.x, p.y, 1.8)
 	return g
 
@@ -359,7 +380,15 @@ func _festa() -> void:
 	_bloco(g, Vector3(-1.75, 0.815, -0.62), Vector3(0.2, 0.004, 0.14), _cor(Color(0.85, 0.8, 0.66), 0.1), false, Vector3(0, 0.4, 0))
 	cartao = _ponto(g, Vector3(-1.75, 0.95, -0.5), "Ler o cartão", 0.0, 2.0)
 	cartao.usado.connect(func() -> void:
-		if not campo.ler("Cartão de aniversário", ["“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”\nNinguém chegou a cortar o bolo."]):
+		if not campo.eventos.has("janela") and not Missoes.feita("aniversario") and not campo.em_perigo():
+			var fora := g.to_global(Vector3(-1.9, 0, -4.95))
+			Momentos.olhar_pela_janela(campo, Vector3(fora.x, campo.altura(fora.x, fora.z), fora.z), g.to_global(Vector3(-1.9, 1.55, -3.5)))
+			cartao.ativo = false                       # um toque so, enquanto ele ergue o papel
+			await campo._esperar(0.5)
+			if not is_inside_tree():
+				return
+			cartao.ativo = true
+		if not campo.ler("Cartão de aniversário", ["“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”\nNinguém chegou a cortar o bolo."], -1.0 if campo.eventos.get("janela", "") == "olha" else 0.0):
 			campo.legenda.emit("“Feliz 10 anos, Bia! Papai vem assim que acabar o turno no Posto 3.”\nNinguém chegou a cortar o bolo.", 7.0)
 		campo.davi._tocar(Kit.som("pagina"), -6, 1)
 		if Missoes.avancar("aniversario", 1):
@@ -463,6 +492,10 @@ func _estacao() -> void:
 	var esc := Sala.velho("escuro")
 	paredes.append(Rect2(Mundo.ESTACAO - Vector2(4.6, 4.0), Vector2(9.2, 8.0)))
 	_bloco(g, Vector3(0, -0.12, 0), Vector3(7.4, 0.32, 5.8), con)
+	# a torre do bondinho inclinou o terreno: uma rampa curta liga o chao a porta
+	var fora: float = campo.altura(Mundo.ESTACAO.x - 1.7, Mundo.ESTACAO.y + 4.9) - g.position.y - 0.02
+	var sobe: float = 0.04 - fora
+	_bloco(g, Vector3(-1.7, (0.04 + fora) / 2 - 0.08, 3.85), Vector3(1.9, 0.16, Vector2(2.1, sobe).length()), con, true, Vector3(atan2(sobe, 2.1), 0, 0))
 	_muro(g, Vector2(-3.6, 2.8), Vector2(3.6, 2.8), 2.8, con, [[1.9, 1.3, 0.04, 2.25], [5.0, 1.8, 1.1, 1.9]])
 	_muro(g, Vector2(-3.6, -2.8), Vector2(3.6, -2.8), 2.8, con)
 	_muro(g, Vector2(-3.6, -2.8), Vector2(-3.6, 2.8), 2.8, con, [[2.8, 1.2, 1.3, 1.9]])

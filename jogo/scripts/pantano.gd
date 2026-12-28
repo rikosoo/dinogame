@@ -222,6 +222,8 @@ func _mata() -> void:
 			cap.append(_tr(p.x, p.y, _rng.randf_range(0.5, 1.0)))
 	_espalhar("capim", cap, 46.0, false, Color(0.85, 1.0, 0.7))
 	_espalhar("samambaia", sam, 60.0, false)
+	(func() -> void: _miudezas(Rect2(-meia + 2, z_norte + 2, meia * 2 - 4, z_sul - z_norte - 4), func(p: Vector2, _n: String) -> bool: return altura(p.x, p.y) > 0.12, {
+		"arbusto1": [700, 0.6, 1.2, Color(0.85, 1.0, 0.7), 60.0], "arbusto2": [300, 0.6, 1.3, Color.WHITE, 55.0], "galhos": [500, 0.6, 1.2, Color.WHITE, 45.0], "toco": [120, 0.7, 1.3, Color.WHITE, 0.0], "folhas_chao": [900, 0.8, 1.5, Color.WHITE, 34.0]})).call_deferred()
 
 func _pedra_em(p: Vector2, r: float) -> bool:
 	return PEDRAS.any(func(q: Vector2) -> bool: return q.distance_to(p) < r)

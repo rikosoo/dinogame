@@ -216,6 +216,19 @@ O som é metade do jogo. Áudio 3D com cada espécie reconhecível de ouvido. **
 
 **Fora da demo:** escalada livre, natação, fabricação, clima completo, as outras regiões.
 
+## 9.1 Cinco cenas para gravar
+Cada uma acontece uma vez por jogo e ninguém perde o controle. Servem ao jogador primeiro; o vídeo é consequência.
+
+| Cena | Onde acontece | Como provocar | O que mostrar no vídeo |
+|---|---|---|---|
+| O T. rex na névoa | Trilha do posto, no primeiro encontro com o T. rex | Seguir a trilha com a lanterna acesa | Começar no som dos passos; cortar quando ele vira a cabeça |
+| O raptor na janela | Vila, casa da festa (*Ninguém Cortou o Bolo*) | Ler o cartão de aniversário | Deixar o papel na tela 3 s sem comentar a janela |
+| O vale dos gigantes | Mirante do Vale, ao amanhecer | Chegar à beira do mirante | Plano aberto, só com a música |
+| O abrigo não é seguro | Cabana de Joaquim (*A Casa Que Ele Ronda*) | Terminar a primeira conversa e ficar lá dentro | Agachado, luz apagada, ele na porta |
+| O apagão | Complexo Gênesis, com o segundo cartão na mão | Pegar dois dos três cartões | Os três clarões e a voz atrás dele |
+
+Formato curto (15 a 30 s, em pé): gancho nos primeiros 2 s, uma cena por vídeo, sem logotipo antes do susto. A tecla F9 esconde setas, legendas e itens; aperte de novo para voltar.
+
 ## 10. Riscos
 - **Tamanho.** Campanha de 12 a 18 h em mundo aberto é trabalho de estúdio. A demo decide se vale expandir, e uma versão menor (3 regiões, 4 a 6 h) já conta a história inteira.
 - **Realismo.** O estilo recomendado é realismo estilizado: formas simples, luz e névoa fortes. Combina com o tom e cabe numa equipe pequena.

@@ -8,19 +8,19 @@ Ela não enxerga. Ela escuta.,Ela não enxerga. Ela escuta.,It cannot see. It li
 "{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
 E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa
-Esc pausa    L idioma","{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
+Esc pausa    L idioma    F9 esconde os avisos da tela","{W}{A}{S}{D} andar    Shift correr    Ctrl ou C agachar    Espaço pular
 V troca a câmera    F lanterna    T dá corda nela
 E pegar    1 a 4 escolhe    Botão esquerdo usa    Botão direito binóculo    Tab caderno e progresso    M mapa
-Esc pausa    L idioma","{W}{A}{S}{D} walk    Shift run    Ctrl or C crouch    Space jump
+Esc pausa    L idioma    F9 esconde os avisos da tela","{W}{A}{S}{D} walk    Shift run    Ctrl or C crouch    Space jump
 V switch camera    F flashlight    T wind it up
 E pick up    1 to 4 select    Left button use    Right button binoculars    Tab notebook and progress    M map
-Esc pause    L language","{W}{A}{S}{D} marcher    Maj courir    Ctrl ou C s'accroupir    Espace sauter
+Esc pause    L language    F9 hide on-screen info","{W}{A}{S}{D} marcher    Maj courir    Ctrl ou C s'accroupir    Espace sauter
 V changer de vue    F lampe    T la remonter
 E prendre    1 à 4 choisir    Clic gauche utiliser    Clic droit jumelles    Tab carnet et progression    M carte
-Échap pause    L langue","{W}{A}{S}{D} caminar    Shift correr    Ctrl o C agacharse    Espacio saltar
+Échap pause    L langue    F9 masque l'affichage","{W}{A}{S}{D} caminar    Shift correr    Ctrl o C agacharse    Espacio saltar
 V cambiar cámara    F linterna    T darle cuerda
 E recoger    1 a 4 elegir    Botón izquierdo usar    Botón derecho binoculares    Tab cuaderno y progreso    M mapa
-Esc pausa    L idioma"
+Esc pausa    L idioma    F9 oculta los avisos"
 VOCÊ SAIU,VOCÊ SAIU,YOU GOT OUT,VOUS ÊTES DEHORS,HAS SALIDO
 "A voz continua pedindo socorro lá dentro.
 
@@ -3486,3 +3486,27 @@ Ele sobe nas mesas para olhar por cima. Fique colado na sua.,Ele sobe nas mesas 
 A galeria passa por baixo deste prédio. Ache por onde sair.,A galeria passa por baixo deste prédio. Ache por onde sair.,The drain runs under this building. Find a way out.,La galerie passe sous ce bâtiment. Trouvez par où sortir.,La galería pasa por debajo de este edificio. Busca por dónde salir.
 "Ele viu você. Quebre a visão com uma mesa, ou aponte a lanterna para a cara dele.","Ele viu você. Quebre a visão com uma mesa, ou aponte a lanterna para a cara dele.","It saw you. Break its line of sight with a table, or shine the flashlight in its face.","Il vous a vu. Coupez sa vue avec une table, ou braquez la lampe sur sa tête.","Te vio. Corta su visión con una mesa, o apúntale la linterna a la cara."
 SAGUÃO,SAGUÃO,LOBBY,HALL,VESTÍBULO
+Caminho no chão,Caminho no chão,Path on the ground,Chemin au sol,Camino en el suelo
+sem pontos,sem pontos,off,désactivé,desactivado
+discreto,discreto,subtle,discret,discreto
+marcado,marcado,marked,marqué,marcado
+BARBEARIA,BARBEARIA,BARBER SHOP,BARBIER,BARBERÍA
+LANCHES DO REX,LANCHES DO REX,REX DINER,CASSE-CROÛTE REX,COMIDAS REX
+LIVRARIA,LIVRARIA,BOOKSHOP,LIBRAIRIE,LIBRERÍA
+SAPATARIA,SAPATARIA,SHOE SHOP,CHAUSSURES,ZAPATERÍA
+DISCOS E FITAS,DISCOS E FITAS,RECORDS & TAPES,DISQUES,DISCOS Y CINTAS
+FLORES,FLORES,FLOWERS,FLEURS,FLORES
+AÇOUGUE,AÇOUGUE,BUTCHER,BOUCHERIE,CARNICERÍA
+ÓTICA,ÓTICA,OPTICIAN,OPTIQUE,ÓPTICA
+BRINQUEDOS,BRINQUEDOS,TOYS,JOUETS,JUGUETES
+ALFAIATE,ALFAIATE,TAILOR,TAILLEUR,SASTRE
+FOTO GÊNESIS,FOTO GÊNESIS,GENESIS PHOTO,PHOTO GENÈSE,FOTO GÉNESIS
+CASA DE CHÁ,CASA DE CHÁ,TEA HOUSE,SALON DE THÉ,CASA DE TÉ
+Não corra. Fique parado.,Não corra. Fique parado.,Don't run. Stay still.,Ne courez pas. Restez immobile.,No corras. Quédate quieto.
+Ele estava ali fora. Há quanto tempo?,Ele estava ali fora. Há quanto tempo?,It was right outside. For how long?,"Il était là, dehors. Depuis quand ?",Estaba ahí fuera. ¿Desde cuándo?
+Passos do lado de fora. Abaixe-se e apague a luz.,Passos do lado de fora. Abaixe-se e apague a luz.,Footsteps outside. Crouch and turn off the light.,Des pas dehors. Baissez-vous et éteignez la lumière.,Pasos fuera. Agáchate y apaga la luz.
+"Ele ouviu. Abaixado, parado e no escuro, ele não acha você.","Ele ouviu. Abaixado, parado e no escuro, ele não acha você.","It heard you. Crouched, still and in the dark, it can't find you.","Il vous a entendu. Baissé, immobile et dans le noir, il ne vous trouve pas.","Te oyó. Agachado, quieto y a oscuras, no te encuentra."
+JOAQUIM — Toda noite ele confere se tem alguém em casa.,JOAQUIM — Toda noite ele confere se tem alguém em casa.,JOAQUIM — Every night it checks if anyone is home.,"JOAQUIM — Chaque nuit, il vérifie s'il y a quelqu'un.",JOAQUIM — Cada noche comprueba si hay alguien en casa.
+"JOAQUIM — Da próxima vez, abaixe-se e espere.","JOAQUIM — Da próxima vez, abaixe-se e espere.","JOAQUIM — Next time, get down and wait.","JOAQUIM — La prochaine fois, baissez-vous et attendez.","JOAQUIM — La próxima vez, agáchate y espera."
+A energia caiu.,A energia caiu.,The power is out.,Le courant est coupé.,Se fue la luz.
+Não há ninguém. Mas o chão está arranhado.,Não há ninguém. Mas o chão está arranhado.,No one is there. But the floor is scratched.,Il n'y a personne. Mais le sol est griffé.,No hay nadie. Pero el suelo está arañado.

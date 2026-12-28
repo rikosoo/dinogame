@@ -191,15 +191,7 @@ func _estrada() -> void:
 
 func _carro(p: Vector2, giro: float, cor: Color) -> void:
 	var g := l._grupo(p, giro)
-	var lata := Sala.velho("metal").duplicate() as ShaderMaterial
-	lata.set_shader_parameter("cor", cor * 1.6)
-	var vidro := l._cor(Color(0.04, 0.05, 0.05), 0.0, 0.25)
-	l._bloco(g, Vector3(0, 0.62, 0), Vector3(1.75, 0.55, 4.2), lata)
-	l._bloco(g, Vector3(0, 1.12, 0.25), Vector3(1.5, 0.55, 2.0), vidro)
-	l._bloco(g, Vector3(0, 1.42, 0.25), Vector3(1.55, 0.08, 1.9), lata, false)
-	for x: float in [-0.82, 0.82]:
-		for z: float in [-1.35, 1.35]:
-			l._roda(g, Vector3(x, 0.27, z), 0.32, 0.22, l._cor(Color(0.05, 0.05, 0.05))).rotation.z = PI / 2
+	l._sedan(g, cor * 1.6)
 	batentes.append(Rect2(p - Vector2(1.7, 1.7), Vector2(3.4, 3.4)))
 	_obstaculo(p.x, p.y, 1.7)
 
@@ -354,6 +346,17 @@ func _mato() -> void:
 		arv.append(t)
 		_tronco_fisico(corpo, p.x, p.y, e)
 	_espalhar("arvore3", arv, 0.0, true, Color(1.3, 1.1, 0.8))
+	_encher.call_deferred()
+
+## O pasto seco: moitas de espinho, pedras e galhos ate a beira do asfalto.
+func _encher() -> void:
+	_miudezas(Rect2(-15, -205, 30, 362), func(p: Vector2, _n: String) -> bool: return absf(p.x) > 4.3 + absf(sin(p.y * 0.7)) and p.distance_to(CAMINHAO) > 5.0 and absf(p.y - PORTAO.y) > 1.2, {
+		"arbusto2": [260, 0.6, 1.3, Color(1.9, 1.5, 1.1), 90.0], "capim": [1500, 0.35, 0.8, Color(3.4, 2.3, 0.9), 52.0], "pedra1": [900, 0.06, 0.26, Color(1.25, 1.05, 0.85), 50.0], "galhos": [120, 0.6, 1.0, Color(1.7, 1.4, 1.1), 50.0]})
+	_miudezas(Rect2(-66, -210, 132, 372), func(p: Vector2, nome: String) -> bool:
+		var beira := 3.7 if nome in ["folhas_chao", "pedra1"] else 5.2
+		return absf(p.x) > beira and p.distance_to(CAMINHAO) > 5.0 and absf(p.y - PORTAO.y) > 1.2 and p.distance_to(Vento.POSTO) > 4.0 and p.distance_to(Vento.PASTO) > 3.0 and not Patio.sem_grama(p) and p.distance_to(Carga.ONDE) > 5.5 and p.distance_to(Meio.ONDE) > 3.0, {
+		"arbusto2": [1500, 0.7, 1.9, Color(1.9, 1.5, 1.1), 90.0], "arbusto1": [500, 0.5, 1.0, Color(2.2, 1.5, 0.7), 80.0], "galhos": [380, 0.6, 1.2, Color(1.7, 1.4, 1.1), 50.0],
+		"toco": [60, 0.7, 1.4, Color(1.6, 1.3, 1.1), 0.0], "pedra1": [2600, 0.08, 0.36, Color(1.25, 1.05, 0.85), 60.0], "folhas_chao": [900, 0.8, 1.5, Color(1.5, 1.2, 0.9), 34.0]})
 
 # ---------- estado ----------
 

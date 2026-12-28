@@ -53,6 +53,7 @@ var _acao := 0
 var _penas := 0.0
 var _tw: Tween
 var _solido: AnimatableBody3D
+var vida: Vida                 # so os dinossauros
 var passo := ""                # animacao que substitui parado, andar e correr (nadar)
 
 func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0) -> void:
@@ -70,6 +71,9 @@ func iniciar(qual: String, chao: Callable, camera: CameraJogador, escala := 1.0)
 	for a in ["Parado", "Andar", "Correr", "Farejar", "Nadar", "Investir", "AgachadoParado", "AgachadoAndar", "Sentada"]:
 		if anim.has_animation(a):
 			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	if not _d.has("modelo"):
+		vida = Vida.new()
+		vida.ligar(self, m.find_children("*", "Skeleton3D", true, false)[0])
 	voz = Kit.fonte3d(self, maxf(_d.alcance * 1.6, 110.0 if qual == "deinonychus" else 0.0), 4.0)
 	voz.position.y = 2.0
 	_pes = Kit.fonte3d(self, _d.alcance, _d.db)
@@ -163,6 +167,9 @@ func agir(nome: String, som := "", db := 6.0) -> void:
 	await get_tree().create_timer(anim.get_animation(nome).length, false, true).timeout
 	if esta == _acao and is_inside_tree():
 		ocupado = false
+
+func corpo_leve() -> bool:
+	return _d.tremor <= 0
 
 ## Altura do meio do corpo.
 func centro() -> float:

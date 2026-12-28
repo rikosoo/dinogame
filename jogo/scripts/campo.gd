@@ -323,14 +323,31 @@ func _ready() -> void:
 	add_child(mansos)
 	mansos.montar(self)
 	_fartar_o_chao()
+	_miudezas(Rect2(-236, -94, 472, 188), _chao_livre, {
+		"arbusto1": [2600, 0.7, 1.5, Color(0.9, 1.0, 0.85), 60.0], "arbusto2": [900, 0.7, 1.5, Color(0.9, 0.85, 0.8), 55.0], "galhos": [1300, 0.6, 1.2, Color(1.1, 1.0, 0.9), 45.0],
+		"toco": [260, 0.7, 1.5, Color(1.1, 1.0, 0.9), 0.0], "folhas_chao": [4200, 0.8, 1.6, Color(1.0, 0.9, 0.8), 34.0], "pedra1": [2200, 0.07, 0.24, Color(0.9, 0.95, 0.95), 40.0]})
 	Ruido.ouvido.connect(_ouvir)
+
+## Os arbustos e tocos ficam longe da trilha e das estradas; folhas e pedrinhas podem cair nelas.
+func _chao_livre(p: Vector2, nome: String) -> bool:
+	var x := p.x
+	var z := p.y
+	var baixo := nome in ["folhas_chao", "pedra1"]
+	if not _limpo(x, z) or fundura(x, z) > 0.02 or corre(p) or Guia.limpo(p) or Paradas.limpo(p) or _do_posto(x, z) < 2.0 or Vector2(x - torre.x, z - torre.z).length() < 5:
+		return false
+	if baixo:
+		return true
+	var folga := 1.6 if nome == "galhos" else 2.6
+	if absf(x - trilha(z)) < folga or _do_caminho(x, z) < folga:
+		return false
+	return nome == "galhos" or not (z < 44 and z > -8 and absf(x) < 62)          # o campo aberto do T. rex continua aberto
 
 func qualidade(n: int) -> void:
 	_amb.volumetric_fog_enabled = n > 0
 	_amb.ssao_enabled = n == 2
 	_amb.fog_density = 0.0125 if n > 0 else 0.026
 	for c in _capim:
-		c.visibility_range_end = [22.0, 38.0, 55.0][n]
+		c.visibility_range_end = [22.0, 38.0, 55.0][n] if c.get_meta("fim") < 100.0 else c.get_meta("fim")
 
 ## Terreno em faixas de 50 m, para a Godot descartar o que esta fora da tela.
 func _terreno() -> void:
@@ -983,6 +1000,10 @@ func _fartar_o_chao() -> void:
 		var v := Vector3(q.x, 0, q.y)
 		return desviar(v, 0.35).distance_to(v) < 0.01 and ocupado.all(func(o: Array) -> bool: return q.distance_to(o[0]) > o[1])
 	var por := func(tipo: String, q: Vector2) -> void:
+		if q.distance_to(Sacos.RASGADO) < 5.5:          # ali fica o saco rasgado; o numero segue contando, por causa das partidas salvas
+			rng.randf()
+			_n_extras += 1
+			return
 		var no := Pegavel.criar(self, tipo, Vector3(q.x, altura(q.x, q.y) + (0.03 if tipo == "pedra" else 0.06), q.y), Vector3(PI / 2, rng.randf() * TAU, 0) if tipo == "sinalizador" else Vector3(0, rng.randf() * TAU, 0))
 		no.set_meta("id", 1000 + _n_extras)
 		_n_extras += 1
@@ -1536,6 +1557,10 @@ func _cena_rex() -> void:
 		davi.cam.tremor = maxf(davi.cam.tremor, 0.35 + i * 0.12)
 		await _esperar(1.15)
 	som.queue_free()
+	if vida == 0 and Nivel.atual < 3 and not davi.morto and eventos.get("rex", "") == "espera":
+		await Momentos.rex_na_nevoa(self)
+		if not is_inside_tree():
+			return
 	if davi.morto or vida != eventos.get("mortes", 0) or eventos.get("rex", "") != "espera":
 		return
 	eventos["rex"] = "passando"

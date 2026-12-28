@@ -4,8 +4,9 @@ extends Node
 signal mudou(k: String)
 
 const ARQUIVO := "user://opcoes.cfg"
+## trilha: 0 sem pontos no chao, 1 discreta, 2 marcada.
 ## tela: 0 inteira, 1 janela, 2 inteira exclusiva. monitor: -1 e onde o sistema abrir.
-const PADRAO := {"tela": 0, "monitor": -1, "tamanho": 0, "vsync": 1, "quadros": 0, "qualidade": 1, "brilho": 1.0, "contraste": 1.0, "campo": 72.0, "tremor": 1.0, "filme": 1.0, "letra": 1, "fps": 0,
+const PADRAO := {"tela": 0, "monitor": -1, "tamanho": 0, "vsync": 1, "quadros": 0, "qualidade": 1, "brilho": 1.0, "contraste": 1.0, "campo": 72.0, "tremor": 1.0, "filme": 1.0, "letra": 1, "trilha": 1, "fps": 0,
 	"geral": 1.0, "efeitos": 1.0, "vozes": 1.0, "ambiente": 1.0, "fundo": 1, "mouse": 1.0, "inverter": 0}
 const TAMANHOS := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const QUADROS := [0, 30, 60, 120, 144]
@@ -60,6 +61,7 @@ func ler() -> void:
 	v.quadros = v.quadros if v.quadros in QUADROS else 0
 	v.qualidade = clampi(v.qualidade, 0, 2)
 	v.letra = clampi(v.letra, 0, 2)
+	v.trilha = clampi(v.trilha, 0, 2)
 
 func salvar() -> void:
 	if not gravar:
@@ -106,7 +108,7 @@ func passo(k: String, d: int) -> void:
 		"monitor": por(k, posmod(_monitor() + d, monitores()))
 		"tamanho": por(k, posmod(v.tamanho + d, TAMANHOS.size()))
 		"quadros": por(k, QUADROS[posmod(QUADROS.find(v.quadros) + d, QUADROS.size())])
-		"qualidade", "letra": por(k, posmod(v[k] + d, 3))
+		"qualidade", "letra", "trilha": por(k, posmod(v[k] + d, 3))
 		"vsync", "fps", "fundo", "inverter": por(k, 1 - v[k])
 		_: por(k, v[k] + d * FAIXA[k][2])
 
@@ -193,7 +195,7 @@ func _process(_dt: float) -> void:
 const PAGINAS := {
 	"Imagem": [["Modo de tela", "tela"], ["Monitor", "monitor"], ["Tamanho da janela", "tamanho"], ["Qualidade da imagem", "qualidade"], ["Brilho", "brilho"], ["Contraste", "contraste"], ["Campo de visão", "campo"], ["Efeito de filme", "filme"], ["Sincronia vertical", "vsync"], ["Limite de quadros", "quadros"], ["Mostrar quadros por segundo", "fps"]],
 	"Som": [["Volume geral", "geral"], ["Animais e efeitos", "efeitos"], ["Vozes", "vozes"], ["Ambiente e música", "ambiente"], ["Som com o jogo em segundo plano", "fundo"]],
-	"Controles e legendas": [["Sensibilidade do mouse", "mouse"], ["Inverter o olhar vertical", "inverter"], ["Tremor da câmera", "tremor"], ["Tamanho das legendas", "letra"]]}
+	"Controles e legendas": [["Sensibilidade do mouse", "mouse"], ["Inverter o olhar vertical", "inverter"], ["Caminho no chão", "trilha"], ["Tremor da câmera", "tremor"], ["Tamanho das legendas", "letra"]]}
 
 func texto(k: String) -> String:
 	match k:
@@ -204,6 +206,7 @@ func texto(k: String) -> String:
 		"tamanho": return "%d x %d" % [TAMANHOS[v.tamanho].x, TAMANHOS[v.tamanho].y] if v.tela == 1 else tr("só no modo janela")
 		"qualidade": return tr(["baixa", "média", "alta"][v.qualidade])
 		"letra": return tr(["pequeno", "normal", "grande"][v.letra])
+		"trilha": return tr(["sem pontos", "discreto", "marcado"][v.trilha])
 		"quadros": return tr("sem limite") if v.quadros == 0 else str(v.quadros)
 		"campo": return "%d°" % int(v.campo)
 		"vsync", "fps", "fundo", "inverter": return tr("ligado") if v[k] == 1 else tr("desligado")

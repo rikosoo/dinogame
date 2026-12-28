@@ -213,6 +213,16 @@ func _verde(cor: Color, arvores := 520, capim := 7000) -> void:
 		if d > -1.5 and d < 3.0 and not limpo.call(q, 1.0):
 			pe.append(_tr(q.x, q.y, _rng.randf_range(0.25, 0.9), 0.1, 0.4))
 	_espalhar("pedra1", pe, 0.0, true, Color(0.8, 0.82, 0.8))
+	_encher.bind(cor).call_deferred()
+
+func _encher(cor: Color) -> void:
+	var n := meia * (z_sul - z_norte) / 1000.0        # por mil metros quadrados
+	_miudezas(Rect2(-meia + 2, z_norte + 2, meia * 2 - 4, z_sul - z_norte - 4), func(q: Vector2, nome: String) -> bool:
+		if _fora(q.x, q.y) > 6.0 or limpos.any(func(c: Array) -> bool: return q.distance_to(c[0]) < c[1] + 0.6):
+			return false
+		return nome in ["folhas_chao", "pedra1"] or not trilhas.any(func(t: Array) -> bool: return q.distance_to(Geometry2D.get_closest_point_to_segment(q, t[0], t[1])) < 2.4), {
+		"arbusto1": [minf(n * 26, 500), 0.6, 1.2, cor, 60.0], "arbusto2": [minf(n * 10, 200), 0.6, 1.2, cor, 55.0], "galhos": [minf(n * 26, 500), 0.6, 1.2, cor, 45.0],
+		"toco": [minf(n * 3, 50), 0.7, 1.3, cor, 0.0], "folhas_chao": [minf(n * 90, 1500), 0.8, 1.6, cor, 34.0], "pedra1": [minf(n * 60, 1000), 0.07, 0.22, cor, 40.0]})
 
 ## Uma caixa no chao que esconde quem esta atras e barra os animais. tam: x, y, z.
 func _cobre(q: Vector2, tam: Vector3, mat: Material, giro := 0.0) -> Node3D:

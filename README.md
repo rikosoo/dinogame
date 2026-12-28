@@ -78,6 +78,10 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **Esperem no Refeitório** (história, missão 12): a galeria da sirene sai no centro de visitantes da Gênesis. Leia o livro de turno, solte a corrente e pegue a chave com Nara. Quando os três Deinonychus entrarem, agache atrás das mesas; um deles sobe nelas para olhar por cima. Os dois painéis vermelhos ligam o **aviso gravado**, que leva os três para o canto da entrada por 14 segundos e depois precisa rebobinar. O carrinho de bandejas também chama. Depois da cozinha, ouça a fita, pegue o mapa e corra: siga as setas, bata a grade atrás de você e entre no ônibus. Testes: `refeitorio`, `refeitorio regras`, `refeitorio lento`.
 
+**Cinco cenas** (`scripts/momentos.gd`): o T. rex na névoa, o raptor na janela, a marcha dos gigantes, a cabana de Joaquim e o apagão do Complexo. Teste: `momentos nevoa`, `janela`, `abrigo`, `abrigo luz`, `apagao`, `vale`. Foto: `mom_nevoa` e assim por diante. Onde ver cada uma: seção 9.1 de `docs/GDD.md`.
+
+**Visual**: `scripts/vida.gd` dá respiração, peso na cauda e olhar a todos os bichos, por cima das animações; `Tools/criar_miudezas.py` gera arbustos, galhos, tocos, folhas, entulho e o carro; `fachada.gdshader` tem quatro tipos de prédio. O caminho no chão fica em Configurações, "Controles e legendas": desligado, discreto (padrão) ou marcado.
+
 **Água Parada** (história, missão 13): o pântano, de pedra em pedra. O Espinossauro sente a água se mexer: entre agachado e descanse nas pedras. Onde os sapos calam e os vaga-lumes apagam, ele está. Abra a comporta da casa de bombas e siga as folhas secas que a água leva, até o prédio afundado.
 
 **O Laboratório Submerso** (história, missão 14): quatro salas em volta de um tanque, e o Espinossauro dentro dele. A voz de Lia nos alto-falantes ainda manda nele: toque a fita em um painel, espere ele ir até a voz e atravesse pela borda do outro lado. Na terceira vez a fita arrebenta no meio do caminho; os destroços são o lugar para esperar.

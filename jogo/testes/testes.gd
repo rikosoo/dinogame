@@ -963,7 +963,8 @@ func idiomas() -> void:
 	var ruins := []
 	while not f.eof_reached():
 		var l := f.get_csv_line()
-		if l.size() < 5:
+		if l.size() != 5:
+			ok("a linha tem cinco colunas", l.size() < 2, str(l))
 			continue
 		tab[l[0]] = l
 		var quer := campos.search_all(l[0]).map(func(m: RegExMatch) -> String: return m.get_string())
@@ -1007,7 +1008,7 @@ func idiomas() -> void:
 	for a in DirAccess.get_files_at("res://scripts"):
 		if not a.ends_with(".gd") or a in ["area_teste.gd", "kit.gd"]:
 			continue
-		if a in ["visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
+		if a in ["momentos.gd", "visitantes.gd", "meio.gd", "mata.gd", "cercado.gd", "motor.gd", "ultima.gd", "opcoes.gd", "isca.gd", "carga.gd", "chamada.gd", "iris.gd", "migracao.gd", "caos.gd", "paradas.gd", "exame.gd", "luzes.gd", "sinais.gd", "gigante.gd", "lembrancas.gd", "portas.gd", "retratos.gd", "sacos.gd", "pingo.gd", "patio.gd", "guia.gd", "aldeia.gd", "cerca.gd", "planicie.gd", "cidade.gd", "centro.gd", "central.gd", "sirene.gd", "pantano.gd", "submerso.gd", "dentro.gd", "couraca.gd", "nuvens.gd", "planador.gd", "antenas.gd", "abrigo.gd", "complexo.gd", "subsolo.gd", "nucleo.gd", "quarta.gd", "travessia.gd", "silencio.gd", "epilogo.gd", "torres.gd", "eremita.gd", "deitar.gd", "promessa.gd", "vigilia.gd", "vespera.gd", "fauna.gd", "licoes.gd", "cabecas.gd", "cinco.gd", "rui.gd", "balsa.gd", "minas.gd", "teatro.gd", "viagem.gd", "vento.gd"]:                      # la as falas vem em listas: vale toda frase com espaco
 			for q in aspas.search_all(FileAccess.get_file_as_string("res://scripts/" + a)):
 				if " " in q.get_string(1):
 					usadas[q.get_string(1).c_unescape()] = 1
@@ -1361,6 +1362,7 @@ func mundo() -> void:
 		await ate.call(-167.2, 35.9, 0.3)
 		await mira.call(c.lugares.cartao)
 		await segurar.call(0.2)
+		await _seg(1)                                    # ele ergue o papel
 		ok("lê o cartão", Missoes.passo["aniversario"] == 2, str(d.global_position))
 		await _seg(7)
 		ok("o telefone toca", c.lugares._toque.playing or falas.has("O telefone está tocando."))
@@ -2855,7 +2857,7 @@ func inicio() -> void:
 	add_child(j)
 	await get_tree().process_frame
 	var nomes := func() -> Array: return j.ui.escolha.opcoes.map(func(o: Array) -> String: return o[0])
-	ok("na primeira vez: novo jogo, demo, idioma e sair", nomes.call().size() == 4 and nomes.call()[0] == "Novo jogo" and j.cena == null, str(nomes.call()))
+	ok("na primeira vez: novo jogo, demo, idioma e sair", nomes.call().size() == 5 and nomes.call()[0] == "Novo jogo" and j.cena == null, str(nomes.call()))
 	await tecla.call(KEY_ESCAPE)
 	ok("Esc não fecha a tela inicial", j.ui.escolha.visible)
 	await tecla.call(KEY_L)
@@ -2921,7 +2923,7 @@ func inicio() -> void:
 	await tecla.call(KEY_ESCAPE)
 	await tecla.call(KEY_I)
 	await _seg(1)
-	ok("com partida: continuar e abrir jogo salvo", nomes.call().size() == 7 and "Seu nome: Lima" in nomes.call() and nomes.call()[0] == "Continuar" and nomes.call()[2] == "Abrir jogo salvo", str(nomes.call()))
+	ok("com partida: continuar e abrir jogo salvo", nomes.call().size() == 8 and "Seu nome: Lima" in nomes.call() and nomes.call()[0] == "Continuar" and nomes.call()[2] == "Abrir jogo salvo", str(nomes.call()))
 	await tecla.call(KEY_ENTER)
 	await _seg(3)
 	var o: Vector3 = j.cena.davi.global_position if j.cena else Vector3.ZERO
@@ -6718,7 +6720,7 @@ func novidades() -> void:
 				if x.has_meta("extra"):
 					for y: Ponto in get_tree().get_nodes_in_group("pontos").filter(func(p: Node) -> bool: return not p.get_parent() is Mansos):
 						if Vector2(y.global_position.x - x.global_position.x, y.global_position.z - x.global_position.z).length() < 4.0:
-							ok("longe das tarefas", false, "%s %s" % [x.global_position, y.global_position])
+							ok("longe das tarefas", false, "%s %s, %s %s em %s, pedra %s" % [x.global_position, y.global_position, y.get("texto"), y.name, y.get_parent().get_script(), x.get_meta("id", -1)])
 			ok("muita pedra, menos sinalizador, menos curativo", n.pedra > 150 and n.sinalizador >= 14 and n.sinalizador < n.pedra / 5 and n.curativo >= 10 and n.curativo < n.pedra / 5, str(n))
 			ok("e já perto do começo", perto >= 6, str(perto))
 			for i in 14:
@@ -9806,14 +9808,23 @@ func migracao() -> void:
 	d.reviver(v._em(v._lado(-54, 0), 0.05), 0)
 	var viu := 0.0
 	var acordou := false
+	var espera := 0.0
 	for z in range(-60, -118, -6):
 		var q := v._lado(z, 4.5)
 		Input.action_press("agachar")
 		Input.action_press("frente")
-		for i in 60 * 14:                             # agachado o tempo todo
+		var t := 0.0
+		while t < 14.0:                               # agachado o tempo todo; com ele por perto, para e espera passar
 			var w := q - Vector2(d.global_position.x, d.global_position.z)
 			if w.length() < 1.2 or d.morto:
 				break
+			if v.bicho.ativo and v.bicho.distancia(d.global_position) < 17.0 and espera < 70.0:
+				espera += 1.0 / 60
+				Input.action_release("frente")
+				await get_tree().physics_frame
+				continue
+			t += 1.0 / 60
+			Input.action_press("frente")
 			d.cam.yaw = atan2(-w.x, -w.y)
 			await get_tree().physics_frame
 		Input.action_release("frente")
@@ -10073,3 +10084,159 @@ func refeitorio() -> void:
 	ok("o ônibus leva ele embora", await esperar.call(func() -> bool: return fim[0], 10) and Missoes.feita(m) and Missoes.achada("pantano") and d.global_position.z > 25, str(d.global_position))
 	c.queue_free()
 	Missoes.zerar()
+
+## As cinco cenas para gravar: "momentos nevoa", "janela", "abrigo", "abrigo luz", "apagao" e "vale".
+func momentos() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	var arg := OS.get_cmdline_user_args()
+	var parte: String = arg[1] if arg.size() > 1 else "nevoa"
+	if parte == "vale":
+		var v := Vale.new()
+		add_child(v)
+		await _seg(1)
+		ok("a fila espera do lado de lá", v.marcha.size() == 6 and v.marcha.all(func(b: Vulto) -> bool: return b.destino == Vector3.INF and b.global_position.x > v.rio(26) + 20))
+		v.davi.reviver(Vector3(-6, Vale.TOPO + 0.2, 90), 0.0)
+		v.davi.global_position.z = 90
+		await _seg(1)
+		ok("o mirante solta a marcha", v.eventos.has("mirante") and v.marcha.all(func(b: Vulto) -> bool: return b.destino != Vector3.INF))
+		await _seg(60)
+		ok("todos atravessam o rio", v.marcha.all(func(b: Vulto) -> bool: return b.global_position.x < v.rio(b.global_position.z) + 12), str(v.marcha.map(func(b: Vulto) -> float: return snappedf(b.global_position.x, 0.1))))
+		await _seg(30)
+		ok("e vão pastar com os outros", v.marcha.all(func(b: Vulto) -> bool: return b in v.manada))
+		return
+	if parte == "apagao":
+		Missoes.passo["cartoes"] = 1
+		var x := Complexo.new()
+		add_child(x)
+		await _seg(1)
+		x.davi.reviver(Vector3(-23, 0.05, 16.5), 0.0)
+		x.cartoes = 1
+		await _seg(1)
+		ok("com um cartão, a luz fica", not x.eventos.has("apagao"))
+		x.cartoes = 3
+		x.davi._facho.visible = true
+		await _seg(0.5)
+		var acesas := func() -> int: return x.find_children("*", "Light3D", true, false).filter(func(q: Light3D) -> bool: return not x.davi.is_ancestor_of(q) and not x.davi.cam.is_ancestor_of(q) and q.light_energy > 0.05).size()
+		ok("com dois, tudo apaga", x.eventos.get("apagao", "") == "escuro" and x.apagado and acesas.call() == 0 and not x.davi._facho.visible, str(x.find_children("*", "Light3D", true, false).filter(func(q: Light3D) -> bool: return not x.davi.is_ancestor_of(q) and not x.davi.cam.is_ancestor_of(q) and q.light_energy > 0.05).map(func(q: Light3D) -> String: return str(q.get_path()) + str(q.position))))
+		var perto := []
+		var fig: Vulto = x.get_children().filter(func(n: Node) -> bool: return n is Vulto and n not in [x.ela, x.outra])[0]
+		var dentro := true
+		var via := false
+		for i in 900:
+			await get_tree().physics_frame
+			if is_instance_valid(fig) and fig.visible:
+				var dd := snappedf(fig.distancia(x.davi.global_position), 0.1)
+				if perto.is_empty() or perto[-1] != dd:
+					perto.append(dd)
+				dentro = dentro and not x._solida(fig.global_position)
+				via = true
+			if x.eventos.get("apagao", "") == "voltou":
+				break
+		ok("a figura chega mais perto", via and perto.size() >= 2 and perto[0] > perto[-1] and perto[-1] > 1.5 and dentro, str(perto))
+		await _seg(0.3)
+		ok("a luz volta", x.eventos.get("apagao", "") == "voltou" and acesas.call() > 8 and x.davi._facho.visible and not is_instance_valid(fig), str(acesas.call()))
+		ok("elas voltam a andar", x.ela.process_mode == Node.PROCESS_MODE_INHERIT and x.davi.ferimentos == 0)
+		return
+	var c := Campo.new()
+	add_child(c)
+	var d := c.davi
+	await _seg(0.5)
+	var ja := c.get_children()
+	var bichos := func(e: String) -> Array: return c.get_children().filter(func(n: Node) -> bool: return n is Vulto and n.especie == e and n not in ja)
+	if parte == "nevoa":
+		var ui := Interface.new()
+		ui.cena = c
+		add_child(ui)
+		var tecla := InputEventKey.new()
+		tecla.physical_keycode = KEY_F9
+		tecla.keycode = KEY_F9
+		tecla.pressed = true
+		ui._unhandled_key_input(tecla)
+		ok("F9 esconde os avisos e deixa o papel", ui.filmando and ui._placas.visibility_layer == 0 and ui.exame.visibility_layer == 1)
+		ui._unhandled_key_input(tecla)
+		ok("F9 de novo devolve", not ui.filmando and ui._placas.visibility_layer == 1)
+		ui.queue_free()
+		var antes := c._amb.fog_density
+		d.reviver(Vector3(c.trilha(44), c.altura(c.trilha(44), 44) + 0.05, 44), 0.0)
+		c._tregua = 0
+		await _seg(12.5)
+		ok("a névoa fecha", c.eventos.has("nevoa") and c._amb.fog_density > antes * 1.8, "%.4f" % c._amb.fog_density)
+		var s: Array = bichos.call("trex")
+		ok("a silhueta existe", s.size() == 1)
+		var menor := 99.0
+		var olhou := 0.0
+		for i in 3000:
+			await get_tree().physics_frame
+			if c.eventos.get("nevoa", "") == "passou" or s.is_empty() or not is_instance_valid(s[0]):
+				break
+			menor = minf(menor, s[0].distancia(d.global_position))
+			if c.eventos.nevoa == "olha":
+				olhou = maxf(olhou, absf(s[0].vida._cab.x))
+		ok("passa perto sem tocar nele", menor > 12 and menor < 32 and d.ferimentos == 0, "%.1f m" % menor)
+		ok("vira a cabeça para ele", olhou > 0.4, "%.2f" % olhou)
+		await _seg(12)
+		ok("a névoa abre", c.eventos.get("nevoa", "") == "passou" and absf(c._amb.fog_density - antes) < 0.002)
+		ok("e o de verdade aparece", c.eventos.get("rex", "") != "espera" and not d.morto, str(c.eventos.get("rex", "")))
+	elif parte == "janela":
+		c._tregua = 999
+		Missoes.passo["aniversario"] = 1
+		c.lugares._atualizar()
+		var folhas := []
+		c.ver.connect(func(o: Dictionary) -> void: folhas.append(o))
+		var onde: Vector3 = c.lugares.cartao.global_position
+		d.reviver(Vector3(onde.x, onde.y - 0.85, onde.z + 1.35), 0.0)
+		await _seg(0.4)
+		c.lugares.cartao.usado.emit()
+		await _seg(0.2)
+		var r: Array = bichos.call("deinonychus")
+		ok("ele já está lá fora", r.size() == 1 and r[0].global_position.distance_to(onde) > 3.0, str(r))
+		await _seg(0.35)
+		ok("a folha sobe ao lado da janela", folhas.size() == 1 and folhas[0].lado == -1.0)
+		for i in 6:
+			await get_tree().process_frame
+		var tela := get_viewport().get_visible_rect().size
+		var v2 := d.cam.unproject_position(r[0].global_position + Vector3(0, 1.8, 0))
+		ok("a cabeça dele fica à direita da folha", v2.x > tela.x * 0.60 and v2.x < tela.x * 0.95 and v2.y > 0 and v2.y < tela.y, "%s de %s, giro %.2f, ele %s, eu %s" % [v2, tela, d.cam.yaw, r[0].global_position, d.cam.global_position])
+		await _seg(9)
+		ok("depois ele some", c.eventos.get("janela", "") == "foi" and not is_instance_valid(r[0]) and d.ferimentos == 0)
+		c.lugares.cartao.usado.emit()
+		await _seg(1)
+		ok("só uma vez", bichos.call("deinonychus").is_empty() and folhas[-1].lado == 0.0)
+	else:
+		c._tregua = 999
+		var le := c.lembrancas
+		Missoes.achar("lembrancas")
+		le.acertar()
+		var dentro_: Vector3 = le._c.to_global(Vector3(-1.0, 0.06, 0.9))
+		d.reviver(dentro_, 0.0)
+		await _seg(0.5)
+		le._falar()
+		await _seg(31)
+		var b: Array = bichos.call("dilophosaurus")
+		ok("depois da conversa, alguém chega", Missoes.passo["lembrancas"] == 1 and c.eventos.has("abrigo") and b.size() == 1, str(c.eventos.get("abrigo", "")))
+		if arg.size() < 3:
+			Input.action_press("agachar")
+		else:
+			Mochila.bateria = 1.0
+			d._facho.visible = true
+		var na_parede := false
+		var menor := 99.0
+		for i in 4200:
+			await get_tree().physics_frame
+			if c.eventos.get("abrigo", "") == "passou":
+				break
+			if is_instance_valid(b[0]):
+				var q: Vector3 = le._c.to_local(b[0].global_position)
+				na_parede = na_parede or absf(q.x) < 4.5 and absf(q.z) < 3.6
+				menor = minf(menor, q.distance_to(le._c.to_local(d.global_position)))
+		_soltar()
+		ok("o corpo não atravessa a parede", not na_parede and menor < 6.0, "%.1f m" % menor)
+		if arg.size() < 3:
+			ok("quieto, ele não acha", c.eventos.get("abrigo", "") == "passou" and d.ferimentos == 0, str(c.eventos.get("abrigo", "")))
+		else:
+			ok("com a luz acesa, ele acha", d.ferimentos == 1 and not d.morto, "%d" % d.ferimentos)
+			d._facho.visible = false
+		await _seg(1.5)
+		ok("a vela volta e a conversa também", le.conversa.ativo and le._vela.find_children("*", "Light3D", true, false)[0].light_energy > 1.0)

@@ -20,6 +20,7 @@ const CORES := {
 	"iara_pele": [Color(0.55, 0.36, 0.26), 0.55, ""], "iara_cabelo": [Color(0.055, 0.045, 0.045), 0.45, ""], "iara_manto": [Color(0.33, 0.28, 0.20), 0.95, ""], "iara_camisa": [Color(0.38, 0.36, 0.28), 0.9, ""], "iara_calca": [Color(0.20, 0.19, 0.16), 0.9, ""], "iara_labio": [Color(0.42, 0.20, 0.17), 0.45, ""], "iara_pano": [Color(0.55, 0.07, 0.06), 0.9, ""],
 	"tome_pele": [Color(0.47, 0.31, 0.23), 0.6, ""], "tome_barba": [Color(0.66, 0.64, 0.60), 0.85, ""], "tome_roupa": [Color(0.24, 0.25, 0.29), 0.9, ""], "nilda_pele": [Color(0.36, 0.23, 0.17), 0.55, ""], "nilda_lenco": [Color(0.62, 0.42, 0.13), 0.9, ""], "nilda_manto": [Color(0.27, 0.31, 0.24), 0.95, ""], "nilda_camisa": [Color(0.42, 0.25, 0.19), 0.9, ""],
 	"caio_pele": [Color(0.52, 0.34, 0.25), 0.55, ""], "caio_camisa": [Color(0.66, 0.56, 0.30), 0.9, ""], "caio_calca": [Color(0.24, 0.27, 0.32), 0.9, ""], "bento_roupa": [Color(0.40, 0.33, 0.24), 0.9, ""], "bento_gorro": [Color(0.22, 0.27, 0.23), 0.95, ""], "bento_pele": [Color(0.57, 0.41, 0.32), 0.55, ""],
+	"folha_seca": [Color(0.30, 0.20, 0.10), 0.9, ""], "tijolo": [Color(0.40, 0.19, 0.13), 0.9, "concreto"], "lataria": [Color(0.40, 0.42, 0.40), 0.5, "metal"], "vidro_carro": [Color(0.05, 0.065, 0.07), 0.12, ""], "farol": [Color(0.62, 0.62, 0.54), 0.15, ""],
 	"escuro": [Color(0.10, 0.10, 0.11), 0.6, ""], "amarelo": [Color(0.6, 0.42, 0.08), 0.6, ""], "vermelho": [Color(0.55, 0.06, 0.05), 0.5, ""], "papel": [Color(0.65, 0.61, 0.5), 0.9, ""], "vidro": [Color(0.3, 0.42, 0.38), 0.1, ""], "latao": [Color(0.7, 0.52, 0.22), 0.4, ""],
 	"brilho": [Color(1, 0.9, 0.6), 0.5, ""], "olho_trice": [Color(0.20, 0.10, 0.03), 0.12, ""], "olho_dino": [Color(0.8, 0.5, 0.1), 0.15, ""], "luz_vermelha": [Color(1, 0.1, 0.05), 0.5, ""], "luz_verde": [Color(0.15, 1, 0.35), 0.5, ""],
 }
@@ -53,6 +54,9 @@ static func material(nome: String) -> Material:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.backlight_enabled = true
 		m.backlight = Color(m.albedo_color) * 0.8
+	if nome == "folha_seca":
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.vertex_color_use_as_albedo = true
 	if nome == "dente":                    # raiz encardida, ponta clara
 		m.vertex_color_use_as_albedo = true
 	if nome == "casca":

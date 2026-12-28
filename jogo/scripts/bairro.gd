@@ -11,6 +11,58 @@ const VAO := 4.1                  # onde acaba o vao das janelas, alto o bastant
 var carros: Array[Vector2] = []
 var ruas: Array[Rect2] = []
 var _tijolo: ShaderMaterial
+var _loja := -1                   # a proxima loja da rua; cada cidade comeca de um lugar da lista
+
+## Lojas das fachadas: nome, cor do painel, cor da letra, jeito (toldo, painel, letras, pendurada).
+const LOJAS := [["BARBEARIA", Color(0.44, 0.09, 0.08), Color(0.92, 0.88, 0.78), "pendurada"], ["LANCHES DO REX", Color(0.62, 0.30, 0.06), Color(0.98, 0.86, 0.45), "painel"], ["LIVRARIA", Color(0.08, 0.20, 0.15), Color(0.86, 0.74, 0.44), "toldo"],
+	["SAPATARIA", Color(0.30, 0.18, 0.10), Color(0.90, 0.84, 0.70), "letras"], ["DISCOS E FITAS", Color(0.10, 0.10, 0.16), Color(0.90, 0.35, 0.50), "painel"], ["FLORES", Color(0.20, 0.32, 0.18), Color(0.94, 0.80, 0.82), "toldo"],
+	["AÇOUGUE", Color(0.42, 0.06, 0.05), Color(0.95, 0.92, 0.88), "toldo"], ["ÓTICA", Color(0.08, 0.24, 0.36), Color(0.88, 0.92, 0.94), "pendurada"], ["BRINQUEDOS", Color(0.12, 0.30, 0.44), Color(0.98, 0.80, 0.25), "painel"],
+	["ALFAIATE", Color(0.16, 0.14, 0.20), Color(0.84, 0.78, 0.62), "letras"], ["FOTO GÊNESIS", Color(0.50, 0.40, 0.10), Color(0.10, 0.10, 0.10), "painel"], ["CASA DE CHÁ", Color(0.26, 0.36, 0.30), Color(0.93, 0.90, 0.78), "pendurada"]]
+
+## A frente de uma loja, colada na parede: p e o meio da fachada no chao, n aponta para a rua.
+func _frente_de_loja(p: Vector2, n: Vector2, larg: float) -> void:
+	var q: Array = LOJAS[_loja % LOJAS.size()]
+	_loja += 1
+	var g := l._grupo(p + n * 0.02, atan2(n.x, n.y))
+	var w := minf(larg - 1.2, 6.4)
+	var ferro := Sala.velho("escuro")
+	var painel := l._cor(q[1], 0, 0.7)
+	var torto := 0.05 * sin(p.x + p.y * 1.7)                    # um parafuso cedeu
+	match q[3]:
+		"painel":
+			l._bloco(g, Vector3(0, 3.05, 0.14), Vector3(w, 0.74, 0.14), painel, false, Vector3(0, 0, torto * 0.6))
+			l._bloco(g, Vector3(0, 3.44, 0.14), Vector3(w + 0.1, 0.06, 0.20), ferro, false, Vector3(0, 0, torto * 0.6))
+			l._placa(g, tr(q[0]), Vector3(0, 3.05, 0.23), 0.0070, q[2], Vector3(0, 0, torto * 0.6))
+			for x: float in [-0.35, 0.35]:                       # as lampadas que iluminavam o letreiro
+				l._bloco(g, Vector3(w * x, 3.62, 0.42), Vector3(0.04, 0.04, 0.55), ferro, false)
+				l._bloco(g, Vector3(w * x, 3.57, 0.68), Vector3(0.22, 0.10, 0.14), ferro, false)
+		"toldo":
+			for k in 10:                                          # listras, com um rasgo
+				if k == int(absf(p.x + p.y)) % 10:
+					continue
+				var x := (k - 4.5) * w / 10
+				l._bloco(g, Vector3(x, 2.88, 0.62), Vector3(w / 10, 0.03, 1.35), painel if k % 2 else l._cor(Color(0.60, 0.57, 0.48), 0, 0.95), false, Vector3(0.42, 0, 0))
+				l._bloco(g, Vector3(x, 2.52, 1.23), Vector3(w / 10, 0.20, 0.02), painel if k % 2 else l._cor(Color(0.60, 0.57, 0.48), 0, 0.95), false)
+			for x: float in [-w / 2, w / 2]:
+				l._bloco(g, Vector3(x, 2.62, 0.6), Vector3(0.04, 0.04, 1.2), ferro, false)
+			l._bloco(g, Vector3(0, 3.24, 0.10), Vector3(w, 0.42, 0.10), painel, false)
+			l._placa(g, tr(q[0]), Vector3(0, 3.24, 0.17), 0.0048, q[2])
+		"letras":                                               # letras soltas na parede, com a sombra das que cairam
+			l._placa(g, tr(q[0]), Vector3(0.03, 3.02, 0.05), 0.0095, Color(0.05, 0.045, 0.04))
+			l._placa(g, tr(q[0]), Vector3(0, 3.06, 0.12), 0.0095, q[2])
+			l._bloco(g, Vector3(0, 2.62, 0.10), Vector3(w, 0.05, 0.16), ferro, false)
+		"pendurada":                                            # de quina para a rua, le-se dos dois lados
+			var h := Node3D.new()
+			h.position = Vector3(-w * 0.32, 3.02, 0.0)
+			h.rotation.x = torto * 1.5
+			g.add_child(h)
+			l._bloco(h, Vector3(0, 0.46, 0.75), Vector3(0.05, 0.05, 1.5), ferro, false)
+			for z: float in [0.35, 1.25]:
+				l._bloco(h, Vector3(0, 0.36, z), Vector3(0.02, 0.22, 0.02), ferro, false)
+			l._bloco(h, Vector3(0, -0.02, 0.80), Vector3(0.09, 0.56, 1.36), painel, false)
+			for s: float in [-1.0, 1.0]:
+				var cabe := minf(0.0042, 1.20 / ThemeDB.fallback_font.get_string_size(tr(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x)
+				l._placa(h, tr(q[0]), Vector3(s * 0.055, -0.02, 0.80), cabe, q[2], Vector3(0, s * PI / 2, 0))
 
 ## Quem tem ruas tem planta: as ruas claras no meio das quadras.
 func folha() -> Dictionary:
@@ -30,13 +82,33 @@ func _asfalto(cruza := -20.0, praca := Vector4(8, -13, 44, 34)) -> void:
 	m.set_shader_parameter("cruza", cruza)
 	m.set_shader_parameter("praca", praca)
 	_malha_do_chao(m, func(_x: float, _z: float) -> Color: return Color.WHITE)
+	_sujar.call_deferred()
+
+## O que vinte e dois anos juntaram na beira das ruas: entulho das fachadas, folhas, galhos e mato novo.
+func _sujar() -> void:
+	if ruas.is_empty():
+		return
+	var a := ruas[0]
+	for r in ruas:
+		a = a.merge(r)
+	var n := a.get_area() / 1000.0
+	_miudezas(a, func(p: Vector2, nome: String) -> bool:
+		var d := 0.0                                      # ate a parede mais perto, por dentro da rua
+		for r in ruas:
+			if r.has_point(p):
+				d = maxf(d, minf(minf(p.x - r.position.x, r.end.x - p.x), minf(p.y - r.position.y, r.end.y - p.y)))
+		if d < 0.35 or d > {"entulho": 1.9, "arbusto1": 1.4, "arbusto2": 1.6, "galhos": 3.0}.get(nome, 99.0):
+			return false
+		return carros.all(func(c: Vector2) -> bool: return c.distance_to(p) > 1.0), {
+		"entulho": [n * 22, 0.55, 1.15, Color(1, 1, 1), 70.0], "arbusto1": [n * 14, 0.4, 0.95, Color(1.0, 1.05, 0.8), 60.0], "arbusto2": [n * 8, 0.5, 0.9, Color(1.2, 1.1, 1.0), 50.0],
+		"galhos": [n * 8, 0.5, 1.0, Color(1.3, 1.2, 1.1), 45.0], "folhas_chao": [n * 26, 0.8, 1.7, Color(0.55, 0.62, 0.62), 42.0]})
 
 ## O sol ja se foi: ceu ainda claro a oeste, rua azul.
 func _entardecer(noite := 0.0) -> void:
 	var dir := Vector3(-1.0, 0.16, -0.42).normalized()
 	var luz := DirectionalLight3D.new()
-	luz.light_color = Color(0.74, 0.77, 0.90).lerp(Color(0.56, 0.72, 0.92), noite)
-	luz.light_energy = lerpf(0.8, 0.62, noite)
+	luz.light_color = Color(0.94, 0.84, 0.76).lerp(Color(0.56, 0.72, 0.92), noite)
+	luz.light_energy = lerpf(1.15, 0.85, noite)
 	luz.light_volumetric_fog_energy = 0.6
 	luz.shadow_enabled = true
 	luz.shadow_blur = 2.5
@@ -52,14 +124,14 @@ func _entardecer(noite := 0.0) -> void:
 	_amb.background_mode = Environment.BG_SKY
 	_amb.sky = c
 	_amb.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_amb.ambient_light_color = Color(0.50, 0.55, 0.64)
-	_amb.ambient_light_energy = lerpf(1.6, 1.05, noite)
+	_amb.ambient_light_color = Color(0.54, 0.57, 0.64).lerp(Color(0.46, 0.56, 0.68), noite)
+	_amb.ambient_light_energy = lerpf(1.75, 1.5, noite)
 	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_amb.tonemap_exposure = 1.25
 	_amb.fog_enabled = true
 	_amb.fog_sky_affect = 0.0
-	_amb.fog_light_color = Color(0.25, 0.25, 0.27).lerp(Color(0.075, 0.10, 0.125), noite)
-	_amb.fog_density = 0.017
+	_amb.fog_light_color = Color(0.255, 0.25, 0.265).lerp(Color(0.085, 0.125, 0.155), noite)
+	_amb.fog_density = 0.014
 	_amb.volumetric_fog_enabled = true
 	_amb.volumetric_fog_albedo = Color(0.82, 0.81, 0.82)
 	_amb.volumetric_fog_density = 0.022
@@ -69,10 +141,10 @@ func _entardecer(noite := 0.0) -> void:
 	_amb.glow_enabled = true
 	_amb.glow_intensity = 0.6
 	_amb.ssao_radius = 1.6
-	_amb.ssao_intensity = 3.0
+	_amb.ssao_intensity = 2.2
 	_amb.adjustment_enabled = true
-	_amb.adjustment_saturation = 0.9
-	_amb.adjustment_contrast = 1.06
+	_amb.adjustment_saturation = 0.92
+	_amb.adjustment_contrast = 1.13
 	var we := WorldEnvironment.new()
 	we.environment = _amb
 	add_child(we)
@@ -115,8 +187,15 @@ func _fileira(a: Vector2, b: Vector2, lado: Vector2, fundo: float, baixo: int, a
 		var q := p + dir * w + lado * (fundo + _rng.randf_range(-1.5, 2))
 		var r := Rect2(p, Vector2.ZERO).expand(q)
 		_predio(r, 0.7 + 3.2 * _rng.randi_range(baixo, alto), TONS.pick_random())
+		if _loja < 0:
+			_loja = numero * 5
+		if int(absf(p.x * 1.3 + p.y)) % 5 < 3 and _so_rua(p + dir * w / 2 - lado * 1.2):
+			_frente_de_loja(p + dir * w / 2, -lado, w)
 		x += w
 		falta -= w
+
+func _so_rua(p: Vector2) -> bool:
+	return ruas.any(func(r: Rect2) -> bool: return r.has_point(p))
 
 ## Terreo aberto, com paredes de verdade, e o predio inteiro por cima.
 ## vaos: lado ("o", "l", "n", "s") -> [[posicao no mundo, largura, baixo, alto]]
