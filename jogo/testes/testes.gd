@@ -11932,6 +11932,16 @@ func encontros() -> void:
 			c._tregua = 9999
 			var ali := v.global_position + Vector3(1.0, 0, 19.0)
 			d.reviver(Vector3(ali.x, c.altura(ali.x, ali.z) + 0.05, ali.z), 0)
+		elif caso == "dilophosaurus":
+			v = c.fauna.cacadores[2]
+			c.fauna.set_physics_process(false)           # o par dele nao se mete no teste
+			var onde_ := e.livre_em_volta(Vector2(-80, -36), 13.0)
+			v.ativar(Vector3(-80, 0, -36), onde_)
+			v.rota = [[-80, -36]]
+			v.i = 0
+			v._parada = 999.0
+			v.sossego = true
+			d.reviver(onde_, 0)
 		elif caso == "quetzalcoatlus":
 			v = c._ptero
 			d.reviver(Vector3(c.trilha(-17), c.altura(c.trilha(-17), -17) + 0.05, -17), 0)
@@ -11996,13 +12006,13 @@ func encontros() -> void:
 			if caso == "cerca" and e._relogio > 0.2:
 				passou = maxf(passou, e._focinho(v) - Cerca.LINHA)
 			var alvo := v.global_position + Vector3.UP * v.centro()
-			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 5.9 if caso == "deinonychus" else 4.0 if caso == "triceratops" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 8.3 if caso == "deinonychus" else 9.2 if caso == "triceratops" else 5.0) and e.em_cena != "":
+			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 5.9 if caso == "deinonychus" else 4.0 if caso == "triceratops" else 0.3 if caso == "dilophosaurus" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 8.3 if caso == "deinonychus" else 9.2 if caso == "triceratops" else 3.6 if caso == "dilophosaurus" else 5.0) and e.em_cena != "":
 				medidas += 1
 				var cab := e._cabeca(v)
 				fora += int(not e.olho.is_position_in_frustum(cab) or e.olho.global_position.y < c.altura(e.olho.global_position.x, e.olho.global_position.z) + 0.05)
 			await get_tree().process_frame
 		var voltou := sumidos.keys().all(func(n: Node3D) -> bool: return n.visible)
-		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus", "deinonychus", "triceratops"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
+		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus", "deinonychus", "triceratops", "dilophosaurus"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
 		ok("%s: ele aparece no quadro" % caso, medidas > 20 and fora < medidas * 0.12, "%d de %d fora" % [fora, medidas])
 		if caso == "cerca":
 			ok("cerca: ele chega ao fio e nunca o atravessa", passou < 0.0 and passou > -0.35, "%.2f m" % passou)

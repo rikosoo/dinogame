@@ -2422,6 +2422,13 @@ func _encontro(a: PackedStringArray) -> void:
 		var q := v.global_position + Vector3(1.0, 0, 18.0)
 		d.reviver(Vector3(q.x, c.altura(q.x, q.z) + 0.05, q.z), 0)
 		instantes = [1.9, 3.7, 5.3, 6.9, 9.2]
+	elif quem == "dilo":
+		v = c.fauna.cacadores[2]
+		c.fauna.set_physics_process(false)
+		var onde := e.livre_em_volta(Vector2(-80, -36), 13.0)
+		v.ativar(Vector3(-80, 0, -36), onde)
+		d.reviver(onde, 0)
+		instantes = [1.4, 3.1, 4.36, 5.36, 5.8, 7.0, 9.1]
 	elif quem == "revoo":
 		await _revoo(a, c)
 		return

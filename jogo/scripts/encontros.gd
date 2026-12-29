@@ -9,9 +9,9 @@ signal acabou(especie: String)
 
 ## especie: [mais perto, mais longe, quanto o jogador precisa estar virado para ele]
 const QUANDO := {"trex": [16.0, 52.0, 0.25], "brachiosaurus": [11.0, 42.0, 0.55], "compsognathus": [1.8, 11.0, 0.60],
-	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40], "deinonychus": [11.3, 25.0, 0.80], "triceratops": [15.0, 34.0, 0.60]}
+	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40], "deinonychus": [11.3, 25.0, 0.80], "triceratops": [15.0, 34.0, 0.60], "dilophosaurus": [9.0, 36.0, 0.65]}
 const FRASE := {"trex": "Dono do campo aberto", "brachiosaurus": "Quarenta toneladas, nenhuma pressa", "compsognathus": "Pequeno. Curioso. Nunca sozinho.",
-	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "deinonychus": "Um se mostra. Dois dão a volta.", "triceratops": "Três chifres entre você e o filhote", "cerca": "Só a cerca entre vocês"}
+	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "deinonychus": "Um se mostra. Dois dão a volta.", "triceratops": "Três chifres entre você e o filhote", "dilophosaurus": "Foge da luz. Nunca vem sozinho.", "cerca": "Só a cerca entre vocês"}
 ## A da cerca abre o jogo: o T. rex ainda tem a sua, no campo aberto.
 const NA_CERCA := "cerca"
 const PULAR := ["pegar", "saltar", "confirmar", "pausa"]
@@ -142,6 +142,8 @@ func _pode(v: Vulto) -> bool:
 		return false                                 # da margem, com ele no fundo
 	if v.especie == "deinonychus" and not (cena is Campo and v == cena._rapt_ativo and cena.na_trilha(v.global_position)):
 		return false                                 # so o que espreita entre as arvores, na trilha
+	if v.especie == "dilophosaurus" and not (cena is Campo and v in cena.fauna.cacadores):
+		return false                                 # os das missoes tem a sua propria historia
 	if v.especie == "triceratops":                   # so o pai de uma familia em paz
 		var fam := _familia()
 		if not fam or v != fam.macho or fam.estado != Chifres.CALMO or fam.raiva > 0.25 or fam.filhote.ocupado and fam.filhote.passo != "":
@@ -196,6 +198,7 @@ func rodar(v: Vulto, qual := "") -> void:
 		"quetzalcoatlus": await _da_lua(v)
 		"deinonychus": await _o_cerco(v)
 		"triceratops": await _o_muro(v)
+		"dilophosaurus": await _a_lanterna(v)
 		NA_CERCA: await _do_outro_lado(v)
 	_fechar(v)
 
@@ -345,6 +348,16 @@ func _vaga(alvo: Vector3, rumo: Vector3, longe: float, alto: float, v: Vulto) ->
 		if _ve(p, alvo, v):
 			return p
 	return melhor
+
+## Onde por o jogador para ele ver este ponto: usado pelos testes e pelas fotos.
+func livre_em_volta(q: Vector2, longe: float) -> Vector3:
+	var alvo := _chao(Vector3(q.x, 0, q.y), 1.6)
+	for k in 24:
+		var p := _chao(alvo + Vector3(0, 0, longe).rotated(Vector3.UP, k * TAU / 24), 1.6)
+		var l := ((alvo - p) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP)
+		if _ve(p, alvo) and _ve(p + l * 0.6, alvo + l * 0.6) and _ve(p - l * 0.6, alvo - l * 0.6) and (cena.desviar(p, 0.6) as Vector3).distance_to(p) < 0.05:
+			return p - Vector3.UP * 1.55
+	return _chao(alvo + Vector3(0, 0, longe), 0.05)
 
 func _coisa(n: Node3D, p: Vector3) -> Node3D:
 	add_child(n)
@@ -1790,4 +1803,240 @@ func _o_muro(v: Vulto) -> void:
 	cria.anim.play("Parado", 0.3)
 	cria.falar("balido", 5)
 	create_tween().tween_property(cria.vida, "gesto", Vector2(0.3, 0.12), 0.4).set_trans(Tween.TRANS_SINE)
+	await _ate(9.5)
+
+# ---------- Dilophosaurus ----------
+
+## A lanterna falha. No escuro so se veem os olhos dele, e a cada vez mais perto. A luz volta e ele recua; o outro esta atras.
+func _a_lanterna(v: Vulto) -> void:
+	var d := cena.davi
+	var pe := d.global_position
+	var s := v.global_position
+	var vira := v.rotation.y
+	var acesa: bool = d._facho.visible
+	_volta = func() -> void:
+		v._acao += 1
+		v.ocupado = false
+		v.visible = true
+		v.global_position = s
+		v.rotation.y = vira
+		d._facho.visible = acesa
+	d._facho.visible = false
+	var ate_ele := ((s - pe) * Vector3(1, 0, 1)).normalized()
+	var lado := ate_ele.cross(Vector3.UP)
+	var olhos := _chao(pe, 1.62)
+	# u: metros na frente do jogador; w: para o lado; gira: 0 = de frente para ele
+	var por := func(a: Vulto, u: float, w: float, gira := 0.0) -> void:
+		var r := (-ate_ele * signf(u)).rotated(Vector3.UP, gira + sin(_relogio * 2.6) * 0.012)
+		var q: Vector3 = cena.desviar(pe + ate_ele * u + lado * w, 0.5)
+		a.global_transform = Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.z)).scaled(a.scale), _chao(q))
+	var longe := minf(11.0, v.distancia(pe))
+	var outro := Vulto.new()
+	_coisa(outro, pe)
+	outro.iniciar("dilophosaurus", cena.altura, d.cam, v.scale.x * 0.95)
+	outro.remove_from_group("animais")
+	outro.set_physics_process(false)
+	outro.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	outro.vida.forcado = true
+	outro.visible = false
+	# a lanterna da cena, e o olho que se fecha com ela
+	var facho := SpotLight3D.new()
+	facho.spot_range = 26
+	facho.spot_angle = 24
+	facho.spot_attenuation = 0.8
+	facho.light_color = Color(1, 0.9, 0.72)
+	facho.light_volumetric_fog_energy = 1.2
+	facho.light_cull_mask = ~2
+	facho.shadow_enabled = true
+	facho.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_coisa(facho, _chao(pe, 1.4) + lado * 0.24 + ate_ele * 0.45)
+	var vista := CameraAttributesPractical.new()
+	olho.attributes = vista
+	var brilho := func(k: float) -> void:
+		facho.light_energy = 11.0 * k
+		vista.exposure_multiplier = lerpf(0.075, 1.0, k)
+	var aponta := func(p: Vector3) -> void: facho.global_transform = _mira(facho.global_position, p)
+	# no escuro, os olhos dele devolvem a pouca luz
+	var brasas: Array[MeshInstance3D] = []
+	for k in 2:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * 0.10
+		var mt := StandardMaterial3D.new()
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.02)
+		g.gradient = Gradient.new()
+		g.gradient.offsets = PackedFloat32Array([0.0, 0.22, 0.40, 1.0])
+		g.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
+		mt.albedo_texture = g
+		mt.albedo_color = Color(7.0, 4.3, 1.0)
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.disable_fog = true
+		q.material = mt
+		m.mesh = q
+		m.visible = false
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_coisa(m, pe)
+		brasas.append(m)
+	var olha_luz := func(sim: bool) -> void:
+		var c := _cabeca(v)
+		var b := v.global_basis
+		for k in 2:
+			brasas[k].visible = sim and fposmod(_relogio, 0.9) > 0.07      # pisca
+			brasas[k].global_position = c + b * Vector3(0.15 if k else -0.15, 0.15, -0.44)
+	# 1: o facho acha um vulto que passa; ele para e olha
+	v.vida.forcado = false
+	v.anim.play("Andar", 0.0)
+	v.anim.speed_scale = 0.8
+	_leva = func() -> void:
+		var k := smoothstep(0.0, 1.0, _relogio)
+		por.call(v, longe, lerpf(-1.5, 0.0, k), -1.15)
+		aponta.call(v.global_position + Vector3.UP * 1.6)
+		brilho.call(0.25 if fposmod(_relogio, 0.23) < 0.11 and _relogio > 1.65 else 1.0)
+	_leva.call()
+	_tomada(1, func(t: float) -> Transform3D:
+		olho.fov = lerpf(48, 27, smoothstep(0.4, 2.0, t))
+		return _mira(olhos, v.global_position + Vector3.UP * lerpf(1.4, 1.8, smoothstep(0.4, 2.0, t))), 48)
+	_som("folhas", v.global_position, 5, 0.9)
+	if not await _ate(0.95):
+		return
+	v.anim.play("Parado", 0.25)
+	v.anim.speed_scale = 1.0
+	v.vida.forcado = true
+	_som("clique", olhos, -4)
+	if not await _ate(1.65):
+		return
+	_som("clique", olhos, 0, 0.9)
+	if not await _ate(2.1):
+		return
+	v.vida.forcado = false                           # de perfil, para as cristas
+	# 2: as duas cristas, de perto
+	_leva = func() -> void:
+		por.call(v, longe, 0.0, -1.35)
+		aponta.call(v.global_position + Vector3.UP * 1.9)
+		brilho.call(0.45 + 0.45 * absf(sin(_relogio * 19.0) * sin(_relogio * 7.0)))
+	_leva.call()
+	v.force_update_transform()
+	var cab := _cabeca(v)
+	var f := v.frente()
+	var para_mim := -ate_ele
+	var p2 := cab + para_mim * 2.3 + f * 0.95 + Vector3.DOWN * 0.30
+	_aparar(p2)
+	_luz(cab + para_mim * 1.5 + f * 1.6 + Vector3.UP * 0.9, 5.0, 1.6)
+	_luz(cab - para_mim * 1.6 + Vector3.UP * 1.2, 4.5, 2.2)
+	_tomada(2, func(t: float) -> Transform3D: return _mira(p2 - para_mim * (t - 2.1) * 0.16, cab + f * 0.15 + Vector3.UP * 0.10), 42)
+	if not await _ate(2.6):
+		return
+	create_tween().tween_property(v.vida, "boca", 0.32, 0.35)
+	create_tween().tween_property(v.vida, "gesto", Vector2(0.0, 0.16), 0.4).set_trans(Tween.TRANS_SINE)
+	v.falar("chiado", 8)
+	if not await _ate(3.25):
+		return
+	v.vida.forcado = true                            # e entao ele olha para ca
+	if not await _ate(3.7):
+		return
+	# 3: a luz apaga
+	v.vida.boca = 0.0
+	v.vida.gesto = Vector2.ZERO
+	v.anim.play("Andar", 0.0)
+	v.anim.speed_scale = 1.6
+	_som("clique", olhos, 3, 0.8)
+	_leva = func() -> void:
+		var t := _relogio
+		v.visible = t < 4.78 or t >= 5.06             # num clarao ele ja nao esta la
+		if t < 4.85:
+			por.call(v, lerpf(9.5, 5.6, smoothstep(3.7, 4.78, t)), 0.0)
+		elif t < 5.5:                                # no escuro outra vez, ja bem mais perto
+			por.call(v, lerpf(4.4, 3.5, smoothstep(5.06, 5.5, t)), 0.0)
+		else:
+			por.call(v, 3.3, 0.0)
+		aponta.call(pe + ate_ele * 6.0 + Vector3.UP * 1.5)
+		brilho.call(1.0 if t > 4.15 and t < 4.32 or t > 4.85 and t < 5.04 or t >= 5.5 else 0.0)
+		olha_luz.call(t < 4.78 and not (t > 4.15 and t < 4.32) or t > 5.08 and t < 5.5)
+	_leva.call()
+	_tomada(3, func(t: float) -> Transform3D: return _mira(olhos + Vector3.UP * sin(t * 5.0) * 0.012, (Vector3(pe.x, olhos.y + 0.25, pe.z) + ate_ele * 5.0).lerp(_cabeca(v) + Vector3.DOWN * 0.12, smoothstep(5.42, 5.56, t))), 52)
+	for k in 6:
+		if not await _ate([3.8, 4.15, 4.45, 4.85, 5.05, 5.25][k]):
+			return
+		if k in [1, 3]:
+			_som("clique", olhos, 2, 1.1)
+		else:
+			_som("folhas", pe + ate_ele * [8.5, 0.0, 6.0, 0.0, 4.0, 3.0][k] + lado * (2.0 if k == 4 else 0.0), 6, 0.9 + k * 0.03)
+	if not await _ate(5.5):
+		return
+	v.anim.play("Parado", 0.0)
+	v.vida.boca = 0.42
+	v.vida.gesto = Vector2(0, -0.10)
+	v.falar("chiado", 13)
+	_som("grito", v.global_position, 6, 0.8)
+	_treme = 1.5
+	if not await _ate(6.05):
+		return
+	# 4: a luz nos olhos dele: ele vira a cara e recua
+	d.mostrar_corpo(true)
+	_apresentar("dilophosaurus")
+	olha_luz.call(false)
+	v.vida.boca = 0.2
+	v.vida.forcado = false
+	create_tween().tween_property(v.vida, "gesto", Vector2(0.75, -0.12), 0.35).set_trans(Tween.TRANS_BACK)
+	v.anim.play("Andar", 0.0)
+	v.anim.speed_scale = -1.7                        # de costas
+	_leva = func() -> void:
+		por.call(v, lerpf(3.0, 5.6, smoothstep(6.05, 7.7, _relogio)), 0.0, lerpf(0.0, 0.75, smoothstep(6.4, 7.7, _relogio)))
+		aponta.call(v.global_position + Vector3.UP * 1.9)
+		brilho.call(1.0)
+	_leva.call()
+	var meio := _chao(pe + ate_ele * 2.4, 1.35)
+	var p4 := Vector3.INF                            # de onde se veem os dois, sem tronco no meio
+	var nota4 := -INF
+	for giro: float in [0.0, 0.3, -0.3, 0.55, -0.55, PI, PI + 0.3, PI - 0.3, PI + 0.55, PI - 0.55]:
+		for raio: float in [6.0, 5.0]:
+			var q := _chao(pe + ate_ele * 2.4 + lado.rotated(Vector3.UP, giro) * raio, 1.25)
+			var nota := -absf(sin(giro)) - (6.0 - raio) * 0.2
+			for u: float in [-0.4, 0.0, 0.4, 2.0, 3.0, 4.0, 5.0, 5.8]:
+				nota += 1.0 if _ve(q, _chao(pe + ate_ele * u, 1.5), v) else 0.0
+			if nota > nota4:
+				nota4 = nota
+				p4 = q
+	_aparar(p4)
+	_aparar(meio)
+	_luz(pe + (p4 - meio).normalized() * 2.0 - ate_ele * 0.6 + Vector3.UP * 2.4, 5.0, 1.3)
+	_tomada(4, func(t: float) -> Transform3D: return _mira(p4, meio + ate_ele * (t - 6.05) * 0.4), 50)
+	for k in 3:
+		if not await _ate(6.2 + k * 0.5):
+			return
+		_som("folhas", v.global_position, 5, 1.05)
+	if not await _ate(7.7):
+		return
+	# 5: e atras do jogador, as cristas do outro
+	outro.visible = true
+	outro.anim.play("Andar", 0.0)
+	outro.anim.speed_scale = 0.7
+	v.anim.play("Correr", 0.0)
+	v.anim.speed_scale = 1.0
+	v.vida.gesto = Vector2.ZERO
+	_leva = func() -> void:
+		por.call(v, lerpf(7.0, 16.0, (_relogio - 7.7) / 1.8), 1.0, PI)
+		por.call(outro, lerpf(-7.6, -6.4, smoothstep(7.7, 9.3, _relogio)), -0.55, 0.0)
+		aponta.call(pe + ate_ele * 9.0 + Vector3.UP * 1.2)
+		brilho.call(0.9)
+	_leva.call()
+	var p5 := _chao(pe - ate_ele * 9.6 + lado * 0.75, 2.25)
+	_aparar(p5)
+	_aparar(pe)
+	_luz(p5 + lado * 1.4 + ate_ele * 1.6 + Vector3.UP * 1.0, 4.5, 1.1)
+	_luz(pe - ate_ele * 1.6 + Vector3.UP * 2.6, 5.0, 1.6)
+	_tomada(5, func(t: float) -> Transform3D: return _mira(p5 + ate_ele * (t - 7.7) * 0.25, _chao(pe, 1.55) + lado * 0.1), 40)
+	_som("folhas", outro.global_position, 7, 0.8)
+	if not await _ate(8.5):
+		return
+	outro.anim.play("Parado", 0.3)
+	outro.vida.forcado = false
+	create_tween().tween_property(outro.vida, "gesto", Vector2(-0.55, 0.10), 0.5).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(outro.vida, "boca", 0.28, 0.6)
+	_som("chiado", outro.global_position, 9, 0.85)
 	await _ate(9.5)
