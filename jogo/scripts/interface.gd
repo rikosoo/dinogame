@@ -601,7 +601,8 @@ func _desenhar_ecos() -> void:
 		for i in 3:
 			_quadro.draw_arc(c, 170 + i * 12, a - 0.16 + i * 0.03, a + 0.16 - i * 0.03, 16, Color(cor, cor.a * (1.0 - i * 0.28)), 4, true)
 		if Mochila.FITAS.has(e[1]):
-			var q := c + Vector2.from_angle(a) * 232 + Vector2(-120, 6)
+			var raio := 142.0 if sin(a) < -0.5 and _aviso.text != "" and _aviso.modulate.a > 0.05 else 232.0      # nunca por cima de um aviso
+			var q := c + Vector2.from_angle(a) * raio + Vector2(-120, 6)
 			_quadro.draw_string_outline(f, q, tr(Mochila.FITAS[e[1]]), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, 5, Color(0, 0, 0, 0.75 * k))
 			_quadro.draw_string(f, q, tr(Mochila.FITAS[e[1]]), HORIZONTAL_ALIGNMENT_CENTER, 240, 15, cor)
 
