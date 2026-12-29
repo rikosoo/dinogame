@@ -9,9 +9,9 @@ signal acabou(especie: String)
 
 ## especie: [mais perto, mais longe, quanto o jogador precisa estar virado para ele]
 const QUANDO := {"trex": [16.0, 52.0, 0.25], "brachiosaurus": [11.0, 42.0, 0.55], "compsognathus": [1.8, 11.0, 0.60],
-	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40], "deinonychus": [11.3, 25.0, 0.80]}
+	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40], "deinonychus": [11.3, 25.0, 0.80], "triceratops": [15.0, 34.0, 0.60]}
 const FRASE := {"trex": "Dono do campo aberto", "brachiosaurus": "Quarenta toneladas, nenhuma pressa", "compsognathus": "Pequeno. Curioso. Nunca sozinho.",
-	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "deinonychus": "Um se mostra. Dois dão a volta.", "cerca": "Só a cerca entre vocês"}
+	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "deinonychus": "Um se mostra. Dois dão a volta.", "triceratops": "Três chifres entre você e o filhote", "cerca": "Só a cerca entre vocês"}
 ## A da cerca abre o jogo: o T. rex ainda tem a sua, no campo aberto.
 const NA_CERCA := "cerca"
 const PULAR := ["pegar", "saltar", "confirmar", "pausa"]
@@ -142,6 +142,10 @@ func _pode(v: Vulto) -> bool:
 		return false                                 # da margem, com ele no fundo
 	if v.especie == "deinonychus" and not (cena is Campo and v == cena._rapt_ativo and cena.na_trilha(v.global_position)):
 		return false                                 # so o que espreita entre as arvores, na trilha
+	if v.especie == "triceratops":                   # so o pai de uma familia em paz
+		var fam := _familia()
+		if not fam or v != fam.macho or fam.estado != Chifres.CALMO or fam.raiva > 0.25 or fam.filhote.ocupado and fam.filhote.passo != "":
+			return false
 	var q: Array = QUANDO[v.especie]
 	var d := v.distancia(cena.davi.global_position)
 	if d < q[0] or d > q[1]:
@@ -191,6 +195,7 @@ func rodar(v: Vulto, qual := "") -> void:
 		"carnotaurus": await _investida(v)
 		"quetzalcoatlus": await _da_lua(v)
 		"deinonychus": await _o_cerco(v)
+		"triceratops": await _o_muro(v)
 		NA_CERCA: await _do_outro_lado(v)
 	_fechar(v)
 
@@ -1601,3 +1606,183 @@ func _o_cerco(v: Vulto) -> void:
 	_som("grito", c.global_position, 9, 1.15)
 	_treme = 1.4
 	await _ate(9.45)
+
+# ---------- Triceratops ----------
+
+func _familia() -> Chifres:
+	return cena.lugares.chifres if cena is Campo else cena.get("chifres")
+
+## O filhote vem ver quem e. O pai chega antes, e os dois adultos fecham a passagem.
+func _o_muro(v: Vulto) -> void:
+	var d := cena.davi
+	var fam := _familia()
+	var mae := fam.femea
+	var cria := fam.filhote
+	var todos: Array[Vulto] = [v, mae, cria]
+	var antes := todos.map(func(a: Vulto) -> Transform3D: return a.global_transform)
+	var s := v.global_position
+	var para := ((d.global_position - s) * Vector3(1, 0, 1)).normalized()
+	var lado := para.cross(Vector3.UP)
+	var lugar := func(u: float, w: float, y := 0.0) -> Vector3: return _chao(s + para * u + lado * w, y)      # u: na direcao do jogador
+	if not _ve(lugar.call(3.0, 5.4, 1.0), lugar.call(2.0, 0.0, 1.2), v) or not _ve(lugar.call(-7.0, 2.6, 2.7), lugar.call(-1.0, 0.8, 1.8), v):
+		lado = -lado
+		lugar = func(u: float, w: float, y := 0.0) -> Vector3: return _chao(s + para * u + lado * w, y)
+	_volta = func() -> void:
+		for k in 3:
+			var a := todos[k]
+			a._acao += 1
+			a.ocupado = false
+			a.global_transform = antes[k]
+			a.vida.forcado = false
+			a.vida.gesto = Vector2.ZERO
+			a.vida.boca = 0.0
+			a.anim.speed_scale = 1.0
+			a.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+			a.reset_physics_interpolation()
+		fam.raiva = 0.0
+		fam._tregua = maxf(fam._tregua, 8.0)
+	for a in todos:
+		a._acao += 1
+		a.ocupado = false
+		a.parar()
+		a.set_physics_process(false)
+		a.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var por := func(a: Vulto, u: float, w: float, gira := 0.0) -> void:
+		var r := para.rotated(Vector3.UP, gira + sin(_relogio * 2.3 + a.scale.x * 7.0) * 0.012)
+		a.global_transform = Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.z)).scaled(a.scale), lugar.call(u, w))
+	# 1: o filhote sai do capim, curioso; la atras, o pai pasta
+	cria.vida.forcado = true
+	cria.anim.play("Andar", 0.0)
+	cria.anim.speed_scale = 2.0
+	v.anim.play("Baixar", 0.0)
+	v.anim.seek(0.6, true)
+	v.anim.speed_scale = 0.5
+	mae.anim.play("Parado", 0.0)
+	_leva = func() -> void:
+		por.call(cria, 0.8 + 0.8 * minf(_relogio, 2.3), 0.4)
+		por.call(v, -5.2, -4.3, 0.25)
+		por.call(mae, -13.0, -9.0, -0.7)
+	_leva.call()
+	var p1: Vector3 = lugar.call(6.3, 1.2, 0.62)
+	_aparar(p1)
+	_luz(lugar.call(4.6, 2.2, 2.2), 7.0, 2.0)
+	_luz(lugar.call(0.2, -4.0, 4.2), 9.0, 1.6)
+	_tomada(1, func(t: float) -> Transform3D:
+		olho.fov = lerpf(44, 36, smoothstep(0.0, 2.3, t))
+		return _mira(p1, cria.global_position - lado * 0.7 + Vector3.UP * lerpf(1.15, 0.95, t / 2.3)), 44)
+	if not await _ate(0.5):
+		return
+	cria.falar("balido", 4)
+	if not await _ate(1.3):
+		return
+	create_tween().tween_property(cria.vida, "gesto", Vector2(0.35, 0.18), 0.45).set_trans(Tween.TRANS_SINE)      # inclina a cabeca
+	_som("bufo", v.global_position, 6, 0.8)
+	if not await _ate(2.3):
+		return
+	# 2: a sombra do pai passa por tras dele
+	cria.anim.play("Parado", 0.2)
+	cria.anim.speed_scale = 1.0
+	v.vida.forcado = true
+	v.anim.play("Andar", 0.0)
+	v.anim.speed_scale = 2.4
+	var entra := func(t: float) -> float: return lerpf(-4.2, 0.0, 1.0 - pow(1.0 - clampf((t - 2.3) / 1.5, 0, 1), 1.6))
+	_leva = func() -> void:
+		por.call(cria, 2.64, 0.5, 0.0)
+		por.call(v, entra.call(_relogio), -1.5)
+		por.call(mae, -8.0, -5.0)
+	_leva.call()
+	var p2: Vector3 = lugar.call(3.4, 5.4, 0.75)
+	_aparar(p2)
+	_luz(lugar.call(4.6, 3.6, 3.4), 11.0, 2.4)
+	_tomada(2, func(t: float) -> Transform3D: return _mira(p2, lugar.call(2.3, 0.0, lerpf(0.9, 1.45, smoothstep(2.4, 3.6, t)))), 50)
+	for k in 3:
+		if not await _ate(2.42 + k * 0.45):
+			return
+		_som("pisada", v.global_position, 5, 0.85)
+		_poeira(v.global_position + para * 1.6, 22, para)
+		_treme = maxf(_treme, 0.55 + k * 0.15)
+		if k == 1:
+			create_tween().tween_property(cria.vida, "gesto", Vector2(-0.4, 0.30), 0.25)      # olha para cima
+	if not await _ate(3.95):
+		return
+	# 3: de frente: os chifres baixam
+	v.anim.play("Parado", 0.0)
+	v.anim.speed_scale = 1.0
+	_leva = func() -> void:
+		por.call(cria, -3.2, 1.1)
+		por.call(v, 0.0, 0.0)
+		por.call(mae, -12.0, -7.0)
+	_leva.call()
+	v.vida.gesto = Vector2(0, 0.10)
+	var cab := _cabeca(v)
+	var p3 := cab + para * 5.0 + lado * 1.3 + Vector3.DOWN * 0.8
+	p3.y = maxf(p3.y, _chao(p3, 0.35).y)
+	_aparar(p3)
+	_luz(cab + para * 3.2 + lado * 2.2 + Vector3.UP * 1.6, 8.0, 2.0)
+	_tomada(3, func(t: float) -> Transform3D: return _mira(p3 - para * (t - 3.95) * 0.30, _cabeca(v) + para * 0.6 + Vector3.DOWN * 0.10), 48)
+	create_tween().tween_property(v.vida, "gesto", Vector2(0, -0.26), 0.7).set_trans(Tween.TRANS_SINE)
+	for k in 2:
+		if not await _ate(4.2 + k * 0.7):
+			return
+		_som("bufo", cab, 9, 0.7 + k * 0.05)
+		_nuvem(_cabeca(v) + para * 2.0 + Vector3.DOWN * 1.1, 16, para * 1.4 + Vector3.DOWN * 0.3, 0.55, 1.3, Color(0.80, 0.88, 0.90, 0.045))
+		create_tween().tween_property(v.vida, "gesto:x", 0.22 if k == 0 else -0.18, 0.3).set_trans(Tween.TRANS_SINE)
+	if not await _ate(5.5):
+		return
+	# 4: de tras do filhote: o pai, a mae que chega, e o jogador do outro lado
+	d.mostrar_corpo(true)
+	_apresentar("triceratops")
+	v.vida.gesto = Vector2(0, -0.05)
+	mae.vida.forcado = true
+	mae.anim.play("Andar", 0.0)
+	mae.anim.speed_scale = 1.9
+	cria.vida.gesto = Vector2(0, 0.15)
+	_leva = func() -> void:
+		por.call(cria, -3.2, 1.1)
+		por.call(v, 0.0, 0.0)
+		por.call(mae, lerpf(-3.4, -0.6, smoothstep(5.3, 7.0, _relogio)), 3.7)
+	_leva.call()
+	var p4: Vector3 = lugar.call(-8.8, 3.3, 2.7)
+	_aparar(p4)
+	_aparar(lugar.call(6.0, 1.5))
+	_luz(lugar.call(-4.6, 1.8, 5.0), 11.0, 2.2)
+	_luz(d.global_position + Vector3.UP * 2.6 - para * 1.4, 5.0, 2.5)
+	_tomada(4, func(t: float) -> Transform3D:
+		return _mira(p4 + Vector3.UP * (t - 5.5) * 0.22, lugar.call(3.0, 1.7, 1.5)), 46)
+	v.falar("brado", 9)
+	for k in 3:
+		if not await _ate(5.65 + k * 0.5):
+			return
+		_som("pisada", mae.global_position, 3, 0.95)
+	if not await _ate(7.35):
+		return
+	# 5: dos olhos do jogador: um passo, o chao treme; e o filhote espia entre os dois
+	d.mostrar_corpo(false)
+	mae.anim.play("Parado", 0.0)
+	mae.anim.speed_scale = 1.0
+	cria.anim.play("Andar", 0.0)
+	cria.anim.speed_scale = 2.0
+	v.anim.play("Alerta", 0.15)
+	_leva = func() -> void:
+		por.call(cria, lerpf(-2.2, 1.5, smoothstep(7.7, 9.0, _relogio)), 1.85)
+		por.call(v, 0.0, 0.0)
+		por.call(mae, -0.6, 3.7)
+	_leva.call()
+	var olhos := _chao(d.global_position, 1.62)
+	_aparar(olhos)
+	_aparar(s)
+	_luz(lugar.call(6.5, 1.8, 3.2), 11.0, 2.6)
+	_tomada(5, func(t: float) -> Transform3D:
+		olho.fov = lerpf(34, 22, smoothstep(7.4, 9.1, t))
+		return _mira(olhos, lugar.call(2.0, 1.6, lerpf(1.7, 1.2, smoothstep(7.7, 9.0, t)))), 34)
+	if not await _ate(7.75):
+		return
+	_som("pisada", s, 9, 0.75)
+	_poeira(lugar.call(1.8, 0.0), 40, para)
+	_treme = 1.2
+	if not await _ate(8.6):
+		return
+	cria.anim.play("Parado", 0.3)
+	cria.falar("balido", 5)
+	create_tween().tween_property(cria.vida, "gesto", Vector2(0.3, 0.12), 0.4).set_trans(Tween.TRANS_SINE)
+	await _ate(9.5)

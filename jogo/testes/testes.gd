@@ -11923,6 +11923,11 @@ func encontros() -> void:
 			c._rapt_ativo = v
 			c._rapt_prox = 999.0
 			v.ativar(Vector3(c.trilha(-69) + 0.8, 0, -69), d.global_position)
+		elif caso == "triceratops":
+			v = e._familia().macho
+			c._tregua = 9999
+			var ali := v.global_position + Vector3(1.0, 0, 19.0)
+			d.reviver(Vector3(ali.x, c.altura(ali.x, ali.z) + 0.05, ali.z), 0)
 		elif caso == "quetzalcoatlus":
 			v = c._ptero
 			d.reviver(Vector3(c.trilha(-17), c.altura(c.trilha(-17), -17) + 0.05, -17), 0)
@@ -11984,13 +11989,13 @@ func encontros() -> void:
 			if caso == "cerca" and e._relogio > 0.2:
 				passou = maxf(passou, e._focinho(v) - Cerca.LINHA)
 			var alvo := v.global_position + Vector3.UP * v.centro()
-			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 5.9 if caso == "deinonychus" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 8.3 if caso == "deinonychus" else 5.0) and e.em_cena != "":
+			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 5.9 if caso == "deinonychus" else 4.0 if caso == "triceratops" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 8.3 if caso == "deinonychus" else 9.2 if caso == "triceratops" else 5.0) and e.em_cena != "":
 				medidas += 1
 				var cab := e._cabeca(v)
 				fora += int(not e.olho.is_position_in_frustum(cab) or e.olho.global_position.y < c.altura(e.olho.global_position.x, e.olho.global_position.z) + 0.05)
 			await get_tree().process_frame
 		var voltou := sumidos.keys().all(func(n: Node3D) -> bool: return n.visible)
-		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus", "deinonychus"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
+		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus", "deinonychus", "triceratops"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
 		ok("%s: ele aparece no quadro" % caso, medidas > 20 and fora < medidas * 0.12, "%d de %d fora" % [fora, medidas])
 		if caso == "cerca":
 			ok("cerca: ele chega ao fio e nunca o atravessa", passou < 0.0 and passou > -0.35, "%.2f m" % passou)
@@ -11998,6 +12003,9 @@ func encontros() -> void:
 		ok("%s: a ficha entra no caderno" % caso, Caderno.nivel(especie) >= 1)
 		await _seg(3)
 		ok("%s: ele volta a viver sozinho" % caso, not v.vida.forcado and v.vida.gesto == Vector2.ZERO and (not v is Predador or v.estado in [Predador.ROTINA, Predador.CURIOSO]) and (caso != "spinosaurus" or v.nadando and v.passo == "Nadar"), str(v.anim.current_animation))
+		if caso == "triceratops":
+			var fam := e._familia()
+			ok("triceratops: a família segue em paz", fam.estado == Chifres.CALMO and fam.raiva < 0.3 and [fam.macho, fam.femea, fam.filhote].all(func(a: Vulto) -> bool: return a.is_physics_processing() and not a.vida.forcado and Vector2(a.global_position.x, a.global_position.z).distance_to(fam.casa) < 14))
 		ok("%s: quem saiu de quadro volta" % caso, e._aparados.is_empty() and voltou, "%d" % sumidos.size())
 		ok("%s: não sobra nada na cena" % caso, e.find_children("*", "MeshInstance3D", true, false).is_empty() and e.find_children("*", "Light3D", true, false).is_empty())
 		e._espera = 0.0

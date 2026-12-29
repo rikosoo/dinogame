@@ -2416,6 +2416,12 @@ func _encontro(a: PackedStringArray) -> void:
 		v = c._raptores[0]
 		v.ativar(Vector3(c.trilha(-69) + 0.8, 0, -69), d.global_position)
 		instantes = [2.1, 3.1, 5.6, 7.2, 9.0]
+	elif quem == "trice":
+		var fam := e._familia()
+		v = fam.macho
+		var q := v.global_position + Vector3(1.0, 0, 18.0)
+		d.reviver(Vector3(q.x, c.altura(q.x, q.z) + 0.05, q.z), 0)
+		instantes = [1.9, 3.7, 5.3, 6.9, 9.2]
 	elif quem == "revoo":
 		await _revoo(a, c)
 		return
