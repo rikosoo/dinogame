@@ -2428,7 +2428,7 @@ func _encontro(a: PackedStringArray) -> void:
 		var onde := e.livre_em_volta(Vector2(-80, -36), 13.0)
 		v.ativar(Vector3(-80, 0, -36), onde)
 		d.reviver(onde, 0)
-		instantes = [1.4, 3.1, 4.36, 5.36, 5.8, 7.0, 9.1]
+		instantes = [1.4, 3.1, 4.36, 5.36, 5.75, 7.0, 9.1]
 	elif quem == "revoo":
 		await _revoo(a, c)
 		return

@@ -1882,12 +1882,13 @@ func _a_lanterna(v: Vulto) -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_coisa(m, pe)
 		brasas.append(m)
+	var esq: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
+	var osso := esq.find_bone("cabeca")
 	var olha_luz := func(sim: bool) -> void:
-		var c := _cabeca(v)
-		var b := v.global_basis
+		var b := esq.global_transform * esq.get_bone_global_pose(osso) * esq.get_bone_global_rest(osso).affine_inverse()
 		for k in 2:
 			brasas[k].visible = sim and fposmod(_relogio, 0.9) > 0.07      # pisca
-			brasas[k].global_position = c + b * Vector3(0.15 if k else -0.15, 0.15, -0.44)
+			brasas[k].global_position = b * Vector3(0.20 if k else -0.20, 2.44, 1.32)      # os olhos, no corpo em repouso
 	# 1: o facho acha um vulto que passa; ele para e olha
 	v.vida.forcado = false
 	v.anim.play("Andar", 0.0)

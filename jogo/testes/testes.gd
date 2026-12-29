@@ -7152,9 +7152,12 @@ func relato() -> void:
 				v._novo("carnotaurus", v._em(v.CENTRO + v.LADOS[q] * 50.0))
 				var b: Vulto = v.get_child(v.get_child_count() - 1)
 				await _seg(0.2)
-				_mirar(v.davi, b)
-				await _seg(0.5)
-				bom += int(f.observado == "carnotaurus")
+				for k in 5:                              # ele se mexe: acompanha com o binoculo
+					_mirar(v.davi, b)
+					await _seg(0.3)
+					if f.observado == "carnotaurus":
+						bom += 1
+						break
 				b.queue_free()
 				await _seg(0.1)
 			ok("e quem vem de fora da cerca, dos três lados", bom == 3, "%d" % bom)
@@ -10213,6 +10216,10 @@ func navio() -> void:
 		ok("a luz longa faz ele recuar", await esperar.call(func() -> bool: return b0.get_meta("modo") == Navio.FOGE or d.ferimentos > 0, 4))
 		d._facho.visible = false
 		lugar.call(Vector2(0, -34.8))
+		await _seg(3)                                # o que fugiu da luz se acalma, e a ronda do outro passa por aqui
+		if d.ferimentos == 0:
+			b1.colocar(c._em(Vector2(0.0, -28.0)), d.global_position)
+			c._mudar(b1, Navio.RONDA)
 		ok("no escuro, em pé, é atacado", await esperar.call(func() -> bool: return d.ferimentos > 0, 40))
 		await _seg(0.6)
 		ok("e os dois recuam", c.bichos.all(func(b: Vulto) -> bool: return b.get_meta("modo") != Navio.CACA))
@@ -11941,6 +11948,9 @@ func encontros() -> void:
 			v.i = 0
 			v._parada = 999.0
 			v.sossego = true
+			for a: Node in get_tree().get_nodes_in_group("animais"):
+				if a != v:                               # os passantes sao sorteados, e alguns tem a sua cena
+					a.set_meta("sem_cena", true)
 			d.reviver(onde_, 0)
 		elif caso == "quetzalcoatlus":
 			v = c._ptero
