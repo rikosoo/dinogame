@@ -9818,6 +9818,7 @@ func migracao() -> void:
 	ok("três espécies e o caminho segue", Missoes.passo["migracao"] == 4)
 	d.reviver(v._em(v._lado(-54, 0), 0.05), 0)
 	var viu := 0.0
+	var ele_antes: Vector3 = v.bicho.global_position
 	var acordou := false
 	var espera := 0.0
 	for z in range(-60, -118, -6):
@@ -9832,6 +9833,13 @@ func migracao() -> void:
 			if v.bicho.ativo and v.bicho.distancia(d.global_position) < 17.0 and espera < 70.0:
 				espera += 1.0 / 60
 				Input.action_release("frente")
+				var dele: Vector3 = v.bicho.global_position - ele_antes
+				ele_antes = v.bicho.global_position
+				var meu: Vector3 = d.global_position - v.bicho.global_position
+				var lado := meu - meu.project(dele.normalized()) if dele.length() > 0.001 else Vector3.ZERO
+				if dele.dot(meu) > 0 and Vector2(lado.x, lado.z).length() < 9.0:      # vem para ca: sai da frente, agachado, para o lado em que ja esta
+					d.cam.yaw = atan2(-lado.x, -lado.z)
+					Input.action_press("frente")
 				if fmod(espera, 12.0) > 11.98:            # ele nao sai dali: uma pedra para o outro lado
 					Ruido.distrair(v._em(v._lado(d.global_position.z + 12.0, -14.0)), 40.0, "pedra")
 				await get_tree().physics_frame
@@ -10633,7 +10641,7 @@ func cheia() -> void:
 	ok("foge pela galeria e sobe a escada", await anda.call([Vector2(10.5, -74.6), Vector2(4.4, -76.2), Vector2(-3.0, -73.6), Vector2(-14.6, -75), Vector2(-14, -84), Vector2(-15, -92), Vector2(-15, -101.8)], false, true), "%s %d" % [d.global_position, d.ferimentos])
 	print("  corrida: %.1f s, onda a %.0f m, ferimentos %d" % [c.fuga, 75 - c.frente, d.ferimentos])
 	ok("a comporta segurou a onda", c.eventos.has("fechou"))
-	ok("e a montanha fica à frente", await esperar.call(func() -> bool: return fim[0], 20) and Missoes.feita(m) and Missoes.achada("nuvens") and not d.morto)
+	ok("e a represa fica à frente", await esperar.call(func() -> bool: return fim[0], 20) and Missoes.feita(m) and Missoes.achada("represa") and not d.morto)
 	c.queue_free()
 	Missoes.zerar()
 

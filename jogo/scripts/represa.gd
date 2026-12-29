@@ -1043,7 +1043,7 @@ func levando() -> Array:
 	var p := davi.global_position
 	if passo() < 1 or passo() > 9 or not SALAO.has_point(Vector2(p.x, p.z)):
 		return []
-	return [tr("Barulho e luz: ele não ouve, mas enxerga")] if ruidoso(p) else [tr("Silêncio e escuro: ele não enxerga, mas ouve")]
+	return [tr("Luz: ele vê, mas não ouve")] if ruidoso(p) else [tr("Escuro: ele ouve, mas não vê")]
 
 func alvo(id: String) -> Vector2:
 	if id != MISSAO:

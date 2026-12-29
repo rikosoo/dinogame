@@ -177,7 +177,7 @@ func _animais() -> void:
 	bicho = _novo("carnotaurus", Vector3(rio(-92) + 34, 0, -92), 1.0, Cacador.new())
 	bicho.desviar = desviar
 	bicho.coberto = no_capim
-	bicho.longe_de = [[_lado(-34, 0), 25.0], [Vector2(68, -117), 25.0]]
+	bicho.longe_de = [[_lado(-34, 0), 25.0], [Vector2(68, -117), 25.0], [_lado(ENTRA, 0), 30.0]]
 	bicho.preparar(davi)
 	bicho.trava = 10.0
 	bicho.recolher()
@@ -435,6 +435,12 @@ func _physics_process(dt: float) -> void:
 func _vigiar(dt: float, p: Vector3) -> void:
 	bicho.sossego = p.z > ENTRA or p.y > 5.0 or Missoes.passo[MISSAO] > 4
 	var q := Vector2(p.x, p.z)
+	# enquanto o jogador nao entra, ele fica do meio para la: ninguem cruza a linha e ja leva o golpe
+	var porta: Array = bicho.longe_de[2]
+	var onde := Vector2(bicho.global_position.x, bicho.global_position.z) if bicho.ativo else bicho._onde
+	porta[1] = 0.0 if p.z < ENTRA - 4.0 else (30.0 if onde.distance_to(porta[0]) > 30.0 else porta[1])
+	if not bicho.ativo and p.z > ENTRA:
+		bicho._onde = Vector2(bicho.limitar(Vector3(onde.x, 0, onde.y)).x, bicho.limitar(Vector3(onde.x, 0, onde.y)).z)
 	if not bicho.ativo:
 		bicho.ao_longe(dt)
 		var longe := bicho._onde.distance_to(q)

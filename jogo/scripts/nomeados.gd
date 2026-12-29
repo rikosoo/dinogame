@@ -141,7 +141,7 @@ const CHAVES := [
 	"Inácio esperou quatro metros por uma pedra. Davi levou.",
 	"A mina não estoura. Davi deita Inácio na grama, longe dela.",
 	"DAVI — É a voz dela. Vinte e dois anos, e é igual.",
-]
+	"DAVI — O lago não era para fazer luz. Era para tapar isto."]
 
 ## Sons que dizem o nome em voz alta: cada um tem uma versao sem ele, com o mesmo nome e "_sem".
 const SONS := ["radio_lia", "voz_davi", "lig_mae", "voz17_loop", "lia_ult1", "porta_registro", "davi_nome", "davi_imitado", "porta_reconhece", "davi_v1", "lia_noite41", "ela_desce"]
