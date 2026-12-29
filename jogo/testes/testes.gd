@@ -2345,10 +2345,14 @@ func _fauna_manadas(c: Campo, d: Davi, f: Fauna, por: Callable, falas: Array) ->
 			break
 	ok("o Estegossauro avisa e depois acerta", d.ferimentos == 1 and falas.any(func(x: String) -> bool: return "cauda" in x), "%d %s" % [d.ferimentos, falas])
 	var m := d.ferramentas
-	d.reviver(Vector3(s.centro.x, c.altura(s.centro.x, s.centro.y + 14) + 0.05, s.centro.y + 14), 0)
-	_virar(d, v.global_position + Vector3.UP * 1.6)
-	d.cam.pitch = 0.0
-	await _seg(0.6)
+	for giro: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4]:      # ele anda, e um tronco pode ficar no meio: tenta de outro lado
+		var dali := Vector2(v.global_position.x, v.global_position.z) + Vector2(0, 13).rotated(giro)
+		d.reviver(Vector3(dali.x, c.altura(dali.x, dali.y) + 0.05, dali.y), 0)
+		_virar(d, v.global_position + Vector3.UP * 1.6)
+		d.cam.pitch = 0.0
+		await _seg(0.6)
+		if m.visto_agora() == "stegosaurus":
+			break
 	ok("sabe qual animal está à vista", m.visto_agora() == "stegosaurus", m.visto_agora())
 
 const CX := 128.0
