@@ -80,6 +80,8 @@ Três ferimentos matam (o T. rex mata com um golpe, o Espinossauro e o Tricerato
 
 **Primeiro encontro** (`scripts/encontros.gd`): na primeira vez que o jogador vê um T. rex, um Brachiosaurus, um Compsognathus, um Spinosaurus (da margem), um Carnotaurus, um Quetzalcoatlus, o Deinonychus que espreita a trilha, uma família de Triceratops ou um Dilophosaurus em ronda, uma cena de 5 a 10 segundos o apresenta, uma vez por jogo salvo. O mundo inteiro pausa enquanto ela roda, E pula, e no fim a ficha entra no caderno. Ela não começa com um caçador atacando, em outra cena ou com um ovo nos braços. A Cerca abre o jogo com outra, de uns 10 segundos: o T. rex vem até os fios, leva o choque, ruge e vai embora para o norte. A do campo aberto continua lá. Testes: `encontros`, e `encontros` com `cerca`, `spinosaurus`, `carnotaurus`, `quetzalcoatlus`, `deinonychus`, `triceratops` ou `dilophosaurus`. Fotos, com `--fixed-fps 12`: `enc_rex`, `enc_brac_vale`, `enc_compy`, `enc_cerca`, `enc_espino`, `enc_carno`, `enc_ptero`, `enc_deino`, `enc_trice` e `enc_dilo`.
 
+Uma cena em vídeo, com som: `--write-movie cena.avi --fixed-fps 24 res://testes/foto.tscn -- <pasta> enc_dilo filme`. O teste escreve em que quadro ela começa e em qual acaba.
+
 **Quetzalcoatlus no céu** (`scripts/revoo.gd`): de tempos em tempos, nas regiões a céu aberto, um deles vem do fundo, estala o bico, passa por cima do jogador e some. Nunca ataca. As constantes `PRIMEIRO` e `ENTRE` dizem de quantos em quantos segundos. Teste: `revoo`. Fotos: `enc_revoo`.
 
 **Neblina**: os bancos rentes ao chão de todas as regiões usam `scripts/nevoa.gdshader`; a constante `FORCA` sobe ou desce todos de uma vez. A névoa ao longe é o `fog_density` de cada região.

@@ -2448,6 +2448,16 @@ func _encontro(a: PackedStringArray) -> void:
 		await get_tree().physics_frame
 	if a[1].ends_with("_1"):                         # so um instante, para ver depressa
 		instantes = [float(a[2])]
+	if a.size() > 2 and a[2] == "filme":             # com --write-movie: a cena inteira, com som; o corte e no quadro escrito
+		e._dica.visible = false
+		for i in 12:
+			await get_tree().process_frame
+		print("FILME DE ", Engine.get_process_frames())
+		e.rodar(v, "cerca" if quem == "cerca" else "")
+		while e.em_cena != "":
+			await get_tree().process_frame
+		print("FILME ATE ", Engine.get_process_frames())
+		return
 	e.rodar(v, "cerca" if quem == "cerca" else "")
 	for k in instantes.size():
 		while e.em_cena != "" and e._relogio < instantes[k]:
