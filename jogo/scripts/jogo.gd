@@ -26,6 +26,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit = false
 	add_child(ui)
+	Diario.onde = func() -> String:
+		if not is_instance_valid(cena):
+			return "tela inicial"
+		return "cena %d %s  em %s  segue %s" % [qual_cena, "pausa" if get_tree().paused else "", cena.davi.global_position.round() if cena.get("davi") else "", Missoes.seguida]
+	Missoes.mudou.connect(func(id: String, _a: String) -> void: Diario.anotar("tarefa %s passo %s" % [id, Missoes.passo.get(id, "")]))
 	Missoes.gravar = true
 	Opcoes.mudou.connect(func(k: String) -> void:
 		if k in ["", "qualidade"] and is_instance_valid(cena):
@@ -82,6 +87,11 @@ func _mostrar_inicio(em: int) -> void:
 		_idiomas())
 	l.append([tr("Configurações"), tr("Tela, monitor, brilho, som, mouse e legendas.")])
 	faz.append(_configuracoes)
+	if Diario.caiu:
+		l.append([tr("O jogo fechou sozinho?"), tr("Abre a pasta com o arquivo que conta o que houve: diario_da_queda.txt")])
+		faz.append(func() -> void:
+			OS.shell_open(ProjectSettings.globalize_path("user://"))
+			_mostrar_inicio(0))
 	l.append([tr("Sair do jogo"), ""])
 	faz.append(_encerrar)
 	_listar("THE SILENT AGE", l, em, func(n: int) -> void: faz[n].call(), false)
@@ -173,6 +183,7 @@ func abrir() -> void:
 	get_tree().paused = false
 	ui.escolha.fechar()
 	get_viewport().disable_3d = true
+	Diario.anotar("abre a cena %d" % qual_cena)
 	if cena:
 		cena.queue_free()
 		await cena.tree_exited
@@ -1083,6 +1094,7 @@ func _encerrar() -> void:
 		cena.queue_free()
 	for i in 4:
 		await get_tree().process_frame
+	Diario.fim()
 	get_tree().quit()
 
 func _notification(o: int) -> void:

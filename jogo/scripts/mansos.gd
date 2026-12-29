@@ -1,16 +1,18 @@
 class_name Mansos
 extends Node3D
 ## Tres Parassaurolofos ao lado de onde Davi comeca: a primeira coisa viva que ele encontra nao quer machuca-lo.
-## Nao fogem de gente. O filhote chega perto de quem fica calmo, e come da mao.
+## Nao fogem de gente. O filhote chega perto de quem fica calmo, e come da mao. Vem uma vez, e volta para a mae.
 
 const CENTRO := Vector2(-60, 69.5)
 const LONGE := 95.0
+const VISITA := 26.0             # segundos de curiosidade; depois, so se forem ate ele
 
 var campo: Node3D
 var grupo: Array[Vulto] = []
 var pontos: Array[Ponto] = []
 var _pasto := [2.0, 4.0, 1.0]
 var _medo := 0.0
+var _visita := 0.0               # ha quanto tempo o filhote anda atras dele
 var _rng := RandomNumberGenerator.new()
 
 func montar(c: Node3D) -> void:
@@ -56,6 +58,7 @@ func _usou(i: int) -> void:
 	_livre(v)
 	v.parar()
 	if i == 2:
+		_visita = maxf(_visita, VISITA - 8.0)      # comeu: ja pode voltar
 		v.agir("Baixar", "mastiga", 0)
 		campo._dizer("manso", "Ele come da sua mão e encosta o focinho no seu braço.")
 	else:
@@ -87,7 +90,14 @@ func vigiar(dt: float, p: Vector3) -> void:
 		var d := v.distancia(p)
 		if _medo > 0 or v.ocupado:
 			continue
-		if i == 2 and calmo and d < 19.0 and d > 2.3 and _pasto[i] < 0:      # curioso: vem ver quem chegou
+		if i == 2 and _visita >= VISITA and _visita < 900.0:      # matou a curiosidade: volta para junto da mae
+			_visita = 999.0
+			_pasto[i] = 9.0
+			v.ir(_bom(Vector3(CENTRO.x + 1.5, 0, CENTRO.y - 3.0)), 1.5)
+			continue
+		if i == 2 and _visita < VISITA and d < 19.0:
+			_visita += dt
+		if i == 2 and _visita < VISITA and calmo and d < 19.0 and d > 2.3 and _pasto[i] < 0 and Vector2(p.x, p.z).distance_to(CENTRO) < 20.0:      # curioso: vem ver quem chegou
 			var de := ((v.global_position - p) * Vector3(1, 0, 1)).normalized()
 			v.ir(campo.desviar(p + de * 2.0, 0.6), 1.1)
 			continue

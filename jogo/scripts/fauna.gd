@@ -45,7 +45,7 @@ const RONDAS := [
 	["dilophosaurus", [[30, -70], [42, -76], [58, -78], [62, -68], [44, -64]]],
 ]
 ## Segundos sem ver carnivoro nenhum ate um deles cruzar o caminho, por dificuldade.
-const ENCONTRO := [150.0, 115.0, 100.0, 80.0]
+const ENCONTRO := [320.0, 260.0, 190.0, 110.0]
 const CARCACAS := [["parasaurolophus", 74, -29, 0.95], ["stegosaurus", -152, -17, 0.85], ["parasaurolophus", -90, -34, 0.7], ["parasaurolophus", 143, 65, 0.85], ["stegosaurus", 126, -40, 0.9]]
 
 ## [x, z, giro, modelo, jaleco, sentado, de onde vem o rastro, o que Davi nota]. Gente da Genesis de agora, nao de 22 anos atras.
@@ -117,6 +117,7 @@ func montar(c: Node3D) -> void:
 		c2.desviar = campo.desviar
 		c2.coberto = campo.no_capim
 		c2.longe_de = fora
+		c2.insiste = [16.0, 22.0, 34.0, 55.0][Nivel.atual]
 		c2.preparar(campo.davi)
 		c2.recolher()
 		c2.comecar(r[1], _rng.randi() % r[1].size())
@@ -241,10 +242,11 @@ func vigiar(dt: float, p: Vector3) -> void:
 	var calma: bool = not ligados or campo.licoes.em != "" or campo.lembrancas.dono.ativo or campo.lugares.cinco.em_cena() or campo.lugares.rui.em_cena() or campo.lugares.balsa.em_cena() or campo.lugares.minas.em_cena() or campo.lugares.teatro.em_cena() or campo.sacos.em_cena() or campo._tregua > 0 or campo.bando.ativo or campo.lugares.guia.guiando() or campo.davi.carregando or Missoes.passo["filhote"] == 2 or campo.lugares.torres.na_escada or campo.lugares.torres.no_alto
 	_respiro = 35.0 if campo.bando.ativo else maxf(0.0, _respiro - dt)
 	calma = calma or _respiro > 0
-	# na primeira missao a trilha ja tem o T. rex, o bando e o lago: o Carnotauro nao caca quem anda por ela
-	var primeira: bool = not Missoes.feita("principal") and absf(p.x - campo.trilha(p.z)) < 9.0
+	# na primeira missao a trilha ja tem o T. rex, o bando e o lago: nenhum outro caca quem anda por ela, nem vem visitar
+	var comeco: bool = not Missoes.feita("principal")
+	var primeira: bool = comeco and absf(p.x - campo.trilha(p.z)) < 12.0
 	for c in cacadores:
-		c.sossego = calma or (primeira and c.especie == "carnotaurus")
+		c.sossego = calma or primeira
 		if c.ativo:
 			if c.lugar().distance_to(onde) > SOME or not ligados:
 				c.dormir()
@@ -254,7 +256,7 @@ func vigiar(dt: float, p: Vector3) -> void:
 				c.acordar(p)
 	if campo.em_perigo() or campo._rex.ativo or cacadores.any(func(c: Cacador) -> bool: return c.ativo and c.distancia(p) < 34):
 		_sem_encontro = 0.0
-	elif not calma:
+	elif not calma and not comeco:
 		_sem_encontro += dt
 		if _sem_encontro > ENCONTRO[Nivel.atual]:
 			_sem_encontro = 0.0 if _encontro(onde) else ENCONTRO[Nivel.atual] - 5.0
@@ -283,7 +285,7 @@ func _encontro(p: Vector2) -> bool:
 	var v := Vector2(campo.davi.velocity.x, campo.davi.velocity.z)
 	var rumo := v.normalized() if v.length() > 0.5 else Vector2(-sin(campo.davi.cam.yaw), -cos(campo.davi.cam.yaw))
 	for c in cacadores:
-		if c.especie != "dilophosaurus" or c.ativo or c.lugar().distance_to(p) < SOME:
+		if c.especie != "dilophosaurus" or c.ativo or c.esquece > 0 or c.lugar().distance_to(p) < SOME:
 			continue
 		var serve := func(q: Vector2) -> bool:
 			return c.limitar(Vector3(q.x, 0, q.y)).distance_to(Vector3(q.x, 0, q.y)) < 0.1 and absf(q.x) < 234 and q.y > -86 and q.y < 90 and not campo.aberto(q) and campo.fundura(q.x, q.y) < 0.05 and campo._do_posto(q.x, q.y) > 6

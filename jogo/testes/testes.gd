@@ -6750,6 +6750,120 @@ func novidades() -> void:
 			for i in 40:
 				c._brotar(5.0, d.global_position)
 			ok("ela volta quando ele está longe", not x.pego)
+		"larga":                                         # ninguem segue o jogador para sempre
+			var m := c.mansos
+			Nivel.atual = 1
+			por.call(Mansos.CENTRO.x + 6.0, Mansos.CENTRO.y + 5.0)
+			d.controle = false
+			var colado := 0.0
+			for i in 900:
+				await _seg(0.1)
+				if m.grupo[2].distancia(d.global_position) < 3.4:
+					colado += 0.1
+				if m._visita > 900.0 and m.grupo[2].destino == Vector3.INF:
+					break
+			ok("o filhote vem, fica um pouco e volta para a mãe", colado > 2.0 and colado < 40.0 and m._visita > 900.0, "%.0f s ao lado, visita %.0f" % [colado, m._visita])
+			por.call(Mansos.CENTRO.x + 10.0, Mansos.CENTRO.y + 9.0)      # a uns passos, e calmo: antes ele vinha
+			d.controle = false
+			var longe := 99.0
+			for i in 250:
+				await _seg(0.1)
+				longe = minf(longe, m.grupo[2].distancia(d.global_position))
+			ok("e não vem mais atrás", longe > 5.0 and m._visita > 900.0 and Vector2(m.grupo[2].global_position.x, m.grupo[2].global_position.z).distance_to(Mansos.CENTRO) < 14.0, "no mínimo %.0f m, no fim %.0f m" % [longe, m.grupo[2].distancia(d.global_position)])
+			Missoes.passo["principal"] = 1                # na primeira missao, ninguem caca na trilha nem vem visitar
+			c._tregua = 0
+			c.fauna.ligados = true
+			por.call(c.trilha(60.0), 60.0)
+			d.controle = false
+			c.fauna._respiro = 0.0
+			c.fauna._sem_encontro = 9999.0
+			await _seg(2)
+			ok("na primeira missão, a trilha é sossegada", c.fauna.cacadores.all(func(x: Cacador) -> bool: return x.sossego and x._rota_dele.is_empty()))
+			for id in ["principal"]:
+				Missoes.passo[id] = Missoes.total(id)
+			await _seg(1)
+			ok("depois dela, voltam a caçar", c.fauna.cacadores.all(func(x: Cacador) -> bool: return not x.sossego), "calmos %s" % [c.fauna.cacadores.map(func(x: Cacador) -> bool: return x.sossego)])
+		"diario":                                        # se o jogo cair, a proxima abertura sabe
+			Diario.abrir()
+			Diario.anotar("ovo nas maos")
+			ok("escreve na hora", FileAccess.get_file_as_string(Diario.ARQUIVO).contains("ovo nas maos"))
+			Diario._f = null                               # caiu
+			Diario.abrir()
+			ok("percebe que caiu, e guarda o que houve", Diario.caiu and FileAccess.get_file_as_string(Diario.QUEDA).contains("ovo nas maos"))
+			Diario.fim()
+			Diario.abrir()
+			ok("saiu direito: não avisa", not Diario.caiu)
+			Diario.fim()
+			for x: String in [Diario.ARQUIVO, Diario.QUEDA]:
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(x))
+		"larga1", "larga2":
+			for n: int in [int(OS.get_cmdline_user_args()[1].right(1))]:
+				Nivel.atual = n
+				for q: int in [0, 2]:                       # Carnotauro e Dilofossauro
+					var v: Cacador = c.fauna.cacadores[q]
+					v.insiste = [16.0, 22.0, 34.0, 55.0][n]
+					v.set_meta("sem_cena", true)
+					v.esquece = 0.0
+					c.fauna.set_physics_process(false)
+					c.set_physics_process(false)
+					var onde := Vector2(v.rota[0][0], v.rota[0][1])
+					por.call(onde.x + 9.0, onde.y + 3.0)
+					v.sossego = false
+					v.ativar(Vector3(onde.x, 0, onde.y), d.global_position)
+					v.atencao = 1.0                  # ja sabe onde ele esta
+					v.ultimo = d.global_position
+					var caca := 0.0
+					var ultima := 0.0
+					for i in 1100:
+						await _seg(0.1)
+						if v.estado in [Predador.CURIOSO, Predador.ALERTA, Predador.ATAQUE]:
+							caca += 0.1
+							ultima = i * 0.1
+						if d.morto:
+							d.reviver(d.global_position, 0)
+						d.ferimentos = 0
+					ok("%s, nível %d: caça e depois larga" % [v.especie, n], caca > 1.0 and caca < v.insiste + 12.0 and ultima < 90.0, "%.0f s atrás, a última aos %.0f s, a %.0f m, ainda esquece por %.0f s" % [caca, ultima, v.distancia(d.global_position), v.esquece])
+					v.dormir()
+			Nivel.atual = 2
+		"pedras":                                        # no Explorador nunca falta
+			var br: Pedras = c.find_children("*", "Pedras", true, false)[0] if c.find_children("*", "Pedras", true, false).size() else null
+			if not br:
+				for n in c.get_children():
+					if n is Pedras:
+						br = n
+			ok("há quem espalhe pedras", br != null)
+			c._tregua = 9999
+			c.fauna.ligados = false
+			d.controle = true
+			for x: Pegavel in get_tree().get_nodes_in_group("pegaveis"):
+				x.remove_from_group("pegaveis")           # como se ele ja tivesse levado todas
+			var novas := func() -> Array:
+				return get_tree().get_nodes_in_group("pegaveis").filter(func(x: Pegavel) -> bool: return x.has_meta("brota") and not x.pego)
+			Nivel.atual = 2
+			por.call(-30.0, 74.0)
+			await _seg(8)
+			ok("no Sobrevivente, só as do mapa", novas.call().is_empty())
+			Nivel.atual = 1
+			var sem := []
+			var ruins := []
+			for q: Vector2 in [Vector2(-60, 79), Vector2(-30, 74), Vector2(c.trilha(60), 60), Vector2(c.trilha(20), 20), Vector2(c.trilha(-20), -20), Vector2(c.trilha(-60), -60), Vector2(120, 40), Vector2(-120, 50), Vector2(-160, 40)]:
+				por.call(q.x, q.y)
+				Mochila.itens.pedra = 0
+				await _seg(9)
+				var l: Array = novas.call().filter(func(x: Pegavel) -> bool: return x.global_position.distance_to(d.global_position) < 20.0)
+				if l.size() < 2:
+					sem.append(q)
+				for x: Pegavel in l:
+					if c.fundura(x.global_position.x, x.global_position.z) > 0.03 or absf(x.global_position.y - c.altura(x.global_position.x, x.global_position.z)) > 0.4:
+						ruins.append(x.global_position)
+			ok("sempre há pedra por perto", sem.is_empty(), str(sem))
+			ok("no chão firme", ruins.is_empty(), str(ruins))
+			ok("sem encher o mapa", novas.call().size() <= 8, str(novas.call().size()))
+			Mochila.itens.pedra = 5
+			por.call(-30.0, 74.0)
+			await _seg(9)
+			ok("com cinco na mão, não nasce mais", novas.call().filter(func(x: Pegavel) -> bool: return x.global_position.distance_to(d.global_position) < 20.0).is_empty())
+			Nivel.atual = 2
 		"mansos":
 			var m := c.mansos
 			por.call(Mundo.INICIO.x, Mundo.INICIO.y)

@@ -16,6 +16,10 @@ var chega := 9.0                # a que distancia do barulho ele para e olha
 var afoito := false             # perdeu o medo da lanterna
 var sossego := false            # em trechos guiados ninguem se mete
 var pedradas := 0               # nesta investida
+## Quanto ele insiste no jogador antes de perder o interesse, e por quanto tempo o esquece. Zero: nunca desiste (missoes).
+var insiste := 0.0
+var esquece := 0.0
+var _atras := 0.0
 var _parada := 0.0
 var _cego := 0.0
 var _encarado := 0.0
@@ -57,6 +61,7 @@ func limitar(p: Vector3) -> Vector3:
 
 ## Longe do jogador so o ponto anda pela ronda.
 func ao_longe(dt: float) -> void:
+	esquece = maxf(0.0, esquece - dt)
 	var a := Vector2(rota[i][0], rota[i][1])
 	_onde = _onde.move_toward(a, dados.ronda * dt)
 	if _onde.distance_to(a) < 1.0:
@@ -129,6 +134,7 @@ func _largar(de: Vector3) -> void:
 	atencao = 0.0
 	ultimo = Vector3.INF
 	mudar(DESISTE)
+	_desinteressar()
 	var fora := ((global_position - de) * Vector3(1, 0, 1)).normalized()
 	ir(limitar(global_position + fora * 30.0), dados.ataque * 0.7)
 
@@ -150,7 +156,8 @@ func _physics_process(dt: float) -> void:
 			_ir_embora()
 			return
 	_conduzir_golpe(dt)
-	if sossego and estado != DESISTE:
+	_cansar(dt)
+	if (sossego or esquece > 0) and estado != DESISTE:
 		atencao = 0.0
 		if cacando():
 			_largar(davi.global_position)
@@ -192,6 +199,30 @@ func _physics_process(dt: float) -> void:
 				_parada = 4.0
 				if t > 12.0 or destino == Vector3.INF and t > 5.0:
 					mudar(ROTINA)
+
+## Um cacador solto no mapa nao segue ninguem para sempre: depois de um tempo atras dele, ou espantado, segue a vida
+## dele na outra ponta da ronda, e por uns minutos nem repara no jogador.
+func _cansar(dt: float) -> void:
+	esquece = maxf(0.0, esquece - dt)
+	if insiste <= 0:
+		return
+	if estado in [CURIOSO, ALERTA, ATAQUE] and distancia(davi.global_position) < 60.0:
+		_atras += dt
+		if _atras > insiste and _golpe < 0:
+			_largar(davi.global_position)
+	elif estado == ROTINA:
+		_atras = maxf(0.0, _atras - dt * 0.15)
+
+func _desinteressar() -> void:
+	if insiste <= 0 or esquece > 0:
+		return
+	_atras = 0.0
+	esquece = [240.0, 200.0, 120.0, 60.0][Nivel.atual]
+	if _rota_dele.is_empty():                     # vai para o ponto da ronda mais longe dele
+		var p := Vector2(davi.global_position.x, davi.global_position.z)
+		for k in rota.size():
+			if Vector2(rota[k][0], rota[k][1]).distance_to(p) > Vector2(rota[i][0], rota[i][1]).distance_to(p):
+				i = k
 
 func _rondar(dt: float) -> void:
 	if atencao >= 1.0:

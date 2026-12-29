@@ -181,7 +181,9 @@ func _pegar_ovo() -> void:
 	ovo.visible = false
 	ovo.ativo = false
 	ninho.ativo = true
+	Diario.anotar("pega o ovo")
 	campo.davi.carregar(true)
+	Diario.anotar("ovo nas maos")
 	campo.davi._tocar(Kit.som("item"), -8, 0.7)
 	if Missoes.avancar("ovo", 1):
 		campo.guardar()

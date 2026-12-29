@@ -74,6 +74,7 @@ func _ready() -> void:
 	_bracos.scale = Vector3.ONE * 0.5           # menor e mais perto: igual na tela e nao entra nas paredes
 	_bracos.add_child(_vista)
 	_montar_lanterna()
+	_preparar_casca()
 	Ruido.chamado.connect(_ouvir_animal)
 	Mochila.mudou.connect(_segurar)
 	davi.carregou.connect(_segurar)
@@ -160,7 +161,7 @@ func _segurar() -> void:
 			_vista.position.y = -0.6             # troca por baixo da tela
 			_ergue_d = 0.0
 		if q != "":
-			var m := Kit.modelo(q.capitalize())
+			var m: Node3D = _casca() if q == "ovo" and lugar == _vista else Kit.modelo(q.capitalize())
 			if lugar == _vista:
 				if q == "pedra":               # aparece por cima do punho
 					m.position = Vector3(-0.005, 0.058, -0.012)
@@ -169,11 +170,6 @@ func _segurar() -> void:
 					m.position = Vector3(-0.22, -0.20, 0.0)
 					m.rotation = Vector3(0.25, 0.6, 0.12)
 					m.scale = Vector3.ONE * 0.5
-					var limpo := StandardMaterial3D.new()          # sem os gravetos do ninho grudados na casca
-					limpo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-					limpo.albedo_color.a = 0.0
-					for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-						mi.set_surface_override_material(1, limpo)
 				if q == "curativo":
 					m.scale = Vector3.ONE * 0.75
 				if q == "gravador":
@@ -185,6 +181,26 @@ func _segurar() -> void:
 					m.scale = Vector3.ONE * 0.6
 			lugar.add_child(m)
 	_camada(_vista)
+
+## So a casca, sem os gravetos do ninho grudados nela. Feita uma vez, com o mesmo material do ovo que esta no chao:
+## pegar o ovo nao pede nada de novo a placa de video.
+static var _casca_malha: ArrayMesh
+func _casca() -> Node3D:
+	var g := Node3D.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = _casca_malha
+	g.add_child(mi)
+	return g
+
+func _preparar_casca() -> void:
+	if _casca_malha:
+		return
+	var o := Kit.modelo("Ovo")
+	var de: MeshInstance3D = o.find_children("*", "MeshInstance3D", true, false)[0]
+	_casca_malha = ArrayMesh.new()
+	_casca_malha.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, de.mesh.surface_get_arrays(0))
+	_casca_malha.surface_set_material(0, de.get_surface_override_material(0))
+	o.free()
 
 const SEGURA := 0.35            # menos que isso larga o gravador no chao; mais, toca na mao
 var tocando := 0.0              # ha quanto tempo ele segura o botao

@@ -16,6 +16,7 @@ Caderno="*res://scripts/caderno.gd"
 Missoes="*res://scripts/missoes.gd"
 Nivel="*res://scripts/nivel.gd"
 Opcoes="*res://scripts/opcoes.gd"
+Diario="*res://scripts/diario.gd"
 
 [display]
 window/size/viewport_width=1280

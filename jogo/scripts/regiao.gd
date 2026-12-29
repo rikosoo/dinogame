@@ -66,6 +66,8 @@ func _criar_davi(p: Vector2, yaw: float) -> void:
 	add_child(davi.cam)
 	davi.cam.make_current()
 	davi.reset_physics_interpolation()
+	if not has_method("sem_pedras"):
+		Pedras.criar(self)
 
 func _parede(centro: Vector3, tam: Vector3, giro := 0.0) -> StaticBody3D:
 	var c := StaticBody3D.new()

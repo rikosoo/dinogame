@@ -257,6 +257,7 @@ func _pegou() -> void:
 		return
 	_andou = 0
 	quente = 1.0
+	Diario.anotar("pega o ultimo ovo")
 	davi.carregar(true)
 	davi._tocar(Kit.som("item"), -6, 0.8)
 	legenda.emit("Ainda está quente. Alguma coisa bate lá dentro. Leve de fenda em fenda, antes que esfrie.", 6.0)
