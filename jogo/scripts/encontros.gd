@@ -9,9 +9,9 @@ signal acabou(especie: String)
 
 ## especie: [mais perto, mais longe, quanto o jogador precisa estar virado para ele]
 const QUANDO := {"trex": [16.0, 52.0, 0.25], "brachiosaurus": [11.0, 42.0, 0.55], "compsognathus": [1.8, 11.0, 0.60],
-	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45]}
+	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40]}
 const FRASE := {"trex": "Dono do campo aberto", "brachiosaurus": "Quarenta toneladas, nenhuma pressa", "compsognathus": "Pequeno. Curioso. Nunca sozinho.",
-	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "cerca": "Só a cerca entre vocês"}
+	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "cerca": "Só a cerca entre vocês"}
 ## A da cerca abre o jogo: o T. rex ainda tem a sua, no campo aberto.
 const NA_CERCA := "cerca"
 const PULAR := ["pegar", "saltar", "confirmar", "pausa"]
@@ -186,6 +186,7 @@ func rodar(v: Vulto, qual := "") -> void:
 		"compsognathus": await _pequeno(v)
 		"spinosaurus": await _do_lago(v)
 		"carnotaurus": await _investida(v)
+		"quetzalcoatlus": await _da_lua(v)
 		NA_CERCA: await _do_outro_lado(v)
 	_fechar(v)
 
@@ -246,7 +247,7 @@ func _fechar(v: Vulto) -> void:
 	_fechar_tela()
 	get_tree().paused = false
 	em_cena = ""
-	_espera = 20.0                                   # uma de cada vez
+	_espera = 14.0                                   # uma de cada vez
 	Caderno.observar(v.especie if is_instance_valid(v) else e, 0.25)
 	acabou.emit(e)
 
@@ -342,6 +343,10 @@ func _coisa(n: Node3D, p: Vector3) -> Node3D:
 	_coisas.append(n)
 	return n
 
+## A camera nunca fica debaixo da agua.
+func _fora_da_agua(p: Vector3, y: float) -> Vector3:
+	return Vector3(p.x, maxf(p.y, cena.agua + y), p.z) if cena is Campo else p
+
 ## Some com o capim em volta da camera, ate a cena acabar.
 func _aparar(p: Vector3) -> void:
 	for m: MultiMeshInstance3D in cena._capim:
@@ -350,7 +355,7 @@ func _aparar(p: Vector3) -> void:
 			_aparados.append(m)
 
 ## Um fio de luz fria no rosto do animal: sem ela, de noite, de perto so se ve um vulto.
-func _luz(p: Vector3, alcance: float) -> void:
+func _luz(p: Vector3, alcance: float, forca := 1.5) -> void:
 	var o := OmniLight3D.new()
 	o.light_color = Color(0.74, 0.88, 0.95)
 	o.omni_range = alcance
@@ -358,7 +363,7 @@ func _luz(p: Vector3, alcance: float) -> void:
 	o.light_volumetric_fog_energy = 0.0
 	o.light_energy = 0.0
 	_coisa(o, p)
-	create_tween().tween_property(o, "light_energy", 1.5, 0.5)
+	create_tween().tween_property(o, "light_energy", forca, 0.5)
 
 func _virar(v: Vulto, para: Vector3, s: float) -> void:
 	var a := atan2(-(para.x - v.global_position.x), -(para.z - v.global_position.z))
@@ -1263,3 +1268,159 @@ func _nuvem(p: Vector3, n: int, rumo: Vector3, tam: float, dura: float, cor: Col
 	c.color_ramp = some
 	_coisa(c, p)
 	c.emitting = true
+
+# ---------- Quetzalcoatlus ----------
+
+## Uma sombra passa por cima do jogador; ele cruza a lua, pousa e desce a cabeca ate ficar cara a cara.
+## No ar quem aparece e um Planador, que sabe voar; no chao, o animal de sempre.
+func _da_lua(v: Vulto) -> void:
+	var d := cena.davi
+	var s := v.global_position
+	var vira := v.rotation.y
+	_volta = func() -> void:
+		v._acao += 1
+		v.ocupado = false
+		v.global_position = s
+		v.rotation.y = vira
+	v.visible = false
+	_aparados.append(v)                              # volta sozinho, mesmo se a cena for pulada
+	var para := ((d.global_position - s) * Vector3(1, 0, 1)).normalized()
+	var de_frente := atan2(-para.x, -para.z)
+	var ave := Planador.new()
+	_coisa(ave, s)
+	ave.iniciar("quetzalcoatlus", cena.altura, d.cam, v.scale.x)
+	ave.remove_from_group("animais")
+	ave.preparar(d)
+	ave.set_physics_process(false)
+	ave.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	ave.vida.free()
+	ave.vida = null
+	ave.anim.stop()
+	ave.visible = false
+	var voa := func(p: Vector3, yaw: float, bate: float, cai: float) -> void:
+		ave.global_position = p
+		ave.rotation.y = yaw
+		ave._bate += get_process_delta_time() * (1.5 + bate * 4.5)
+		ave._posar(bate, cai)
+	# 1: do alto, a sombra alcanca o jogador pelas costas e segue em frente
+	d.mostrar_corpo(true)
+	var pe := d.global_position
+	var sombra := Decal.new()
+	sombra.texture_albedo = _silhueta()
+	sombra.size = Vector3(10.5, 9.0, 10.5)
+	sombra.upper_fade = 0.01
+	sombra.lower_fade = 0.01
+	sombra.rotation.y = atan2(para.x, para.z)
+	_luz(pe + para * 2.0 + Vector3.UP * 7.5, 20.0, 3.2)      # sem luz nao ha sombra
+	sombra.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_coisa(sombra, pe + para * 12.0)
+	var alto := pe + para * 3.4 + Vector3.UP * 9.0
+	if not _ve(pe + Vector3.UP * 1.7, alto):
+		alto = pe + para * 2.2 + Vector3.UP * 3.4
+	_leva = func() -> void: sombra.global_position = pe + para * lerpf(12.0, -11.0, clampf((_relogio - 0.30) / 1.75, 0.0, 1.0))
+	_tomada(1, func(t: float) -> Transform3D: return _mira(alto + Vector3.UP * t * 0.12, pe - para * 1.4), 58)
+	if not await _ate(0.5):
+		return
+	_som("rasante", pe + Vector3.UP * 12, 6, 0.8)
+	if not await _ate(1.2):
+		return
+	_som("asas", pe + Vector3.UP * 9, 8, 0.6)
+	_treme = 0.5
+	if not await _ate(2.1):
+		return
+	# 2: a lua, e ele saindo dela
+	d.mostrar_corpo(false)
+	sombra.visible = false
+	var lua := Regiao.LUA.normalized()
+	var mirante := _chao(pe, 8.0)
+	var vem := atan2(lua.x, lua.z)
+	ave.visible = true
+	_leva = func() -> void:
+		var k := clampf((_relogio - 2.1) / 1.8, 0.0, 1.0)
+		voa.call(mirante + lua * lerpf(62.0, 20.0, k * k * 0.4 + k * 0.6) + Vector3.DOWN * lerpf(2.6, 0.6, k), vem, 0.75, 0.10)
+	_leva.call()
+	_tomada(2, func(_t: float) -> Transform3D: return _mira(mirante, mirante + lua * 50.0), 27)
+	_som("matraca", mirante + lua * 30.0, 6, 0.7)
+	for k in 2:
+		if not await _ate(2.4 + k * 0.75):
+			return
+		_som("asas", mirante + lua * (34.0 - k * 14.0), 8, 0.62)
+	if not await _ate(3.85):
+		return
+	# 3: rente ao chao, ele pousa
+	var tras := -para
+	for giro: float in [0.0, 0.35, -0.35, 0.7, -0.7]:
+		tras = (-para).rotated(Vector3.UP, giro)
+		if _ve(s + Vector3.UP * 5.0, s + tras * 15.0 + Vector3.UP * 11.0):
+			break
+	var contra := (lua * Vector3(-1, 0, -1)).normalized()      # daqui a lua fica atras dele
+	var p3 := _vaga(s + Vector3.UP * 2.5, contra.rotated(Vector3.UP, 0.10), 9.5, 0.55, v)
+	p3 = _fora_da_agua(p3, 0.45)
+	_aparar(p3)
+	_luz(p3 + Vector3.UP * 3.0, 14.0)
+	_leva = func() -> void:
+		var k := clampf((_relogio - 3.85) / 1.65, 0.0, 1.0)
+		var u := 1.0 - pow(1.0 - k, 1.7)
+		voa.call(s + tras * 15.0 * (1.0 - u) + Vector3.UP * 10.0 * pow(1.0 - k, 1.35), de_frente, 0.9 + k * 0.6, -0.28 * k)
+	_leva.call()
+	_tomada(3, func(_t: float) -> Transform3D: return _mira(p3, ave.global_position + Vector3.UP * 3.0), 70)
+	for k in 3:
+		if not await _ate(4.05 + k * 0.5):
+			return
+		_som("asas", ave.global_position, 9, 0.6 + k * 0.04)
+		_poeira(s + para * (k - 1.0), 18 + k * 14, para)
+	if not await _ate(5.5):
+		return
+	# 4: de pe contra a lua: o tamanho dele
+	_som("pisada", s, 4, 0.9)
+	_poeira(s, 40, Vector3.UP)
+	_treme = 1.1
+	ave.visible = false
+	v.visible = true
+	v.anim.play("Parado", 0.0)
+	_leva = func() -> void: v.global_transform = Transform3D(Basis(Vector3.UP, de_frente + sin(_relogio * 4.0) * 0.008).scaled(v.scale), s)
+	_leva.call()
+	var p4 := _vaga(s + Vector3.UP * 3.0, contra.rotated(Vector3.UP, 0.30), 7.6, 0.40, v)
+	p4 = _fora_da_agua(p4, 0.40)
+	_aparar(p4)
+	_luz(s + contra * 3.5 + contra.cross(Vector3.UP) * 2.5 + Vector3.UP * 3.6, 9.0)
+	_apresentar("quetzalcoatlus")
+	_tomada(4, func(t: float) -> Transform3D: return _mira(p4, s + Vector3.UP * lerpf(1.6, 3.3, smoothstep(5.5, 6.9, t))), 56)
+	if not await _ate(7.1):
+		return
+	# 5: a altura dos olhos de quem esta em pe: a cabeca desce, o bico estala e vem
+	v.vida.forcado = true
+	create_tween().tween_property(v.vida, "gesto", Vector2(0.0, -0.40), 0.9).set_trans(Tween.TRANS_SINE)
+	var p5 := _vaga(s + Vector3.UP * 3.0, para.rotated(Vector3.UP, 0.62), 5.4, 1.65, v)
+	p5 = _fora_da_agua(p5, 0.9)
+	_aparar(p5)
+	_luz(p5.lerp(_cabeca(v), 0.55) + Vector3.UP * 0.4, 8.0)
+	_tomada(5, func(_t: float) -> Transform3D: return _mira(p5, _cabeca(v).lerp(s + Vector3.UP * 3.2, 0.25) + para * 0.5), 52)
+	if not await _ate(7.5):
+		return
+	_som("matraca", _cabeca(v), 11)
+	if not await _ate(8.15):
+		return
+	create_tween().tween_property(v.vida, "gesto", Vector2.ZERO, 0.3)
+	v.agir("Golpe", "matraca", 11)
+	if not await _ate(8.95):
+		return
+	_som("garra2", p5, 6, 0.7)
+	_treme = 1.5
+	await _ate(9.3)
+
+## A sombra dele no chao: asas abertas, vista de cima, de borda macia.
+static func _silhueta() -> ImageTexture:
+	var meia := [Vector2(0, -0.66), Vector2(0.035, -0.50), Vector2(0.05, -0.24), Vector2(0.34, -0.29), Vector2(0.62, -0.22), Vector2(0.96, 0.12), Vector2(0.55, 0.03), Vector2(0.27, 0.12), Vector2(0.11, 0.28), Vector2(0.10, 0.52), Vector2(0.0, 0.36)]
+	var forma := PackedVector2Array(meia)
+	for i in range(meia.size() - 2, 0, -1):
+		forma.append(Vector2(-meia[i].x, meia[i].y))
+	const N := 72
+	var im := Image.create(N, N, false, Image.FORMAT_RGBA8)
+	for y in N:
+		for x in N:
+			var q := Vector2(x + 0.5, y + 0.5) / N * 2.0 - Vector2.ONE
+			im.set_pixel(x, y, Color(0, 0, 0, 0.95 if Geometry2D.is_point_in_polygon(q, forma) else 0.0))
+	im.resize(256, 256, Image.INTERPOLATE_CUBIC)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)

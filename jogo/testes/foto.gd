@@ -2407,6 +2407,10 @@ func _encontro(a: PackedStringArray) -> void:
 		v = c._espino
 		d.reviver(Vector3(10, c.altura(10, -14.5) + 0.05, -14.5), 0)
 		instantes = [1.2, 4.8]
+	elif quem == "ptero":
+		v = c._ptero
+		d.reviver(Vector3(c.trilha(-17), c.altura(c.trilha(-17), -17) + 0.05, -17), 0)
+		instantes = [1.05, 1.3, 3.0, 5.1, 6.6, 8.0, 9.0]
 	elif quem == "compy":
 		v = c.pequenos[0]
 		d.reviver(v.global_position + Vector3(0.6, 0.05, 5.0), 0)

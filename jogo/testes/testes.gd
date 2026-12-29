@@ -11857,6 +11857,7 @@ func encontros() -> void:
 			d.reviver(Vector3(-9, c.altura(-9, 27) + 0.05, 27), 0)
 		elif caso == "spinosaurus":
 			v = c._espino
+			c._ptero.set_meta("sem_cena", true)      # da outra margem, ele tambem tem a sua
 			var beira := Vector2(10, -14.5)
 			d.reviver(Vector3(beira.x, c.altura(beira.x, beira.y) + 0.05, beira.y), 0)
 		elif caso == "carnotaurus":
@@ -11868,6 +11869,9 @@ func encontros() -> void:
 			v._parada = 999.0
 			v.parar()
 			d.reviver(Vector3(2, c.altura(2, 62) + 0.05, 62), 0)
+		elif caso == "quetzalcoatlus":
+			v = c._ptero
+			d.reviver(Vector3(c.trilha(-17), c.altura(c.trilha(-17), -17) + 0.05, -17), 0)
 		elif caso == "cerca":
 			v = c.visita
 			d.reviver(Vector3(-2.2, c.altura(-2.2, -24) + 0.05, -24), 0)
@@ -11879,10 +11883,10 @@ func encontros() -> void:
 					outro.set_meta("sem_cena", true)
 		await _seg(0.2)
 		# de costas, com perigo por perto ou em outra cena: nada
-		var q := d.global_position * 2 - v.global_position
-		olha.call(q)
 		e._espera = 0.0
-		await _seg(1.0)
+		for k in 60:                                 # ele anda: as costas acompanham
+			olha.call(d.global_position * 2 - v.global_position)
+			await get_tree().physics_frame
 		if caso == "cerca":
 			ok("cerca: longe do portão não começa", e.em_cena == "" and not v.visible)
 			d.reviver(Vector3(-0.6, c.altura(-0.6, -28.5) + 0.05, -28.5), 0)
@@ -11924,12 +11928,12 @@ func encontros() -> void:
 			if caso == "cerca" and e._relogio > 0.2:
 				passou = maxf(passou, e._focinho(v) - Cerca.LINHA)
 			var alvo := v.global_position + Vector3.UP * v.centro()
-			if e._relogio > (3.0 if caso == "spinosaurus" else 2.0) and e._relogio < 5.0 and e.em_cena != "":
+			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 5.0) and e.em_cena != "":
 				medidas += 1
 				var cab := e._cabeca(v)
 				fora += int(not e.olho.is_position_in_frustum(cab) or e.olho.global_position.y < c.altura(e.olho.global_position.x, e.olho.global_position.z) + 0.05)
 			await get_tree().process_frame
-		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso == "cerca" else 7.7), "%s %.1f s" % [planos.keys(), tempo])
+		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
 		ok("%s: ele aparece no quadro" % caso, medidas > 20 and fora < medidas * 0.12, "%d de %d fora" % [fora, medidas])
 		if caso == "cerca":
 			ok("cerca: ele chega ao fio e nunca o atravessa", passou < 0.0 and passou > -0.35, "%.2f m" % passou)
