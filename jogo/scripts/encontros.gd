@@ -1649,7 +1649,12 @@ func _o_muro(v: Vulto) -> void:
 		a.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var por := func(a: Vulto, u: float, w: float, gira := 0.0) -> void:
 		var r := para.rotated(Vector3.UP, gira + sin(_relogio * 2.3 + a.scale.x * 7.0) * 0.012)
-		a.global_transform = Transform3D(Basis(Vector3.UP, atan2(-r.x, -r.z)).scaled(a.scale), lugar.call(u, w))
+		var ali: Vector3 = lugar.call(u, w)
+		var passo: float = 1.6 * a.scale.x               # o corpo acompanha o declive: as quatro patas no chao
+		var na_frente := _chao(ali + r * passo)
+		var atras := _chao(ali - r * passo)
+		ali.y = minf(ali.y, (na_frente.y + atras.y) / 2.0)
+		a.global_transform = Transform3D((Basis(Vector3.UP, atan2(-r.x, -r.z)) * Basis(Vector3.RIGHT, atan2(na_frente.y - atras.y, passo * 2.0)) * Basis.from_scale(a.scale)), ali)
 	# 1: o filhote sai do capim, curioso; la atras, o pai pasta
 	cria.vida.forcado = true
 	cria.anim.play("Andar", 0.0)

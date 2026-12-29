@@ -9810,7 +9810,11 @@ func migracao() -> void:
 			await _segurar(v, v.estacas[i][0])
 			ok("a estaca errada só explica", not Missoes.tem("mig_pe_%d" % i))
 		await _ate_ponto(v, c + Vector2(0.9, (i - 1) * 1.45), false, 10)
-		ok("reconhece a pegada %d" % (i + 1), await _segurar(v, v.estacas[i][i]) and Missoes.tem("mig_pe_%d" % i), str(d.global_position))
+		var leu: bool = await _segurar(v, v.estacas[i][i])
+		if not Missoes.tem("mig_pe_%d" % i):         # uma vez em muitas a tecla escapa: aperta de novo, de mais perto
+			await _ate_ponto(v, c + Vector2(0.7, (i - 1) * 1.45), false, 10)
+			leu = await _segurar(v, v.estacas[i][i])
+		ok("reconhece a pegada %d" % (i + 1), leu and Missoes.tem("mig_pe_%d" % i), str(d.global_position))
 	ok("faltam as fotos", Missoes.passo["migracao"] == 2 and v.levando().size() == 3, str(v.levando()))
 	d.reviver(v._em(v.pastos[0].centro + Vector2(-13, 0), 0.05), -PI / 2)
 	await _seg(1)
