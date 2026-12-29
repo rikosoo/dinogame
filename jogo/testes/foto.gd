@@ -33,6 +33,9 @@ func _ready() -> void:
 	if a[1].begins_with("t_"):
 		await _treino(a)
 		return
+	if a[1].begins_with("trl_"):                 # planos do trailer: --write-movie, e o corte pelos quadros escritos
+		await _trailer(a)
+		return
 	if a[1].begins_with("abertura"):            # a tela inicial, com uma partida no meio
 		Missoes.arquivo = "user://teste_foto.dat"
 		Missoes.zerar()
@@ -2918,3 +2921,121 @@ func _gelo(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0] + "/" + n + ".png")
+
+## trl_incendio, trl_queimada: os planos de fogo do trailer, sem nada na tela. "PLANO n quadro" diz onde cada um comeca.
+func _trailer(a: PackedStringArray) -> void:
+	Missoes.gravar = false
+	Missoes.zerar()
+	Mochila.zerar()
+	var c: Passagem = Extincao.new() if a[1] == "trl_incendio" else Contrafogo.new()
+	add_child(c)
+	c.qualidade(2)
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d: Davi = c.davi
+	d.set_physics_process(false)
+	var cam := Camera3D.new()
+	cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	cam.fov = 50
+	add_child(cam)
+	var brasa := OmniLight3D.new()              # o clarao das chamas no focinho de quem vem contra a luz
+	brasa.light_color = Color(1, 0.52, 0.22)
+	brasa.omni_range = 15.0
+	brasa.light_energy = 0.0
+	cam.add_child(brasa)
+	brasa.position = Vector3(1.6, -0.4, -1.5)
+	var t := [0.0]
+	var solta := func(b: Vulto) -> void:
+		b.set_physics_process(false)
+		b.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		b.visible = true
+		b.ocupado = true
+	var toca := func(b: Vulto, qual: String, de := 0.0, v := 1.0) -> void:
+		b.anim.play(qual)
+		b.anim.seek(b.anim.get_animation(qual).length * de, true)
+		b.anim.speed_scale = v
+	var plano := func(n: int, dura: float, cada: Callable) -> void:
+		for i in 4:
+			cada.call(0.0)
+			await get_tree().process_frame
+		print("PLANO %d %d" % [n, Engine.get_process_frames()])
+		t[0] = 0.0
+		while t[0] < dura:
+			cada.call(t[0])
+			await get_tree().process_frame
+			t[0] += get_process_delta_time()
+		print("ATE %d %d" % [n, Engine.get_process_frames()])
+	if c is Extincao:
+		var m := c as Extincao
+		Missoes.passo["extincao"] = 2
+		m.repor()
+		d.visible = false
+		cam.make_current()
+		for i in 30:
+			m._process(0.1)
+		var rex: Vulto = m.rex
+		rex.visible = false
+		# 1: a manada foge na frente do fogo
+		d.global_position = m._em(Vector2(1, 72), 0.05)
+		for i in m._fuga.size():
+			solta.call(m._fuga[i])
+			toca.call(m._fuga[i], "Correr" if m._fuga[i].anim.has_animation("Correr") else "Andar", i * 0.17)
+		m._fuga[0].falar("trombone", 6)
+		cam.fov = 34
+		await plano.call(1, 2.4, func(q: float) -> void:
+			for i in m._fuga.size():
+				var b := m._fuga[i]
+				var p := Vector2(4.5 + i * 3.4 - q * [6.2, 5.8, 5.6, 5.4, 6.6][i], 57.0 + (i % 3) * 2.2)
+				b.colocar(m._em(p), m._em(p + Vector2(-5, 0.6)))
+			cam.look_at_from_position(m._em(Vector2(2.0 - q * 0.5, 71.0), 1.0), m._em(Vector2(-0.4 - q * 0.9, 57), 2.3)))
+		cam.fov = 44
+		for b in m._fuga:
+			b.visible = false
+		# 2: ele ruge diante das chamas
+		solta.call(rex)
+		d.global_position = m._em(Vector2(2, 0), 0.05)
+		rex.colocar(m._em(Vector2(1.0, -13.5)), m._em(Vector2(0.4, 0)))
+		toca.call(rex, "Rugir", 0.12)
+		(rex as Predador).falar("rugido", 10)
+		brasa.light_energy = 3.0
+		await plano.call(2, 2.8, func(q: float) -> void:
+			rex.colocar(m._em(Vector2(0.9, -15.0)), m._em(Vector2(-0.4, 0)))
+			cam.look_at_from_position(m._em(Vector2(-1.7 + q * 0.25, -4.6 - q * 0.7), 0.8), m._em(Vector2(0.7, -14), 3.9)))
+		# 3: e vem correndo, com a mata inteira queimando atras
+		toca.call(rex, "Correr" if rex.anim.has_animation("Correr") else "Andar", 0.0, 1.0)
+		(rex as Predador).falar("rosnado", 8)
+		d.global_position = m._em(Vector2(0, -2), 0.05)
+		await plano.call(3, 2.2, func(q: float) -> void:
+			var z := -16.0 + q * 7.4
+			rex.colocar(m._em(Vector2(0.3, z)), m._em(Vector2(0.3, z + 6)))
+			var treme := Vector3(sin(q * 31.0), sin(q * 23.0 + 1.0), 0) * 0.035
+			cam.look_at_from_position(m._em(Vector2(0.9, -1.2 + q * 1.4), 1.4) + treme, m._em(Vector2(0.3, z), lerpf(3.0, 4.3, smoothstep(0.8, 2.2, q))) + treme))
+	else:
+		var m := c as Contrafogo
+		Missoes.passo[m.missao] = 3
+		m.repor()
+		d.reviver(m._em(Vector2(0, 12), 0.05), 0)
+		d.cam.yaw = atan2(2.2, -7.0)
+		d.cam.pitch = -0.02
+		m.frente = 27.0
+		m.espera = 0.0
+		m._forca = 1.0
+		for i in 2:
+			solta.call(m.bichos[i])
+		m.bichos[0].colocar(m._em(Vector2(-1.6, 17.6)), m._em(Vector2(0, 12)))
+		m.bichos[1].colocar(m._em(Vector2(-4.4, 19.8)), m._em(Vector2(0, 12)))
+		for i in 25:
+			await get_tree().process_frame
+		# 4: a tocha na mao, e eles entre ele e o fogo
+		toca.call(m.bichos[0], "Alerta", 0.0)
+		toca.call(m.bichos[1], "Andar", 0.3)
+		m.bichos[0].falar("assobio", 8)
+		await plano.call(4, 2.4, func(q: float) -> void:
+			m.frente = 27.0 - q * 1.2
+			d.global_position = m._em(Vector2(0, 12.0 - q * 0.5), 0.05)
+			d.cam.yaw = atan2(2.4 + q * 0.3, -7.0)
+			var p := Vector2(-3.0 + q * 0.4, 17.4 - q * 0.9)
+			m.bichos[0].colocar(m._em(Vector2(-0.7, 15.3)), m._em(Vector2(0, 12)))
+			m.bichos[1].colocar(m._em(p), m._em(Vector2(0, 12))))
+	get_tree().quit()
