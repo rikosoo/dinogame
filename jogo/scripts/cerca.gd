@@ -58,6 +58,8 @@ func _ready() -> void:
 	_r.seed = 8
 	_r.frequency = 0.035
 	_noite()
+	_amb.fog_density = 0.0090                        # aqui ele precisa aparecer do outro lado dos fios
+	_amb.volumetric_fog_density = 0.0085
 	_malha_do_chao(_chao(), func(x: float, z: float) -> Color: return Color(1.0 - smoothstep(0.8, 2.6, _ate(Vector2(x, z)) + _r.get_noise_2d(x * 9, z * 9)), 0, 0))
 	_fechar(12.0)
 	_volume_nevoa(Vector3(150, 12, 190), Vector3(0, 4, -48), 0.020, 2.8, -0.5, Color(0.50, 0.80, 0.80))
