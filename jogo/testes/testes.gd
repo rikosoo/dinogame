@@ -11915,15 +11915,17 @@ func encontros() -> void:
 			ui.queue_free()
 			continue
 		ok("%s: o mundo para e o jogador não anda" % caso, get_tree().paused and not d.controle and c.get_viewport().get_camera_3d() == e.olho and ui.filmando)
-		var visiveis: int = c.get_children().filter(func(n: Node) -> bool: return n is Vulto and n.is_in_group("animais") and n.visible).size()
 		var onde := d.global_position
 		var planos := {}
 		var fora := 0
 		var medidas := 0
 		var tempo := 0.0
 		var passou := -99.0
+		var sumidos := {}
 		while e.em_cena != "" and tempo < 14:
 			planos[e.plano] = 1
+			for n: Node3D in e._aparados:
+				sumidos[n] = 1
 			tempo = maxf(tempo, e._relogio)
 			if caso == "cerca" and e._relogio > 0.2:
 				passou = maxf(passou, e._focinho(v) - Cerca.LINHA)
@@ -11933,6 +11935,7 @@ func encontros() -> void:
 				var cab := e._cabeca(v)
 				fora += int(not e.olho.is_position_in_frustum(cab) or e.olho.global_position.y < c.altura(e.olho.global_position.x, e.olho.global_position.z) + 0.05)
 			await get_tree().process_frame
+		var voltou := sumidos.keys().all(func(n: Node3D) -> bool: return n.visible)
 		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
 		ok("%s: ele aparece no quadro" % caso, medidas > 20 and fora < medidas * 0.12, "%d de %d fora" % [fora, medidas])
 		if caso == "cerca":
@@ -11941,7 +11944,7 @@ func encontros() -> void:
 		ok("%s: a ficha entra no caderno" % caso, Caderno.nivel(especie) >= 1)
 		await _seg(3)
 		ok("%s: ele volta a viver sozinho" % caso, not v.vida.forcado and v.vida.gesto == Vector2.ZERO and (not v is Predador or v.estado in [Predador.ROTINA, Predador.CURIOSO]) and (caso != "spinosaurus" or v.nadando and v.passo == "Nadar"), str(v.anim.current_animation))
-		ok("%s: quem saiu de quadro volta" % caso, e._aparados.is_empty() and c.get_children().filter(func(n: Node) -> bool: return n is Vulto and n.is_in_group("animais") and n.visible).size() >= visiveis - 2)
+		ok("%s: quem saiu de quadro volta" % caso, e._aparados.is_empty() and voltou, "%d" % sumidos.size())
 		ok("%s: não sobra nada na cena" % caso, e.find_children("*", "MeshInstance3D", true, false).is_empty() and e.find_children("*", "Light3D", true, false).is_empty())
 		e._espera = 0.0
 		olha.call(v.global_position)
