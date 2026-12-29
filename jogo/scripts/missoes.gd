@@ -414,7 +414,7 @@ func avancar(id: String, de: int) -> bool:
 	mudou.emit(id, "Tarefa concluída: %s" if feita(id) else "")
 	return true
 
-## A missao 24 se divide: cada final pula para os passos dele.
+## A missao 25 se divide: cada final pula para os passos dele.
 func saltar(id: String, para: int) -> void:
 	passo[id] = para
 	salvar()

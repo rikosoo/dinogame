@@ -1,6 +1,6 @@
 class_name Complexo
 extends Subsolo
-## Missao 21, Tres Cartoes. O subsolo da Genesis: um salao, tres alas em qualquer ordem e uma porta grande.
+## Missao 23, Tres Cartoes. O subsolo da Genesis: um salao, tres alas em qualquer ordem e uma porta grande.
 ## Ela so escuta. Cada ala ensina um jeito de lidar com isso: cobrir o som, pisar leve e nao acordar.
 
 ## Todo o chao livre, em metros inteiros: [retangulo, altura do teto].

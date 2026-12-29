@@ -1,6 +1,6 @@
 class_name Silencio
 extends Nucleo
-## Missao 23, Silencio. Os tres controles do Nucleo, cada um com um fim que se joga:
+## Missao 25, Silencio. Os tres controles do Nucleo, cada um com um fim que se joga:
 ## ENERGIA apaga tudo e ele atravessa o escuro para tranca-la; TRANSMISSAO conta ao mundo, em voz alta;
 ## SAIDA DE CARGA abre o tunel, e a voz de Lia a leva ate uma caverna longe de todos.
 

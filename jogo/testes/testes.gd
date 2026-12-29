@@ -10701,7 +10701,7 @@ func represa() -> void:
 		var sem := Represa.RONDAS.filter(func(q: Vector2) -> bool: return c._solido(c._em(q)) or c._grade_a.get_point_path(c._livre_em(Represa.RONDAS[0]), c._livre_em(q)).is_empty())
 		ok("ele ronda o salão inteiro", sem.is_empty(), str(sem))
 		ok("e não entra na cabine, no corredor nem no comando", c._solido(c._em(Represa.CABINE)) and c._solido(c._em(Vector2(-7, 10))) and c._solido(c._em(Vector2(-11.5, -58))))
-		for q: Array in [[0, Vector2(-7, 38)], [1, Vector2(-7, 11)], [2, Vector2(6, -6)], [3, Vector2(-6, -20)], [4, Vector2(6, -34)], [5, Vector2(-6, -63)], [6, Vector2(-6, -63)], [7, Vector2(5.6, -86)], [8, Vector2(-3.6, -87.2)], [8, Vector2(-11.5, -57.6)], [9, Vector2(9.7, 3)], [10, Vector2(-30, -131.6)], [11, Vector2(4, -134.5)]]:
+		for q: Array in [[0, Vector2(-7, 38)], [1, Vector2(-7, 11)], [2, Vector2(6, -6)], [3, Vector2(-6, -20)], [4, Vector2(6, -34)], [5, Vector2(-6, -63)], [6, Vector2(-6, -63)], [7, Vector2(5.6, -86)], [8, Vector2(-3.6, -87.2)], [8, Vector2(-11.5, -57.6)], [9, Vector2(9.7, 3)], [10, Vector2(-30, -131.6)], [11, Vector2(-4, -134.5)]]:
 			await no.call(q[0], q[1])
 			await _seg(0.8)
 			ok("recomeça no passo %d no chão e com folga" % q[0], not d.morto and d.ferimentos == 0 and absf(d.global_position.y - c.altura(q[1].x, q[1].y)) < 0.4 and (not b.visible or b.distancia(d.global_position) > 14) and c.alvo(m) != Vector2.INF, "%s %.1f" % [d.global_position, b.distancia(d.global_position)])
@@ -10827,7 +10827,7 @@ func represa() -> void:
 			return false
 		await esperar.call(func() -> bool: return c.modo == Represa.RONDA and b.global_position.z < -14, 30)
 		return await anda.call([Vector2(-5.8, -1.6), Vector2(2.0, 0.6), Vector2(8.6, 2.8), Vector2(9.7, 5.6)], true) and await esperar.call(func() -> bool: return Missoes.passo[m] == 10, 12))
-	ok("sai na crista", await _seg(1.2) == null and d.global_position.y > 45.5 and await anda.call([Vector2(-30, -133.5), Vector2(4.0, -135.8)]), str(d.global_position))
+	ok("sai na crista", await _seg(1.2) == null and d.global_position.y > 45.5 and await anda.call([Vector2(-30, -133.5), Vector2(-7.0, -135.6)]), str(d.global_position))
 	ok("acende os refletores", await _segurar(c, c.refletor) and await esperar.call(func() -> bool: return c.eventos.has("viu"), 30) and c._focos.all(func(f: SpotLight3D) -> bool: return f.light_energy > 1))
 	ok("e segue para a montanha", await anda.call([Vector2(20, -133.5), Vector2(37.2, -133.5)]) and await _segurar(c, c.portao) and await esperar.call(func() -> bool: return fim[0], 12) and Missoes.feita(m) and Missoes.achada("nuvens"), str(d.global_position))
 	print("  mortes %d, investidas na parede %d" % [mortes[0], c.eventos.get("bateu", 0)])

@@ -21,8 +21,8 @@ const QUINTA := Vector2(-1.0, -95.0)
 const GRUTA := Rect2(-11, -106, 20, 23)
 const CABINE := Vector2(9.7, 6.2)                # elevador, embaixo
 const TOPO := Vector2(-30.0, -128.2)             # e em cima
-const CRISTA := 70.0
-const LEITO := 49.0
+const CRISTA := 100.0
+const LEITO := 87.0
 const PORTAO := Vector2(37.0, -133.5)
 const ESPERA := 16.0                             # quanto o elevador demora
 const RONDAS := [Vector2(-9.5, 0.5), Vector2(9.0, -0.6), Vector2(11.0, -13.0), Vector2(5.6, -20.0), Vector2(11.0, -27.0), Vector2(11.0, -41.0), Vector2(6.0, -53.5), Vector2(-6.0, -53.5), Vector2(-11.0, -41.0), Vector2(-5.6, -34.0), Vector2(-11.0, -27.0), Vector2(-11.0, -13.0)]
@@ -91,10 +91,12 @@ func altura(x: float, z: float) -> float:
 func _alt(x: float, z: float) -> float:
 	if z > 12.0:
 		return smoothstep(17.0, 27.0, absf(x)) * 9.0 + 0.10 * sin(x * 0.7) * sin(z * 0.5) * smoothstep(20.0, 24.0, z)
+	if x > 40.0 and z < -110.0:                      # o ombro da montanha, onde a crista acaba
+		return CRISTA + 1.0 + (x - 40.0) * 0.75 + 1.6 * sin(z * 0.31) * sin(x * 0.4) + 0.8 * sin(z * 0.9 + x)
 	if z > -132.0:
 		return -12.0
 	var fundo := clampf((-z - 140.0) / 70.0, 0.0, 1.0)      # o leito do lago, subindo para longe e para os lados
-	return LEITO + 1.1 * sin(x * 0.21 + 1.0) * sin(z * 0.17) + 0.35 * sin(x * 0.9) * sin(z * 0.8) + pow(fundo, 1.6) * 16.0 + smoothstep(36.0, 58.0, absf(x)) * 26.0
+	return LEITO + 1.1 * sin(x * 0.21 + 1.0) * sin(z * 0.17) + 0.35 * sin(x * 0.9) * sin(z * 0.8) + pow(fundo, 1.6) * 14.0 + smoothstep(30.0, 60.0, absf(x)) * 15.0
 
 func piso(p: Vector3) -> Array:
 	if p.z > 14.5:
@@ -127,7 +129,7 @@ func _ready() -> void:
 	chao.set_shader_parameter("rocha", load("res://texturas/concreto.png"))
 	chao.set_shader_parameter("manchas", load("res://texturas/manchas.png"))
 	chao.set_shader_parameter("penhasco", 1.0)
-	_malha_do_chao(chao, func(_x: float, z: float) -> Color: return Color(0.42, 0.40, 0.36, 0.0) if z < -120.0 else Color(0.60, 0.66, 0.60, 0.5))
+	_malha_do_chao(chao, func(_x: float, z: float) -> Color: return Color(1.15, 0.62, 0.55, 0.0) if z < -120.0 else Color(0.60, 0.66, 0.60, 0.5))
 	_montar_pecas()
 	_patio()
 	_por_salao()
@@ -136,8 +138,8 @@ func _ready() -> void:
 	_comando()
 	_gruta()
 	_elevador()
-	_crista()
 	_jaulas()
+	_crista()
 	_criar_davi(seguro, 0.0)
 	_corpos()
 	_criar_bicho()
@@ -246,12 +248,13 @@ func _patio() -> void:
 	fn.frequency = 0.03
 	nt.noise = fn
 	_queda.set_shader_parameter("ruido", nt)
+	_queda.set_shader_parameter("cor", Color(0.17, 0.22, 0.26))
 	l._bloco(l, Vector3(0, CRISTA / 2 - 8, -127.6), Vector3(420, CRISTA + 14.0, 0.8), m, false)
 	for k in 29:
 		l._bloco(l, Vector3(-196 + k * 14.0, CRISTA / 2 - 8, -126.6), Vector3(2.0, CRISTA + 12.0, 1.6), claro, false)
 	for x: float in [-119.0, -105.0, 105.0, 119.0]:
 		var qm := QuadMesh.new()
-		qm.size = Vector2(10.5, CRISTA + 4.0)
+		qm.size = Vector2(12.5, CRISTA + 4.0)
 		var mi := l._malha(l, qm, Vector3(x, CRISTA / 2 - 1.0, -125.4), _queda)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_quedas.append(mi)
@@ -276,7 +279,12 @@ func _patio() -> void:
 func _por_salao() -> void:
 	var con := _umido()
 	_laje(SALAO, 0.0, con)
-	_forro(SALAO, TETO_S, con)
+	_forro(SALAO, TETO_S, l._cor(Color(0.075, 0.085, 0.085), 0, 0.95))
+	for k in 9:                                      # tesouras do telhado
+		var z := 4.5 - k * 7.4
+		l._bloco(l, Vector3(0, 11.3, z), Vector3(25.4, 0.22, 0.22), Sala.velho("escuro"), false)
+		for x: float in [-9.6, -3.2, 3.2, 9.6]:
+			l._bloco(l, Vector3(x, 11.65, z), Vector3(0.14, 0.95, 0.14), Sala.velho("escuro"), false, Vector3(0, 0, 0.7 if x < 0 else -0.7))
 	l._muro(l, Vector2(-13, 8), Vector2(13, 8), TETO_S, con, [[13.0 + PORTA_X, 1.7, 0.0, 2.5]])
 	l._muro(l, Vector2(-13, -56), Vector2(13, -56), TETO_S, con, [[1.5, 1.7, 0.0, 2.5], [10.0, 10.0, CIMA + 1.0, CIMA + 3.0]])
 	for s: float in [-1.0, 1.0]:
@@ -307,7 +315,7 @@ func _por_salao() -> void:
 
 func _por_maquina(i: int) -> void:
 	var z: float = EIXOS[i]
-	var casco: Material = _pintado([Color(0.20, 0.34, 0.31), Color(0.24, 0.35, 0.25), Color(0.19, 0.31, 0.36), Color(0.36, 0.24, 0.17)][i])
+	var casco: Material = _pintado([Color(0.21, 0.27, 0.24), Color(0.25, 0.28, 0.21), Color(0.21, 0.25, 0.27), Color(0.30, 0.22, 0.17)][i])
 	var esc := Sala.velho("escuro")
 	var ama := Sala.velho("amarelo")
 	l._roda(l, Vector3(0, 0.15, z), RAIO + 0.35, 0.3, ama)
@@ -407,7 +415,7 @@ func _comando() -> void:
 	l._bloco(l, Vector3(-3, CIMA + 0.45, -57.0), Vector3(8.4, 0.9, 1.0), _ferro(Color(0.34, 0.44, 0.42)))
 	l._bloco(l, Vector3(-3, CIMA + 0.98, -57.05), Vector3(8.4, 0.06, 1.0), Sala.velho("escuro"), false, Vector3(0.2, 0, 0))
 	for k in 5:
-		var x := -6.2 + k * 1.6
+		var x := 0.2 - k * 1.6
 		var d := l._roda(l, Vector3(x, CIMA + 1.08, -57.15), 0.22, 0.05, l._cor(Color(0.62, 0.60, 0.48), 0.10))
 		d.rotation.x = 0.2
 		l._bola(l, Vector3(x, CIMA + 1.12, -56.75), 0.055, l._cor(Color(0.25, 1.0, 0.40) if k == 4 else Color(1.0, 0.16, 0.06), 5.0))
@@ -477,7 +485,7 @@ func _gruta() -> void:
 		l._bloco(l, Vector3(-1.0 + lado * 9.95, FUNDO + _rng.randf_range(0.6, 7.0), z), Vector3(_rng.randf_range(0.5, 1.1), alto_, _rng.randf_range(1.6, 3.0)), pedra, false, Vector3(_rng.randf_range(-0.35, 0.35), _rng.randf_range(-0.2, 0.2), _rng.randf_range(-0.2, 0.2)))
 	# ela
 	var o := Vector3(QUINTA.x, FUNDO, QUINTA.y)
-	var preto := _pintado(Color(0.13, 0.17, 0.21), 0.28)
+	var preto := _pintado(Color(0.24, 0.27, 0.29), 0.32)
 	var ouro := _pintado(Color(0.66, 0.44, 0.13), 0.25)
 	l._roda(l, o + Vector3.UP * 0.2, 5.1, 0.4, con)
 	l._roda(l, o + Vector3.UP * 1.9, 4.4, 3.2, preto)
@@ -506,6 +514,11 @@ func _gruta() -> void:
 	a5.position = o + Vector3.UP * 2
 	a5.stream = Kit.som("rep_quinta_loop")
 	_loops.append(a5)
+	for k in 16:                                     # luzes de servico em volta: ela esta viva
+		var a := (k + 0.5) * TAU / 16
+		l._bola(l, o + Vector3(cos(a) * 4.42, 3.1, sin(a) * 4.42), 0.06, l._cor(Color(0.25, 1.0, 0.45), 5.0))
+	for a: float in [0.6, 2.4, 4.0]:
+		l._luz(l, o + Vector3(cos(a) * 6.4, 1.3, sin(a) * 6.4), Color(0.45, 1.0, 0.70), 1.1, 5.0)
 	# o cabo: grosso como um corpo, e desce por um buraco na pedra
 	var borr := l._cor(Color(0.018, 0.018, 0.020), 0, 0.6)
 	_tubo(o + Vector3(-3.6, 0.9, 0), Vector3(-9.4, FUNDO + 0.55, QUINTA.y - 1.0), 0.38, borr)
@@ -583,10 +596,11 @@ func _crista() -> void:
 	l._bloco(l, Vector3(0, CRISTA / 2 - 6.2, -133), Vector3(180, CRISTA + 11.0, 9.4), con, false)
 	for z: float in [-137.8, -130.2]:
 		var de := -75.0
-		for ate: float in ([-32.0, 75.0] if z > -131 else [75.0]):      # aberto na frente do elevador
+		for ate: float in ([-32.0, 39.0] if z > -131 else [-9.0, 39.0]):      # aberto na frente do elevador, e no mirante do meio
 			l._bloco(l, Vector3((de + ate) / 2, CRISTA + 0.52, z), Vector3(ate - de, 1.04, 0.32), con)
 			l._bloco(l, Vector3((de + ate) / 2, CRISTA + 1.08, z), Vector3(ate - de, 0.14, 0.5), con, false)
-			de = -28.0
+			de = -28.0 if z > -131 else 11.0
+	_corrimao(Vector2(-9, -137.8), Vector2(11, -137.8), CRISTA)
 	l._bloco(l, Vector3(-30, CRISTA + 3.0, -126.2), Vector3(4.4, 6.4, 0.4), con)
 	l._bloco(l, Vector3(-30, CRISTA + 6.1, -128.2), Vector3(4.8, 0.3, 4.4), con, false)
 	for k in 7:
@@ -609,33 +623,30 @@ func _crista() -> void:
 	l._placa(l, tr("MONTANHA"), Vector3(PORTAO.x + 1.76, CRISTA + 3.6, PORTAO.y), 0.0065, Color(0.84, 0.80, 0.62), Vector3(0, -PI / 2, 0))
 	portao = l._ponto(l, Vector3(PORTAO.x + 1.7, CRISTA + 1.2, PORTAO.y), "Sair para a montanha", 0.0, 2.4)
 	portao.usado.connect(_sair)
-	# a montanha atras dele
-	var pedra := l._cor(Color(0.075, 0.090, 0.100), 0, 0.95)
-	for k in 16:
-		var b := l._bola(l, Vector3(_rng.randf_range(48, 74), CRISTA + _rng.randf_range(-8, 14), _rng.randf_range(-160, -112)), _rng.randf_range(7, 14), pedra, _rng.randf_range(0.8, 1.5))
-		b.rotation = Vector3(_rng.randf(), _rng.randf() * TAU, 0)
 	# os refletores, virados para o lago
-	refletor = l._ponto(l, Vector3(4.0, CRISTA + 1.3, -137.0), "Ligar os refletores", 0.0, 2.4)
+	refletor = l._ponto(l, Vector3(-7.6, CRISTA + 1.3, -137.0), "Ligar os refletores", 0.0, 2.4)
 	refletor.usado.connect(_acender_lago)
-	l._bloco(l, Vector3(4.0, CRISTA + 1.45, -137.45), Vector3(0.5, 0.7, 0.3), _ferro(Color(0.80, 0.60, 0.18)), false)
-	l._bola(l, Vector3(4.0, CRISTA + 1.62, -137.27), 0.04, l._cor(Color(1.0, 0.60, 0.10), 5.0))
-	for x: float in [-14.0, 0.5, 15.0]:
+	l._bloco(l, Vector3(-7.6, CRISTA + 1.45, -137.5), Vector3(0.5, 0.7, 0.3), _ferro(Color(0.80, 0.60, 0.18)), false)
+	l._bola(l, Vector3(-7.6, CRISTA + 1.62, -137.32), 0.04, l._cor(Color(1.0, 0.60, 0.10), 5.0))
+	for x: float in [-15.0, 1.0, 17.0]:
 		var g := Node3D.new()
 		l.add_child(g)
-		g.look_at_from_position(Vector3(x, CRISTA + 2.4, -138.2), Vector3(x * 0.9, LEITO, -166.0))
+		g.look_at_from_position(Vector3(x, CRISTA + (2.4 if x != 1.0 else -0.9), -138.4), Vector3(x * 0.95, LEITO, -161.0) if x != 1.0 else _foco_da_aberta + Vector3.UP)
 		l._bloco(g, Vector3.ZERO, Vector3(0.9, 0.7, 0.5), Sala.velho("escuro"), false)
 		var cara := l._bloco(g, Vector3(0, 0, -0.26), Vector3(0.76, 0.56, 0.03), l._cor(Color(0.90, 0.96, 1.0), 7.0), false)
-		l._roda(l, Vector3(x, CRISTA + 1.6, -138.0), 0.06, 1.4, Sala.velho("escuro"))
+		if x != 1.0:
+			l._roda(l, Vector3(x, CRISTA + 1.6, -138.0), 0.06, 1.4, Sala.velho("escuro"))
 		var s := SpotLight3D.new()
 		s.light_color = Color(0.84, 0.93, 1.0)
 		s.light_energy = 0.0
 		s.spot_range = 75.0
-		s.spot_angle = 36.0
+		s.spot_angle = 48.0 if x != 1.0 else 13.0
 		s.spot_attenuation = 0.5
-		s.light_volumetric_fog_energy = 2.2
-		s.shadow_enabled = x == 0.5
+		s.light_volumetric_fog_energy = 0.7
+		s.shadow_enabled = x == 1.0
 		s.position.z = -0.4
 		s.set_meta("cara", cara)
+		s.set_meta("forca", 34.0 if x != 1.0 else 60.0)
 		g.add_child(s)
 		_focos.append(s)
 	# o que sobrou do lago
@@ -651,12 +662,12 @@ func _crista() -> void:
 	mi.position = Vector3(0, LEITO + 0.05, -184)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
-	_volume_nevoa(Vector3(110, 10, 40), Vector3(0, LEITO + 5, -205), 0.05, 5.0, 2.0, Color(0.55, 0.66, 0.72))
+	_volume_nevoa(Vector3(110, 10, 40), Vector3(0, LEITO + 5, -212), 0.03, 5.0, 2.0, Color(0.55, 0.66, 0.72))
 
 ## O que estava no fundo: trinta e uma jaulas, trancadas. Uma foi aberta por dentro.
 func _jaulas() -> void:
 	var ferro := _ferro(Color(0.44, 0.30, 0.20))
-	var osso := l._cor(Color(0.62, 0.58, 0.46), 0.0, 0.85)
+	var osso := l._cor(Color(0.40, 0.37, 0.29), 0.0, 0.9)
 	var i := 0
 	for fila in 4:
 		for k in 8:
@@ -954,11 +965,11 @@ func _acender_lago() -> void:
 		if esta != _cena or not is_inside_tree():
 			return
 	eventos["viu"] = true
-	abrigar(Vector2(4.0, -134.5))
+	abrigar(Vector2(-4.0, -134.5))
 	acertar()
 
 func _por_foco(s: SpotLight3D, sim: bool) -> void:
-	s.light_energy = 26.0 if sim else 0.0
+	s.light_energy = (s.get_meta("forca") as float) if sim else 0.0
 	(s.get_meta("cara") as Node3D).visible = sim
 
 func _sair() -> void:
@@ -1055,7 +1066,7 @@ func alvo(id: String) -> Vector2:
 				return Vector2(-10.5, -67.5) if p.x > -10 else Vector2(-11.5, -55)
 			return Vector2(7.6, 3.6)
 		9: return CABINE
-		10: return Vector2(4.0, -136.4)
+		10: return Vector2(-7.6, -136.4)
 		11: return PORTAO if eventos.has("viu") else Vector2.INF
 	return Vector2.INF
 
