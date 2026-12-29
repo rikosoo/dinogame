@@ -60,7 +60,7 @@ func _ready() -> void:
 	trilhas.append([PEDRAS, SAIDA, 5.0])
 	limpos = [[CASA, 4.6], [PEDRAS, 3.0]]
 	encosta = 12.0
-	_ar(Color(0.105, 0.135, 0.165), 0.0125, Color(0.62, 0.76, 0.95), 0.95, Vector3(0.55, 0.62, -0.7))
+	_ar(Color(0.105, 0.135, 0.165), 0.0160, Color(0.62, 0.76, 0.95), 0.95, Vector3(0.55, 0.62, -0.7))
 	_volume_nevoa(Vector3(148, 7, 306), Vector3(0, 1.5, -26), 0.10, 2.4, 0.0, Color(0.66, 0.78, 0.90))
 	_solo(Color(0.95, 1.05, 0.85, 1.0), Color(1.25, 1.1, 0.95, 0.0), 5.0)
 	_montar_pecas()

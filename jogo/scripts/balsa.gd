@@ -37,6 +37,7 @@ var soltar: Ponto
 var _polia: Node3D
 var _na_boia: Node3D
 var _boia: Node3D
+var cabo: MeshInstance3D
 var _corda: MeshInstance3D
 var _fim: Array[CollisionShape3D] = []       # as duas pontas da balsa: [A, B]
 var _sino: AudioStreamPlayer3D
@@ -108,7 +109,7 @@ func _margens() -> void:
 		add_child(p)
 		for k in 3:
 			l._bloco(p, Vector3(-0.52 + k * 0.52, 0, 0), Vector3(0.48, 0.06, de.distance_to(ate)), mad)
-	_vara(self, pontas[0], pontas[1], 0.014, aco)
+	cabo = _vara(self, pontas[0], pontas[1], 0.014, aco)
 	var t := l._grupo(PLACA, 0.5 + PI)
 	l._roda(t, Vector3(0, 0.7, 0), 0.05, 1.6, mad)
 	l._bloco(t, Vector3(0, 1.25, 0.06), Vector3(0.95, 0.52, 0.05), mad, false, Vector3(0, 0, 0.03))

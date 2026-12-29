@@ -100,9 +100,10 @@ func _ready() -> void:
 	trilhas = [[INICIO, Vector2(2, 50), 8.0], [Vector2(0, -46), FIM, 10.0]]
 	limpos = [[CASA, 4.6], [ABRIGO, 4.2]]
 	encosta = 10.0
-	_ar(Color(0.30, 0.355, 0.41), 0.0165, Color(0.74, 0.82, 0.95), 0.85, Vector3(0.5, 0.42, -0.75))
+	_ar(Color(0.30, 0.355, 0.41), 0.0195, Color(0.74, 0.82, 0.95), 0.85, Vector3(0.5, 0.42, -0.75))
 	_amb.ambient_light_energy = 0.75
-	_amb.volumetric_fog_density = 0.014
+	_amb.volumetric_fog_density = 0.018
+	_volume_nevoa(Vector3(160, 14, 220), Vector3(0, 5, 0), 0.050, 3.0, -0.5, Color(0.84, 0.90, 0.96))
 	_montanhas([[300.0, 90.0, 0.0], [560.0, 180.0, 10.0]], Color(0.30, 0.355, 0.41), Color(0.10, 0.125, 0.15), 37)
 	_solo(Color(1.4, 1.3, 1.2, 0.3), Color(1.4, 1.3, 1.2, 0.3), 3.0)
 	for mi: Node in get_children():

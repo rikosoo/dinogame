@@ -187,7 +187,7 @@ func _ambiente() -> void:
 	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_amb.fog_enabled = true
 	_amb.fog_light_color = Color(0.030, 0.044, 0.052)
-	_amb.fog_density = 0.013
+	_amb.fog_density = 0.0155
 	_amb.glow_enabled = true
 	_amb.glow_intensity = 0.6
 	_amb.ssao_radius = 1.4

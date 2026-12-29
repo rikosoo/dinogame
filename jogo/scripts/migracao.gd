@@ -204,8 +204,8 @@ func _poente() -> void:
 	_amb.ambient_light_energy = 0.85
 	var nev := Color(0.58, 0.50, 0.42).lerp(Color(0.72, 0.46, 0.30), e)
 	_amb.fog_light_color = nev
-	_amb.fog_density = lerpf(0.0105, 0.0016, n)
-	_amb.volumetric_fog_density = lerpf(0.012, 0.0008, n)
+	_amb.fog_density = lerpf(0.0135, 0.0026, n)
+	_amb.volumetric_fog_density = lerpf(0.015, 0.0016, n)
 	_nevoa.set_shader_parameter("densidade", lerpf(0.085, 0.020, n))
 	for i in _serras.size():
 		_serras[i].set_shader_parameter("nevoa", nev.lerp(Color(0.96, 0.60, 0.36), 0.5))

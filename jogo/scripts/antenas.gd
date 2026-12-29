@@ -156,10 +156,11 @@ func _madrugada() -> void:
 	_noite()
 	_amb.ambient_light_color = Color(0.40, 0.50, 0.62)
 	_amb.ambient_light_energy = 1.5
-	_amb.fog_density = 0.011
+	_amb.fog_density = 0.0140
 	_amb.fog_light_color = Color(0.125, 0.185, 0.225)
-	_amb.volumetric_fog_density = 0.010
+	_amb.volumetric_fog_density = 0.014
 	_amb.volumetric_fog_albedo = Color(0.62, 0.74, 0.84)
+	_volume_nevoa(Vector3(meia * 2, 40, z_sul - z_norte), Vector3(0, 16, (z_sul + z_norte) / 2), 0.045, 14.0, 0.0, Color(0.62, 0.74, 0.84))
 	_montanhas([[330.0, 95.0, 0.0], [600.0, 190.0, 10.0], [950.0, 330.0, 30.0]], Color(0.13, 0.20, 0.245), Color(0.035, 0.055, 0.070), 16)
 
 func _cair_neve() -> void:

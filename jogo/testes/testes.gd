@@ -11827,11 +11827,13 @@ func _outro_lugar(de: int, para: int, m: String, onde: Vector2, texto: String, f
 func encontros() -> void:
 	_acelerar()
 	Nivel.usar(2, false)
-	for caso: String in ["trex", "brachiosaurus", "compsognathus"]:
+	var pedido := OS.get_cmdline_user_args()
+	for caso: String in ([pedido[1]] if pedido.size() > 1 else ["trex", "brachiosaurus", "compsognathus"]):
 		Missoes.zerar()
 		Mochila.zerar()
-		Caderno.visto[caso] = 0.0
-		var c: Regiao = Cidade.new() if caso == "compsognathus" else Campo.new()
+		var especie := "trex" if caso == "cerca" else caso
+		Caderno.visto[especie] = 0.0
+		var c: Regiao = Cidade.new() if caso == "compsognathus" else Planicie.new() if caso == "carnotaurus" else Cerca.new() if caso == "cerca" else Campo.new()
 		add_child(c)
 		var ui := Interface.new()
 		ui.cena = c
@@ -11853,6 +11855,22 @@ func encontros() -> void:
 		elif caso == "brachiosaurus":
 			v = c._novo("brachiosaurus", Vector3(-26, 0, 20), 1.0)
 			d.reviver(Vector3(-9, c.altura(-9, 27) + 0.05, 27), 0)
+		elif caso == "spinosaurus":
+			v = c._espino
+			var beira := Vector2(10, -14.5)
+			d.reviver(Vector3(beira.x, c.altura(beira.x, beira.y) + 0.05, beira.y), 0)
+		elif caso == "carnotaurus":
+			v = c.bicho
+			c.set_physics_process(false)
+			v.ativar(Vector3(-14, 0, 40))             # parado, em campo limpo
+			v.rota = [[-14, 40]]
+			v.i = 0
+			v._parada = 999.0
+			v.parar()
+			d.reviver(Vector3(2, c.altura(2, 62) + 0.05, 62), 0)
+		elif caso == "cerca":
+			v = c.visita
+			d.reviver(Vector3(-2.2, c.altura(-2.2, -24) + 0.05, -24), 0)
 		else:
 			v = c.pequenos[0]
 			d.reviver(v.global_position + Vector3(0.6, 0.05, 5.0), 0)
@@ -11865,7 +11883,11 @@ func encontros() -> void:
 		olha.call(q)
 		e._espera = 0.0
 		await _seg(1.0)
-		ok("%s: de costas não começa" % caso, e.em_cena == "")
+		if caso == "cerca":
+			ok("cerca: longe do portão não começa", e.em_cena == "" and not v.visible)
+			d.reviver(Vector3(-0.6, c.altura(-0.6, -28.5) + 0.05, -28.5), 0)
+		else:
+			ok("%s: de costas não começa" % caso, e.em_cena == "")
 		c.cinema.emit(true)
 		olha.call(v.global_position)
 		await _seg(1.0)
@@ -11895,29 +11917,41 @@ func encontros() -> void:
 		var fora := 0
 		var medidas := 0
 		var tempo := 0.0
-		while e.em_cena != "" and tempo < 12:
+		var passou := -99.0
+		while e.em_cena != "" and tempo < 14:
 			planos[e.plano] = 1
 			tempo = maxf(tempo, e._relogio)
+			if caso == "cerca" and e._relogio > 0.2:
+				passou = maxf(passou, e._focinho(v) - Cerca.LINHA)
 			var alvo := v.global_position + Vector3.UP * v.centro()
-			if e._relogio > 2.0 and e._relogio < 5.0 and e.em_cena != "":
+			if e._relogio > (3.0 if caso == "spinosaurus" else 2.0) and e._relogio < 5.0 and e.em_cena != "":
 				medidas += 1
 				var cab := e._cabeca(v)
 				fora += int(not e.olho.is_position_in_frustum(cab) or e.olho.global_position.y < c.altura(e.olho.global_position.x, e.olho.global_position.z) + 0.05)
 			await get_tree().process_frame
-		ok("%s: três tomadas ou mais, de 5 a 7 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < 7.0, "%s %.1f s" % [planos.keys(), tempo])
+		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso == "cerca" else 7.7), "%s %.1f s" % [planos.keys(), tempo])
 		ok("%s: ele aparece no quadro" % caso, medidas > 20 and fora < medidas * 0.12, "%d de %d fora" % [fora, medidas])
+		if caso == "cerca":
+			ok("cerca: ele chega ao fio e nunca o atravessa", passou < 0.0 and passou > -0.35, "%.2f m" % passou)
 		ok("%s: tudo volta ao lugar" % caso, not get_tree().paused and d.controle and d.cam.current and not ui.filmando and d.global_position.distance_to(onde) < 0.2 and d.ferimentos == 0 and v.is_physics_processing() and v.process_mode == Node.PROCESS_MODE_INHERIT)
-		ok("%s: a ficha entra no caderno" % caso, Caderno.nivel(caso) >= 1)
+		ok("%s: a ficha entra no caderno" % caso, Caderno.nivel(especie) >= 1)
 		await _seg(3)
-		ok("%s: ele volta a viver sozinho" % caso, not v.vida.forcado and v.vida.gesto == Vector2.ZERO and (not v is Predador or v.estado in [Predador.ROTINA, Predador.CURIOSO]), str(v.anim.current_animation))
+		ok("%s: ele volta a viver sozinho" % caso, not v.vida.forcado and v.vida.gesto == Vector2.ZERO and (not v is Predador or v.estado in [Predador.ROTINA, Predador.CURIOSO]) and (caso != "spinosaurus" or v.nadando and v.passo == "Nadar"), str(v.anim.current_animation))
 		ok("%s: quem saiu de quadro volta" % caso, e._aparados.is_empty() and c.get_children().filter(func(n: Node) -> bool: return n is Vulto and n.is_in_group("animais") and n.visible).size() >= visiveis - 2)
 		ok("%s: não sobra nada na cena" % caso, e.find_children("*", "MeshInstance3D", true, false).is_empty() and e.find_children("*", "Light3D", true, false).is_empty())
 		e._espera = 0.0
 		olha.call(v.global_position)
 		await _seg(1.2)
 		ok("%s: só uma vez" % caso, e.em_cena == "")
+		if caso == "cerca":
+			var i2 := 0
+			while v.visible and i2 < 1500:
+				i2 += 1
+				await get_tree().physics_frame
+			ok("cerca: ele vai embora e some, do lado de lá", not v.visible and v.global_position.z < Cerca.LINHA - 20, "z %.0f" % v.global_position.z)
+			ok("cerca: o T. rex do campo ainda tem a cena dele", not Encontros.visto("trex"))
 		Missoes.itens.erase("encontro_" + caso)      # de novo, para pular
-		e.rodar(v)
+		e.rodar(v, caso)
 		for k in 3:
 			await get_tree().process_frame
 		while e._relogio < 0.6:

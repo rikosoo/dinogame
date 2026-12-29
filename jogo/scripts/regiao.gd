@@ -262,11 +262,11 @@ func _noite() -> void:
 	_amb.tonemap_exposure = 1.3
 	_amb.fog_enabled = true
 	_amb.fog_light_color = Color(0.060, 0.125, 0.135)
-	_amb.fog_density = 0.0085
+	_amb.fog_density = 0.0115
 	_amb.fog_sky_affect = 0.0
 	_amb.fog_sun_scatter = 0.15
 	_amb.volumetric_fog_enabled = true
-	_amb.volumetric_fog_density = 0.008
+	_amb.volumetric_fog_density = 0.011
 	_amb.volumetric_fog_albedo = Color(0.50, 0.72, 0.74)
 	_amb.volumetric_fog_emission = Color(0.012, 0.026, 0.028)
 	_amb.volumetric_fog_emission_energy = 1.0

@@ -168,7 +168,7 @@ func _por_sol() -> void:
 	_amb.ambient_light_color = Color(0.36, 0.44, 0.60).lerp(Color(0.58, 0.60, 0.68), k)
 	_amb.ambient_light_energy = lerpf(0.55, 0.85, k)
 	_amb.fog_light_color = Color(0.17, 0.20, 0.27).lerp(Color(0.62, 0.52, 0.46), k)
-	_amb.fog_density = lerpf(0.0095, 0.0050, k)
+	_amb.fog_density = lerpf(0.0125, 0.0070, k)
 
 func _mata() -> void:
 	var corpo := StaticBody3D.new()

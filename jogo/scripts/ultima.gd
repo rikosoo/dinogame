@@ -48,7 +48,7 @@ func _ready() -> void:
 	moitas = [[Vector2(-12, 21), 3.8], [Vector2(-22, 8), 4.0], [Vector2(-10, 6), 3.8], [Vector2(3, 3), 3.8], [Vector2(8, -7), 3.6], [Vector2(9, -20), 3.4], [Vector2(5, -36), 3.4], [Vector2(-5, -39), 3.4], [Vector2(6, -51), 2.6]]
 	limpos = [[LAB, 6.5], [NINHO, 3.0]]
 	encosta = 10.0
-	_ar(Color(0.30, 0.30, 0.27), 0.015, Color(1.0, 0.86, 0.66), 1.0, Vector3(-0.7, 0.55, -0.3))
+	_ar(Color(0.30, 0.30, 0.27), 0.019, Color(1.0, 0.86, 0.66), 1.0, Vector3(-0.7, 0.55, -0.3))
 	_volume_nevoa(Vector3(120, 6, 190), Vector3(0, 2.0, 0), 0.07, 2.0, 0.0, Color(0.95, 0.90, 0.80))
 	_solo(Color(1.05, 1.1, 0.75, 1.0), Color(1.5, 1.25, 0.95, 0.0))
 	_montar_pecas()

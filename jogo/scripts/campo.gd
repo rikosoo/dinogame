@@ -348,7 +348,7 @@ func _chao_livre(p: Vector2, nome: String) -> bool:
 func qualidade(n: int) -> void:
 	_amb.volumetric_fog_enabled = n > 0
 	_amb.ssao_enabled = n == 2
-	_amb.fog_density = 0.0125 if n > 0 else 0.026
+	_amb.fog_density = 0.0160 if n > 0 else 0.030
 	for c in _capim:
 		c.visibility_range_end = [22.0, 38.0, 55.0][n] if c.get_meta("fim") < 100.0 else c.get_meta("fim")
 

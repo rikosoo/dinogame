@@ -167,7 +167,7 @@ func _ambiente() -> void:
 	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_amb.fog_enabled = true
 	_amb.fog_light_color = Color(0.036, 0.050, 0.062)
-	_amb.fog_density = 0.010
+	_amb.fog_density = 0.0125
 	_amb.glow_enabled = true
 	_amb.glow_intensity = 0.6
 	_amb.ssao_radius = 1.4
@@ -1253,7 +1253,7 @@ func _physics_process(dt: float) -> void:
 	if fora:
 		_chuva.global_position = Vector3(p.x, p.y + 9.0, p.z)
 	_som_chuva.volume_db = lerpf(_som_chuva.volume_db, -10.0 if fora else -38.0 if s >= 8 else -26.0, 1.0 - exp(-2.0 * dt))
-	_amb.fog_density = lerpf(_amb.fog_density, 0.004 if p.y > 30.0 else 0.010, 1.0 - exp(-3.0 * dt))
+	_amb.fog_density = lerpf(_amb.fog_density, 0.0055 if p.y > 30.0 else 0.0125, 1.0 - exp(-3.0 * dt))
 	if not _pronto or _saiu:
 		return
 	if s == 0 and p.z < 12.6:

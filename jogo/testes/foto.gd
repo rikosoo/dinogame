@@ -2375,7 +2375,7 @@ func _encontro(a: PackedStringArray) -> void:
 	Missoes.zerar()
 	Mochila.zerar()
 	var quem := a[1].get_slice("_", 1)
-	var c: Regiao = Cidade.new() if quem == "compy" else (Vale.new() if a[1].ends_with("vale") else Campo.new())
+	var c: Regiao = Cidade.new() if quem == "compy" else Cerca.new() if quem == "cerca" else Planicie.new() if quem == "carno" else (Vale.new() if a[1].ends_with("vale") else Campo.new())
 	add_child(c)
 	c.qualidade(2)
 	var ui := Interface.new()
@@ -2395,6 +2395,18 @@ func _encontro(a: PackedStringArray) -> void:
 		c._por_rex(false, Vector3(-34, 0, 18), ronda)
 		v = c._rex
 		instantes = [0.55, 2.4, 4.7]
+	elif quem == "cerca":
+		v = c.visita
+		d.reviver(Vector3(-0.6, c.altura(-0.6, -28) + 0.05, -28), 0)
+		instantes = [3.5, 5.1, 5.36, 6.8, 8.6]
+	elif quem == "carno":
+		v = c.bicho
+		d.reviver(v.global_position + Vector3(6, 0.05, 24), 0)
+		instantes = [2.3, 4.45]
+	elif quem == "espino":
+		v = c._espino
+		d.reviver(Vector3(10, c.altura(10, -14.5) + 0.05, -14.5), 0)
+		instantes = [1.2, 4.8]
 	elif quem == "compy":
 		v = c.pequenos[0]
 		d.reviver(v.global_position + Vector3(0.6, 0.05, 5.0), 0)
@@ -2409,7 +2421,9 @@ func _encontro(a: PackedStringArray) -> void:
 		instantes = [2.3, 3.9, 5.2]
 	for i in 8:
 		await get_tree().physics_frame
-	e.rodar(v)
+	if a[1].ends_with("_1"):                         # so um instante, para ver depressa
+		instantes = [float(a[2])]
+	e.rodar(v, "cerca" if quem == "cerca" else "")
 	for k in instantes.size():
 		while e.em_cena != "" and e._relogio < instantes[k]:
 			await get_tree().process_frame

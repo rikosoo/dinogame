@@ -296,9 +296,9 @@ func _amanhecer(t: float) -> void:
 	_amb.ambient_light_energy = lerpf(1.0, 0.95, e)
 	var nev := Color(0.20, 0.25, 0.31).lerp(Color(0.74, 0.66, 0.54), e)
 	_amb.fog_light_color = nev
-	_amb.fog_density = lerpf(0.009, 0.0015, e)
-	_amb.volumetric_fog_density = lerpf(0.022, 0.0016, e)
-	_nevoa.set_shader_parameter("densidade", lerpf(0.10, 0.030, e))
+	_amb.fog_density = lerpf(0.0120, 0.0030, e)
+	_amb.volumetric_fog_density = lerpf(0.026, 0.0032, e)
+	_nevoa.set_shader_parameter("densidade", lerpf(0.10, 0.045, e))
 	for i in _serras.size():
 		_serras[i].set_shader_parameter("nevoa", nev.lerp(Color(0.92, 0.66, 0.42), e * 0.5))
 		_serras[i].set_shader_parameter("rocha", Color(0.10, 0.13, 0.17).lerp(Color(0.30, 0.32, 0.33).lerp(Color(0.58, 0.48, 0.42), i * 0.35), e))

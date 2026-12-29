@@ -154,7 +154,7 @@ func _noite() -> void:
 	_amb.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	_amb.fog_enabled = true
 	_amb.fog_light_color = Color(0.048, 0.066, 0.092)
-	_amb.fog_density = 0.017
+	_amb.fog_density = 0.020
 	_amb.fog_sky_affect = 0.0
 	_amb.volumetric_fog_enabled = true
 	_amb.volumetric_fog_albedo = Color(0.75, 0.82, 0.92)

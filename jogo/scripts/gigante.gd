@@ -469,7 +469,7 @@ func _despedida(dt: float, p: Vector3) -> void:
 			if _t > 6.5 and not mae.ocupado:
 				_cena("vai")
 				_nevoa = campo._amb.fog_density
-				create_tween().tween_property(campo._amb, "fog_density", _nevoa * 3.2, 14.0)
+				create_tween().tween_property(campo._amb, "fog_density", _nevoa * 2.5, 14.0)
 				campo.legenda.emit("O alicate fica com você. Ele abre as correntes dos depósitos da floresta.", 6.0)
 		"vai":
 			mae.solido(false)

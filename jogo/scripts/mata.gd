@@ -140,7 +140,7 @@ func _ar(nevoa: Color, denso: float, luz: Color, forca: float, de: Vector3) -> v
 	_amb.fog_sky_affect = 0.0
 	_amb.volumetric_fog_enabled = true
 	_amb.volumetric_fog_albedo = nevoa.lerp(Color.WHITE, 0.7)
-	_amb.volumetric_fog_density = 0.008
+	_amb.volumetric_fog_density = 0.011
 	_amb.volumetric_fog_length = 80
 	_amb.ssao_radius = 1.6
 	_amb.ssao_intensity = 2.6

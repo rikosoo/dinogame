@@ -43,7 +43,7 @@ func _ready() -> void:
 	barreiras = [[ABRIGO, 3.4, ABRIGO + Vector2(4.0, -1.6)]]
 	desvios = [ABRIGO + Vector2(-4.6, 4), ABRIGO + Vector2(4.6, 4), ABRIGO + Vector2(-4.6, -4), ABRIGO + Vector2(4.6, -5)]
 	limpos = [[ABRIGO, 5.0], [Vector2(0, 0), 5.0], [OESTE, 3.0], [LESTE, 3.0]]
-	_ar(Color(0.085, 0.115, 0.135), 0.017, Color(0.62, 0.80, 0.90), 0.55, Vector3(-0.4, 0.8, 0.5))
+	_ar(Color(0.085, 0.115, 0.135), 0.020, Color(0.62, 0.80, 0.90), 0.55, Vector3(-0.4, 0.8, 0.5))
 	_volume_nevoa(Vector3(140, 8, 170), Vector3(0, 2.5, 10), 0.08, 2.0, 0.0, Color(0.62, 0.76, 0.84))
 	_solo(Color(0.9, 1.0, 0.75, 1.0), Color(1.35, 1.15, 0.95, 0.0))
 	_montar_pecas()

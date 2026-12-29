@@ -139,10 +139,10 @@ func _tarde() -> void:
 	_amb.fog_enabled = true
 	_amb.fog_sky_affect = 0.0
 	_amb.fog_light_color = Color(0.66, 0.50, 0.36)
-	_amb.fog_density = 0.0085
+	_amb.fog_density = 0.0115
 	_amb.volumetric_fog_enabled = true
 	_amb.volumetric_fog_albedo = Color(0.95, 0.80, 0.62)
-	_amb.volumetric_fog_density = 0.009
+	_amb.volumetric_fog_density = 0.012
 	_amb.volumetric_fog_length = 160
 	_amb.volumetric_fog_sky_affect = 0.0
 	_amb.glow_enabled = true

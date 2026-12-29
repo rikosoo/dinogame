@@ -8,6 +8,7 @@ const PORTAO := Vector2(0, -36.5)
 const CAIXA := Vector2(9, -37.4)
 const ROMBO := Vector2(37, -40)
 const SAIDA := Vector2(0, -122)
+const VISITA := -4.0                            # x por onde o T. rex chega ate a cerca, na abertura
 const DESLIGADA := [40.0, 34.0, 27.0, 22.0]     # segundos sem energia, por dificuldade
 const REGRA_FIO := "A cerca está ligada.\nDesligue na caixa e passe antes que ela volte."
 const REGRA := "O Deinonychus ataca quem foge ou lhe dá as costas.\nPare, acenda a lanterna e olhe para ele."
@@ -17,6 +18,7 @@ var ligada := true
 var volta := 0.0                                # segundos ate a energia voltar
 var alavanca: Ponto
 var bichos: Array[Vulto] = []
+var visita: Vulto                               # so aparece na cena de abertura (Encontros)
 var atacando := -1                              # qual deles vem agora
 var olhado := 0.0
 var espantados := 0
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_noite()
 	_malha_do_chao(_chao(), func(x: float, z: float) -> Color: return Color(1.0 - smoothstep(0.8, 2.6, _ate(Vector2(x, z)) + _r.get_noise_2d(x * 9, z * 9)), 0, 0))
 	_fechar(12.0)
+	_volume_nevoa(Vector3(150, 12, 190), Vector3(0, 4, -48), 0.020, 2.8, -0.5, Color(0.50, 0.80, 0.80))
 	_montanhas([[330.0, 62.0, 8.0], [560.0, 125.0, 20.0], [900.0, 235.0, 45.0]], Color(0.075, 0.185, 0.195), Color(0.030, 0.068, 0.078))
 	_mata()
 	_montar_pecas()
@@ -70,6 +73,9 @@ func _ready() -> void:
 		v.corpo = 0.4
 		v.visible = false
 		bichos.append(v)
+	visita = _novo("trex", _em(Vector2(VISITA, -70)))
+	visita.visible = false
+	visita.chegou.connect(func() -> void: visita.visible = false)
 	Kit.fonte(self, "insetos_loop", -18).play()
 	Kit.fonte(self, "vento_loop", -15).play()
 	Missoes.achar(missao)
@@ -88,7 +94,11 @@ func _mata() -> void:
 			continue
 		postos.append(p)
 		var e := _rng.randf_range(0.8, 1.35)
-		arv["arvore1" if _rng.randf() < 0.5 else "arvore2"].append(_tr(p.x, p.y, e, 0.1, 0.05))
+		var qual := "arvore1" if _rng.randf() < 0.5 else "arvore2"
+		var lugar := _tr(p.x, p.y, e, 0.1, 0.05)
+		if absf(p.x - VISITA) < 4.5 and p.y < LINHA and p.y > -78:       # por aqui passa o T. rex
+			continue
+		arv[qual].append(lugar)
 		_tronco_fisico(corpo, p.x, p.y, e)
 	for a in arv:
 		_espalhar(a, arv[a])
@@ -267,7 +277,7 @@ func repor() -> void:
 	olhado = 0.0
 	eventos.erase("roubo")
 	davi.controle = true
-	for v in bichos:
+	for v: Vulto in bichos + [visita]:
 		v.parar()
 		v.visible = false
 	volta = 0.0
@@ -337,6 +347,11 @@ func _physics_process(dt: float) -> void:
 		eventos["fim"] = true
 		Missoes.avancar(missao, 5)
 		terminou.emit()
+
+## O T. rex da abertura segue para o norte e some: ele nao volta.
+func despedir() -> void:
+	visita.ir(_em(Vector2(VISITA, -76)), 2.95)
+	_dizer("foi", "Os passos se afastam. A cerca segurou.", 4.5)
 
 func _atravessou() -> void:
 	var esta := _cena

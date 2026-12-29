@@ -59,7 +59,7 @@ func _ready() -> void:
 	encosta = 7.0
 	barreiras = [[CABANA, 3.7, CABANA + Vector2(0, -4.2)]]
 	desvios = [CABANA + Vector2(-5.0, 4), CABANA + Vector2(5, 4), CABANA + Vector2(5, -4), CABANA + Vector2(-8.6, 0), CABANA + Vector2(-5, -4.4)]
-	_ar(Color(0.085, 0.115, 0.130), 0.018, Color(0.60, 0.78, 0.92), 0.95, Vector3(0.5, 0.8, 0.3))
+	_ar(Color(0.085, 0.115, 0.130), 0.021, Color(0.60, 0.78, 0.92), 0.95, Vector3(0.5, 0.8, 0.3))
 	_volume_nevoa(Vector3(130, 6, 160), Vector3(0, 2.0, 0), 0.10, 2.0, 0.0, Color(0.55, 0.70, 0.76))
 	_solo(Color(0.8, 0.95, 0.7, 1.0), Color(1.1, 0.95, 0.8, 0.0))
 	_montar_pecas()
