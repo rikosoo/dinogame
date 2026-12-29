@@ -6,6 +6,10 @@ func ok(n: String, c: bool, d := "") -> void:
 	falhas += int(not c)
 func _seg(s: float) -> void:
 	await get_tree().create_timer(s, true).timeout
+	for k in 9000:                                   # a cena de um primeiro encontro pode ter comecado: espera ela acabar
+		if not get_tree().get_nodes_in_group("encontros").any(func(n: Encontros) -> bool: return n.em_cena != ""):
+			return
+		await get_tree().process_frame
 func _tecla(t: Key) -> void:
 	for p in [true, false]:
 		var e := InputEventKey.new()

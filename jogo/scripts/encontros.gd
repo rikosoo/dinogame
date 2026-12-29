@@ -53,6 +53,7 @@ static func serve(c: Regiao) -> bool:
 	return c is Campo or c is Vale and not c is Travessia and not c is Migracao or c.get_script() in [Aldeia, Planicie, Cidade, Centro, Pantano, Cerca]
 
 func _ready() -> void:
+	add_to_group("encontros")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	cena.cinema.connect(func(sim: bool) -> void: _outra = sim)
 	_tela.layer = 5
