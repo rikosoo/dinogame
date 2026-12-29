@@ -226,6 +226,8 @@ func _process(dt: float) -> void:
 	_mover_bracos(dt)
 	_mao.visible = davi.cam._visivel and not davi.morto
 	_bracos.visible = not davi.cam._visivel and not binoculo and not davi.morto and not ocupadas
+	if not Arremesso.FORCA.has(Mochila.atual):      # trocou de item com o braco erguido
+		mirando = false
 	if not mirando:
 		_pontos.multimesh.visible_instance_count = 0
 		return

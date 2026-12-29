@@ -541,6 +541,9 @@ func ferramentas() -> void:
 		e.pressed = aperta
 		e.ctrl_pressed = true
 		Input.parse_input_event(e)
+		for _q in 3:                                # o toque tem de durar quadros, mesmo com a maquina cheia
+			await get_tree().process_frame
+			await get_tree().physics_frame
 		await _seg(0.1)
 	var botao := func(aperta: bool) -> void:
 		var e := InputEventMouseButton.new()
@@ -548,6 +551,9 @@ func ferramentas() -> void:
 		e.pressed = aperta
 		e.ctrl_pressed = true
 		Input.parse_input_event(e)
+		for _q in 3:                                # o toque tem de durar quadros, mesmo com a maquina cheia
+			await get_tree().process_frame
+			await get_tree().physics_frame
 		await _seg(0.1)
 	await tecla.call(KEY_CTRL, true)
 	d.ferir(1, Vector3.ZERO)
@@ -2375,6 +2381,8 @@ func _fauna_caca(c: Campo, d: Davi, f: Fauna, por: Callable) -> void:
 		q.rota = [[x + dist, z], [x + dist, z + 6]]
 		q.i = 0
 		q.sossego = false
+		q.esquece = 0.0
+		q._atras = 0.0
 		q.ativar(Vector3(x + dist, 0, z), d.global_position)
 		return q
 	# parado na frente do Carnotauro
