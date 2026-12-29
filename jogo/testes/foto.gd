@@ -2450,11 +2450,18 @@ func _encontro(a: PackedStringArray) -> void:
 		instantes = [float(a[2])]
 	if a.size() > 2 and a[2] == "filme":             # com --write-movie: a cena inteira, com som; o corte e no quadro escrito
 		e._dica.visible = false
+		if a.size() > 3 and a[3] == "limpo":         # sem o nome e a frase: entram depois, em cada lingua
+			e._nome.visible = false
+			e._frase.visible = false
 		for i in 12:
 			await get_tree().process_frame
 		print("FILME DE ", Engine.get_process_frames())
 		e.rodar(v, "cerca" if quem == "cerca" else "")
+		var titulo := false
 		while e.em_cena != "":
+			if not titulo and e._nome.text != "":
+				titulo = true
+				print("TITULO ", Engine.get_process_frames())
 			await get_tree().process_frame
 		print("FILME ATE ", Engine.get_process_frames())
 		return
