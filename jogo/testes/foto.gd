@@ -2443,7 +2443,7 @@ func _encontro(a: PackedStringArray) -> void:
 		v = c.manada[0] if c is Vale else c._novo("brachiosaurus", Vector3(-26, 0, 20), 1.0)
 		var p := v.global_position + Vector3(17, 0, 7)
 		d.reviver(Vector3(p.x, c.altura(p.x, p.z) + 0.05, p.z), 1.2)
-		instantes = [2.3, 3.9, 5.2]
+		instantes = [0.6, 1.5, 2.3, 2.9, 3.9, 5.2]
 	for i in 8:
 		await get_tree().physics_frame
 	if a[1].ends_with("_1"):                         # so um instante, para ver depressa

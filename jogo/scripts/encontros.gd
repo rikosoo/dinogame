@@ -513,18 +513,24 @@ func _gigante(v: Vulto) -> void:
 	var f := v.frente()
 	var cab := _cabeca(v)
 	var e := v.scale.x
-	# a arvore de que ele come: a copa fica na altura da boca
+	# a arvore de que ele come: a ponta dos galhos chega a boca, e o tronco fica longe para a copa nao tapar a cabeca
 	var arv := MeshInstance3D.new()
 	arv.mesh = Kit.malha("arvore2")
-	var pe := _chao(cab + f * (0.95 * e + 0.45))
-	_coisa(arv, pe)
-	arv.scale = Vector3.ONE * clampf((cab.y - pe.y) / (16.6 * 0.60), 0.5, 1.4)
 	arv.rotation.y = 0.7
+	var tam := clampf((cab.y - _chao(cab + f * 3.0).y) / (16.6 * 0.60), 0.5, 1.4)
+	var copa := 0.0                                  # ate onde os galhos vao, na altura da boca e virados para ele
+	for p: Vector3 in arv.mesh.get_faces():
+		var q := (arv.basis * p) * tam
+		if absf(q.y - (cab.y - _chao(cab + f * 3.0).y)) < 0.7 and (q * Vector3(1, 0, 1)).normalized().dot(-f) > 0.9:
+			copa = maxf(copa, Vector2(q.x, q.z).length())
+	var pe := _chao(cab + f * (0.95 * e + maxf(copa - 1.5 * e, 0.45)))
+	_coisa(arv, pe)
+	arv.scale = Vector3.ONE * tam
 	var lado := f.cross(Vector3.UP) * (1.0 if f.cross(Vector3.UP).dot(d.global_position - v.global_position) > 0 else -1.0)
 	# 1: do peito a cabeca
 	_luz(cab + lado * 5.0 * e + f * 1.0 + Vector3.UP * 2.5, 13.0 * e)
 	var peito := v.global_position + f * 1.5 * e + Vector3.UP * 3.0 * e
-	var baixo := _vaga(peito, (lado + f * 0.7).normalized(), 10.0 * e, 1.0, v)
+	var baixo := _vaga(peito, (lado - f * 0.15).normalized(), 10.0 * e, 1.0, v)
 	var alto := Vector3(baixo.x, cab.y - 1.2, baixo.z).lerp(Vector3(cab.x, cab.y - 1.2, cab.z), 0.18)
 	_tomada(1, func(t: float) -> Transform3D:
 		var k := smoothstep(0.15, 2.5, t)
@@ -535,7 +541,7 @@ func _gigante(v: Vulto) -> void:
 		return
 	# 2: a mordida
 	var c2 := _cabeca(v)
-	var cam2 := c2 + lado * 4.6 * e + f * 1.6 * e + Vector3.DOWN * 0.9 * e
+	var cam2 := c2 + lado * 4.8 * e - f * 0.5 * e + Vector3.DOWN * 0.9 * e
 	var ini := _relogio
 	_tomada(2, func(t: float) -> Transform3D: return _mira(cam2 - lado * (t - ini) * 0.25, _cabeca(v) + f * 0.75 * e), 48)
 	_apresentar("brachiosaurus")
@@ -555,7 +561,7 @@ func _gigante(v: Vulto) -> void:
 	for k: float in [-0.04, 0.025, -0.012, 0.0]:
 		tr.tween_property(arv, "rotation:z", k, 0.22)
 	_som("folhas", c2, 8, 0.8)
-	_folhas(c2 + f * 1.2, 2.6, 160)
+	_folhas(c2 + f * 1.6, 2.6, 160)
 	for k in 3:                                                  # mastiga
 		if not await _ate(3.8 + k * 0.32):
 			return
