@@ -11878,6 +11878,22 @@ func revoo() -> void:
 			await get_tree().physics_frame
 		Ruido.chamado.disconnect(ouve)
 		ok("%s: passa alto e quase por cima" % nome, r.passadas == 1 and baixo > 12.0 and perto < 20.0, "%.0f m do chao, %.0f m de lado" % [baixo, perto])
+		var raso := INF                              # para onde quer que ele olhe, a ave nunca atravessa um morro
+		var longe_ := 0.0
+		var passou := 0
+		for g in 48:
+			c.davi.cam.yaw = g * TAU / 48
+			r.passando = false
+			r.passar()
+			if not r.passando:
+				continue
+			passou += 1
+			longe_ = maxf(longe_, r._de.y - c.davi.global_position.y)
+			for u in 101:
+				var w := r._de.lerp(r._ate, u * 0.01)
+				raso = minf(raso, w.y - sin(u * 0.01 * PI) * 6.0 - c.altura(w.x, w.z))
+		r._sumir()
+		ok("%s: nunca atravessa um morro" % nome, raso > 8.0 and longe_ < 75.0 and passou > 40, "%.0f m no pior ponto, sobe ate %.0f m, %d de 48" % [raso, longe_, passou])
 		ok("%s: chama duas vezes, some e nao fere" % nome, vozes[0] == 2 and not r.ave.visible and not teto and c.davi.ferimentos == feridas and r.falta > 100.0, "%d vozes" % vozes[0])
 		c.queue_free()
 		await _seg(0.2)

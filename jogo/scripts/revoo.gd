@@ -68,16 +68,28 @@ func passar() -> void:
 		_criar_ave()
 	var d := cena.davi
 	var p := d.global_position
-	var a: float = d.cam.yaw + _r.randf_range(-0.45, 0.45)
-	var vem := Vector3(-sin(a), 0, -cos(a))
-	var lado := vem.cross(Vector3.UP) * _r.randf_range(5.0, 14.0) * (1.0 if _r.randf() < 0.5 else -1.0)
-	var chao := p.y
-	for k in 13:                                     # passa acima de qualquer morro no caminho
-		var q := p + lado + vem * lerpf(LONGE, -LONGE, k / 12.0)
-		var h: float = cena.altura(q.x, q.z)
-		if is_finite(h):
-			chao = maxf(chao, h)
-	chao = minf(chao, p.y + 45.0)
+	var vem := Vector3.ZERO
+	var lado := Vector3.ZERO
+	var chao := INF
+	for n in 12:                                     # a primeira direcao sem montanha no caminho, perto de onde ele olha
+		var a: float = d.cam.yaw + _r.randf_range(-0.45, 0.45) * (1.0 + n * 0.55)
+		var vem_ := Vector3(-sin(a), 0, -cos(a))
+		var lado_ := vem_.cross(Vector3.UP) * _r.randf_range(5.0, 14.0) * (1.0 if _r.randf() < 0.5 else -1.0)
+		var alto := p.y
+		for k in 49:
+			var q := p + lado_ + vem_ * lerpf(LONGE, -LONGE, k / 48.0)
+			var h: float = cena.altura(q.x, q.z)
+			if is_finite(h):
+				alto = maxf(alto, h)
+		if alto < chao:
+			chao = alto
+			vem = vem_
+			lado = lado_
+		if chao < p.y + 20.0:
+			break
+	if chao > p.y + 45.0:                            # cercado de montanhas: fica para depois
+		falta = 20.0
+		return
 	_de = Vector3(p.x, chao + ALTO + 6.0, p.z) + lado + vem * LONGE
 	_ate = Vector3(p.x, chao + ALTO + 12.0, p.z) + lado - vem * LONGE
 	_t = 0.0
