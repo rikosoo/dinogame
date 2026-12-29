@@ -9830,7 +9830,7 @@ func migracao() -> void:
 			var w := q - Vector2(d.global_position.x, d.global_position.z)
 			if w.length() < 1.2 or d.morto:
 				break
-			if v.bicho.ativo and v.bicho.distancia(d.global_position) < 17.0 and espera < 70.0:
+			if v.bicho.ativo and v.bicho.distancia(d.global_position) < 21.0 and espera < 70.0:
 				espera += 1.0 / 60
 				Input.action_release("frente")
 				var dele: Vector3 = v.bicho.global_position - ele_antes
@@ -11856,6 +11856,9 @@ func encontros() -> void:
 		else:
 			v = c.pequenos[0]
 			d.reviver(v.global_position + Vector3(0.6, 0.05, 5.0), 0)
+			for outro: Vulto in c.pequenos:          # o resto do bando anda pela rua: aqui so conta este
+				if outro != v:
+					outro.set_meta("sem_cena", true)
 		await _seg(0.2)
 		# de costas, com perigo por perto ou em outra cena: nada
 		var q := d.global_position * 2 - v.global_position

@@ -538,7 +538,7 @@ func _galho(v: Vulto) -> Node3D:
 	_leva = func() -> void:
 		var t := o.global_transform * o.get_bone_global_pose(o.find_bone("cabeca"))
 		var rumo := v.frente().rotated(Vector3.UP, v.vida.gesto.x)
-		g.global_transform = Transform3D(Basis(), t.origin + (rumo * 0.50 + Vector3.DOWN * 0.10) * v.scale.x).looking_at(t.origin + rumo * 9.0)
+		g.global_transform = Transform3D(Basis(), t.origin + (rumo * 0.52 + Vector3.UP * 0.34) * v.scale.x).looking_at(t.origin + rumo * 9.0)
 	return g
 
 func _folhas(p: Vector3, espalha: float, n: int, ja := 0.0) -> void:
