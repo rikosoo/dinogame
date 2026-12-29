@@ -2411,6 +2411,14 @@ func _encontro(a: PackedStringArray) -> void:
 		v = c._ptero
 		d.reviver(Vector3(c.trilha(-17), c.altura(c.trilha(-17), -17) + 0.05, -17), 0)
 		instantes = [1.05, 1.3, 3.0, 5.1, 6.6, 8.0, 9.0]
+	elif quem == "deino":
+		d.reviver(Vector3(c.trilha(-55), c.altura(c.trilha(-55), -55) + 0.05, -55), 0)
+		v = c._raptores[0]
+		v.ativar(Vector3(c.trilha(-69) + 0.8, 0, -69), d.global_position)
+		instantes = [2.1, 3.1, 5.6, 7.2, 9.0]
+	elif quem == "revoo":
+		await _revoo(a, c)
+		return
 	elif quem == "compy":
 		v = c.pequenos[0]
 		d.reviver(v.global_position + Vector3(0.6, 0.05, 5.0), 0)
@@ -2433,6 +2441,24 @@ func _encontro(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join("%s_%d.png" % [a[1], k]))
+
+## enc_revoo: o Quetzalcoatlus que so passa, em tres pontos do caminho.
+func _revoo(a: PackedStringArray, c: Regiao) -> void:
+	var d := c.davi
+	d.reviver(Vector3(c.trilha(33), c.altura(c.trilha(33), 33) + 0.05, 33), 0)
+	d.cam.yaw = 0.2
+	var r := Revoo.criar(c)
+	r.passar()
+	for u: float in [0.20, 0.34, 0.45]:
+		while r._t * Revoo.VOA / (Revoo.LONGE * 2.0) < u:
+			await get_tree().physics_frame
+		var q := r.ave.global_position - d.cam.global_position
+		d.cam.yaw = atan2(-q.x, -q.z)
+		d.cam.pitch = clampf(atan2(q.y, Vector2(q.x, q.z).length()) - 0.12, -0.2, 1.2)
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0].path_join("%s_%d.png" % [a[1], int(u * 100)]))
 
 func _represa(a: PackedStringArray) -> void:
 	Missoes.zerar()

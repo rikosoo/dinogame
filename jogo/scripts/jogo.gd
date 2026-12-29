@@ -253,6 +253,8 @@ func abrir() -> void:
 	ui.cena = cena
 	if cena is Regiao and not _demo and Encontros.serve(cena):
 		Encontros.criar(cena, ui)
+	if cena is Regiao and not _demo and Revoo.serve(cena):
+		Revoo.criar(cena)
 	ui.depurar = qual_cena == 2
 	cena.legenda.connect(ui.legendar)
 	if cena is Regiao:

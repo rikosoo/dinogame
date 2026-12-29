@@ -11824,6 +11824,50 @@ func _outro_lugar(de: int, para: int, m: String, onde: Vector2, texto: String, f
 	Missoes.zerar()
 
 ## As cenas de primeiro encontro: uma vez por especie, com o mundo parado, e tudo de volta no lugar depois.
+## O Quetzalcoatlus que cruza o ceu: chama, passa, some e nao mexe com ninguem.
+func revoo() -> void:
+	_acelerar()
+	Missoes.zerar()
+	Mochila.zerar()
+	for q in [Campo, Vale, Planicie, Gelo]:
+		var c: Regiao = q.new()
+		add_child(c)
+		var nome: String = q.get_global_name()
+		var r := Revoo.criar(c)
+		await _seg(0.3)
+		ok("%s: tem ceu para ele" % nome, Revoo.serve(c))
+		var vozes := [0]
+		var ouve := func(e: String, _s: String, _p: Vector3) -> void: vozes[0] += int(e == "quetzalcoatlus")
+		Ruido.chamado.connect(ouve)
+		c.davi.controle = false
+		r.falta = 0.0
+		await _seg(0.3)
+		ok("%s: espera quando o jogador nao tem o controle" % nome, not r.passando and r.falta > 0.0)
+		c.davi.controle = true
+		r.falta = 0.0
+		var i := 0
+		while not r.passando and i < 60:
+			i += 1
+			await get_tree().physics_frame
+		var feridas := c.davi.ferimentos
+		var baixo := INF
+		var perto := INF
+		var teto := false
+		i = 0
+		while r.passando and i < 3000:
+			i += 1
+			var p := r.ave.global_position
+			baixo = minf(baixo, p.y - c.altura(p.x, p.z))
+			perto = minf(perto, Vector2(p.x - c.davi.global_position.x, p.z - c.davi.global_position.z).length())
+			teto = teto or r.ave.is_in_group("animais")
+			await get_tree().physics_frame
+		Ruido.chamado.disconnect(ouve)
+		ok("%s: passa alto e quase por cima" % nome, r.passadas == 1 and baixo > 12.0 and perto < 20.0, "%.0f m do chao, %.0f m de lado" % [baixo, perto])
+		ok("%s: chama duas vezes, some e nao fere" % nome, vozes[0] == 2 and not r.ave.visible and not teto and c.davi.ferimentos == feridas and r.falta > 100.0, "%d vozes" % vozes[0])
+		c.queue_free()
+		await _seg(0.2)
+	ok("so onde ha ceu", not Revoo.serve(Travessia.new()) and not Revoo.serve(Represa.new()) and not Revoo.serve(Nuvens.new()))
+
 func encontros() -> void:
 	_acelerar()
 	Nivel.usar(2, false)
@@ -11869,6 +11913,12 @@ func encontros() -> void:
 			v._parada = 999.0
 			v.parar()
 			d.reviver(Vector3(2, c.altura(2, 62) + 0.05, 62), 0)
+		elif caso == "deinonychus":
+			d.reviver(Vector3(c.trilha(-55), c.altura(c.trilha(-55), -55) + 0.05, -55), 0)
+			v = c._raptores[0]
+			c._rapt_ativo = v
+			c._rapt_prox = 999.0
+			v.ativar(Vector3(c.trilha(-69) + 0.8, 0, -69), d.global_position)
 		elif caso == "quetzalcoatlus":
 			v = c._ptero
 			d.reviver(Vector3(c.trilha(-17), c.altura(c.trilha(-17), -17) + 0.05, -17), 0)
@@ -11930,13 +11980,13 @@ func encontros() -> void:
 			if caso == "cerca" and e._relogio > 0.2:
 				passou = maxf(passou, e._focinho(v) - Cerca.LINHA)
 			var alvo := v.global_position + Vector3.UP * v.centro()
-			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 5.0) and e.em_cena != "":
+			if e._relogio > (3.0 if caso == "spinosaurus" else 5.7 if caso == "quetzalcoatlus" else 5.9 if caso == "deinonychus" else 2.0) and e._relogio < (9.0 if caso == "quetzalcoatlus" else 8.3 if caso == "deinonychus" else 5.0) and e.em_cena != "":
 				medidas += 1
 				var cab := e._cabeca(v)
 				fora += int(not e.olho.is_position_in_frustum(cab) or e.olho.global_position.y < c.altura(e.olho.global_position.x, e.olho.global_position.z) + 0.05)
 			await get_tree().process_frame
 		var voltou := sumidos.keys().all(func(n: Node3D) -> bool: return n.visible)
-		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
+		ok("%s: três tomadas ou mais, de 5 a 10 s" % caso, planos.size() >= 3 and tempo > 4.8 and tempo < (10.0 if caso in ["cerca", "quetzalcoatlus", "deinonychus"] else 7.7), "%s %.1f s" % [planos.keys(), tempo])
 		ok("%s: ele aparece no quadro" % caso, medidas > 20 and fora < medidas * 0.12, "%d de %d fora" % [fora, medidas])
 		if caso == "cerca":
 			ok("cerca: ele chega ao fio e nunca o atravessa", passou < 0.0 and passou > -0.35, "%.2f m" % passou)

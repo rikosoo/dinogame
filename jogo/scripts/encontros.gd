@@ -9,9 +9,9 @@ signal acabou(especie: String)
 
 ## especie: [mais perto, mais longe, quanto o jogador precisa estar virado para ele]
 const QUANDO := {"trex": [16.0, 52.0, 0.25], "brachiosaurus": [11.0, 42.0, 0.55], "compsognathus": [1.8, 11.0, 0.60],
-	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40]}
+	"spinosaurus": [10.0, 44.0, 0.70], "carnotaurus": [17.0, 48.0, 0.45], "quetzalcoatlus": [14.0, 38.0, 0.40], "deinonychus": [11.3, 25.0, 0.80]}
 const FRASE := {"trex": "Dono do campo aberto", "brachiosaurus": "Quarenta toneladas, nenhuma pressa", "compsognathus": "Pequeno. Curioso. Nunca sozinho.",
-	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "cerca": "Só a cerca entre vocês"}
+	"spinosaurus": "A água é dele", "carnotaurus": "Corre reto. Não sabe parar.", "quetzalcoatlus": "A sombra chega antes dele", "deinonychus": "Um se mostra. Dois dão a volta.", "cerca": "Só a cerca entre vocês"}
 ## A da cerca abre o jogo: o T. rex ainda tem a sua, no campo aberto.
 const NA_CERCA := "cerca"
 const PULAR := ["pegar", "saltar", "confirmar", "pausa"]
@@ -140,6 +140,8 @@ func _pode(v: Vulto) -> bool:
 		return false
 	if v is Espino and (not nada or cena.davi.agua > 0.0 or v.fundura.call(v.global_position.x, v.global_position.z) < 2.2):
 		return false                                 # da margem, com ele no fundo
+	if v.especie == "deinonychus" and not (cena is Campo and v == cena._rapt_ativo and cena.na_trilha(v.global_position)):
+		return false                                 # so o que espreita entre as arvores, na trilha
 	var q: Array = QUANDO[v.especie]
 	var d := v.distancia(cena.davi.global_position)
 	if d < q[0] or d > q[1]:
@@ -188,6 +190,7 @@ func rodar(v: Vulto, qual := "") -> void:
 		"spinosaurus": await _do_lago(v)
 		"carnotaurus": await _investida(v)
 		"quetzalcoatlus": await _da_lua(v)
+		"deinonychus": await _o_cerco(v)
 		NA_CERCA: await _do_outro_lado(v)
 	_fechar(v)
 
@@ -1425,3 +1428,176 @@ static func _silhueta() -> ImageTexture:
 	im.resize(256, 256, Image.INTERPOLATE_CUBIC)
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
+
+# ---------- Deinonychus ----------
+
+## Um para na trilha e encara. Enquanto o jogador olha para ele, os outros dois ja deram a volta.
+## Os dois de tras so existem aqui: depois da cena, o bando de verdade ainda esta por vir.
+func _o_cerco(v: Vulto) -> void:
+	var d := cena.davi
+	var pe := d.global_position
+	var s := v.global_position
+	var vira := v.rotation.y
+	_volta = func() -> void:
+		v._acao += 1
+		v.ocupado = false
+		v.global_position = s
+		v.rotation.y = vira
+		v.ericar(0.0)
+	var ate_ele := ((s - pe) * Vector3(1, 0, 1)).normalized()
+	var lado := ate_ele.cross(Vector3.UP)
+	var a_frente := atan2(ate_ele.x, ate_ele.z)      # de frente para o jogador
+	v.vida.forcado = true
+	var quieto := func() -> void: v.global_transform = Transform3D(Basis(Vector3.UP, a_frente + sin(_relogio * 3.0) * 0.012).scaled(v.scale), s)
+	var outros: Array[Vulto] = []
+	for k in 2:
+		var o := Vulto.new()
+		_coisa(o, pe)
+		o.iniciar("deinonychus", cena.altura, d.cam, v.scale.x * (0.97 - k * 0.05))
+		o.remove_from_group("animais")
+		o.set_physics_process(false)
+		o.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		o.vida.forcado = true
+		o.visible = false
+		outros.append(o)
+	# anda em volta do jogador: ang 0 e na frente dele, positivo para a esquerda; vira = quanto encara o jogador
+	var ronda := func(o: Vulto, ang: float, raio: float, encara: float, sentido: float) -> void:
+		var r := ate_ele.rotated(Vector3.UP, ang)
+		var q: Vector3 = cena.desviar(pe + r * raio, 0.5)
+		var segue := atan2(-r.rotated(Vector3.UP, PI / 2 * sentido).x, -r.rotated(Vector3.UP, PI / 2 * sentido).z)
+		o.global_transform = Transform3D(Basis(Vector3.UP, lerp_angle(segue, atan2(r.x, r.z), encara)).scaled(o.scale), _chao(q))
+	var b := outros[0]
+	var c := outros[1]
+	# 1: por cima do ombro: ele, parado na trilha
+	d.mostrar_corpo(true)
+	v.anim.play("Parado", 0.2)
+	_leva = quieto
+	var alvo := s + Vector3.UP * 1.15
+	var p1 := Vector3.INF
+	for q: float in [0.7, -0.7, 1.3, -1.3]:
+		var t_ := _chao(pe - ate_ele * 1.9 + lado * q, 1.75)
+		if p1 == Vector3.INF or _ve(t_, alvo, v) and not _ve(p1, alvo, v):
+			p1 = t_
+	_aparar(s)
+	_luz(s + ate_ele * -2.2 + lado * 1.0 + Vector3.UP * 2.2, 7.0, 4.0)
+	_tomada(1, func(t: float) -> Transform3D:
+		olho.fov = lerpf(46, 15, smoothstep(0.3, 2.1, t))
+		return _mira(p1, alvo), 46)
+	v.falar("rosnado", 5)
+	if not await _ate(1.25):
+		return
+	v.ericar(1.0)
+	create_tween().tween_property(v.vida, "gesto", Vector2(0.30, 0.10), 0.5).set_trans(Tween.TRANS_SINE)      # inclina a cabeca
+	_som("assobio", pe - ate_ele * 14.0 + lado * 9.0, 9)
+	if not await _ate(2.3):
+		return
+	# 2: rente ao chao, as garras do segundo
+	d.mostrar_corpo(false)
+	b.visible = true
+	b.anim.play("Andar", 0.0)
+	b.anim.speed_scale = 0.8
+	var anda: float = b._d.andar * b.scale.x * 0.8 / 7.5      # radianos por segundo, no passo da animacao
+	_leva = func() -> void:
+		quieto.call()
+		ronda.call(b, 1.75 + (_relogio - 2.3) * anda, 7.5, 0.0, 1.0)
+	_leva.call()
+	var meio := ate_ele.rotated(Vector3.UP, 1.75 + anda * 1.1)
+	var p2 := _chao(pe + meio * 5.7, 0.24)
+	_aparar(p2)
+	_luz(p2 + Vector3.UP * 1.9, 6.0)
+	_tomada(2, func(_t: float) -> Transform3D: return _mira(p2, b.global_position + Vector3.UP * 0.42), 50)
+	for k in 3:
+		if not await _ate(2.45 + k * 0.5):
+			return
+		_som("folhas", b.global_position, 4, 0.9 + k * 0.05)
+	_som("garra1", b.global_position, 0, 0.8)
+	if not await _ate(3.95):
+		return
+	# 3: o rosto de quem olha para a frente, e o que sai do escuro atras dele
+	d.mostrar_corpo(true)
+	var saida := 0.36                                # um pouco de lado, para nao ficar atras da cabeca
+	_leva = func() -> void:
+		quieto.call()
+		var k := smoothstep(3.95, 5.7, _relogio)
+		ronda.call(b, PI - saida, lerpf(8.0, 4.2, k), 1.0, 1.0)
+		b.anim.speed_scale = 1.0 - k * 0.6
+	_leva.call()
+	var p3 := _chao(pe + ate_ele * 2.1 + lado * 0.35, 1.62)
+	_aparar(b.global_position)
+	_luz(pe - ate_ele * 3.0 + Vector3.UP * 3.2, 8.0)
+	_luz(p3 + Vector3.UP * 1.0 + lado * 0.8, 5.0, 0.8)
+	_tomada(3, func(_t: float) -> Transform3D: return _mira(p3, pe - ate_ele * 1.5 - lado * 0.5 + Vector3.UP * 1.38), 44)
+	_som("assobio", pe + lado * 13.0, 8, 1.08)
+	if not await _ate(5.0):
+		return
+	b.ericar(1.0)
+	if not await _ate(5.8):
+		return
+	# 4: do alto: sao tres, e fecham a roda
+	c.visible = true
+	c.anim.play("Andar", 0.0)
+	b.anim.play("Andar", 0.0)
+	b.anim.speed_scale = 1.1
+	c.anim.speed_scale = 1.1
+	c.ericar(0.8)
+	_apresentar("deinonychus")
+	_leva = func() -> void:
+		var k := _relogio - 5.8
+		ronda.call(v, k * 0.26, lerpf(4.6, 3.7, k / 2.0), 0.3, 1.0)
+		ronda.call(b, TAU / 3 + k * 0.26, lerpf(4.2, 3.4, k / 2.0), 0.3, 1.0)
+		ronda.call(c, -2.62 + k * 0.12, lerpf(4.4, 3.5, k / 2.0), 0.3, 1.0)
+	_leva.call()
+	v.anim.play("Andar", 0.0)
+	var p4 := pe - ate_ele * 6.6 + lado * 1.5 + Vector3.UP * 7.6
+	if not _ve(pe + Vector3.UP * 1.7, p4):
+		p4 = pe - ate_ele * 5.4 - lado * 2.5 + Vector3.UP * 7.6
+	_aparar(pe)
+	_luz(pe + Vector3.UP * 5.0, 15.0, 6.5)
+	_tomada(4, func(t: float) -> Transform3D: return _mira(p4 + lado * (t - 5.8) * 0.35, pe - ate_ele * 0.2 + Vector3.UP * 0.7), 64)
+	for k in 3:
+		if not await _ate(5.95 + k * 0.6):
+			return
+		_som(["garra1", "rosnado", "garra2"][k], outros[k % 2].global_position, 3, 0.95)
+	if not await _ate(7.8):
+		return
+	# 5: dos olhos do jogador: o da frente inclina a cabeca; o do lado ja esta ali
+	d.mostrar_corpo(false)
+	var olhos := _chao(pe, 1.62)
+	v.anim.play("Parado", 0.0)
+	b.visible = false
+	c.anim.play("Parado", 0.0)
+	c.anim.speed_scale = 1.0
+	c.ericar(1.0)
+	var perto := 1.45                                # o lado sem tronco, nem na frente nem atras dele
+	var nota := -INF
+	for ang: float in [1.45, -1.45, 1.1, -1.1, 1.8, -1.8, 2.2, -2.2]:
+		var r := ate_ele.rotated(Vector3.UP, ang)
+		var q := pe + r * 2.6
+		var vale: float = -(cena.desviar(q, 0.7) as Vector3).distance_to(q) * 10.0 - absf(absf(ang) - 1.45)
+		for giro: float in [-0.25, 0.0, 0.25]:
+			vale += 1.0 if _ve(olhos, olhos + r.rotated(Vector3.UP, giro) * 8.0) else 0.0
+		if vale > nota:
+			nota = vale
+			perto = ang
+	_leva = func() -> void:
+		quieto.call()
+		ronda.call(c, perto, lerpf(3.0, 2.3, smoothstep(8.7, 8.95, _relogio)), 1.0, 1.0)
+	_leva.call()
+	_luz(olhos + ate_ele.rotated(Vector3.UP, perto * 0.72) * 1.2 + Vector3.UP * 0.8, 5.0, 2.4)
+	_tomada(5, func(t: float) -> Transform3D:
+		var k := smoothstep(8.35, 8.62, t)            # o susto: a cabeca vira de uma vez
+		olho.fov = lerpf(30, 50, k)
+		var um := s + Vector3.UP * 1.2 - olhos
+		var dois := _cabeca(c) + Vector3.DOWN * 0.15 - olhos
+		var rumo := (Vector3(um.x, 0, um.z).normalized()).rotated(Vector3.UP, perto * k)
+		var certo := (rumo + Vector3.UP * lerpf(um.y / um.length(), dois.y / dois.length(), k)).normalized()
+		return _mira(olhos, olhos + certo.slerp(dois.normalized(), k * k)), 30)
+	if not await _ate(8.35):
+		return
+	_som("rosnado", c.global_position, 11, 1.1)
+	if not await _ate(8.66):
+		return
+	create_tween().tween_property(c.vida, "boca", 0.30, 0.12)
+	_som("grito", c.global_position, 9, 1.15)
+	_treme = 1.4
+	await _ate(9.45)
