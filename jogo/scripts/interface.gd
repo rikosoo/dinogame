@@ -198,7 +198,7 @@ func avisar(t: String) -> void:
 func filmar(sim: bool) -> void:
 	filmando = sim
 	for q in get_children():
-		if q is CanvasItem and q not in [exame, escolha, mapa, pagina, _preto, _dor, _lente] and q not in _faixas:
+		if q is CanvasItem and q not in [exame, escolha, mapa, pagina, _preto, _dor, _lente] and not (q is ColorRect and q in _faixas):
 			q.visibility_layer = 0 if sim else 1
 
 func _unhandled_key_input(e: InputEvent) -> void:

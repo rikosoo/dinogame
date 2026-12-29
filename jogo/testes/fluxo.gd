@@ -64,6 +64,7 @@ func _ready() -> void:
 		j.cena.terminou.emit()
 		await _seg(9)
 		ok("a cerca leva à floresta, sem mochila", j.cena is Campo and Mochila.itens.pedra == 0 and Missoes.partida.get("cena", 0) == 0 and j.cena.davi.controle)
+		ok("a floresta tem as cenas de primeiro encontro", j.cena.get_children().any(func(n: Node) -> bool: return n is Encontros))
 		ok("os filhotes pastam no começo", j.cena._filhotes.size() == 2 and j.cena._filhotes[0].visible)
 		var f: Davi = j.cena.davi
 		await _tecla(KEY_TAB)

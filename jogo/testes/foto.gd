@@ -94,6 +94,10 @@ func _ready() -> void:
 		await _gelo(a)
 		get_tree().quit()
 		return
+	if a[1].begins_with("enc_"):
+		await _encontro(a)
+		get_tree().quit()
+		return
 	if a[1].begins_with("rep_"):
 		await _represa(a)
 		get_tree().quit()
@@ -2365,6 +2369,52 @@ func _cheia(a: PackedStringArray) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
+
+## enc_<quem>[_vale]: a cena inteira, com uma foto em cada instante. Rodar com --fixed-fps 12.
+func _encontro(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var quem := a[1].get_slice("_", 1)
+	var c: Regiao = Cidade.new() if quem == "compy" else (Vale.new() if a[1].ends_with("vale") else Campo.new())
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	var e := Encontros.criar(c, ui)
+	e._espera = 999.0
+	for i in 6:
+		await get_tree().physics_frame
+	var d := c.davi
+	var v: Vulto
+	var instantes: Array = []
+	if quem == "rex":
+		d.reviver(Vector3(c.trilha(26.0), c.altura(c.trilha(26.0), 26.0) + 0.05, 26), PI / 2)
+		var ronda: Array[Vector3] = [Vector3(-34, 0, 16), Vector3(-46, 0, -4), Vector3(-70, 0, 6)]
+		c._por_rex(false, Vector3(-34, 0, 18), ronda)
+		v = c._rex
+		instantes = [0.55, 2.4, 4.7]
+	elif quem == "compy":
+		v = c.pequenos[0]
+		d.reviver(v.global_position + Vector3(0.6, 0.05, 5.0), 0)
+		instantes = [0.9, 2.1, 4.0]
+	else:
+		if c is Vale:
+			c.eventos["mirante"] = true
+			c._amanhecer(1.0)
+		v = c.manada[0] if c is Vale else c._novo("brachiosaurus", Vector3(-26, 0, 20), 1.0)
+		var p := v.global_position + Vector3(17, 0, 7)
+		d.reviver(Vector3(p.x, c.altura(p.x, p.z) + 0.05, p.z), 1.2)
+		instantes = [2.3, 3.9, 5.2]
+	for i in 8:
+		await get_tree().physics_frame
+	e.rodar(v)
+	for k in instantes.size():
+		while e.em_cena != "" and e._relogio < instantes[k]:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0].path_join("%s_%d.png" % [a[1], k]))
 
 func _represa(a: PackedStringArray) -> void:
 	Missoes.zerar()

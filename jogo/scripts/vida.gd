@@ -8,6 +8,8 @@ const EIXO := Vector3.UP
 
 var dono: Vulto
 var forcado := false             # uma cena manda ele olhar
+var gesto := Vector2.ZERO        # uma cena mexe o pescoco: para o lado, para cima
+var boca := 0.0                  # e abre a boca (radianos)
 var olhando := 0.0               # quanto a cabeca esta virada para ele, de 0 a 1
 var _t := randf() * 40.0
 var _antes := 0.0
@@ -15,6 +17,7 @@ var _yaw := 0.0
 var _curva := 0.0                # radianos por segundo, suavizado
 var _cab := Vector2.ZERO         # (para o lado, para cima)
 var _peito := -1
+var _boca := -1
 var _pescoco: Array[int] = []
 var _rabo: Array[int] = []
 
@@ -22,6 +25,7 @@ func ligar(v: Vulto, s: Skeleton3D) -> void:
 	dono = v
 	s.add_child(self)
 	_peito = s.find_bone("peito")
+	_boca = s.find_bone("mandibula")
 	for n: String in ["pescoco", "pescoco1", "pescoco2", "pescoco3", "cabeca"]:
 		if s.find_bone(n) >= 0:
 			_pescoco.append(s.find_bone(n))
@@ -80,8 +84,10 @@ func _process_modification() -> void:
 		s.set_bone_pose_scale(_peito, Vector3.ONE * (1.0 + 0.014 * folego))
 	var n := _pescoco.size()
 	for i in n:
-		_girar(s, _pescoco[i], EIXO, _cab.x / n)
-		_girar(s, _pescoco[i], Vector3.RIGHT, -_cab.y / n + 0.010 * folego)
+		_girar(s, _pescoco[i], EIXO, (_cab.x + gesto.x) / n)
+		_girar(s, _pescoco[i], Vector3.RIGHT, -(_cab.y + gesto.y) / n + 0.010 * folego)
+	if boca != 0.0 and _boca >= 0:
+		_girar(s, _boca, Vector3.RIGHT, boca)
 	for i in _rabo.size():
 		var onda := (0.020 + 0.012 * i) * sin(_t * 1.1 - i * 0.75)
 		_girar(s, _rabo[i], EIXO, onda - _curva * (0.05 + 0.03 * i))

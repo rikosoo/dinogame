@@ -251,6 +251,8 @@ func abrir() -> void:
 		Paradas.criar(cena, cena.lugares if cena is Campo else cena.get("l"), qual_cena)
 	_acender()
 	ui.cena = cena
+	if cena is Regiao and not _demo and Encontros.serve(cena):
+		Encontros.criar(cena, ui)
 	ui.depurar = qual_cena == 2
 	cena.legenda.connect(ui.legendar)
 	if cena is Regiao:

@@ -92,6 +92,7 @@ func _ready() -> void:
 		v.set_meta("espera", _rng.randf_range(0, 3))
 		pequenos.append(v)
 	com_chave = pequenos[8]
+	com_chave.set_meta("sem_cena", true)            # a cena do primeiro encontro e de um dos outros
 	manada = Pasto.criar(self, ["parasaurolophus", "parasaurolophus", "parasaurolophus", "stegosaurus"], [0.95, 0.88, 0.5, 0.85], Vector2(20, 24.5), 5.5)
 	manada.name = "Manada"
 	_brilho = Kit.no_osso(com_chave, "mandibula")
