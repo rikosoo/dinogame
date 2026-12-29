@@ -4,7 +4,7 @@ extends Node
 var ui := Interface.new()
 var cena: Node3D
 var qual_cena := -1             # 0 floresta, 1 vale, 2 area de teste, 3 sala do gerador, 4 acampamento (treino), 5 aldeia, 6 cerca, 7 planicie, 8 cidade, 9 centro, 10 central, 11 sirene, 12 pantano, 13 submerso, 14 dentro, 15 nuvens, 16 antenas, 17 abrigo, 18 complexo, 19 nucleo, 20 travessia (secundaria, sai do mirante velho), 21 silencio (a escolha), 22 epilogo, 23 vespera (secundaria Antes do Silencio), 24 luzes, 25 migracao (secundaria, sai da barraca de Iris), 26 chamada (secundaria, sai da Cidade), 27 carga (secundaria, sai da Estrada Reta), 28 garganta (secundaria, sai da aldeia), 29 patio da cerca, 30 estacao do morro, 31 vale das fendas, 32 passagem da manada (secundarias), 33 centro de visitantes (entre a sirene e o navio), 34 navio (entre o centro de visitantes e o pantano), 35 drenagem (entre o curral e a montanha), 36 mata em chamas (entre o abrigo e o Complexo), 37 lago gelado (secundaria, sai do planalto das antenas), 38 vale da brigada (secundaria, sai do abrigo de Lia), 39 ilha das marcas (secundaria, sai do pantano), 40 observatorio da aurora (secundaria, sai da Floresta)
-const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 33, 13, 14, 35, 16, 17, 36, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5, 7, 8, 5, 7, 34, 12, 15, 18, 16, 17, 12, 0]
+const PROXIMA := [3, 5, 0, 1, 6, 7, 0, 8, 9, 10, 11, 33, 13, 14, 35, 16, 17, 36, 19, 21, 0, 22, 2, 5, 0, 0, 8, 7, 5, 7, 8, 5, 7, 34, 12, 41, 18, 16, 17, 12, 0, 15]
 var direto := false              # os testes pulam a tela inicial
 var _demo := false               # partida curta que nao grava nada
 var _de_verdade := {}            # caderno e dificuldade de quem abriu a demo
@@ -201,7 +201,7 @@ func abrir() -> void:
 	elif qual_cena == 6 and Missoes.partida.get("cena", -1) != 6:      # do comeco, ou de novo depois do treino
 		Mochila.zerar()
 		Missoes.passo["cerca"] = -1
-	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca, Cercado, Motor, Ultima, Meio, Visitantes, Navio, Cheia, Extincao, Gelo, Contrafogo, Marcas, Aurora][qual_cena].new()
+	cena = [Campo, Vale, AreaTeste, Sala, Treino, Aldeia, Cerca, Planicie, Cidade, Centro, Central, Sirene, Pantano, Submerso, Dentro, Nuvens, Antenas, Abrigo, Complexo, Nucleo, Travessia, Silencio, Epilogo, Vespera, Luzes, Migracao, Chamada, Carga, Isca, Cercado, Motor, Ultima, Meio, Visitantes, Navio, Cheia, Extincao, Gelo, Contrafogo, Marcas, Aurora, Represa][qual_cena].new()
 	cena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(cena)
 	if Bonde.ONDE.has(qual_cena) and not _demo:
@@ -330,6 +330,7 @@ func abrir() -> void:
 		38: ui.abrir("", "Terra Queimada", "O fogo não volta onde já queimou.", false)
 		39: ui.abrir("", "O Que Deixou Estas Marcas", "Três batidas. Depois, ela escuta.", false)
 		40: ui.abrir("", "A Noite Mais Longa", "Com o céu aceso, ele enxerga longe. Ande no escuro.", false)
+		41: ui.abrir("", "Casa de Força", "Ligada, ele enxerga. Desligada, ele ouve.", false)
 		2: ui.abrir("", "", "", true)
 		4: ui.abrir("THE SILENT AGE", "Acampamento Genesis", "", false)
 		3: ui.abrir("", "Posto científico, sala do gerador", "Ela não enxerga. Ela escuta.", true)
@@ -497,11 +498,11 @@ func _fim() -> void:
 		Missoes.guardar_partida({})
 		qual_cena = 5
 		abrir()
-	elif qual_cena in [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 33, 34, 35, 36]:                 # entrada da cidade, centro, central; do centro tambem se volta
+	elif qual_cena in [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 33, 34, 35, 36, 41]:                 # entrada da cidade, centro, central; do centro tambem se volta
 		Mochila.guardar()
 		await ui.escurecer(2.0)
 		Missoes.guardar_partida({})
-		qual_cena = 9 if qual_cena == 8 else 8 if cena.eventos.has("volta") else 21 if qual_cena == 19 else 33 if qual_cena == 11 else 34 if qual_cena == 33 else (Viagem.fronteira() if Missoes.feita("pantano") else 12) if qual_cena == 34 else 35 if qual_cena == 14 else (Viagem.fronteira() if Missoes.feita("nuvens") else 15) if qual_cena == 35 else 36 if qual_cena == 17 else (Viagem.fronteira() if Missoes.feita("cartoes") else 18) if qual_cena == 36 else qual_cena + 1
+		qual_cena = 9 if qual_cena == 8 else 8 if cena.eventos.has("volta") else 21 if qual_cena == 19 else 33 if qual_cena == 11 else 34 if qual_cena == 33 else (Viagem.fronteira() if Missoes.feita("pantano") else 12) if qual_cena == 34 else 35 if qual_cena == 14 else (Viagem.fronteira() if Missoes.feita("nuvens") else 41) if qual_cena == 35 else (Viagem.fronteira() if Missoes.feita("nuvens") else 15) if qual_cena == 41 else 36 if qual_cena == 17 else (Viagem.fronteira() if Missoes.feita("cartoes") else 18) if qual_cena == 36 else qual_cena + 1
 		abrir()
 	else:
 		Mochila.guardar()

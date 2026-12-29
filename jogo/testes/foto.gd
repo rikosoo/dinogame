@@ -94,6 +94,10 @@ func _ready() -> void:
 		await _gelo(a)
 		get_tree().quit()
 		return
+	if a[1].begins_with("rep_"):
+		await _represa(a)
+		get_tree().quit()
+		return
 	if a[1].begins_with("ext_"):
 		await _extincao(a)
 		get_tree().quit()
@@ -2358,6 +2362,61 @@ func _cheia(a: PackedStringArray) -> void:
 					c.dono.visible = true
 				c._mostrar_agua()
 		for i in 14:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))
+
+func _represa(a: PackedStringArray) -> void:
+	Missoes.zerar()
+	Mochila.zerar()
+	var c := Represa.new()
+	add_child(c)
+	c.qualidade(2)
+	var ui := Interface.new()
+	ui.cena = c
+	add_child(ui)
+	ui._preto.color.a = 0
+	for i in 6:
+		await get_tree().physics_frame
+	c.set_physics_process(false)
+	var d := c.davi
+	d.set_physics_process(false)
+	c.bicho.set_physics_process(false)
+	for n in a[1].split(","):
+		Missoes.passo["represa"] = {"rep_patio": 0, "rep_escuro": 1, "rep_luz": 3, "rep_investe": 3, "rep_cheio": 4, "rep_comando": 5, "rep_planta": 5, "rep_quinta": 7, "rep_cabo": 7, "rep_silencio": 8, "rep_grade": 9, "rep_crista": 10, "rep_jaulas": 11, "rep_aberta": 11, "rep_portao": 11}[n]
+		c.repor()
+		c.bicho.set_physics_process(false)
+		var q: Array = {"rep_patio": [-3.0, 41.0, 0.05, 0.14, 0.0], "rep_escuro": [-6.4, 6.6, -0.42, 0.02, 0.0], "rep_luz": [8.6, 2.6, 0.42, 0.02, 0.0], "rep_investe": [6.4, 0.6, 0.06, 0.02, 0.0], "rep_cheio": [10.6, 3.0, 0.28, 0.06, 0.0], "rep_comando": [-3.0, -60.6, PI, -0.14, 4.2], "rep_planta": [-2.6, -64.6, 0.18, 0.02, 4.2],
+			"rep_quinta": [4.6, -84.6, 0.50, 0.06, -6.0], "rep_cabo": [-5.4, -87.4, 0.20, -0.06, -6.0], "rep_silencio": [-5.6, -49.8, PI + 0.16, 0.03, 0.0], "rep_grade": [9.7, 6.9, 0.10, 0.02, 0.0], "rep_crista": [-27.0, -133.0, -1.45, 0.05, 70.0], "rep_jaulas": [1.0, -137.0, 0.10, -0.52, 70.0],
+			"rep_aberta": [3.4, -137.1, -0.16, -0.72, 70.0], "rep_portao": [24.0, -133.5, -PI / 2, 0.08, 70.0]}[n]
+		d.global_position = Vector3(q[0], q[4] + 0.05, q[1])
+		d.cam.primeira = true
+		d.cam._troca = 0.0
+		d.cam.yaw = q[2]
+		d.cam.pitch = q[3]
+		d.rotation.y = q[2]
+		d._facho.visible = n in ["rep_silencio"]
+		c._chuva.emitting = n == "rep_patio"
+		c._chuva.global_position = Vector3(q[0], 9, q[1])
+		c._amb.fog_density = 0.004 if q[4] > 30 else 0.010
+		var por := func(p: Vector2, olha: Vector2, anim: String, k := 0.45) -> void:
+			c.bicho.visible = true
+			c.bicho.colocar(c._em(p), c._em(olha))
+			c.bicho.anim.play(anim)
+			c.bicho.anim.seek(c.bicho.anim.get_animation(anim).length * k, true)
+			c.bicho.anim.speed_scale = 0
+		c.bicho.visible = false
+		match n:
+			"rep_escuro": por.call(Vector2(5.0, -13.0), Vector2(-3, -2), "Andar")
+			"rep_luz": por.call(Vector2(-4.6, -13.4), Vector2(6, -2), "Andar", 0.2)
+			"rep_investe": por.call(Vector2(5.6, -9.4), Vector2(6.4, 0.6), "Correr", 0.3)
+			"rep_cheio": por.call(Vector2(5.4, -27.0), Vector2(9, 0), "Andar")
+			"rep_silencio": por.call(Vector2(-2.2, -41.0), Vector2(-9, -44), "Parado")
+			"rep_grade":
+				c.mover("baixo", false)
+				por.call(Vector2(9.3, 1.2), Vector2(9.7, 6), "Alerta", 0.5)
+			"rep_jaulas", "rep_aberta": pass
+		for i in 30 if q[4] > 30 else 14:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(a[0].path_join(n + ".png"))

@@ -646,6 +646,30 @@ for n_,(f_,p_,s_,v_) in enumerate((("Jurandir, da drenagem. A represa abriu as c
     a=fala(f_,p_,s_,v_); a=bp(a/np.abs(a).max(),300,3000); save(f"che_{n_+1}",rev(np.tanh(a*2.0)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
 a=fala("Nair? Você ainda está aí?",26,86,"pt-br+m3"); a=bp(a/np.abs(a).max(),140,1100); x=np.arange(len(a))/R; a=a*(1+.35*np.sin(2*np.pi*31*x)); save("che_6",rev(np.tanh(a*1.8),4.2,.75),.8)
 
+# ---- represa ----
+rng=np.random.default_rng(61)
+def laco(a,d,k_=1.0):
+    n=int(R*d); k=int(R*k_); f=np.linspace(0,1,k); b=a[:n].copy(); b[:k]=a[:k]*f+a[n:n+k]*(1-f); return b
+# maquina ligada: zumbido de rede, pas passando e ferro que treme (laco)
+d=6.0; x=t(d+1.0); a=sum(np.sin(2*np.pi*f_*x+k_)*g_ for f_,k_,g_ in((60,0,1.2),(120,1,.8),(180,2,.35),(30,.4,.9),(240,1.4,.2)))*(1+.18*np.sin(2*np.pi*7*x))
+a+=lp(nz(d+1.01)[:len(x)],420)*2.4*(.7+.3*np.sin(2*np.pi*14*x))+bp(nz(d+1.01)[:len(x)],900,3600)*.35
+save("rep_maquina_loop",laco(np.tanh(a*.7),d),.9,False)
+# ligar: o rele, a agua chegando e a rotacao subindo
+d=5.0; x=t(d); v=np.minimum(1,x/4.2)**1.6; ph=2*np.pi*np.cumsum(8+52*v)/R
+a=(np.sin(ph)+.6*np.sin(2*ph)+.3*np.sin(4*ph))*v+bp(nz(d+.01)[:len(x)],200,3000)*.9*v+sum(np.sin(2*np.pi*f_*x)*np.exp(-x*k_)*g_ for f_,k_,g_ in((70,9,1.2),(410,20,.7),(1330,34,.4)))
+save("rep_liga",rev(np.tanh(a)*np.minimum(1,(d-x)/.9),2.0,.35),.92)
+# e parar: a mesma coisa morrendo, ate sobrar o eco
+d=6.0; x=t(d); v=np.maximum(0,1-x/5.0)**1.5; ph=2*np.pi*np.cumsum(5+55*v)/R
+a=(np.sin(ph)+.6*np.sin(2*ph)+.3*np.sin(4*ph))*v**.6+bp(nz(d+.01)[:len(x)],200,2200)*.8*v; a+=(np.abs(np.sin(ph*.25))**20)*np.sin(ph*5.3)*.4*np.sqrt(v)
+save("rep_para",rev(np.tanh(a),3.4,.45),.9)
+# a quinta: funda, lenta e lisa, quase uma nota (laco)
+d=8.0; x=t(d+1.0); a=sum(np.sin(2*np.pi*f_*x+k_)*g_ for f_,k_,g_ in((36,0,1.3),(54,1,.7),(72,2,.5),(108,.5,.25)))*(1+.25*np.sin(2*np.pi*.5*x))+lp(nz(d+1.01)[:len(x)],180)*1.6
+save("rep_quinta_loop",laco(np.tanh(a*.8),d),.85,False)
+# o registro de Zulmira
+for n_,(f_,p_,s_,v_) in enumerate((("Zulmira, turno da noite. Quatro máquinas na planta. Cinco no painel.",32,112,"pt-br+f4"),("A quinta não para nunca. Quando ela pede água, as comportas abrem sozinhas.",30,108,"pt-br+f4"),
+    ("Perguntei para onde vai a luz dela. Mandaram eu contar só até quatro.",28,104,"pt-br+f4"),("Ontem baixei o lago, para limpar a grade. Vi o que tem no fundo.",24,96,"pt-br+f4"),("Enchi de novo. Deus me perdoe. Eu enchi de novo.",20,88,"pt-br+f4"))):
+    a=fala(f_,p_,s_,v_); a=bp(a/np.abs(a).max(),300,3000); save(f"rep_{n_+1}",rev(np.tanh(a*2.0)+bp(nz(len(a)/R+.01)[:len(a)],500,3500)*.05,.5,.12),.78)
+
 # ---- extincao ----
 rng=np.random.default_rng(51)
 # o incendio: ronco fundo, sopro e estalos (laco)
