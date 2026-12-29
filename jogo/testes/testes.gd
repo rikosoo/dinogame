@@ -11946,6 +11946,9 @@ func encontros() -> void:
 					outro.set_meta("sem_cena", true)
 		await _seg(0.2)
 		# de costas, com perigo por perto ou em outra cena: nada
+		for k in 4:                                  # a camera so vira no quadro desenhado: espera ela virar
+			olha.call(d.global_position * 2 - v.global_position)
+			await get_tree().process_frame
 		e._espera = 0.0
 		for k in 60:                                 # ele anda: as costas acompanham
 			olha.call(d.global_position * 2 - v.global_position)
