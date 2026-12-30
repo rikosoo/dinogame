@@ -442,7 +442,7 @@ def rugido(d=4.4,tom=1.0):
     ronco=(bp(nz(d),110,700)*1.5+bp(nz(d),700,2400)*.45)*pulso*np.interp(x,[0,.05,.5,1.8,3.0,d],[0,.9,.75,1.1,.85,0])*2.4
     grave=(np.sin(2*np.pi*np.cumsum(np.interp(x,[0,.5,2,d],[44,66,52,30])*tom)/R)*(.65+.35*np.sin(2*np.pi*17*x))+lp(nz(d),95)*3)*np.interp(x,[0,.15,1.0,2.4,d],[0,.8,.9,1,0])*.9
     return rev(np.tanh(1.5*(grito*2.1+bp(grito,1200,3400)*1.6+ronco+grave*.5)),3.0,.42)
-# o rugido do T. rex agora e uma gravacao: sons/rugido.wav, rugido_curto.wav e rugido_inteiro.wav nao saem daqui
+# o rugido do T. rex (rugido, rugido_curto e rugido_inteiro) nao sai daqui: sai de rugido_rex.py, tambem por sintese
 save("rugido_novo",rugido(2.4,1.7),.85)
 d=1.5; x=t(d); f=np.interp(x,[0,.2,.9,d],[520,760,610,400])*(1+.04*np.sin(2*np.pi*23*x)); save("pingo_pia",rev((tone(f)+.5*tone(f*2.02)+bp(nz(d),500,1600)*.35)*np.interp(x,[0,.08,.8,d],[0,1,.6,0]),1.2,.3),.6)
 d=1.6; a=sum(np.where(t(d)>=q,np.exp(-np.maximum(0,t(d)-q)*26),0)*g for q,g in((.02,1),(.42,.8),(.82,1))); x=t(d); save("chapa",rev((bp(nz(d),220,1500)+.6*np.sin(2*np.pi*187*x)+.4*np.sin(2*np.pi*411*x)+.3*np.sin(2*np.pi*733*x))*a,1.0,.25),.75)
