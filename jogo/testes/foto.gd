@@ -6,6 +6,10 @@ var _ui: Interface
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	Idioma.usar(a[2] if a.size() > 2 else "pt", false)
+	if a.size() > 3 and a[3] == "sem_textos":       # fotos de divulgacao: so o mundo
+		get_tree().node_added.connect(func(n: Node) -> void:
+			if n is Interface:
+				n.visible = false)
 	if a[1].begins_with("v_"):
 		await _vale(a)
 		return
